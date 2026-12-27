@@ -41,8 +41,11 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'Wrack and Ruin — Lightning leads again (Stage 2)',
         partyOrder: ['Lightning', 'Hope'],
         crystarium: [
-          'Crystarium → Lightning → Commando for HP and Strength; take Sparkstrike on Ravager for lightning-weak enemies. Launch and Lightning’s Medic are not open yet.',
-          'Crystarium → Hope → Synergist: Protect is already available; add Shell. Then build Ravager for the trail.',
+          'Lightning (Stage 2): RAV → Sparkstrike (180 CP: Mag 3 → Sparkstrike) and Aquastrike (+270 CP) shred Thexterons, Watchdrones, Soldiers, and Uhlans. In COM, take Faultsiphon (270 CP into Stage 2) for free ATB when hitting weaknesses or debuffed targets. Launch and Lightning’s Medic are not open yet.',
+          'Hope (Stage 2): SYN → Shell (540 CP total from Stage 1 start: 360 CP Stage 1 + 180 CP Stage 2) alongside his starting Protect before the upcoming trial, then RAV → Aero (90 CP into Stage 2).',
+        ],
+        shop: [
+          'B&W Outfitters adds Silver Bangle (800 Gil), Black Belt (4,500 Gil), and Rune Bracelet (4,500 Gil). Skip Black Belt (free in Another Man’s Treasure) and Rune Bracelet (steep price); buying one extra Silver Bangle (800 Gil) is optional if you want a third +100 HP bangle alongside Chapter 3’s two free copies.',
         ],
         deck: [
           { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Start with Lightning’s attacks to hold the chain in place.' },
@@ -56,7 +59,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Wrack and Ruin — right-hand alcove',
         intelIds: ['intel-054'],
         scanRule: 'Scan the lone Thexteron before beating it. More follow on the main trail if its entry is still incomplete.',
-        notes: { 'intel-054': 'Ice and Lightning work well. Anchor the chain in Slash & Burn, then shift to Dualcasting.' },
+        notes: { 'intel-054': '3,120 HP, 120% Stagger; weak to Ice and Lightning, 100% vulnerable to Deprotect/Deshell. Uses War Cry (Haste + Bravery)—anchor chain in Slash & Burn, then stagger fast in Dualcasting before it snowballs.' },
       },
       { kind: 'pickup', sphereIds: ['sph-ch04-01'], note: 'Open the sphere beyond the lone Thexteron, then hop back down to the main trail.' },
       {
@@ -78,7 +81,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Wrack and Ruin — lone Pulsework Soldier',
         intelIds: ['intel-174'],
         scanRule: 'Libra while it is alone if the entry is new. You will see more Soldiers on the upcoming route.',
-        notes: { 'intel-174': 'Ambush from behind; the armor opens on stagger. Without an ambush, land Commando hits before switching to Dualcasting.' },
+        notes: { 'intel-174': '7,410 HP, 150% Stagger; weak to Lightning, 50% Physical & Magical resistance until staggered (drops to 0% as the core opens), 100% vulnerable to Deprotect/Deshell. Ambush from behind or anchor with Commando before pushing Dualcasting.' },
       },
       {
         kind: 'gate-check',
@@ -104,8 +107,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'Another Man’s Treasure — win chains without a Commando',
         partyOrder: ['Sazh', 'Vanille'],
         crystarium: [
-          'Crystarium → Vanille → Saboteur: Deshell is available on unlock; spend CP on Deprotect. Put spare CP into Ravager (Fire for another element) or Medic HP if she is fragile.',
-          'Crystarium → Sazh → Synergist: use Faith for this magic-heavy pair. Buy Bravery before fighting alongside Lightning again; then develop Ravager. Neither party member can use Commando yet.',
+          'Vanille (Stage 2): Saboteur unlocks with Deshell at 0 CP—spend 75 CP immediately on Deprotect (first SAB node, mandatory for the heavy walker’s Steam Clean loop). Put spare CP into RAV → Fire (225 CP into Stage 2) or MED HP.',
+          'Sazh (Stage 2): Synergist unlocks with Faith at 0 CP—spend 90 CP immediately on Bravery (first SYN node) before Lightning rejoins, and grab Vigilance (+360 CP) if spare CP allows. Neither party member can use Commando yet.',
         ],
         deck: [
           { name: 'Tide Turner', roles: ['SYN', 'SAB'], isDefault: true, usage: 'In three-way fights, cast Faith while the two enemy sides are busy with each other.' },
@@ -165,7 +168,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Another Man’s Treasure — first Incubus ambush',
         intelIds: ['intel-102'],
         scanRule: 'Scan an Incubus as soon as they drop in; more fights follow. Step forward to bring them down, then circle behind for a possible ambush.',
-        notes: { 'intel-102': 'Deshell sets up your Ravagers’ Lightning and Water damage. Heal early if the pair focuses Sazh.' },
+        notes: { 'intel-102': '130% Stagger; weak to Lightning and Water, 100% vulnerable to Deprotect/Deshell. Deshell speeds up Ravager kills; heal early if both focus Sazh.' },
       },
       {
         kind: 'encounters',
@@ -180,7 +183,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Munitions Necropolis — first Succubus beyond the bridge',
         intelIds: ['intel-103', 'intel-102'],
         scanRule: 'Scan Succubus before taking it out first. If it drops before the entry fills, the next mixed group and Devastated Dreams offer more chances.',
-        notes: { 'intel-103': 'Its support and dance can turn the fight against you. Kill it before the Incubi.' },
+        notes: { 'intel-103': '975 HP, 130% Stagger; weak to Lightning and Water. Casts Deprotect on your party and Bravery on allies—always kill Succubus first before the Incubi.' },
       },
       {
         kind: 'encounters',
@@ -286,10 +289,10 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'After round two — Stage 3 and equipment upgrades',
         partyOrder: ['Sazh', 'Lightning', 'Vanille'],
         crystarium: [
-          'Lightning now has Medic and Cure. Her Commando tree can now reach Launch, but you can defer it until the Whitewood; Hope’s Protect/Shell matter more for the next trial.',
-          'Sazh now has Commando with Attack and Ruin. Keep enough of his CP to advance toward Blitz when he takes the lead again. The two new roles were not available during the walker battle.',
+          'Lightning unlocks Medic with Cure at 0 CP (sufficient for the upcoming trial). Defer COM → Launch (440 CP into Stage 3) and MED → Accessory slot (1,100 CP) until Chapter 5 if CP is tight.',
+          'Sazh unlocks Commando with Attack and Ruin at 0 CP. Bank CP for COM → Blitz (1,140 CP: HP 1 → Str 1 → Blitz) in Scrap Processing—point-blank Blitz deletes Bombs and Gremlins. Neither new role was available during the walker battle.',
         ],
-        shop: ['Omni-kit enables Upgrade at Save Stations, and the Lenora’s Garage pass adds a shop for mechanical components. You do not need to upgrade anything here; keep finite rings and save your components for gear you intend to keep using.'],
+        shop: ['Omni-kit unlocks Upgrade at Save Stations, and Lenora’s Garage opens with Polymer Emulsion (200), Insulated Cabling (280), Paraffin Oil (320), and Ferroelectric Film (460)—skip buying all four. Early components give poor EXP per Gil and Chapters 4–5 are tuned for Lv. 1 gear; save Gil and components for Chapters 7–11.'],
       },
       { kind: 'prose', text: 'Leave by the uphill metal tunnel and stop at the Mounds of Naught Save Station before walking farther.' },
     ],
@@ -343,6 +346,10 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Scavenger’s Trail — entry patrol and left recess',
         intelIds: ['intel-030', 'intel-026'],
         scanRule: 'Use Libra on a Corps Regular in the patrol with the Gunner or the two-Regular fight on the left. Both are weak to Fire and Ice.',
+        notes: {
+          'intel-026': '1,560 HP, 150% Stagger; weak to Fire and Ice, 50% Lightning resistance—cancel Thunder and Sparkstrike against Corps soldiers.',
+          'intel-030': '1,092 HP, 150% Stagger; weak to Fire and Ice, 50% Lightning resistance—use Fire and Ice rather than Lightning spells.',
+        },
       },
       { kind: 'pickup', sphereIds: ['sph-ch04-08'], note: 'At the first split, take the left recess and beat the two Corps Regulars. Open the sphere behind them.' },
       { kind: 'prose', text: 'Rejoin the main trail and pass the next three-soldier patrol. At the next split, take the longer loop around the rock, using the blue jumps to reach the sphere.' },
@@ -352,18 +359,18 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Scavenger’s Trail — Uhlan near the loop',
         intelIds: ['intel-040'],
         scanRule: 'Scan the lone Uhlan before going on to the station. Later pairs are busier, though they can still complete the Bestiary entry.',
-        notes: { 'intel-040': 'Build chain with Attack, then Water, Thunder, or the matching strikes. Switch to healing early if it lines up a hard hit.' },
+        notes: { 'intel-040': '10,842 HP, 140% Stagger; weak to Lightning and Water. Fires Guided Missiles continuously while a Targeting Beacon is active. Anchor with Attack, then stagger with Water or Lightning strikes.' },
       },
       { kind: 'prose', text: 'At the Save Station overlooking the drop, make a separate save. The next fight immediately leads into the walker run.' },
       {
         kind: 'callout',
         tone: 'tactics',
-        title: 'Pulse Armament — plan the run before dropping',
-        body: 'Aim to clear all 43 soldiers for the limited Spark Ring. Walking over stragglers counts toward the item prize; 40 Sweeping Blow kills is a separate, optional target for 999 Gil.',
+        title: 'Pulse Armament — verified reward tiers & clumping route',
+        body: 'Left prize sphere counts Total Kills (walk-over or Sweeping Blow): 0–24 = 10× Sturdy Bone, 25–34 = 20× Thickened Hide, 35–43 = Spark Ring (35+ is verified for the ring; aiming for 43 gives a clean cushion). Right prize tracks Sweeping Blow kills only: 0–24 = 100 Gil, 25–39 = 300 Gil, 40–43 = 999 Gil (not worth resetting over).',
         bullets: [
-          'At the start, wait for the group to bunch up around the stationary walker, then sweep. Clear the next group before moving on.',
-          'Smash fences to refill Sweeping Blow charges (up to three). After the drop, let soldiers bunch up on the right, use at most two sweeps there, and save a charge for the last pack on the bridge.',
-          'Walk over any survivors if your priority is the ring. No replay is offered at the exit; check the left prize before overwriting the pre-drop save.',
+          'Pack 1: stay stationary until completely surrounded, then clear with 1 Sweeping Blow.',
+          'Smash fences along the path to stay capped at 3 Sweeping Blow charges.',
+          'Pack 3 (after the drop): circle to clump soldiers without trampling more than three, spend at most 2 Sweeping Blows, and hold 1 charge for the bridge pack. Walk over stragglers for total kills, and check the left sphere before overwriting your pre-drop save.',
         ],
       },
       {
@@ -378,7 +385,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         trigger: 'Jump down to the two PSICOM Trackers and win. The fight starts the walker sequence automatically, leaving the pre-drop stretch behind; reloading the separate save is how you try for a different prize.',
         requiredSphereIds: ['sph-ch04-08', 'sph-ch04-09'],
       },
-      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'As Lightning again, open the left reward sphere. Only check this prize off if you received the Spark Ring. The ring tier is reported at 35 total kills; 43 is the safe target. If you get materials instead and want this copy, reload the pre-drop save now.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'As Lightning again, open the left reward sphere. Only check this prize off if you received the Spark Ring (verified at 35–43 total kills; 0–24 gives 10× Sturdy Bone and 25–34 gives 20× Thickened Hide). Reload the pre-drop save now if you got materials instead.' },
       { kind: 'pickup', sphereIds: ['sph-ch04-10'], note: 'Open the right reward sphere for Gil. 0–24 Sweeping Blow kills gives 100 Gil, 25–39 gives 300 Gil, and 40+ gives 999 Gil.' },
       { kind: 'pickup', sphereIds: ['sph-ch04-12'], note: 'Take the sphere in the tunnel on the main path, then save in a separate slot beyond it if keeping the pre-drop file.' },
       {
@@ -505,10 +512,10 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'Scrap Processing — Sazh can finally use Commando',
         partyOrder: ['Sazh', 'Vanille'],
         crystarium: [
-          'Crystarium → Sazh → Commando: Attack and Ruin are ready; take the path toward Blitz when you have the CP. Use Attack until then.',
-          'Crystarium → Vanille → Ravager for damage; fill in Medic HP if needed. Deprotect and Deshell are enough for this segment; Poison is not available until Stage 4.',
+          'Sazh (Stage 3): rush COM → Blitz (1,140 CP: HP 1 → Str 1 → Blitz)—Bravery-boosted, point-blank spread-shot Blitz deletes Bombs and Gremlins before Bombs can heal to Self-Destruct. Use Attack until Blitz is unlocked.',
+          'Vanille: advance RAV for Water/Fire damage and fill in Medic HP if needed. Deprotect and Deshell cover this segment; Poison opens at Stage 4.',
         ],
-        equipment: ['Put an Ember Ring or HP Bangle on Sazh before the Bombs. If using Doctor’s Code to strengthen Potions, it goes on the leader.'],
+        equipment: ['Put an Ember Ring or HP Bangle on Sazh before the Bombs (Ember Ring reduces normal Fire hits, though Self-Destruct is non-elemental). If using Doctor’s Code to strengthen Potions, equip it on Sazh as leader.'],
         deck: [
           { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Go right into damage against Bombs. Vanille can use Water against them.' },
           { name: 'Undermine', roles: ['RAV', 'SAB'], usage: 'Use once Bombs are gone to debuff a Pulsework Soldier.' },
@@ -522,7 +529,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Scrap Processing — first lone Bomb, then a pair',
         intelIds: ['intel-189'],
         scanRule: 'Scan the lone Bomb at battle start, then kill it before Self-Destruct. Finish the entry across these fights or use a Librascope; do not rely on explosions to log it.',
-        notes: { 'intel-189': 'Their attacks restore their HP. Focus one at a time; a Bomb with less HP does less Self-Destruct damage.' },
+        notes: { 'intel-189': '1,248 max HP (starts battle at 50% HP = 624 HP), 130% Stagger; absorbs Fire, weak to Ice and Water. Its Fire AoE heals itself and nearby Bombs by 312–440 HP. Reaching 100% HP triggers Self-Destruct for 33% of remaining HP (up to 411) non-elemental damage ignoring Magic resistance (yielding 0 CP and 0 drops)—focus one down fast with Bravery + point-blank Blitz or Water.' },
       },
       { kind: 'prose', text: 'Use the machine at the end of the platform to extend the narrow bridge. The dead panels along this stretch will work after you restore power farther on.' },
       {
@@ -539,7 +546,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Scrap Processing — Gremlins in the pass',
         intelIds: ['intel-094'],
         scanRule: 'Scan the first Gremlin pack before it goes down. More appear at the reactor and in Chapter 6 if needed.',
-        notes: { 'intel-094': 'Fire, Lightning and Wind clear them quickly. The next three Gremlins are the sphere guard.' },
+        notes: { 'intel-094': '896 HP, 130% Stagger; weak to Fire, Lightning, and Wind, 50% Ice and Water resistance. The next three Gremlins guard the sphere.' },
       },
       { kind: 'pickup', sphereIds: ['sph-ch04-17'], note: 'Open the sphere after the second Gremlin pack. Retain this second Ember Ring for fire resistance or the upgrade chain.' },
       {
@@ -618,10 +625,11 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'Ecological Research — Hope leads at Stage 3',
         partyOrder: ['Hope', 'Lightning'],
         crystarium: [
-          'Crystarium → Hope → Ravager: Thunder then Fira (260 CP for the two Stage 3 nodes), for the packed enemies ahead. In Synergist, work toward Barfire and the Accessory branch after Protect/Shell.',
-          'Crystarium → Lightning → Commando: reach Launch before relying on it against Behemoths. Blitz is already available. If CP is short, return for the second Accessory node in Medic later rather than postponing Launch.',
+          'Hope (Stage 3): RAV → Thunder (130 CP) → Fira (130 CP) → HP 3 → Water (260 CP; 520 CP total). Fira clears Crawler packs while Water exploits Feral Behemoth and the chapter boss’s Lightning Exoproofing. Optional SYN → Barfrost (130 CP) → Barfire (+650 CP) and the SYN Accessory slot (+520 CP).',
+          'Lightning (Stage 3): COM → Launch (440 CP) first to stunlock staggered Behemoths and the chapter boss, then RAV → Fire (440 CP) for Crawlers, Lobos, Specters, and Ice Exoproofing. Defer MED → Accessory slot (1,100 CP) until after Launch.',
         ],
-        equipment: ['Give Hope the best spare HP Bangle; losing the leader ends the battle. Gladius helps Lightning’s physical damage, but do not buy a new weapon just for this stretch.'],
+        equipment: ['Give Hope the best spare HP Bangle; losing the leader ends the battle. Gladius helps Lightning’s physical damage, so skip buying weapons here.'],
+        shop: ['Unicorn Mart adds Antidote (100 Gil)—you loot 13 free Antidotes in Chapter 5, so only buy 5–10 if you run dry. B&W Outfitters adds Tungsten Bangle (1,500), Metal Armband (3,000), and Serenity Sachet (3,000)—skip all three (Metal Armband was free in Ch. 4 and Tungsten Bangle drops free from the Chapter 5 boss).'],
         deck: [
           { name: 'Slash & Burn', roles: ['RAV', 'COM'], isDefault: true, usage: 'Aim Hope’s Fira at a central enemy in a pack so Lightning can follow with Blitz.' },
           { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push stagger once Lightning’s first hits have secured the chain.' },
@@ -636,6 +644,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Ecological Research — leeches and two Thexteron patrols',
         intelIds: ['intel-060', 'intel-054'],
         scanRule: 'Use Libra on a Frag Leech before the first four die. Thexteron joins the next pack and comes in a pair before the lift; finish its earlier entry here if needed.',
+        notes: { 'intel-060': '1,575 HP, 200% Stagger, 0 Chain Resistance, no weaknesses—sweep clusters with Hope’s Fira and Lightning’s Blitz.' },
       },
       { kind: 'prose', text: 'After the scene at the end of the walk, operate the lift into Canopy Wardwalks and use the Save Station up top.' },
       {
@@ -643,7 +652,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Canopy Wardwalks — first Vespid after the leech and Thexteron groups',
         intelIds: ['intel-058', 'intel-060', 'intel-054'],
         scanRule: 'Scan the Vespid in the pack with two leeches. Another accompanies two Thexterons before the fork.',
-        notes: { 'intel-058': 'Flurry of Fire can concentrate several hits on Hope. Use Barfire if learned or heal early; thin the leeches, then focus the Vespid.' },
+        notes: { 'intel-058': '6,930 HP, 230% Stagger, no elemental weaknesses. Charges its stinger before Flurry of Fire—apply Barfire or heal before it fires, and clear the leeches first.' },
       },
       { kind: 'prose', text: 'Past the last four leeches, take the branch toward the patrolling Alpha Behemoth. The sphere is across a gap in the walkway: go around the loop to reach the other side rather than trying to cross the barrier.' },
       {
@@ -709,7 +718,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Site D — first Silver Lobos',
         intelIds: ['intel-081'],
         scanRule: 'Scan the first lone Lobo. If the entry is incomplete, use later packs rather than spending all your TP on one enemy.',
-        notes: { 'intel-081': 'Use an Antidote immediately if Hope is poisoned. Lobos repeatedly use Envenomate on poisoned targets. Fire works well once Lightning holds the chain.' },
+        notes: { 'intel-081': '6,300 HP, 120% Stagger; weak to Fire, 50% Ice resistance. Its breath inflicts Poison and triggers repeated Envenomate—use an Antidote immediately if Hope is poisoned.' },
       },
       { kind: 'prose', text: 'Drop into the next pen. Clear the trio and then the pair of Lobos. Look up the far wall on the right side of this large enclosure for a group of Crawlers.' },
       {
@@ -717,6 +726,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Site D — right-side Crawler ledge',
         intelIds: ['intel-115'],
         scanRule: 'Scan a Crawler before wiping the four out. Aim Fira and Blitz into the cluster; they are weak to Fire.',
+        notes: { 'intel-115': '2,363 HP, 200% Stagger; weak to Fire, 50% Water resistance—sweep clusters with Fira and Blitz.' },
       },
       { kind: 'pickup', sphereIds: ['sph-ch05-03'], note: 'Open the sphere at the right-side Crawler ledge for six Antidotes before taking the passage at the fence.' },
       {
@@ -730,7 +740,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Site D — forced Feral Behemoth',
         intelIds: ['intel-150'],
         scanRule: 'Entering the next cage starts this fight. Scan the Behemoth before you finish it. You have more chances in the field trials.',
-        notes: { 'intel-150': 'Start Slash & Burn, then Dualcasting with Water when safe. Heal before Heave can KO Hope. On stagger go back to Slash & Burn to let Lightning Launch it.' },
+        notes: { 'intel-150': '23,625 HP, 120% Stagger (90 Chain Resistance); weak to Water, 50% Fire and Lightning resistance. Heave hits for ~500—heal before it lands, stagger with Water/Aquastrike, then return to Slash & Burn so Lightning’s Launch locks it down.' },
       },
       { kind: 'prose', text: 'Use the overhanging leaves to reach Site K. Do not turn your deck around yet: Hope still leads the next fight.' },
       {
@@ -766,7 +776,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Field Trial Range N — mixed pack and left ledge',
         intelIds: ['intel-081', 'intel-115', 'intel-109'],
         scanRule: 'Clear the clustered Crawlers in the mixed Lobo pack. Farther along, scan the lone Barbed Specter on the left before taking its sphere.',
-        notes: { 'intel-109': 'Weak to Fire. Reuse Antidotes if it poisons you while there is still a lot of fight left.' },
+        notes: { 'intel-109': '9,009 HP, 210% Stagger; weak to Fire, 50% Lightning resistance. Reuse Antidotes if it poisons you early.' },
       },
       { kind: 'pickup', sphereIds: ['sph-ch05-05'], note: 'Take the Edged Carbine from the left ledge. Keep it for a Magic build; a Strength weapon is more useful for Blitz right now.' },
       { kind: 'milestone', checkpointIds: ['ch05-cp-01'] },
@@ -780,7 +790,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         kind: 'prep',
         title: 'Magical Moments opens',
         partyOrder: ['Lightning', 'Hope'],
-        shop: ['The fence guard drops the Magical Moments pass. Shop access is automatic; you do not need any of its buff accessories to clear the next area.'],
+        shop: ['Defeating the fence guard unlocks Magical Moments with Auric Amulet (5,000 Gil)—skip it, since you already picked up a free Auric Amulet in Chapter 4 Scrap Processing.'],
       },
       { kind: 'prose', text: 'Pass the opened barrier, descend the leaf, and save in Environmental Regulation.' },
       {
@@ -838,13 +848,19 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         zoneLabel: 'Bioweapons Maintenance — first Corps patrol',
         intelIds: ['intel-027', 'intel-031'],
         scanRule: 'Scan both types in the group of two Watchmen and a Marksman. A Librascope covers both in one use; otherwise use Libra on each and check after the fight.',
-        notes: { 'intel-031': 'Defeat the Marksman first so it cannot buff the Watchmen. Both types are weak to Ice.' },
+        notes: {
+          'intel-027': '6,048 HP, 150% Stagger; weak to Ice and completely immune to Fire—do not spam Hope’s Fira here; use Blizzard instead.',
+          'intel-031': '2,205 HP, 150% Stagger; weak to Ice and immune to Fire. Defeat the Marksman first so it cannot buff the Watchmen.',
+        },
       },
       {
         kind: 'encounters',
         zoneLabel: 'Bioweapons Maintenance — lone Milvus Velocycle',
         intelIds: ['intel-044'],
         scanRule: 'Libra the cycle while it is alone. If it starts charging Triple Beam, push the chain to stagger and interrupt it rather than trying to damage through the armor.',
+        notes: {
+          'intel-044': '25,220 HP, 220% Stagger; nullifies both Physical and Magical damage until staggered (drops to 0% resistance on stagger). Push straight to 220% Stagger to interrupt Triple Beam and melt its core.',
+        },
       },
       {
         kind: 'encounters',
@@ -914,7 +930,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         partyOrder: ['Lightning', 'Hope'],
         crystarium: ['Victory opens Stage 4. You can spend spare CP on Lightning’s Commando HP/damage or Hope’s Ravager spells, or leave it banked until they return.'],
         equipment: ['Keep the Tungsten Bangle from the boss and return any Spark Rings, HP accessories and Doctor’s Code to inventory for the incoming pair. Leave weapons equipped.'],
-        shop: ['Creature Comforts is now available at Save Stations. It sells organic components for raising the EXP multiplier before you add mechanical components; no purchase is needed to proceed.'],
+        shop: ['Creature Comforts unlocks with its first 80-Gil organic tier (Wicked Fang, Thickened Hide, Enigmatic Fluid, Sturdy Bone, Scaled Wing). Skip buying for now—later, 36× Sturdy Bone (2,880 Gil) gives an instant 3× upgrade EXP multiplier before feeding mechanical components.'],
       },
       { kind: 'prose', text: 'Save at Maintenance Exit after sorting the accessories.' },
       {
@@ -942,10 +958,11 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'The Old Growth — Vanille leads at Stage 4',
         partyOrder: ['Vanille', 'Sazh'],
         crystarium: [
-          'Crystarium → Vanille → Ravager: learn Fire if you skipped it, then work toward Fira for the clustered flans. Take Poison in Saboteur and Esuna, then Cura, in Medic as CP allows; get them before Rain-spotted Vale.',
-          'Crystarium → Sazh → Synergist: take Enthunder, Enwater, and the Accessory branch for a second slot. If you skipped Blitz, it is on his Commando tree; otherwise spend spare CP on Strength and HP. Haste and defensive buffs are not available to him here.',
+          'Vanille (Stage 4): SAB → Poison (130 CP), optional Quake (130 CP branch), and Role Lv. 2 (330 CP). In RAV learn Fire and Fira for clustered flans, and take Esuna then Cura in MED before Rain-spotted Vale.',
+          'Sazh (Stage 4): SYN → Enthunder (145 CP), Enwater (145 CP), Accessory slot branch (145 CP), and Role Lv. 2 (330 CP). Finish COM → Blitz if skipped earlier; Haste, Enfrost, and Enfire are not available yet.',
         ],
-        equipment: ['Give Vanille the spare Tungsten Bangle or your best HP accessory if she is fragile. Sazh can combine two accessories once his node is open; Vanille has only one slot until the next stage.'],
+        equipment: ['Give Vanille the spare Tungsten Bangle or your best HP accessory if she is fragile. Sazh can wear two accessories once his SYN node is open; Vanille stays at one slot until Stage 5.'],
+        shop: ['Sunleth entry stock: Creature Comforts sells 80-Gil organics (36× Sturdy Bone = 2,880 Gil for an instant 3× upgrade multiplier once you start upgrading). Up in Arms adds Edged Carbine (4,600), Deneb Duellers (3,900), Power Circle (4,500), Hawkeye (4,400), and Pearlwing Staff (2,300)—skip all five since you already looted them free. Magical Moments adds Watchman’s Amulet (5,000)—also skip.'],
         deck: [
           { name: 'Undermine', roles: ['SAB', 'RAV'], isDefault: true, usage: 'Good default for the opening flans: manually cast Deshell before switching to spells. Also useful in the first ambush against an armored beast.' },
           { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Cast Fire/Fira against flans; use this after Deshell or an ambush for quick stagger.' },
@@ -976,7 +993,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
       },
       { kind: 'pickup', sphereIds: ['sph-ch06-01'], note: 'Take the eight Mysterious Fluids at the end of the left fork. Return to the main route.' },
       { kind: 'prose', text: 'Continue past the frogs and flans on the main trail. Jump the gap and clear the pair of Flandragoras on the last stretch before the next Save Station.' },
-      { kind: 'pickup', sphereIds: ['sph-ch06-02'], note: 'Look on the left just before the next Save Station. Keep the wand for Improved Debuffing; use it when you want Vanille to land defense debuffs more reliably.' },
+      { kind: 'pickup', sphereIds: ['sph-ch06-02'], note: 'Look on the left just before the next Save Station. Vanille’s premier debuffing weapon for the entire story and postgame (Improved Debuffing; upgrades via Uraninite to Malboro Wand with Improved Debuffing II—otherwise 31,200 Gil at Plautus’s Workshop in Chapter 8).' },
       { kind: 'prose', text: 'Use the Sun-dappled Trail Save Station and follow the blue jumps across the platforms.' },
       {
         kind: 'encounters',
@@ -1075,6 +1092,17 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         ],
       },
       { kind: 'prose', text: 'The opening scene sets the weather to rain. Leave it there at the first orb. Interacting with any Climate Control Orb toggles the weather for the Vale, not the terrain or spheres.' },
+      {
+        kind: 'callout',
+        tone: 'tactics',
+        title: 'Rain-spotted Vale — Wet vs. Dry spawns & Scalebeast-avoidance route',
+        body: 'Flipping to Sunny right after the opening frog pack replaces every Scalebeast in the Vale with faster Flandragora groups.',
+        bullets: [
+          'Rainy (Wet): Mud Frog + Hedge Frog packs, 3× Scalebeast + Gremlin/Garchimacera packs (including the first loop and the Aqua Ring guard), and Garchimacera + Gremlin packs.',
+          'Sunny (Dry): Wyvern (solo and with Garchimacera), Flandragora packs (replaces all Scalebeasts), and Garchimacera + Gremlin packs.',
+          'Scalebeast-avoidance route: keep the initial Rain only for the opening Mud Frog + Hedge Frog scan, then toggle Climate Control Orb #2 to Sunny and stay Sunny through the Metal Armband loop, lone Wyvern, second-fork left-branch Aqua Ring (3 Flandragoras instead of a Scalebeast), and the climb to Hemmed in Stone. Only toggle back to Rain if you missed Scalebeast earlier or still need Mud Frog Intel.',
+        ],
+      },
       {
         kind: 'encounters',
         zoneLabel: 'Rain-spotted Vale — opening stretch in rain',

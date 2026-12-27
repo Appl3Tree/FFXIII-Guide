@@ -117,11 +117,14 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Metrostile Entry — Crystarium Stage 5',
         partyOrder: ['Lightning', 'Hope'],
         crystarium: [
-          'Menu → Crystarium (Stage 5 cap): prioritize Lightning’s Ravager Thundara and Blizzard. Use her existing Commando for this pair; Medic Role Level 2 will help when she has to heal.',
-          'Steer Hope through Ravager (Thundara, Watera) and Medic (Cura, Esuna), and ensure he has Protect, Shell, and Barfire unlocked in Synergist (Stage 1–3 nodes) for the Rivera Towers boss.',
+          'Lightning (Stage 5): prioritize RAV → Thundara and Blizzard alongside her existing Commando; MED Role Lv. 2 helps when she heals later in Palumpolum.',
+          'Hope (Stage 5): build RAV (Thundara, Watera) and MED (Cura, Esuna). In SYN, confirm Stage 1–3 Protect, Shell, and Barfire (130 CP branch, key for Rivera Towers’ boss), then grab Stage 5 Barwater (480 CP) and Barthunder (480 CP branch, vital in Chapter 9) as CP allows.',
         ],
         equipment: [
-          'Put an HP bangle on Hope for the early bursts. Gladius suits Lightning as Commando; Hawkeye helps Hope’s spells and healing.',
+          'Put an HP bangle on Hope for the early bursts. Keep Gladius on Lightning as Commando, and keep Chapter 5’s free Hawkeye on Hope—it is his best Magic/Medic story weapon (18 → 193 Magic at ★, synthesizes Magic Wall with Magician’s/Shaman’s Mark, and upgrades via Perovskite to Eagletalon).',
+        ],
+        shop: [
+          'Unicorn Mart adds Holy Water (100 Gil, cures Curse—handy against PSICOM Predators ahead; pick up a few if needed). B&W Outfitters adds Star Pendant (3,000 Gil—skip, free in Chapter 8). Lenora’s Garage adds Ceramic Armor (660), Passive Detector (840), Bomb Fragment (430), and Turbojet (840)—skip buying components until Chapter 9 Crankshafts.',
         ],
         deck: [
           {
@@ -317,11 +320,11 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Back Alleys — Fang Joins as Fixed Leader',
         partyOrder: ['Fang', 'Lightning'],
         crystarium: [
-          'Fang joins with 2,800 CP as fixed leader (Commando / Sentinel / Saboteur). Invest her CP in Commando through Launch, Smite, and Adrenaline first, then put remaining CP toward her second Accessory slot in Saboteur.',
+          'Fang joins with 2,800 CP and Stages 1–4 pre-filled—she already knows Slow (SAB) plus Provoke, Mediguard, Deathward, Fringeward, and Evade (SEN). Spend CP on COM (Launch, Smite, Adrenaline) first, then Stage 5 SAB → second Accessory slot (450 CP branch) and Slowga (450 CP branch), plus optional SEN → Quake (450 CP branch).',
           'Transition Lightning toward primary Ravager (Thundara, Blizzard) and Medic Role Level 2, as she will be Fang’s sole healer later in Palumpolum.',
         ],
         equipment: [
-          'Keep Bladed Lance on Fang; switch Lightning to Edged Carbine for Magic or keep Gladius for balanced Strength, and equip any freed accessories.',
+          'Keep Fang’s starting Bladed Lance (55 → 130 Strength, 35 → 85 Magic; cheap 24,600 EXP to ★)—it stays her best story Commando spear through Chapters 7–10 over Gae Bolg or Pandoran Spear until you loot Taming Pole at Rust-eaten Bridge in Chapter 11 (or buy it for 27,000 Gil after Mission 46). Switch Lightning to Edged Carbine for Magic or keep Gladius for balanced Strength.',
         ],
         deck: FANG_LIGHTNING_DECK,
       },
@@ -369,7 +372,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Round the corner past the sniper packs and save at the Rivera Towers rooftop station. Set Building Block as the default before moving farther.'),
       fight('Rivera Towers entrance: three-sniper ambush', 'Move forward after saving. Let Hope establish Protect and clear the snipers one at a time. Use War & Peace while the last shots are still coming in if HP drops.', ['intel-017']),
       walk('Jump down the ledges to the lower gallery and turn all the way around before heading toward the marker.'),
-      pickup('sph-ch07-15', 'Behind your landing spot at the bottom of the first Rivera Towers ledges; strong +50 Magic boost for Hope.'),
+      pickup('sph-ch07-15', 'Directly behind Snow upon dropping down the first Rivera Towers ledges; strong +50 Magic boost for Hope.'),
       fight(
         'Rivera Towers: Velocycle & twin sniper walkways',
         'Finish any incomplete Bestiary entry on this Velocycle or the two sniper pairs that follow. Open in Building Block for Protect. On Gatling Gun, switch to Lifeguard, have Snow use Provoke and then Steelguard, and stay in it until the volley ends.',
@@ -378,9 +381,9 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Past the second pair of snipers, stop at the catwalk split between buildings and check both branches before advancing.'),
       pickup(
         'sph-ch07-16',
-        'Follow the narrow catwalk right in front of the screens onto the scaffolding. This extends Hope’s defensive buffs; Hawkeye offers more Magic.',
+        'At the catwalk split, take the right scaffolding directly in front of the glowing screens. Extends Hope’s defensive buffs; Hawkeye still offers stronger Magic.',
       ),
-      pickup('sph-ch07-17', 'Take the opposite ledge behind the sign to the left dead end.'),
+      pickup('sph-ch07-17', 'At the same catwalk split, take the left ledge behind the sign to its dead end.'),
       walk('Backtrack to the main rooftop path and defeat the next Falco Velocycle.'),
       pickup('sph-ch07-18', 'In the far-right corner of the main platform just past that Velocycle, before climbing the left-side platforms/ladders.'),
       walk('Climb onto the upper track platform.'),
@@ -397,7 +400,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Rivera Towers Pre-Boss Check',
         partyOrder: ['Snow', 'Hope'],
         crystarium: [
-          'Spend all accumulated CP on Snow and Hope; confirm Hope knows Barfire (Synergist Stage 3) alongside Protect and Shell.',
+          'Spend all accumulated CP on Snow and Hope; confirm Hope knows Barfire (Synergist Stage 3, 130 CP branch) alongside Protect and Shell, and work toward Stage 5 Barwater and Barthunder (480 CP each) with spare CP.',
         ],
         equipment: [
           'Equip Magician’s Mark + Shaman’s Mark (or HP/Fire protection) on Hope and keep Power Circle on Snow. Leave Hope’s gear equipped—when you next see Hope in Felix Heights, he enters battle immediately.',
@@ -516,7 +519,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Climb the stairs past the two Orions and check the right side at the top before rounding the corner.'),
       pickup(
         'sph-ch07-22',
-        'Top right of the upper Central Arcade stairs; grants Attack: ATB Charge (+10% ATB bar per hit) and Boost synthesis at the cost of low base stats.',
+        'Top right of the upper Central Arcade stairs. Despite low base stats (8 → 48 Strength/Magic), Attack: ATB Charge (+10% ATB per hit) and ATB Rate synthesis (pairs with Chapter 9’s Whistlewind Scarf for +10% ATB Speed) make it a top Ravager/Blitz utility weapon—keep it at Lv. 1 instead of spending heavy components leveling it, and offset its stats with Strength/Magic accessories.',
       ),
       gate(
         'Before rounding the Central Arcade exit corner to Felix Heights',
@@ -650,7 +653,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Fit Hope with an HP bangle or Black Belt. Against the ship, Lightning can shoot with Attack while Fang casts Ruin. The wristband you find shortly is useful on Lightning for that fight.',
         ],
         shop: [
-          'The hallway troops can drop Incentive Chips and respawn as you loop. Sell chips for Gil if needed, but save your gear and catalysts.',
+          'Optional Estheim Residence Gil loop: PSICOM patrols respawn cleanly as you loop between the Save Station alcove and the opposite escape-lift hallway, dropping Credit Chips (sell for 500 Gil) and Incentive Chips (sell for 2,500 Gil). Sell chips whenever you want extra Gil, never weapons, rings, or catalysts.',
         ],
         deck: [
           {
@@ -718,7 +721,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Use the red circle to open the escape door. At battle start choose Items → Librascope. It scans the Skytank and all four parts together; do not destroy a part before scanning it.',
         ],
       },
-      walk('Victory opens Crystarium Stage 6 and unlocks Plautus’s Workshop at Save Stations. It sells weapons. Continue through the scenes into Chapter 8 for Instrument of Shame.'),
+      walk('Victory opens Crystarium Stage 6 and awards Plautus’s Workshop (its initial six passive-ability weapons open in Chapter 8—Axis Blade 15k, Procyons 30k, Paladin 20k, Airwing 10k, Belladonna Wand 31.2k, and Gae Bolg 13.1k; skip all of them unless you missed a Chapter 6–7 sphere). Continue through the scenes into Chapter 8 for Instrument of Shame.'),
       milestone(['ch07-cp-03'], { linkedAchievementIds: ['ach-instrument-of-shame'] }),
     ],
   },
@@ -736,10 +739,11 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Nautilus Station: spend the new Stage 6 CP',
         partyOrder: ['Sazh', 'Vanille'],
         crystarium: [
-          'Menu → Crystarium → Sazh → Synergist: take Enfrost if missing, then Haste; Enfire and Boon are useful next. Commando Blitz is enough for the first patrols. Sazh cannot learn Barfire, Protect or Shell at Stage 6.',
-          'Vanille → Ravager: buy Blizzard. Saboteur: take Imperil if missing. Medic: backfill Esuna and Cura for the tower fight; Raise is optional if you have enough CP.',
+          'Sazh (SYN): finish Stage 5 Enfrost (700 CP, end of Stage 5), then grab Stage 6 Haste (970 CP—the very first Stage 6 node!), followed by Boon (970 CP), Enfire (970 CP), and Role Lv. 3 (2,000 CP). COM Blitz handles the opening patrols. (Sazh cannot learn Barfire, Protect, or Shell at Stage 6.)',
+          'Vanille: SAB → Stage 5 Imperil (400 CP—very first Stage 5 node!) and Accessory slot (400 CP branch), then Stage 6 Dispel (1,040 CP branch) as CP allows; RAV → Blizzard; MED → backfill Esuna and Cura for the tower fight.',
         ],
         equipment: ['Use Belladonna Wand on Vanille if you picked it up in Chapter 6. Leave later gear swaps until the Clock Tower Save Station.'],
+        shop: ['Nautilus shop stock: Plautus’s Workshop opens its 6-weapon catalog (skip—all six were free in Ch. 6–7 spheres). Creature Comforts adds tier-2 80-Gil organics (Fragrant Oil, Barbed Tail, Bestial Claw, Vibrant Ooze, Iron Shell—36× Vibrant Ooze, Barbed Tail, or Sturdy Bone reaches a 3× EXP multiplier). Magical Moments adds Guardian Amulet (5,000 Gil—skip, free at The Clock Tower ahead).'],
       },
       walk('Save at Nautilus Station. Walk up the stairs to the map marker, then take Festival Road to the Save Station at the Nautilift Concourse. Use Board at the lift marked on your map; the other lift returns to the station.'),
       walk('After the Park Square scene, look back toward where you arrived. Take the separate spiral path past the large chocobo, away from the hallway to the marker.'),
@@ -823,7 +827,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Once ready, go uphill from the Save Station toward the marker.',
         ],
       },
-      walk('The Motherlode opens at Save Stations on victory. It sells upgrade catalysts; you do not need to buy one for the next fight.'),
+      walk('The Motherlode unlocks on victory (stocks transformation catalysts: Millerite 3,000; Rhodochrosite 8,000; Cobaltite 17,000; Perovskite 30,000; Uraninite 45,000 in full Chapter 9 stock). Hold off on buying catalysts until Chapters 9–11 unless you are ready to transform Hawkeye, Bladed Lance, or Belladonna Wand.'),
     ],
   },
   {
@@ -880,11 +884,14 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Lindblum: prepare for the landing',
         partyOrder: ['Lightning', 'Hope', 'Fang'],
         crystarium: [
-          'Menu → Crystarium, Stage 6: Lightning’s Ravager has Aero and Watera; prioritize the main path. Hope should keep Ravager and Medic current, with Synergist Protect and Shell available.',
-          'Fang → Commando: Ravage and damage nodes. Saboteur: learn Dispel for the buffing enemies later in the corridors. Steelguard is now available in Sentinel. Save Snow’s CP decisions for Bridge Access; he is present but not in this battle team.',
+          'Lightning (Stage 6): advance RAV (Aero, Watera) along the main path. Hope (Stage 6): keep RAV and MED current; confirm SYN Protect, Shell, and Stage 5 Barthunder (480 CP branch) before the deck, and grab Stage 6 Veil (1,080 CP) and Boon (1,080 CP branch) as CP builds.',
+          'Fang (Stage 6): advance COM damage, then prioritize SAB → Dispel (1,200 CP, first node) for buffing enemies and Curse (1,200 CP; Cursega 1,200 CP branch), plus SEN → Steelguard (1,200 CP, first node) and Renew (1,200 CP). Save Snow’s CP decisions for Bridge Access.',
         ],
         equipment: ['Keep an HP bangle on Hope, a Magic boost on Lightning, and Strength on Fang. Free up shared accessories from Snow if he is still wearing them.'],
-        shop: ['Save before leaving. If short on recovery items, Unicorn Mart sells Potions, Painkillers (Pain), and Mallets (Fog); the latter two are useful against Raiders.'],
+        shop: [
+          'Palamecia shop expansions: Unicorn Mart stocks Potions, Painkillers (100 Gil, cures Pain), and Mallets (100 Gil, cures Fog—handy against Raiders).',
+          'B&W Outfitters adds Titanium Bangle (3,600), Brawler’s Wristband (3,000), and Shaman’s Mark (3,000)—strong buys if you want extra HP or offense for the Chapter 9 finale. Lenora’s Garage adds Crankshaft (840 Gil—best Gil-to-EXP mechanical component before Chapter 11 Superconductors), plus Liquid Crystal Lens (320), Epicyclic Gear (320), and Ring Joint (840).',
+        ],
       },
       walk('Talk to Rygdea at the end of the Lindblum walkway. The landing scene starts the forced fight immediately.'),
       fight('Short-field Landing Deck: forced landing fight', 'The scene drops you straight into one Infiltrator and two Raiders. Use the preset deck, cast Libra as TP permits, and take out the Infiltrator first. Both appear again just ahead.', ['intel-011', 'intel-004']),
@@ -910,6 +917,15 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       pickup('sph-ch09-04', 'On the left of the second high ledge; holds 4 Silicone Oils.'),
       fight('External Berths exit: two Dragoons and three Deckdrones', 'The two Deckdrones off to the side are optional. On the final mixed patrol, wait for the Dragoons to turn back before approaching if you want a preemptive strike.', ['intel-018', 'intel-035']),
       walk('Enter through the door past that patrol. After the scenes, save as you enter Crew Corridors. Sell Credit Chips and Incentive Chips when you need Gil; do not use them for upgrades.'),
+      {
+        kind: 'callout',
+        tone: 'shop',
+        title: 'Optional Gil & CP farm — External Berths ↔ Crew Corridors',
+        body: 'PSICOM Infiltrators (128 CP), Raiders (128 CP), and Huntresses (192 CP) along the External Berths bulkhead and Crew Corridors hallway each carry a 25% Credit Chip (500 Gil) common drop and 5% Incentive Chip (2,500 Gil) rare drop, respawning indefinitely as you loop back across the doorway without saving.',
+        bullets: [
+          'Sell chips for Gil, then apply 36× Sturdy Bone or Vibrant Ooze (80 Gil each at Creature Comforts = 2,880 Gil) for a 3× EXP multiplier followed by Crankshafts (840 Gil at Lenora’s Garage) to power up Hawkeye, Bladed Lance, or Brawler’s Wristband / Shaman’s Mark before the chapter finale.',
+        ],
+      },
       fight('Crew Corridors entrance: Infiltrators and Raiders', 'Finish any unfinished entries before the patrol thins out. The next room has a new enemy.', ['intel-011', 'intel-004']),
       fight('Next corridor: first PSICOM Huntress', 'Cast Libra on the Huntress. Defeat the Infiltrators first so they cannot heal her; use Fang’s Dispel in Evened Odds if Protect and Shell are slowing the finish.', ['intel-019', 'intel-011']),
       walk('At the corridor junction, take the right-hand turn. The straight branch leads back to the Landing Deck and is useful only if you missed something there.'),
@@ -938,8 +954,8 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Cargo Access Save Station: Sazh and Vanille',
         partyOrder: ['Sazh', 'Vanille'],
         crystarium: [
-          'Menu → Crystarium: Sazh can finish Synergist Boon and Enwater if missing, then work toward his Commando Role Level; Scourge and Jeopardize are within Stage 6.',
-          'Vanille: advance Ravager and keep Medic Cura available. Deprotect and Deshell from Saboteur help against the heavier mechs in the next segment.',
+          'Sazh (Stage 6): finish SYN → Haste (970 CP), Boon (970 CP), Enfire (970 CP), and Enwater if missing, then push COM Role Lv. 3 (Scourge and Jeopardize sit in Stage 6).',
+          'Vanille (Stage 6): confirm SAB → Stage 5 Imperil (400 CP) and pick up Stage 6 Dispel (1,040 CP branch) and Role Lv. 3 (2,000 CP) alongside RAV and MED Cura.',
         ],
         deck: CARGO_DECK,
       },
@@ -1028,7 +1044,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         kind: 'prep',
         title: 'Weather Deck entrance: back with Lightning’s trio',
         partyOrder: ['Lightning', 'Hope', 'Fang'],
-        crystarium: ['Keep the Rotary Shaft lineup and deck. If you have spare CP, pick up Fang’s Curse in Saboteur and Hope’s Barthunder branch in Synergist before the end of the deck.'],
+        crystarium: ['Keep the Rotary Shaft lineup and deck. Before the end of the deck, grab Fang’s Stage 6 Curse (1,200 CP) and Steelguard (1,200 CP), plus Hope’s Stage 5 Barthunder (480 CP branch) and Stage 6 Veil/Boon (1,080 CP each) as CP allows.'],
       },
       walk('Save at the first station and turn around, away from the map marker.'),
       fight('Back toward the dead end: two Vespid packs', 'Clear three Vespids, then two Vespids with a Viking. Kill the fliers before their Aeroga and leave the Viking until last.', ['intel-059', 'intel-039']),
@@ -1098,7 +1114,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'From the menu, open Battle Team. Lightning is locked into slot 1 for the rest of the chapter. Put Fang second and Hope third for the decks here. Snow, Sazh and Vanille can now be chosen if you prefer.',
           'Set Fang up as Commando/Sentinel and Hope as Ravager/Synergist/Medic. Move gear from benched members as needed. Choosing Sazh gives Haste instead of Hope’s defensive buffs; Vanille offers more defense-lowering debuffs, but you must rebuild the deck for either swap.',
         ],
-        shop: ['Save and sell spare Credit/Incentive Chips for Gil as needed. You can revisit platforms to practice or raise CP; no prolonged farm is necessary to clear the chapter.'],
+        shop: ['Save and sell spare Credit/Incentive Chips for Gil as needed. B&W Outfitters’ Titanium Bangle (3,600), Brawler’s Wristband (3,000), and Shaman’s Mark (3,000) plus Lenora’s Garage Crankshafts (840 Gil after 36× 80-Gil organics from Creature Comforts) offer an easy boost before the finale, though no prolonged farm is required.'],
         deck: [
           { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Start for the platform battles; focus one target at a time.', isDefault: true },
           { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Keep pressure on a target while Hope heals.' },
@@ -1154,7 +1170,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Fang: prioritize Commando damage; use Slow and Curse against the exposed body, and Dispel only when there is a removable buff. Deprotect and Deshell are Stage 8 for Fang; Imperil is Stage 9. Hope cannot cast Haste here.',
         ],
         equipment: [
-          'Keep one Librascope for turn one. Give Lightning extra HP or a Rune Bracelet, Hope Gold Bangle or another HP bangle, and Fang Strength gear. Change out any now-unneeded Lightning rings.',
+          'Keep one Librascope for turn one. Equip Doctor’s Code on Lightning if you want Potion top-offs without leaving Relentless Assault during Destrudo’s 12,000-damage flinch window; otherwise pair extra HP or a Rune Bracelet on Lightning, Gold Bangle/Titanium Bangle on Hope, and Strength gear on Fang. Swap out unneeded Lightning rings.',
           'Save after setting the deck. Optional: use Fortisol and/or Aegisol just before going through the door if you want help with the opening minutes.',
         ],
         deck: [

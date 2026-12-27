@@ -149,7 +149,8 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
       <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
-            <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+            <span className="ff13-eyebrow">221 Weapons &amp; Accessories</span>
+            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
               Treasure Hunter
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -195,7 +196,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
       {/* Collapsible Upgrade Diagram */}
       <details className="group crystal-panel rounded-xl">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
-          <span>How Weapon Upgrades &amp; Elemental Rings Work</span>
+          <span className="font-display tracking-wide">How Weapon Upgrades &amp; Elemental Rings Work</span>
           <ChevronDown
             className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400"
             aria-hidden="true"
@@ -311,7 +312,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 <div key={chain.id} id={chain.id} className="crystal-panel overflow-hidden rounded-xl">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                         {chain.category}
                       </h3>
                       <TrapBadge severity={chain.trapSeverity} />
@@ -408,8 +409,9 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           className="space-y-4"
         >
           <div className="crystal-panel overflow-hidden rounded-xl">
-            <div className="border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            <div className="space-y-1 border-b border-slate-200/70 px-4 py-3.5 dark:border-slate-800/80">
+              <span className="ff13-eyebrow">Final Tier Forgings</span>
+              <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 Tier-3 Ultimate Weapons (6 total · 1 Trapezohedron each)
               </h3>
               <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
@@ -587,7 +589,8 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           className="space-y-4"
         >
           <div className="crystal-panel rounded-xl p-4 sm:p-5">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <span className="ff13-eyebrow">Upgrade Economy</span>
+            <h3 className="mt-1 font-display text-lg font-semibold tracking-wide text-slate-900 dark:text-slate-100">
               Transformation Catalysts &amp; Shop Prices
             </h3>
             <div className="mt-3 overflow-x-auto">
@@ -624,7 +627,8 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
 
           <div className="crystal-panel overflow-hidden rounded-xl">
             <div className="space-y-1 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              <span className="ff13-eyebrow">Trophy Verification</span>
+              <h3 className="font-display text-lg font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 <SpoilerText
                   safe="Checking your progress (Late Chapter 11)"
                   real="Checking your progress with Bhakti"

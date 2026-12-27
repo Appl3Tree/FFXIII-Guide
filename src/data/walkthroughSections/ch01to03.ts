@@ -33,7 +33,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       fight('12-E: first fight beyond the scene', 'Take down the Warden and two Pantherons. Focus one target to build its chain; use Blitz only when you can hit more than one enemy.', 'intel-053', 'intel-008'),
       pickup('sph-ch01-02', 'After that fight, take the stairs up on the right and return to the rail.'),
       walk('Save beside the stack of crates. The next fight starts when you cross the crates.'),
-      fight('12-E: over the crates', 'Defeat the Aerial Recon here. You need this kill and the Recons on Snow’s 3-N route for the white Datalog checkmark. Do not wait for this one fight to fill the entry.', 'intel-016', 'intel-001'),
+      {
+        kind: 'encounters',
+        zoneLabel: '12-E: over the crates',
+        scanRule: 'Defeat the Aerial Recon here. You need this kill and the Recons on Snow’s 3-N route for the white Datalog checkmark. Do not wait for this one fight to fill the entry.',
+        intelIds: ['intel-016', 'intel-001'],
+        notes: {
+          'intel-016': '189 HP, 110% Stagger, 50% Physical resistance—Sazh’s Fire and ranged magic shots drop it faster than melee strikes.',
+        },
+      },
       pickup('sph-ch01-03', 'After the Recon fight, climb the stairs on the left. Equip this on Lightning; if the leader is KO’d, the battle ends.'),
       walk('Weave through the crates until the scene shows the lower rail. Drop down to the new walkway and check behind your landing spot before following the marker.'),
       pickup('sph-ch01-04'),
@@ -63,7 +71,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       walk('Follow the marker back along 6-W to the Save Station on the right. Save before the last patrols. Clear the Enforcer/Warden pack and the Pantherons in the narrow passage.'),
       gate('Before the 6-W Behemoth', 'Walking beyond the last patrol starts the fight that ends this visit. Open the two spheres now. Save here rather than at the end of the chapter if you want a recovery point.', ['sph-ch01-05', 'sph-ch01-06']),
       fight('6-W: Beta Behemoth', 'Use regular Attacks with Snow. The guests can heal with Potions; use one yourself if Snow is in danger. The Behemoth’s Intel fills on victory and there is no later encounter.', 'intel-065'),
-      fight('After the scene: Lightning and Sazh', 'The forced Myrmidon battle follows the Behemoth. Attack after it hops back so Lightning does not whiff. Use a Potion manually if needed. This win plus both Ambulatory Myrmidons in Chapter 2 completes its Bestiary entry.', 'intel-036'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'After the scene: Lightning and Sazh',
+        scanRule: 'The forced Myrmidon battle follows the Behemoth. Attack after it hops back so Lightning does not whiff. Use a Potion manually if needed. This win plus both Ambulatory Myrmidons in Chapter 2 completes its Bestiary entry.',
+        intelIds: ['intel-036'],
+        notes: {
+          'intel-036': '1,260 HP, 110% Stagger, 0 Chain Resistance, weak to Fire—Sazh’s Fire melts it quickly between hops.',
+        },
+      },
     ],
   },
   {
@@ -75,7 +91,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     narrative: [
       pickup('sph-ch01-07', 'Straight ahead when you regain control. Equip it on Snow for its Strength boost; keep his old weapon as well.'),
       walk('Save at the station. Gadot is your only guest now; supply your own Potions if Snow needs them.'),
-      fight('3-N: three flying scouts', 'Defeat all three Aerial Recons with the two Pantherons. Aim Hand Grenade at the middle Recon when they group up. This is the last Recon fight; check the white Datalog tick after winning.', 'intel-016', 'intel-053'),
+      {
+        kind: 'encounters',
+        zoneLabel: '3-N: three flying scouts',
+        scanRule: 'Defeat all three Aerial Recons with the two Pantherons. Aim Hand Grenade at the middle Recon when they group up. This is the last Recon fight; check the white Datalog tick after winning.',
+        intelIds: ['intel-016', 'intel-053'],
+        notes: {
+          'intel-016': '50% Physical resistance makes Snow’s Hand Grenade aimed at the center Recon far faster than punching them down.',
+        },
+      },
       walk('Follow the S-shaped raised walkway. Take the left stairs beside the crates, descend on the far side, and check the small recess on Snow’s right.'),
       pickup('sph-ch01-08'),
       walk('Clear the last Warden and two Enforcers, but stop at the vehicle prompt.'),
@@ -104,7 +128,7 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     narrative: [
       fight('After the crash', 'Vanille leads. Win the lone Pantheron fight to open B&W Outfitters at Save Stations. There is still no Libra or Crystarium.', 'intel-053'),
       pickup('sph-ch02-01', 'Turn back to the crashed vehicle as soon as you can move. Check beside the wreck, then return uphill to save.'),
-      walk('B&W Outfitters sells Iron Bangles, but you can use your free ones. Climb past the station, take the left side of the raised area, and leave the stairs down for after this detour.'),
+      walk('B&W Outfitters unlocks with Iron Bangle (500 Gil)—skip buying it, since Chapter 1 and 2 spheres already supply free Iron Bangles. Climb past the station, take the left side of the raised area, and leave the stairs down for after this detour.'),
       fight('Raised platform and lower wreck', 'Take the Scandroid packs from behind for a preemptive strike. Defeat the packs on both visits and confirm the white Intel tick before the Sacrarium return closes.', 'intel-056'),
       pickup('sph-ch02-02', 'On the raised platform after the left group.'),
       walk('Go down the stairs and defeat the Scandroids beside the second crash site.'),
@@ -136,7 +160,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       walk('Save near the entry. You can read the Shroud tutorial without consuming one. Clear the charging Pantherons with Attacks; use Blitz only when their jumps leave them clustered.'),
       fight('First open landing: two Scandroid packs', 'Take the group on the left for the sphere. Take the right group too if you still need kills for the white tick. A preemptive strike starts the enemies close to stagger and fills your ATB.', 'intel-056'),
       pickup('sph-ch02-05', 'Behind the left group.'),
-      fight('Stairway guard', 'Defeat the first Myrmidon on the stairs. If it retreats between attacks, wait for it to settle before issuing a full bar.', 'intel-036'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'Stairway guard',
+        scanRule: 'Defeat the first Myrmidon on the stairs. If it retreats between attacks, wait for it to settle before issuing a full bar.',
+        intelIds: ['intel-036'],
+        notes: {
+          'intel-036': 'Weak to Fire (110% Stagger)—let Sazh’s Fire do the heavy lifting while Lightning times melee hits after its hop.',
+        },
+      },
       walk('Climb to the second open area. Clear the Pantheron and two Scandroids in front of the corner sphere.'),
       pickup('sph-ch02-06', 'Equip it on Lightning for more physical damage and keep her starting sword.'),
       fight('Upper stairs: second Myrmidon', 'Remove the Pantheron first, then focus on the Myrmidon. Check for the white tick after this fight if you also defeated the Chapter 1 unit.', 'intel-036'),
@@ -228,8 +260,12 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
         kind: 'prep', title: 'Set up the first party before the fork',
         partyOrder: ['Lightning', 'Snow', 'Vanille'],
         crystarium: [
-          'Stage 1: put Lightning’s first CP into Commando for damage and Ravager for elemental choices later. Vanille is your Medic; keep her healing role available. Snow can cover Sentinel while she heals.',
-          'Do not look for Lightning’s Medic or Vanille’s Saboteur yet. Change to the healing deck before Lightning becomes critical, not after.',
+          'Stage 1 — Lightning: prioritize COM → Powerchain (180 CP: Str 2 → HP 3 → Powerchain) for +10% chain bonus per hit, then RAV → Water (240 CP) to exploit the upcoming Warmech rematch’s weakness. Grab Lifesiphon (+120 CP COM branch) only after Powerchain.',
+          'Vanille: starts with Aero (RAV) and Cure (MED); take RAV → Water (140 CP: Str 1 → Water) for the Warmech rematch and Behemoths, then MED HP/Magic nodes.',
+          'Snow: already starts with Provoke, Steelguard, and Fringeward at 0 CP in Sentinel (no extra Stage 1 SEN ability nodes). Put his spare CP into COM (80 CP) and RAV (80 CP) stat nodes.',
+        ],
+        shop: [
+          'B&W Outfitters adds Power Wristband (1,000 Gil) and Magician’s Mark (1,000 Gil)—skip both (Power Wristband was free in Chapter 2 and Magician’s Mark is free in Amid Timebound Waves; only buy a second Magician’s Mark if swimming in Gil).',
         ],
         deck: [
           { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Open here; hit the same target to sustain and build chain.', isDefault: true },
@@ -255,7 +291,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     narrative: [
       fight('Broken bridge: three Wights and two Ghasts', 'Libra is still locked until the Alpha Behemoth, and Wights don’t return after Amid Timebound Waves. Defeat this group and confirm Wight’s white Bestiary checkmark before leaving the area, then inspect the platform.', 'intel-200', 'intel-195'),
       pickup('sph-ch03-04'),
-      fight('First fork: Bass on both sides', 'Take the left branch for the treasure. Approach the group from behind, then use Solidarity if the Bass swarm Lightning.', 'intel-089'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'First fork: Bass on both sides',
+        scanRule: 'Take the left branch for the treasure. Approach the group from behind, then use Solidarity if the Bass swarm Lightning.',
+        intelIds: ['intel-089'],
+        notes: {
+          'intel-089': '2,430 HP, 130% Stagger; weak to Fire and Lightning, halves Water.',
+        },
+      },
       pickup('sph-ch03-05', 'Move the Silver Bangle onto Lightning now. It will help in the next boss fight.'),
       walk('Return to the main branch and save. Continue past the group conversation and defeat the Pantherons. Check both sides of the path before moving on.'),
       pickup('sph-ch03-06', 'In the left recess after the Pantheron pack.'),
@@ -282,7 +326,7 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       {
         kind: 'prep', title: 'Rebuild the deck after Snow leaves',
         partyOrder: ['Lightning', 'Vanille', 'Sazh'],
-        crystarium: ['Spend Sazh’s stored CP in Ravager; see how far you can get toward Aero now, then finish it by the A City No Longer Save Station. Sazh has no Commando or Synergist yet.'],
+        crystarium: ['Sazh starts with Fire in Ravager at 0 CP. Priority path: RAV → Flamestrike (300 CP: HP 2 → Mag 2 → Str 2 → Flamestrike), then Aero (+225 CP: HP 3 → side HP 4 → Aero) by the A City No Longer Save Station for the Chapter 3 boss. He has no Commando or Synergist yet.'],
         deck: [
           { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Lightning holds the chain while the two Ravagers push it.', isDefault: true },
           { name: 'Diversity', roles: ['COM', 'MED', 'RAV'], usage: 'Vanille heals without giving up all chain progress. Shift back when the leader is safe.' },
@@ -294,12 +338,28 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       pickup('sph-ch03-11'),
       pickup('sph-ch03-12', 'Put these on Sazh; the Magic boost suits his only role right now.'),
       walk('Climb back up the same tube and cross the right-hand one.'),
-      fight('Right tube and lower pipe', 'Bloodfang Bass finishes its last encounters here in Encased in Crystal before Alpha Behemoth (no Libra yet). Clear the first mixed Bass group, turn right to take the blue drop circle, cross the lower pipe, defeat the second pack (and check Bloodfang Bass’s white tick before passing the Alpha Behemoth ahead), and take its sphere.', 'intel-088', 'intel-089'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'Right tube and lower pipe',
+        scanRule: 'Bloodfang Bass finishes its last encounters here in Encased in Crystal before Alpha Behemoth (no Libra yet). Clear the first mixed Bass group, turn right to take the blue drop circle, cross the lower pipe, defeat the second pack (and check Bloodfang Bass’s white tick before passing the Alpha Behemoth ahead), and take its sphere.',
+        intelIds: ['intel-088', 'intel-089'],
+        notes: {
+          'intel-088': '81 HP; weak to Fire and Lightning, halves Water—falls in a single AoE or hit.',
+        },
+      },
       pickup('sph-ch03-13'),
       walk('Return up the pipe. At the machine embedded in ice, examine it to open the bridge. Clear the Pantherons on the upper right branch before crossing.'),
       pickup('sph-ch03-14'),
       walk('Cross the bridge, clear the Bass, and save at the next station. The next open patch triggers a tutorial fight.'),
-      fight('Alpha Behemoth: Techniques tutorial', 'Use Techniques → Libra on the behemoth. Fire and Water exploit its weaknesses. Keep Vanille healing when Heave is coming, then resume offense; there is another one in the next ruins.', 'intel-066'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'Alpha Behemoth: Techniques tutorial',
+        scanRule: 'Use Techniques → Libra on the behemoth. Fire and Water exploit its weaknesses. Keep Vanille healing when Heave is coming, then resume offense; there is another one in the next ruins.',
+        intelIds: ['intel-066'],
+        notes: {
+          'intel-066': '20,250 HP, 500% Stagger, 0 Chain Resistance; weak to Fire and Water, 50% Magical resistance. Uses a 4-turn telegraphed charge (Charging Power: 25% → 50% → 90% → Extermination Mode, unlocking Heave). A preemptive strike starts it near 500% for an instant stagger.',
+        },
+      },
       pickup('sph-ch03-15', 'After winning, turn back a few steps to the side ledge on the right of the approach instead of continuing along the trail.'),
       fight('Beyond the scene: Trackers, then Watchdrones', 'Use Libra early on each new group. Watchdrones are weak to Lightning and Water.', 'intel-002', 'intel-034'),
       pickup('sph-ch03-16', 'Check the right fork after the drones, before crossing the bridge out of this map.'),
@@ -317,7 +377,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       pickup('sph-ch03-17'),
       pickup('sph-ch03-18', 'At the point where the routes rejoin.'),
       pickup('sph-ch03-19', 'At the top, go right onto the side platform before engaging the machine pair.'),
-      fight('Top of the Falls: Velocycle and drone', 'This is your only Ciconia Velocycle fight. Use a Librascope early if you want a guaranteed checkmark. Remove the drone, heal when needed, and concentrate chain on the Velocycle.', 'intel-042', 'intel-034'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'Top of the Falls: Velocycle and drone',
+        scanRule: 'This is your only Ciconia Velocycle fight. Use a Librascope early if you want a guaranteed checkmark. Remove the drone, heal when needed, and concentrate chain on the Velocycle.',
+        intelIds: ['intel-042', 'intel-034'],
+        notes: {
+          'intel-042': '7,290 HP, 300% Stagger, 0 Chain Resistance, 90% Physical & Magical resistance until staggered (drops to 50% on stagger). Do not try to brute-force—build chain straight to 300% to crack its armor and cancel its charged attack.',
+        },
+      },
       walk('Save beyond the Velocycle and follow the trail into Mirrored Morass. Clear three Watchdrones.'),
       pickup('sph-ch03-20', 'Behind those drones on the main trail.'),
       pickup('sph-ch03-21', 'Further along the trail, in the side recess to the right.'),
@@ -336,7 +404,15 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     party: 'Lightning / Vanille / Sazh',
     narrative: [
       pickup('sph-ch03-24', 'At the first blue-circle junction, take the stairs on the right, then take the right dead end. Return to the circle once it is open.'),
-      fight('Central circle: two Crusader formations', 'Use Libra on Crusader while it is alive. Clear its Rangers first, then stagger the Crusader. Finish the white tick before you leave; these two fights are the only opportunities.', 'intel-037', 'intel-009'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'Central circle: two Crusader formations',
+        scanRule: 'Use Libra on Crusader while it is alive. Clear its Rangers first, then stagger the Crusader. Finish the white tick before you leave; these two fights are the only opportunities.',
+        intelIds: ['intel-037', 'intel-009'],
+        notes: {
+          'intel-037': '7,290 HP, 200% Stagger, 0 Chain Resistance, 50% Physical resistance—Sazh and Vanille’s Ravager spells melt it faster than physical strikes.',
+        },
+      },
       pickup('sph-ch03-25', 'At the back corner after the second Crusader. Keep it even if you do not use it: it is a base for the higher Lightning-resistance rings.'),
       milestone('ch03-cp-02'),
       walk('Take the stairs opposite the ring sphere, past the waiting party members.'),
@@ -353,11 +429,19 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       {
         kind: 'prep', title: 'At the A City No Longer station',
         partyOrder: ['Lightning', 'Vanille', 'Sazh'],
-        crystarium: ['Open Crystarium → Sazh → Ravager and learn Aero now if you have the CP. The upcoming winged boss is weak to Wind. No new role is available before that battle.'],
+        crystarium: ['Open Crystarium → Sazh → Ravager and finish Aero (+225 CP past Flamestrike) now if you have the CP. The upcoming winged boss is weak to Wind. No new role is available before that battle.'],
         equipment: ['Use the Deneb Duellers for Sazh’s casting and keep the Silver Bangle on Lightning if her HP is tight.'],
       },
       walk('Ignore the wall shortcut Vanille points out. Take the long hall and defeat the Pantherons; it leads to the encounters and spheres you need.'),
-      fight('Long hall: PSICOM Executioner', 'Scan the Executioner and defeat its two PSICOM Ranger escorts first. A second Executioner appears after the upper walkway. Executioners are Chapter 3-only.', 'intel-022', 'intel-009'),
+      {
+        kind: 'encounters',
+        zoneLabel: 'Long hall: PSICOM Executioner',
+        scanRule: 'Scan the Executioner and defeat its two PSICOM Ranger escorts first. A second Executioner appears after the upper walkway. Executioners are Chapter 3-only.',
+        intelIds: ['intel-022', 'intel-009'],
+        notes: {
+          'intel-022': '4,050 HP, 130% Stagger, 90 Chain Resistance, 50% Physical & Magical resistance—clear both Rangers first, then stagger quickly in Relentless Assault.',
+        },
+      },
       walk('Continue around past the Tracker and Ranger patrol. The next sphere is along the outside wall.'),
       pickup('sph-ch03-27', 'A catalyst for later upgrades; keep it for now.'),
       walk('Fight the mixed soldiers and Pantherons, then the small Pantheron pack as the shortcut rejoins. At the large room, take the right-hand stairs before crossing the floor.'),
@@ -372,7 +456,7 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
         kind: 'boss', bossId: 'boss-ch03-garuda', intelIds: ['intel-072'],
         preFightCheck: ['The fight has two rounds with the same team. Use Libra to reveal Wind weakness for your allies if needed. The second victory completes the Enemy Intel entry; save your Librascopes.'],
       },
-      walk('The second victory awards the Silver Bangle and Up in Arms shop pass. Stage 2 opens now, including Synergist for Sazh and Saboteur for Vanille. You will get to spend for those roles when they are back under your control.'),
+      walk('The second victory awards the Silver Bangle and unlocks Up in Arms (stocks Blazefire Saber, Vega 42s, Wild Bear, Ninurta, and Binding Rod for 1,800–2,800 Gil—skip all five, as they are starting or free sphere weapons, including Ninurta early in Chapter 4). Stage 2 opens now, including Synergist for Sazh and Saboteur for Vanille; you will spend for those roles when they return to your control.'),
     ],
   },
   {

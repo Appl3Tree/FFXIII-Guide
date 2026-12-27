@@ -1,3 +1,6 @@
+@import '@fontsource/cinzel/latin-500.css';
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource/cinzel/latin-700.css';
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';
@@ -12,16 +15,21 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg-canvas: #f8fafc;
+    --bg-canvas: #f3f6fb;
     --bg-surface: #ffffff;
     --bg-surface-strong: #ffffff;
-    --border-surface: #e2e8f0;
-    --border-crystal: #e2e8f0;
+    --bg-elevated: #f8fafd;
+    --border-surface: #d7e0ee;
+    --border-crystal: #c7d5e8;
+    --panel-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
     --text-primary: #0f172a;
     --text-secondary: #334155;
-    --text-muted: #64748b;
-    --accent-cyan: #0284c7;
-    --accent-pulse: #059669;
+    --text-muted: #607089;
+    --accent-cyan: #0369a1;
+    --accent-ice: #38bdf8;
+    --accent-amethyst: #6d28d9;
+    --accent-pulse: #047857;
     --accent-amber: #b45309;
     --accent-crimson: #be123c;
     --accent-violet: #6d28d9;
@@ -29,15 +37,20 @@
 
   .dark {
     color-scheme: dark;
-    --bg-canvas: #0b111c;
-    --bg-surface: #111827;
-    --bg-surface-strong: #111827;
-    --border-surface: rgba(148, 163, 184, 0.16);
-    --border-crystal: rgba(148, 163, 184, 0.16);
-    --text-primary: #f1f5f9;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --accent-cyan: #38bdf8;
+    --bg-canvas: #070b15;
+    --bg-surface: #0e1526;
+    --bg-surface-strong: #111a2e;
+    --bg-elevated: #141f37;
+    --border-surface: rgba(186, 214, 247, 0.14);
+    --border-crystal: rgba(155, 216, 250, 0.22);
+    --panel-sheen: inset 0 1px 0 rgba(226, 238, 255, 0.06);
+    --panel-shadow: 0 1px 2px rgba(2, 6, 18, 0.35), 0 12px 32px -18px rgba(2, 6, 18, 0.65);
+    --text-primary: #edf2fb;
+    --text-secondary: #c7d4e8;
+    --text-muted: #8c9db8;
+    --accent-cyan: #5ec8f2;
+    --accent-ice: #9be0fb;
+    --accent-amethyst: #a78bfa;
     --accent-pulse: #34d399;
     --accent-amber: #fbbf24;
     --accent-crimson: #fb7185;
@@ -56,6 +69,24 @@
     overflow-x: hidden;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(243, 246, 251, 0) 260px),
+      radial-gradient(circle at 18% 12%, rgba(3, 105, 161, 0.045) 0%, transparent 45%),
+      radial-gradient(circle at 84% 6%, rgba(109, 40, 217, 0.04) 0%, transparent 40%);
+  }
+
+  .dark body {
+    background-image:
+      radial-gradient(1px 1px at 14% 18%, rgba(226, 238, 255, 0.32), transparent),
+      radial-gradient(1px 1px at 31% 9%, rgba(155, 224, 251, 0.3), transparent),
+      radial-gradient(1.2px 1.2px at 56% 15%, rgba(226, 238, 255, 0.25), transparent),
+      radial-gradient(1px 1px at 78% 11%, rgba(167, 139, 250, 0.32), transparent),
+      radial-gradient(1px 1px at 91% 24%, rgba(226, 238, 255, 0.26), transparent),
+      radial-gradient(1px 1px at 22% 44%, rgba(155, 224, 251, 0.2), transparent),
+      radial-gradient(1.2px 1.2px at 67% 38%, rgba(226, 238, 255, 0.2), transparent),
+      radial-gradient(1px 1px at 86% 52%, rgba(167, 139, 250, 0.22), transparent),
+      linear-gradient(180deg, #0b1224 0%, #070b15 440px);
+    background-attachment: fixed;
   }
 
   :focus-visible {
@@ -68,11 +99,151 @@
   .crystal-panel {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-surface);
+    box-shadow: var(--panel-sheen), var(--panel-shadow);
   }
 
   .crystal-panel-strong {
     background-color: var(--bg-surface-strong);
-    border: 1px solid var(--border-surface);
+    border: 1px solid var(--border-crystal);
+    box-shadow: var(--panel-sheen), 0 18px 48px -18px rgba(2, 6, 18, 0.65);
+  }
+
+  .ff13-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+  }
+
+  .ff13-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 0.375rem;
+    height: 0.375rem;
+    transform: rotate(45deg);
+    background: currentColor;
+    opacity: 0.85;
+  }
+
+  .ff13-boss-plate {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    border: 1px solid rgba(109, 40, 217, 0.22);
+    background: linear-gradient(180deg, rgba(109, 40, 217, 0.04) 0%, var(--bg-surface) 110px);
+    box-shadow: var(--panel-sheen), var(--panel-shadow);
+  }
+
+  .dark .ff13-boss-plate {
+    border-color: rgba(167, 139, 250, 0.28);
+    background: linear-gradient(180deg, rgba(94, 200, 242, 0.06) 0%, rgba(124, 58, 237, 0.07) 42%, var(--bg-surface) 100%);
+  }
+
+  .ff13-boss-plate::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, #5ec8f2 0%, #a78bfa 55%, #fb7185 100%);
+    opacity: 0.85;
+  }
+
+  .crystarium-spine {
+    position: relative;
+  }
+
+  .crystarium-spine::before {
+    content: '';
+    position: absolute;
+    left: 0.4375rem;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 1px;
+    background: linear-gradient(180deg, rgba(3, 105, 161, 0.25), rgba(109, 40, 217, 0.16), transparent);
+  }
+
+  .dark .crystarium-spine::before {
+    background: linear-gradient(180deg, rgba(94, 200, 242, 0.3), rgba(167, 139, 250, 0.22), transparent);
+  }
+
+  .crystal-diamond {
+    display: inline-block;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    transform: rotate(45deg);
+    border: 1.5px solid var(--accent-cyan);
+    background-color: var(--bg-canvas);
+  }
+
+  .crystal-diamond-filled {
+    background-color: var(--accent-cyan);
+    box-shadow: 0 0 8px rgba(94, 200, 242, 0.45);
+  }
+
+  /* Authentic FFXIII 6-Role Jewel Chips */
+  .role-chip-com {
+    border-color: rgba(225, 29, 72, 0.35);
+    background-color: rgba(225, 29, 72, 0.1);
+    color: #9f1239;
+  }
+  .dark .role-chip-com {
+    border-color: rgba(251, 113, 133, 0.4);
+    background-color: rgba(244, 63, 94, 0.16);
+    color: #fda4af;
+  }
+  .role-chip-rav {
+    border-color: rgba(37, 99, 235, 0.35);
+    background-color: rgba(37, 99, 235, 0.1);
+    color: #1e40af;
+  }
+  .dark .role-chip-rav {
+    border-color: rgba(96, 165, 250, 0.42);
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+  }
+  .role-chip-sen {
+    border-color: rgba(217, 119, 6, 0.38);
+    background-color: rgba(217, 119, 6, 0.1);
+    color: #92400e;
+  }
+  .dark .role-chip-sen {
+    border-color: rgba(251, 191, 36, 0.42);
+    background-color: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+  }
+  .role-chip-sab {
+    border-color: rgba(124, 58, 237, 0.35);
+    background-color: rgba(124, 58, 237, 0.1);
+    color: #5b21b6;
+  }
+  .dark .role-chip-sab {
+    border-color: rgba(167, 139, 250, 0.42);
+    background-color: rgba(139, 92, 246, 0.18);
+    color: #c4b5fd;
+  }
+  .role-chip-syn {
+    border-color: rgba(13, 148, 136, 0.35);
+    background-color: rgba(13, 148, 136, 0.1);
+    color: #115e59;
+  }
+  .dark .role-chip-syn {
+    border-color: rgba(45, 212, 191, 0.4);
+    background-color: rgba(20, 184, 166, 0.16);
+    color: #5eead4;
+  }
+  .role-chip-med {
+    border-color: rgba(5, 150, 105, 0.35);
+    background-color: rgba(5, 150, 105, 0.1);
+    color: #065f46;
+  }
+  .dark .role-chip-med {
+    border-color: rgba(52, 211, 153, 0.4);
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
   }
 
 

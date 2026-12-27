@@ -1,5 +1,6 @@
 import type {
   GuidePersistedState,
+  GuidePlatform,
   GuidePreferences,
   ScopeTag,
   SyncConflict,
@@ -148,10 +149,29 @@ export function sanitizePreferences(input: unknown): GuidePreferences {
     }
   }
 
+  const platform: GuidePlatform | undefined =
+    input.platform === 'ps3' || input.platform === 'pc' || input.platform === 'xbox'
+      ? input.platform
+      : undefined;
+
+  let reviewedCutoffs: string[] | undefined;
+  if (Array.isArray(input.reviewedCutoffs)) {
+    const clean = Array.from(
+      new Set(
+        input.reviewedCutoffs.filter(
+          (id): id is string => typeof id === 'string' && isSafeStorageKey(id) && id.length <= 80,
+        ),
+      ),
+    ).slice(0, 60);
+    if (clean.length > 0) reviewedCutoffs = clean;
+  }
+
   const bookmark = input.bookmarkedSectionId;
   return {
     spoilerSafe,
     theme,
+    ...(platform ? { platform } : {}),
+    ...(reviewedCutoffs ? { reviewedCutoffs } : {}),
     activeChapterId,
     ...(typeof bookmark === 'string' && bookmarkChapterId(bookmark)
       ? { bookmarkedSectionId: bookmark }
@@ -186,6 +206,8 @@ export function hashPersistedState(state: GuidePersistedState): string {
     p: {
       spoilerSafe: state.preferences.spoilerSafe,
       theme: state.preferences.theme,
+      platform: state.preferences.platform,
+      reviewedCutoffs: [...(state.preferences.reviewedCutoffs ?? [])].sort(),
       activeChapterId: state.preferences.activeChapterId,
       bookmarkedSectionId: state.preferences.bookmarkedSectionId,
       hideCompleted: state.preferences.hideCompleted,

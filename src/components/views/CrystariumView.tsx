@@ -73,7 +73,10 @@ function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; pl
           const slotLabel = slot === 0 ? 'Leader' : `Ally ${slot}`;
           return (
             <fieldset key={slot} className="min-w-0 space-y-2 rounded-lg border border-slate-200/80 bg-slate-50/50 px-3 pb-3 pt-1.5 dark:border-slate-800 dark:bg-slate-900/40">
-              <legend className="px-1 text-xs font-semibold text-slate-600 dark:text-slate-400">{slotLabel}</legend>
+              <legend className="flex items-center gap-2 px-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <span>{slotLabel}</span>
+                {chosen && <RolePill role={chosen} />}
+              </legend>
               {canSwap ? <SelectWrap><select className={SELECT} aria-label={`${slotLabel} character`} value={id} onChange={(event) => {
                 const member = event.target.value as CharacterId;
                 updatePlan((previous) => ({ ...previous, pointId: point.id,
@@ -101,7 +104,7 @@ function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; pl
       {point.stage === 0 ? <p className="text-slate-600 dark:text-slate-400">Roles are not available in the opening chapters. Follow the walkthrough’s battle instructions until the Chapter 3 tutorial.</p> : (
         <div className="space-y-1.5 border-t border-slate-200/70 pt-3 dark:border-slate-800/80">
           <p className="flex flex-wrap items-center gap-2">
-            <strong className="text-slate-900 dark:text-slate-100">{paradigmName(plannedRoles)}:</strong>
+            <strong className="font-display text-base font-semibold tracking-wide text-slate-950 dark:text-slate-50">{paradigmName(plannedRoles)}:</strong>
             {plannedRoles.map((role, index) => <RolePill key={index} role={role} />)}
           </p>
           {!plannedRoles.includes('MED') && <p className="text-xs text-slate-600 dark:text-slate-400">No Medic in this shift. Keep a separate recovery paradigm or use a Potion when needed.</p>}
@@ -145,9 +148,10 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
   return (
     <div className="space-y-5 text-sm text-slate-900 dark:text-slate-100">
       <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-950 dark:text-slate-50"><Users className="h-5 w-5 text-sky-600 dark:text-sky-400" aria-hidden="true" /> Party and roles</h2>
-          <p className="mt-1 max-w-[76ch] text-slate-600 dark:text-slate-400">Pick where you are in the story to see who is in your party, which roles they have unlocked, and what paradigm shifts they form.</p>
+        <div className="space-y-1">
+          <span className="ff13-eyebrow">Paradigm Planner</span>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50"><Users className="h-5 w-5 text-sky-600 dark:text-sky-400" aria-hidden="true" /> Party and roles</h2>
+          <p className="max-w-[76ch] text-slate-600 dark:text-slate-400">Pick where you are in the story to see who is in your party, which roles they have unlocked, and what paradigm shifts they form.</p>
         </div>
         <label className="block max-w-xl text-sm font-medium text-slate-900 dark:text-slate-100">Chapter / Story point
           <SelectWrap className="mt-1">
@@ -165,7 +169,10 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
 
       <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div className="space-y-3">
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">What to learn and equip</h2>
+          <div className="space-y-1">
+            <span className="ff13-eyebrow">Character Builds</span>
+            <h2 className="font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">What to learn and equip</h2>
+          </div>
           <label className="block max-w-xs text-sm font-medium text-slate-900 dark:text-slate-100">Character
             <SelectWrap className="mt-1">
               <select className={SELECT} value={characterId} onChange={(event) => updatePlan({ ...plan, characterId: event.target.value as CharacterId })}>
@@ -204,7 +211,8 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="crystal-panel rounded-xl p-4 sm:p-5">
-        <h2 className="mb-2 text-xl font-semibold text-slate-950 dark:text-slate-50">Crystarium unlocks</h2>
+        <span className="ff13-eyebrow">Stage Progression</span>
+        <h2 className="mb-2 mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">Crystarium unlocks</h2>
         <ol className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
           {CRYSTARIUM_STAGES.map((stage) => <li key={stage.id} id={stage.id} className="route-anchor space-y-1 py-2.5">
             <h3 className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">Stage {stage.stage} · {stage.safeUnlockPoint}</h3>
@@ -215,10 +223,15 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="crystal-panel rounded-xl p-4 sm:p-5">
-        <h2 className="mb-2 text-xl font-semibold text-slate-950 dark:text-slate-50">What each role does</h2>
+        <span className="ff13-eyebrow">6-Role Mastery</span>
+        <h2 className="mb-2 mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">What each role does</h2>
         <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
           {ROLE_BONUSES.map((role) => <details key={role.role} className="space-y-2 py-2.5">
-            <summary className="min-h-8 cursor-pointer py-1 font-semibold text-slate-900 dark:text-slate-100">{role.name} ({role.role})</summary>
+            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 py-1 font-semibold text-slate-900 dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+              <RolePill role={role.role} />
+              <span>{role.name}</span>
+              <ChevronDown className="ml-auto h-4 w-4 text-slate-400" aria-hidden="true" />
+            </summary>
             <p className="text-slate-700 dark:text-slate-300">{role.identity}</p>
             <p className="text-slate-600 dark:text-slate-400">{role.stackingRule}</p>
             <table className="w-full max-w-xl text-left text-xs tabular-nums">
@@ -237,8 +250,9 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="crystal-panel overflow-hidden rounded-xl">
-        <div className="border-b border-slate-200/70 px-4 py-3.5 dark:border-slate-800/80 sm:px-5">
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">Battle reference</h2>
+        <div className="space-y-1 border-b border-slate-200/70 px-4 py-3.5 dark:border-slate-800/80 sm:px-5">
+          <span className="ff13-eyebrow">Combat Mechanics</span>
+          <h2 className="font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">Battle reference</h2>
         </div>
         <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
           {MECHANICS_HIGHLIGHTS.map((mechanic) => <article key={mechanic.id} id={mechanic.id} className="route-anchor min-w-0 space-y-2 px-4 py-4 sm:px-5">

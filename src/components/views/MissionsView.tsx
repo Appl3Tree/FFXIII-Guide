@@ -153,12 +153,13 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
     <div className="space-y-4">
       {/* Compact Header & Progress */}
       <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="space-y-1">
+            <span className="ff13-eyebrow">Gran Pulse Hunts · L&apos;Cie Paragon</span>
+            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
               Cie&apos;th Stone Missions
             </h2>
-            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Clearing unlocks travel and first-time rewards; 5★ ratings count toward L&apos;Cie
               Paragon.
             </p>
@@ -206,7 +207,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
         <details className="group crystal-panel rounded-xl">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
             <span className="flex flex-wrap items-center gap-2">
-              <span>Gran Pulse Map &amp; Waystones</span>
+              <span className="font-display tracking-wide">Gran Pulse Map &amp; Waystones</span>
               {regionFilter !== 'ALL' && (
                 <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
                   {regionFilter === 'Oerba' && spoilerSafe ? 'Ch. 11 Terminus Village' : regionFilter}
@@ -234,7 +235,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
 
         <details className="group crystal-panel rounded-xl">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
-            <span>Titan&apos;s Trials Route Map (Missions 35–51)</span>
+            <span className="font-display tracking-wide">Titan&apos;s Trials Route Map (Missions 35–51)</span>
             <span className="flex items-center gap-2 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
               <span>{trialsCleared}/17 cleared</span>
               <ChevronDown
@@ -314,6 +315,12 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
 
       {/* Mission Checklist */}
       <section className="crystal-panel overflow-hidden rounded-xl">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
+          <span className="ff13-eyebrow">Mission Registry</span>
+          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+            Showing {filteredMissions.length} of 64 missions
+          </span>
+        </div>
         {filteredMissions.length === 0 ? (
           <p role="status" className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
             No missions match these filters.

@@ -14,12 +14,19 @@ export type TrapSeverity =
   | 'limited'
   | 'buyable';
 
+export type GuidePlatform = 'ps3' | 'pc' | 'xbox';
+
+export type ReferenceTab = 'bestiary' | 'analects' | 'trophies' | 'farming';
+
 export type ActiveView =
+  | 'journey'
   | 'walkthrough'
+  | 'missables'
   | 'treasure-hunter'
   | 'missions'
-  | 'datalog'
   | 'crystarium'
+  | 'reference'
+  | 'datalog'
   | 'achievements'
   | 'platforms';
 
@@ -338,6 +345,8 @@ export interface AchievementEntry {
 export interface GuidePreferences {
   spoilerSafe: boolean;
   theme: 'dark' | 'light';
+  platform?: GuidePlatform;
+  reviewedCutoffs?: string[];
   activeChapterId: string;
   bookmarkedSectionId?: string;
   hideCompleted: boolean;

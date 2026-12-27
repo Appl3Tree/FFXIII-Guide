@@ -22,6 +22,7 @@ import type {
   WalkthroughReference,
   WeaponFamily,
 } from '../../types/guide';
+import { ChapterSceneBanner } from '../svg/ChapterSceneBanner';
 import { ScratchpadBox } from '../ui/ScratchpadBox';
 import { SpoilerText } from '../ui/SpoilerText';
 import { WalkthroughSectionCard } from '../ui/WalkthroughSectionCard';
@@ -82,7 +83,7 @@ function loadCatalog(): Promise<RouteCatalog> {
 }
 const chapterTitle = (chapter: WalkthroughChapter, safe: boolean) => safe && chapter.isTitleSpoiler ? chapter.safeTitle : chapter.realTitle;
 const areaTitle = (section: WalkthroughAreaSection, safe: boolean) => safe && section.safeTitle ? section.safeTitle : redactSpoilers(section.title, safe);
-const ACTION_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
+const ACTION_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-200 dark:hover:bg-slate-800';
 
 export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missablesOnly, setMissablesOnly }: WalkthroughViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany, setMissionResult, setNote, updatePreferences } = useGuideProgress();
@@ -265,7 +266,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
           </button>
           {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} shrink-0`} aria-label="Back to check" onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back</button>}
         </div>
-        <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1 shadow-lg' : 'hidden'} max-h-[58dvh] space-y-4 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#111827] lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}>
+        <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1 shadow-lg' : 'hidden'} max-h-[58dvh] space-y-4 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#0e1526] lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}>
           {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} hidden w-full lg:inline-flex`} onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back to check</button>}
           <nav aria-label="Chapters" className="space-y-0.5">
             {NAV_IDS.map((id) => {
@@ -298,20 +299,40 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
       </aside>
 
       <div className="min-w-0 space-y-6">
-        <section ref={headerRef} className="route-anchor max-w-[76ch] space-y-4 focus:outline-none">
+        <section ref={headerRef} className="route-anchor max-w-4xl space-y-4 focus:outline-none">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-sky-700 dark:text-sky-400">
-              {isPrimer ? 'Before you start' : chapter ? `Chapter ${chapter.chapterNumber} of 13` : 'Postgame'}
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+            <span className="ff13-eyebrow">
+              {isPrimer ? 'Orientation' : chapter ? `Chapter ${String(chapter.chapterNumber).padStart(2, '0')} of 13` : 'Postgame · Stage 10'}
+            </span>
+            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-3xl">
               {chapter ? <SpoilerText key={chapter.id} safe={chapter.safeTitle} real={chapter.realTitle} isSpoiler={chapter.isTitleSpoiler} spoilerSafe={spoilerSafe} /> : title}
             </h2>
           </div>
           {isPrimer ? (
-            <button type="button" className={ACTION_BUTTON} onClick={() => land('ch-01')}>Begin Chapter 1 <ChevronRight size={16} aria-hidden="true" /></button>
+            <div className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+              <ChapterSceneBanner
+                chapterId="start-here"
+                eyebrow="ORIENTATION · COCOON & GRAN PULSE"
+                caption="Before You Start"
+                compact
+              />
+              <button type="button" className={ACTION_BUTTON} onClick={() => land('ch-01')}>
+                Begin Chapter 1 <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
           ) : (
             <>
-              <div className="crystal-panel space-y-4 rounded-xl p-5 sm:p-6">
+              <div className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+                <ChapterSceneBanner
+                  chapterId={activeChapterId}
+                  eyebrow={
+                    chapter
+                      ? `CHAPTER ${String(chapter.chapterNumber).padStart(2, '0')} · ${redactSpoilers(chapter.regionSummary, spoilerSafe)}`
+                      : 'POSTGAME · GRAN PULSE & STAGE 10'
+                  }
+                  caption={chapter ? chapterTitle(chapter, spoilerSafe) : 'Postgame Route'}
+                  compact
+                />
                 <p className="max-w-prose text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
                   {chapter
                     ? redactSpoilers(chapter.overview, spoilerSafe)
@@ -354,6 +375,45 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
                     </div>
                   </div>
                 )}
+                {sections && sections.length > 0 && (
+                  <nav
+                    aria-label="Jump to area"
+                    className="space-y-2 border-t border-slate-200/80 pt-3.5 dark:border-slate-800"
+                  >
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                      Jump to area:
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {sections.map((section) => {
+                        const selected = readingArea?.id === section.id;
+                        const label = areaTitle(section, spoilerSafe);
+                        return (
+                          <button
+                            key={section.id}
+                            type="button"
+                            onClick={() => jumpHere(section.id)}
+                            aria-current={selected ? 'location' : undefined}
+                            className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
+                              selected
+                                ? 'border-sky-500/50 bg-sky-500/12 text-sky-900 dark:border-sky-400/50 dark:bg-sky-400/15 dark:text-sky-200'
+                                : 'border-slate-200/90 bg-slate-50/80 text-slate-700 hover:border-sky-400/50 hover:bg-sky-50/70 hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:bg-slate-800/80 dark:hover:text-slate-100'
+                            }`}
+                          >
+                            <span className="shrink-0 text-[10px] font-semibold tabular-nums text-sky-700 dark:text-sky-300">
+                              {String(section.order).padStart(2, '0')}
+                            </span>
+                            <span className="truncate">{label}</span>
+                            {section.optional && (
+                              <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">
+                                · Opt
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </nav>
+                )}
                 {chapter && chapter.ponrBanners.length > 0 && (
                   <details className="border-t border-slate-200/80 pt-3.5 text-sm dark:border-slate-800">
                     <summary className="w-fit cursor-pointer font-medium text-amber-800 dark:text-amber-300">
@@ -390,7 +450,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
                     </span>
                   )}
                 </summary>
-                <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111827]">
+                <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0e1526]">
                   <div className="flex flex-wrap gap-x-5 gap-y-2 text-slate-800 dark:text-slate-200">
                     <label className="flex min-h-8 cursor-pointer items-center gap-2">
                       <input type="checkbox" checked={hideCompleted} onChange={(event) => { setRevealedTracker(undefined); updatePreferences({ hideCompleted: event.target.checked }); }} className="size-4 accent-sky-600 dark:accent-sky-400" />
@@ -408,12 +468,12 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
           )}
         </section>
 
-        {isPrimer ? <div className="max-w-prose space-y-6">
-          {START_HERE_CARDS.map((card) => <article key={card.id} id={card.id} className="route-anchor border-t border-slate-200 pt-5 text-[15px] leading-relaxed text-slate-700 first:border-t-0 first:pt-0 dark:border-slate-800 dark:text-slate-300">
-            <span className="text-xs font-medium text-sky-700 dark:text-sky-400">{card.badge}</span>
-            <h3 className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{card.title}</h3>
-            <p className="my-2.5">{card.summary}</p>
-            <ul className="list-disc space-y-1.5 pl-5">{card.bullets.map((bullet) => <li key={bullet}>{redactSpoilers(bullet, spoilerSafe)}</li>)}</ul>
+        {isPrimer ? <div className="max-w-4xl space-y-4">
+          {START_HERE_CARDS.map((card) => <article key={card.id} id={card.id} className="route-anchor crystal-panel rounded-xl p-5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300 sm:p-6">
+            <span className="ff13-eyebrow">{card.badge}</span>
+            <h3 className="mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">{card.title}</h3>
+            <p className="my-2.5 max-w-prose">{card.summary}</p>
+            <ul className="max-w-prose list-disc space-y-1.5 pl-5">{card.bullets.map((bullet) => <li key={bullet}>{redactSpoilers(bullet, spoilerSafe)}</li>)}</ul>
           </article>)}
         </div> : current && route ? <div>
           {current.sections.map((section) => <WalkthroughSectionCard key={section.id} section={section}
@@ -436,7 +496,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
           <p role="status" className="flex items-center gap-2 py-4 text-sm text-slate-600 dark:text-slate-400"><Compass size={16} aria-hidden="true" /> Opening chapter…</p>
         )}
 
-        <nav aria-label="Previous and next chapter" className="flex max-w-[76ch] flex-wrap justify-between gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">
+        <nav aria-label="Previous and next chapter" className="flex max-w-4xl flex-wrap justify-between gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">
           {navIndex > 0 && <button type="button" className={ACTION_BUTTON} onClick={() => land(NAV_IDS[navIndex - 1]!)}><ChevronLeft size={16} aria-hidden="true" /> {navIndex === 1 ? 'Before you start' : 'Previous chapter'}</button>}
           {navIndex < NAV_IDS.length - 1 && <button type="button" className={ACTION_BUTTON} onClick={() => land(NAV_IDS[navIndex + 1]!)}>{isPrimer ? 'Chapter 1' : navIndex === NAV_IDS.length - 2 ? 'Postgame' : 'Next chapter'} <ChevronRight size={16} aria-hidden="true" /></button>}
         </nav>

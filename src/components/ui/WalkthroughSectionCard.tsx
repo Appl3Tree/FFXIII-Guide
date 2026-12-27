@@ -1,4 +1,4 @@
-import { Bookmark, ChevronDown, MapPin, ShieldAlert, Swords } from 'lucide-react';
+import { Bookmark, ChevronDown, ShieldAlert, Swords } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ACHIEVEMENT_NAMES } from '../../data/achievementNames';
 import { ALL_MISSION_IDS } from '../../data/progressIds';
@@ -49,9 +49,45 @@ interface WalkthroughSectionCardProps {
   onReference: (reference: WalkthroughReference, fromId: string) => void;
 }
 
-const ROW_LIST = 'divide-y divide-slate-200/70 rounded-xl border border-slate-200/80 bg-white dark:divide-slate-800/80 dark:border-slate-800 dark:bg-[#111827]';
+const ROW_LIST = 'divide-y divide-slate-200/70 rounded-xl border border-slate-200/80 bg-white dark:divide-slate-800/80 dark:border-slate-800 dark:bg-[#0e1526]';
 const LINK = 'inline-flex min-h-8 items-center text-sm font-medium text-sky-700 underline decoration-sky-500/40 underline-offset-2 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200';
-const BOSS_PANEL = 'rounded-r-xl border border-slate-200/80 border-l-[3px] border-l-violet-600 bg-white px-4 py-4 dark:border-slate-800 dark:border-l-violet-400 dark:bg-[#111827] sm:px-5';
+
+function beatNodeMeta(block: WalkthroughBlock): { tag: string; filled: boolean; tone: string } {
+  switch (block.kind) {
+    case 'prose':
+      return { tag: 'STORY', filled: false, tone: 'text-slate-500 dark:text-slate-400' };
+    case 'pickup':
+      return { tag: 'TREASURE', filled: true, tone: 'text-sky-700 dark:text-sky-300' };
+    case 'encounters':
+      return { tag: 'BATTLE', filled: false, tone: 'text-violet-700 dark:text-violet-300' };
+    case 'hunt-plan':
+      return { tag: 'HUNT', filled: true, tone: 'text-sky-700 dark:text-sky-300' };
+    case 'boss':
+      return { tag: 'BOSS', filled: true, tone: 'text-rose-700 dark:text-rose-300' };
+    case 'prep':
+      return { tag: 'PREP', filled: false, tone: 'text-teal-700 dark:text-teal-300' };
+    case 'gate-check':
+      return { tag: 'CUTOFF', filled: true, tone: 'text-amber-700 dark:text-amber-300' };
+    case 'milestone':
+      return { tag: 'GOAL', filled: true, tone: 'text-emerald-700 dark:text-emerald-300' };
+    case 'route-link':
+      return { tag: 'ROUTE', filled: false, tone: 'text-sky-700 dark:text-sky-300' };
+    case 'callout':
+      if (block.tone === 'missable') {
+        return { tag: 'CUTOFF', filled: true, tone: 'text-amber-700 dark:text-amber-300' };
+      }
+      if (block.tone === 'intel') {
+        return { tag: 'BATTLE', filled: false, tone: 'text-violet-700 dark:text-violet-300' };
+      }
+      if (block.tone === 'achievement') {
+        return { tag: 'GOAL', filled: true, tone: 'text-emerald-700 dark:text-emerald-300' };
+      }
+      if (block.tone === 'spoiler') {
+        return { tag: 'STORY', filled: false, tone: 'text-slate-500 dark:text-slate-400' };
+      }
+      return { tag: 'PREP', filled: false, tone: 'text-teal-700 dark:text-teal-300' };
+  }
+}
 
 /**
  * Generic Libra/Librascope boilerplate repeated across Chapters 10–13.
@@ -167,12 +203,17 @@ export function WalkthroughSectionCard({
         if (hiddenByComplete && !note) return null;
         return (
           <li key={id} id={rowAnchor} data-route-filtered="true" className="route-anchor space-y-1 px-4 py-3 text-slate-700 dark:text-slate-300">
-            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <strong className="text-sm font-semibold text-slate-900 dark:text-slate-100">{label}</strong>
-              <span className="text-xs tabular-nums text-slate-600 dark:text-slate-400">{telemetry}</span>
+              {enemy.missable && (
+                <span className="rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+                  Missable
+                </span>
+              )}
             </div>
             {note && <p className="max-w-prose text-sm leading-relaxed">{clean(note)}</p>}
             {availability && <p className="text-xs font-medium text-amber-800 dark:text-amber-300">{availability}</p>}
+            <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">{telemetry}</p>
           </li>
         );
       }
@@ -183,8 +224,8 @@ export function WalkthroughSectionCard({
           shownLabel={label === actual ? undefined : <SpoilerText safe={label} real={actual} spoilerSafe={spoilerSafe} />}
           checked={isChecked(id)} filtered={filtered(id, enemy.missable)} missable={enemy.missable}
           description={note && clean(note)} onChange={() => onTrackerChange(id, rowAnchor)} onLeave={() => onTrackerBlur(rowAnchor)}>
-          <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">{telemetry}</p>
           {availability && <p className="text-xs font-medium text-amber-800 dark:text-amber-300">{availability}</p>}
+          <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">{telemetry}</p>
         </TrackRow>
       );
     });
@@ -200,66 +241,138 @@ export function WalkthroughSectionCard({
           </div>
         );
       case 'pickup': {
-        const rows = block.sphereIds.map((id) => {
-          const item = spheresById.get(id)!;
-          const gear = item.gearReference;
-          const gearKey = gear && !item.conditionalReward ? (gear.startsWith('acc-') ? gear : `wpn-t1-${gear}`) : undefined;
-          const name = clean(item.item);
-          const mapLabel = clean(item.map);
-          const direction = clean(block.note && block.sphereIds.length === 1 ? block.note : item.notes);
-          const gearInfo = getInlineGearInfo(gear, weaponsById, accessoriesById, spoilerSafe);
-          const hiddenByComplete = hideCompleted && isChecked(id) && id !== revealedTracker;
-          if (!visible(id, item.missable)) {
-            if (hiddenByComplete) return null;
-            return (
-              <li key={id} id={id} data-route-filtered="true" className="route-anchor space-y-1 px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
-                <p className="max-w-prose">
-                  <strong className="font-semibold text-slate-900 dark:text-slate-100">{name}</strong>{' '}
-                  <span className="text-xs text-slate-500 dark:text-slate-400">({mapLabel})</span> — {direction}
-                </p>
-                {gearInfo && <p className="text-xs text-slate-600 dark:text-slate-400">{gearInfo.summary}{gearInfo.upgradeLine ? ` · ${gearInfo.upgradeLine}` : ''}</p>}
-                {gearInfo?.keepWarning && (
-                  <p className="border-l-2 border-amber-500 pl-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-                    {gearInfo.keepWarning}
-                  </p>
-                )}
-              </li>
-            );
-          }
-          return (
-            <TrackRow key={id} anchorId={id} inputId={`chk-${id}`} label={`${name} · ${mapLabel}`}
-              shownLabel={<>{name} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">· {mapLabel}</span></>}
-              ariaLabel={`Mark ${name} collected${item.missable ? ' (missable)' : ''}`}
-              checked={isChecked(id)} missable={item.missable} filtered={filtered(id, item.missable)}
-              description={direction}
-              onChange={() => onTrackerChange(id, id, gearKey)} onLeave={() => onTrackerBlur(id)}>
-              {gearInfo && (
-                <div className="space-y-1 text-xs">
-                  <p className="text-slate-600 dark:text-slate-400">{gearInfo.summary}</p>
-                  {gearInfo.upgradeLine && <p className="text-slate-500 dark:text-slate-400">{gearInfo.upgradeLine}</p>}
-                  {gearInfo.keepWarning && (
-                    <p className="border-l-2 border-amber-500 pl-2.5 font-medium text-amber-900 dark:text-amber-200">
+        const cards = block.sphereIds
+          .map((id) => {
+            const item = spheresById.get(id)!;
+            const gear = item.gearReference;
+            const gearKey = gear && !item.conditionalReward ? (gear.startsWith('acc-') ? gear : `wpn-t1-${gear}`) : undefined;
+            const name = clean(item.item);
+            const mapLabel = clean(item.map);
+            const direction = clean(block.note && block.sphereIds.length === 1 ? block.note : item.notes);
+            const gearInfo = getInlineGearInfo(gear, weaponsById, accessoriesById, spoilerSafe);
+            const hiddenByComplete = hideCompleted && isChecked(id) && id !== revealedTracker;
+            if (!visible(id, item.missable)) {
+              if (hiddenByComplete) return null;
+              return (
+                <li
+                  key={id}
+                  id={id}
+                  data-route-filtered="true"
+                  className="route-anchor flex min-w-0 flex-col justify-between gap-1.5 rounded-xl border border-slate-200/80 bg-white p-3.5 text-sm text-slate-700 dark:border-slate-800 dark:bg-[#0e1526] dark:text-slate-300"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span aria-hidden="true" className="crystal-diamond shrink-0" />
+                      <strong className="font-semibold text-slate-900 dark:text-slate-100">{name}</strong>
+                      <span className="text-xs text-slate-500 dark:text-slate-400">· {mapLabel}</span>
+                    </div>
+                    <p className="max-w-prose text-xs leading-relaxed text-slate-700 dark:text-slate-300">{direction}</p>
+                    {gearInfo && (
+                      <p className="text-xs text-slate-600 dark:text-slate-400">
+                        {gearInfo.summary}
+                        {gearInfo.upgradeLine ? ` · ${gearInfo.upgradeLine}` : ''}
+                      </p>
+                    )}
+                  </div>
+                  {gearInfo?.keepWarning && (
+                    <p className="border-l-2 border-amber-500 pl-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
                       {gearInfo.keepWarning}
                     </p>
                   )}
+                </li>
+              );
+            }
+            const checked = isChecked(id);
+            const isFiltered = filtered(id, item.missable);
+            const inputId = `chk-${id}`;
+            const descriptionId = `${inputId}-note`;
+            return (
+              <li
+                key={id}
+                id={id}
+                data-route-filtered={isFiltered || undefined}
+                onBlur={isFiltered ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) onTrackerBlur(id); } : undefined}
+                className={`route-anchor flex min-w-0 items-start gap-2 rounded-xl border p-2.5 transition-colors ${
+                  item.missable
+                    ? 'border-amber-300/80 bg-amber-50/55 dark:border-amber-500/35 dark:bg-amber-500/[0.07]'
+                    : checked
+                      ? 'border-emerald-300/60 bg-emerald-50/35 dark:border-emerald-500/25 dark:bg-emerald-500/[0.05]'
+                      : 'border-slate-200/85 bg-white dark:border-slate-800 dark:bg-[#0e1526]'
+                }`}
+              >
+                <CrystalCheckbox
+                  id={inputId}
+                  checked={checked}
+                  onChange={() => onTrackerChange(id, id, gearKey)}
+                  ariaLabel={`Mark ${name} collected${item.missable ? ' (missable)' : ''}`}
+                  describedBy={descriptionId}
+                  accent={item.missable ? 'amber' : 'cyan'}
+                />
+                <div className="min-w-0 flex-1 space-y-1.5 py-1.5 pr-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <span
+                      aria-hidden="true"
+                      className={`crystal-diamond shrink-0 ${!checked ? 'crystal-diamond-filled' : ''}`}
+                    />
+                    <strong
+                      className={`text-sm font-semibold ${
+                        checked
+                          ? 'text-slate-500 line-through dark:text-slate-400'
+                          : 'text-slate-900 dark:text-slate-100'
+                      }`}
+                    >
+                      {name}
+                    </strong>
+                    {item.missable && (
+                      <span className="rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+                        Missable
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{mapLabel}</p>
+                  <p id={descriptionId} className="max-w-prose text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                    {direction}
+                  </p>
+                  {gearInfo && (
+                    <div className="space-y-1 text-xs">
+                      <p className="text-slate-600 dark:text-slate-400">{gearInfo.summary}</p>
+                      {gearInfo.upgradeLine && (
+                        <p className="text-slate-500 dark:text-slate-400">{gearInfo.upgradeLine}</p>
+                      )}
+                      {gearInfo.keepWarning && (
+                        <p className="border-l-2 border-amber-500 pl-2.5 font-medium text-amber-900 dark:text-amber-200">
+                          {gearInfo.keepWarning}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {(gearKey || gear) && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 pt-0.5">
+                      {gearKey && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Also checks off in Treasure Hunter.
+                        </p>
+                      )}
+                      {gear && reference({ kind: 'treasure', id: gear }, id, 'Upgrade path', name)}
+                    </div>
+                  )}
                 </div>
-              )}
-              {(gearKey || gear) && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 pt-0.5">
-                  {gearKey && <p className="text-xs text-slate-500 dark:text-slate-400">Also checks off in Treasure Hunter.</p>}
-                  {gear && reference({ kind: 'treasure', id: gear }, id, 'Upgrade path', name)}
-                </div>
-              )}
-            </TrackRow>
-          );
-        });
-        if (!rows.some(Boolean)) return null;
+              </li>
+            );
+          })
+          .filter(Boolean);
+        if (cards.length === 0) return null;
         return (
           <div className="space-y-2">
-            <ul className={ROW_LIST} aria-label="Treasures here">
-              {rows}
+            <ul
+              className={cards.length >= 2 ? 'grid grid-cols-1 gap-2.5 md:grid-cols-2' : 'grid grid-cols-1 gap-2.5'}
+              aria-label="Treasures here"
+            >
+              {cards}
             </ul>
-            {block.note && block.sphereIds.length > 1 && <p className="max-w-prose text-sm text-slate-600 dark:text-slate-400">{clean(block.note)}</p>}
+            {block.note && block.sphereIds.length > 1 && (
+              <p className="max-w-prose text-sm text-slate-600 dark:text-slate-400">{clean(block.note)}</p>
+            )}
           </div>
         );
       }
@@ -267,8 +380,8 @@ export function WalkthroughSectionCard({
         return (
           <section className="crystal-panel space-y-3.5 rounded-xl px-4 py-4 sm:px-5">
             <div>
-              <span className="text-xs font-medium text-sky-700 dark:text-sky-400">Party setup</span>
-              <h4 className="mt-0.5 text-base font-semibold text-slate-900 dark:text-slate-100">{clean(block.title)}</h4>
+              <span className="ff13-eyebrow">Party setup</span>
+              <h4 className="mt-1 font-display text-base font-semibold tracking-wide text-slate-950 dark:text-slate-50">{clean(block.title)}</h4>
             </div>
             {!block.deck?.length && <p className="text-sm text-slate-700 dark:text-slate-300">{block.partyOrder.map((name, slot) => `${slot + 1}. ${clean(name)}`).join(' · ')}</p>}
             {block.crystarium?.length ? <div className="space-y-1"><strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">Spend CP</strong><TextList items={block.crystarium} clean={clean} /></div> : null}
@@ -368,31 +481,105 @@ export function WalkthroughSectionCard({
         const boss = bossesById.get(block.bossId)!;
         const enemies = renderIntel(block, anchor);
         const intel = enemies.some(Boolean) ? (
-          <ul className="divide-y divide-slate-200/70 border-t border-slate-200/80 pt-1 dark:divide-slate-800/80 dark:border-slate-800" aria-label="Boss bestiary entries">
-            {enemies}
-          </ul>
+          <div className="space-y-1.5 border-t border-slate-200/80 pt-3 dark:border-slate-800/80">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+              Bestiary scan
+            </p>
+            <ul
+              className="divide-y divide-slate-200/70 rounded-lg border border-slate-200/75 bg-white/75 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#0b1120]/60"
+              aria-label="Boss bestiary entries"
+            >
+              {enemies}
+            </ul>
+          </div>
         ) : null;
         const severalTargets = enemies.length > 1;
         return (
-          <section id={boss.id} className={`route-anchor ${BOSS_PANEL} space-y-3.5`}>
-            <div>
-              <span className="flex items-center gap-1.5 text-xs font-medium text-violet-700 dark:text-violet-300">
-                <Swords size={14} aria-hidden="true" /> Boss encounter
+          <section id={boss.id} className="route-anchor ff13-boss-plate space-y-4 p-4 sm:p-5">
+            <div className="space-y-1">
+              <span className="ff13-eyebrow">
+                <Swords size={12} aria-hidden="true" /> Boss Battle
               </span>
-              <h4 className="mt-1 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <h4 className="font-display text-lg font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-xl">
                 <SpoilerText safe={boss.name.safe} real={boss.name.real} isSpoiler={boss.name.isSpoiler} spoilerSafe={spoilerSafe} />
               </h4>
-              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{clean(boss.recommendedParty)}</p>
             </div>
-            <TextList items={block.preFightCheck} clean={clean} />
+
+            <dl className="grid gap-2 sm:grid-cols-2">
+              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  Location
+                </dt>
+                <dd className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
+                  {clean(boss.location)}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  Party
+                </dt>
+                <dd className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
+                  {clean(boss.recommendedParty)}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-700 dark:text-violet-300">
+                  Weaknesses
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-slate-700 dark:text-slate-300">
+                  {clean(boss.weaknesses)}
+                </dd>
+              </div>
+              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
+                  Stagger
+                </dt>
+                <dd className="mt-0.5 leading-relaxed text-slate-700 dark:text-slate-300">
+                  {clean(boss.staggerNotes)}
+                </dd>
+              </div>
+            </dl>
+
+            {block.preFightCheck?.length ? (
+              <div className="space-y-1.5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
+                  Before engaging
+                </p>
+                <TextList items={block.preFightCheck} clean={clean} />
+              </div>
+            ) : null}
+
             {severalTargets && intel}
-            <p className="max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-              {clean(boss.weaknesses)} {clean(boss.staggerNotes)}
-            </p>
-            {boss.paradigms.length > 0 && <ParadigmDeck deck={boss.paradigms} partyOrder={boss.partyOrder} spoilerSafe={spoilerSafe} />}
-            <TextList items={boss.strategy} clean={clean} />
+
+            {boss.paradigms.length > 0 && (
+              <div className="space-y-2 rounded-xl border border-slate-200/80 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-[#0b1120]/70">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
+                  Paradigm deck
+                </p>
+                <ParadigmDeck deck={boss.paradigms} partyOrder={boss.partyOrder} spoilerSafe={spoilerSafe} />
+              </div>
+            )}
+
+            {boss.strategy.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  Strategy &amp; shift cues
+                </p>
+                <ol className="max-w-prose space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                  {boss.strategy.map((step, i) => (
+                    <li key={step} className="flex items-start gap-2.5">
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-violet-300/70 bg-violet-50/80 text-[10px] font-semibold tabular-nums text-violet-800 dark:border-violet-400/35 dark:bg-violet-500/15 dark:text-violet-200">
+                        {i + 1}
+                      </span>
+                      <span>{clean(step)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {boss.dropsAndRewards && (
-              <p className="text-sm text-slate-700 dark:text-slate-300">
+              <p className="border-t border-slate-200/70 pt-3 text-sm text-slate-700 dark:border-slate-800/80 dark:text-slate-300">
                 <strong className="font-semibold text-slate-900 dark:text-slate-100">After winning:</strong> {clean(boss.dropsAndRewards)}
               </p>
             )}
@@ -633,22 +820,57 @@ export function WalkthroughSectionCard({
     }
   }
 
-  const beats = <div className="space-y-4 text-[15px] leading-relaxed text-slate-800 dark:text-slate-200">
-    {section.narrative.map((block, index) => {
-      const anchor = routeBlockId(section.id, index);
-      const beat = renderBeat(block, anchor);
-      return beat === null ? null : <div key={anchor} id={anchor} className="route-anchor">{beat}</div>;
-    })}
-  </div>;
+  const renderedBeats: { anchor: string; block: WalkthroughBlock; content: ReactNode }[] = [];
+  for (let index = 0; index < section.narrative.length; index += 1) {
+    const block = section.narrative[index]!;
+    const anchor = routeBlockId(section.id, index);
+    const content = renderBeat(block, anchor);
+    if (content !== null) renderedBeats.push({ anchor, block, content });
+  }
+
+  const beats = (
+    <div className="crystarium-spine space-y-5 text-[15px] leading-relaxed text-slate-800 before:hidden dark:text-slate-200 sm:space-y-6 sm:pl-6 sm:before:block">
+      {renderedBeats.map(({ anchor, block, content }, idx) => {
+        const meta = beatNodeMeta(block);
+        const prevBlock = idx > 0 ? renderedBeats[idx - 1]!.block : undefined;
+        const hideRepeatedStoryTag = block.kind === 'prose' && prevBlock?.kind === 'prose';
+        return (
+          <div key={anchor} id={anchor} className="route-anchor relative">
+            <span
+              aria-hidden="true"
+              className={`crystal-diamond hidden sm:absolute sm:-left-[21px] sm:block ${
+                hideRepeatedStoryTag ? 'sm:top-[0.4375rem]' : 'sm:top-[0.1875rem]'
+              } ${meta.filled ? 'crystal-diamond-filled' : ''}`}
+            />
+            {!hideRepeatedStoryTag && (
+              <div className="mb-1.5 flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`crystal-diamond shrink-0 sm:hidden ${
+                    meta.filled ? 'crystal-diamond-filled' : ''
+                  }`}
+                />
+                <span className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${meta.tone}`}>
+                  {meta.tag}
+                </span>
+              </div>
+            )}
+            {content}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <article id={section.id} className="route-anchor max-w-[76ch] border-t border-slate-200 pb-8 pt-6 first:border-t-0 first:pt-2 focus:outline-none dark:border-slate-800 sm:pb-10 sm:pt-7">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+    <article id={section.id} className="route-anchor max-w-4xl border-t border-slate-200 pb-8 pt-6 first:border-t-0 first:pt-2 focus:outline-none dark:border-slate-800 sm:pb-10 sm:pt-7">
+      <header className="mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            <MapPin size={14} aria-hidden="true" /> {String(section.order).padStart(2, '0')}
-          </div>
-          <h3 className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+          <span className="ff13-eyebrow tabular-nums">
+            Area {String(section.order).padStart(2, '0')}
+            {section.optional ? ' · Optional' : ''}
+          </span>
+          <h3 className="mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">
             {section.safeTitle ? <SpoilerText safe={section.safeTitle} real={section.title} spoilerSafe={spoilerSafe} /> : clean(section.title)}
           </h3>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -656,8 +878,8 @@ export function WalkthroughSectionCard({
           </p>
         </div>
         <button type="button" onClick={onBookmark} aria-pressed={bookmarked}
-          className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium transition-colors ${bookmarked ? 'bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'}`}>
-          <Bookmark size={15} className={bookmarked ? 'fill-current' : undefined} aria-hidden="true" /> {bookmarked ? 'Bookmarked' : 'Bookmark'}
+          className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${bookmarked ? 'border-sky-500/45 bg-sky-500/12 text-sky-800 dark:border-sky-400/45 dark:bg-sky-400/15 dark:text-sky-200' : 'border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-800 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'}`}>
+          <Bookmark size={14} className={bookmarked ? 'fill-current' : undefined} aria-hidden="true" /> {bookmarked ? 'Bookmarked' : 'Bookmark'}
         </button>
       </header>
       {section.cutoffWarning && <p className="callout-warn mb-4 max-w-prose text-sm text-slate-800 dark:text-slate-200">{clean(section.cutoffWarning)}</p>}

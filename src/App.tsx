@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowUp,
   Cloud,
   Download,
   Eye,
@@ -9,19 +10,23 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
+import { LcieCrest } from './components/svg/LcieCrest';
 import { ProgressRing } from './components/ui/ProgressRing';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
 import type { CombatPlan, CrystariumJumpRequest } from './components/views/CrystariumView';
 import type { DatalogJumpRequest } from './components/views/DatalogView';
+import { JourneyView } from './components/views/JourneyView';
 import type { MissionJumpRequest } from './components/views/MissionsView';
 import type { TreasureJumpRequest } from './components/views/TreasureHunterView';
-import {
-  WalkthroughView,
-  type WalkthroughJumpRequest,
-} from './components/views/WalkthroughView';
+import type { WalkthroughJumpRequest } from './components/views/WalkthroughView';
 import { getProgressSummary } from './data/progressIds';
 import { useGuideProgress } from './hooks/useGuideProgress';
-import type { ActiveView, SearchResultItem, WalkthroughReference } from './types/guide';
+import type {
+  ActiveView,
+  ReferenceTab,
+  SearchResultItem,
+  WalkthroughReference,
+} from './types/guide';
 
 // Lazy-load modals so search.ts, labels.ts, datalog.ts, treasureSpheres.ts, and heavy datasets stay OUT of the initial entry chunk
 const CommandPalette = lazy(() =>
@@ -38,6 +43,16 @@ const SyncConflictModal = lazy(() =>
 );
 
 // Code-split non-default views for snappy initial load
+const WalkthroughView = lazy(() =>
+  import('./components/views/WalkthroughView').then((m) => ({
+    default: m.WalkthroughView,
+  })),
+);
+const MissablesView = lazy(() =>
+  import('./components/views/MissablesView').then((m) => ({
+    default: m.MissablesView,
+  })),
+);
 const TreasureHunterView = lazy(() =>
   import('./components/views/TreasureHunterView').then((m) => ({
     default: m.TreasureHunterView,
@@ -46,33 +61,40 @@ const TreasureHunterView = lazy(() =>
 const MissionsView = lazy(() =>
   import('./components/views/MissionsView').then((m) => ({ default: m.MissionsView })),
 );
-const DatalogView = lazy(() =>
-  import('./components/views/DatalogView').then((m) => ({ default: m.DatalogView })),
-);
 const CrystariumView = lazy(() =>
   import('./components/views/CrystariumView').then((m) => ({ default: m.CrystariumView })),
 );
-const AchievementsView = lazy(() =>
-  import('./components/views/AchievementsView').then((m) => ({
-    default: m.AchievementsView,
-  })),
-);
-const PlatformsView = lazy(() =>
-  import('./components/views/PlatformsView').then((m) => ({ default: m.PlatformsView })),
+const ReferenceView = lazy(() =>
+  import('./components/views/ReferenceView').then((m) => ({ default: m.ReferenceView })),
 );
 
 const NAV_TABS: {
   id: ActiveView;
   label: string;
 }[] = [
+  { id: 'journey', label: 'Journey' },
   { id: 'walkthrough', label: 'Walkthrough' },
-  { id: 'treasure-hunter', label: 'Treasure' },
-  { id: 'missions', label: 'Missions' },
-  { id: 'datalog', label: 'Bestiary' },
-  { id: 'crystarium', label: 'Combat' },
-  { id: 'achievements', label: 'Trophies' },
-  { id: 'platforms', label: 'Farming' },
+  { id: 'missables', label: 'Missables' },
+  { id: 'treasure-hunter', label: 'Treasure Hunter' },
+  { id: 'missions', label: 'Hunts' },
+  { id: 'crystarium', label: 'Paradigms' },
+  { id: 'reference', label: 'Reference' },
 ];
+
+function isReferenceView(view: ActiveView): boolean {
+  return (
+    view === 'reference' ||
+    view === 'datalog' ||
+    view === 'achievements' ||
+    view === 'platforms'
+  );
+}
+
+function toReferenceTab(view: ActiveView): ReferenceTab {
+  if (view === 'achievements') return 'trophies';
+  if (view === 'platforms') return 'farming';
+  return 'bestiary';
+}
 
 type ReferenceOrigin =
   | { view: 'walkthrough'; chapterId: string; anchorId: string }
@@ -81,7 +103,15 @@ type ReferenceOrigin =
 export function App() {
   const { state, user, firebaseEnabled, syncStatus, conflict, updatePreferences } =
     useGuideProgress();
-  const [activeView, setActiveView] = useState<ActiveView>('walkthrough');
+  const [activeView, setActiveView] = useState<ActiveView>('journey');
+  const [showTopBtn, setShowTopBtn] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTopBtn(window.scrollY > 480);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const [walkthroughJump, setWalkthroughJump] = useState<WalkthroughJumpRequest | null>(null);
   const [treasureJump, setTreasureJump] = useState<TreasureJumpRequest | null>(null);
   const [missionJump, setMissionJump] = useState<MissionJumpRequest | null>(null);
@@ -333,25 +363,37 @@ export function App() {
       </a>
 
       {/* Non-sticky Brand & Utility Top Bar */}
-      <header className="border-b border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#111827]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
-          {/* Brand + Compact Progress Ring */}
-          <div className="flex min-w-0 items-center gap-3">
-            <ProgressRing
-              percent={summary.overallPercent}
-              size={38}
-              strokeWidth={3.5}
-              label="Overall Final Fantasy XIII completion"
-            />
+      <header className="border-b border-slate-200/90 bg-white/95 dark:border-sky-300/12 dark:bg-[#0b1121]/95">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
+          {/* Bespoke FFXIII Crest + Title */}
+          <button
+            type="button"
+            onClick={() => {
+              clearAllJumps();
+              setReturnTarget(null);
+              scrollTopOnSwitchRef.current = true;
+              setActiveView('journey');
+            }}
+            className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          >
+            <LcieCrest className="h-9 w-9 shrink-0 text-slate-900 dark:text-sky-100" />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg">
-                Final Fantasy XIII
-              </h1>
-              <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                {overallPct}% complete
+              <div className="truncate font-display text-base font-semibold leading-tight tracking-[0.06em] text-slate-900 dark:text-slate-50 sm:text-lg">
+                FINAL FANTASY XIII
+              </div>
+              <p className="text-[11px] font-medium tracking-wide text-slate-500 dark:text-slate-400">
+                Field Guide · <span className="tabular-nums">{overallPct}% complete</span>
               </p>
             </div>
-          </div>
+            <div className="ml-1 hidden md:block">
+              <ProgressRing
+                percent={summary.overallPercent}
+                size={34}
+                strokeWidth={3.2}
+                label="Overall Final Fantasy XIII completion"
+              />
+            </div>
+          </button>
 
           {/* Utility Controls */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -431,7 +473,7 @@ export function App() {
       {/* Single Slim Sticky Navigation Bar */}
       <div
         ref={headerRef}
-        className="sticky top-0 z-30 border-b border-slate-200 bg-[#f8fafc]/95 backdrop-blur-sm dark:border-slate-800 dark:bg-[#0b111c]/95"
+        className="sticky top-0 z-30 border-b border-slate-200/90 bg-[#f3f6fb]/95 backdrop-blur-sm dark:border-sky-300/12 dark:bg-[#070b15]/95"
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
           <nav
@@ -440,7 +482,10 @@ export function App() {
             className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden"
           >
             {NAV_TABS.map((tab) => {
-              const active = activeView === tab.id;
+              const active =
+                tab.id === 'reference'
+                  ? isReferenceView(activeView)
+                  : activeView === tab.id;
               return (
                 <button
                   key={tab.id}
@@ -451,7 +496,7 @@ export function App() {
                       returnToReferenceOrigin();
                       return;
                     }
-                    const switching = activeView !== tab.id;
+                    const switching = !active;
                     if (switching) {
                       setReturnTarget(null);
                       scrollTopOnSwitchRef.current = true;
@@ -459,12 +504,18 @@ export function App() {
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
-                  className={`-mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-2.5 text-sm sm:px-3 ${
+                  className={`-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm sm:px-3 ${
                     active
-                      ? 'border-sky-600 font-semibold text-sky-700 dark:border-sky-400 dark:text-sky-300'
+                      ? 'border-sky-600 font-semibold text-sky-700 dark:border-sky-400 dark:text-sky-200'
                       : 'border-transparent font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100'
                   }`}
                 >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rotate-45 bg-sky-600 dark:bg-sky-400"
+                    />
+                  )}
                   {tab.label}
                 </button>
               );
@@ -515,13 +566,25 @@ export function App() {
         tabIndex={-1}
         className="route-anchor mx-auto w-full max-w-7xl flex-1 px-3 py-4 focus:outline-none sm:px-6 sm:py-6"
       >
-        {activeView === 'walkthrough' && (
-          <WalkthroughView
-            jumpRequest={walkthroughJump}
-            onJumpHandled={handleWalkthroughJump}
-            onReference={handleWalkthroughReference}
-            missablesOnly={routeMissablesOnly}
-            setMissablesOnly={setRouteMissablesOnly}
+        {activeView === 'journey' && (
+          <JourneyView
+            onOpenWalkthrough={(chapterId, sectionId) => {
+              updatePreferences({ activeChapterId: chapterId });
+              scrollTopOnSwitchRef.current = !sectionId;
+              setActiveView('walkthrough');
+              if (sectionId) {
+                setWalkthroughJump({
+                  chapterId,
+                  anchorId: sectionId,
+                  nonce: nextNonce(),
+                });
+              }
+            }}
+            onNavigateView={(view) => {
+              clearAllJumps();
+              scrollTopOnSwitchRef.current = true;
+              setActiveView(view);
+            }}
           />
         )}
         <Suspense
@@ -531,6 +594,29 @@ export function App() {
             </div>
           }
         >
+          {activeView === 'walkthrough' && (
+            <WalkthroughView
+              jumpRequest={walkthroughJump}
+              onJumpHandled={handleWalkthroughJump}
+              onReference={handleWalkthroughReference}
+              missablesOnly={routeMissablesOnly}
+              setMissablesOnly={setRouteMissablesOnly}
+            />
+          )}
+          {activeView === 'missables' && (
+            <MissablesView
+              onOpenWalkthrough={(chapterId) => {
+                updatePreferences({ activeChapterId: chapterId });
+                scrollTopOnSwitchRef.current = true;
+                setActiveView('walkthrough');
+              }}
+              onNavigateView={(view) => {
+                clearAllJumps();
+                scrollTopOnSwitchRef.current = true;
+                setActiveView(view);
+              }}
+            />
+          )}
           {activeView === 'treasure-hunter' && (
             <TreasureHunterView
               jumpRequest={treasureJump}
@@ -547,15 +633,6 @@ export function App() {
               }
             />
           )}
-          {activeView === 'datalog' && (
-            <DatalogView
-              jumpRequest={datalogJump}
-              onJumpHandled={(n) =>
-                setDatalogJump((prev) => (prev?.nonce === n ? null : prev))
-              }
-              onJumpToMission={jumpToMissionNum}
-            />
-          )}
           {activeView === 'crystarium' && (
             <CrystariumView
               jumpRequest={crystariumJump}
@@ -567,21 +644,38 @@ export function App() {
               updatePlan={updateCombatPlan}
             />
           )}
-          {activeView === 'achievements' && (
-            <AchievementsView
-              jumpRequest={achievementJump}
-              onJumpHandled={(n) =>
+          {isReferenceView(activeView) && (
+            <ReferenceView
+              initialTab={toReferenceTab(activeView)}
+              datalogJump={datalogJump}
+              onDatalogJumpHandled={(n) =>
+                setDatalogJump((prev) => (prev?.nonce === n ? null : prev))
+              }
+              achievementJump={achievementJump}
+              onAchievementJumpHandled={(n) =>
                 setAchievementJump((prev) => (prev?.nonce === n ? null : prev))
               }
               onJumpToTreasure={() => {
                 setActiveView('treasure-hunter');
                 setTreasureJump({ subTab: 'accessories', nonce: nextNonce() });
               }}
+              onJumpToMission={jumpToMissionNum}
             />
           )}
-          {activeView === 'platforms' && <PlatformsView />}
         </Suspense>
       </main>
+
+      {showTopBtn && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Scroll back to top"
+          className="fixed bottom-5 right-5 z-30 inline-flex h-10 items-center gap-1.5 rounded-full border border-sky-500/40 bg-white/95 px-3.5 text-xs font-semibold text-sky-800 shadow-lg backdrop-blur-sm hover:bg-sky-50 dark:border-sky-400/35 dark:bg-[#0e1526]/95 dark:text-sky-200 dark:hover:bg-[#141f37]"
+        >
+          <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+          Top
+        </button>
+      )}
 
       {/* Quiet Footer */}
       <footer className="border-t border-slate-200 px-4 py-5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">

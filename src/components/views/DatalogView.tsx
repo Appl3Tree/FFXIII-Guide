@@ -153,7 +153,8 @@ export function DatalogView({
       <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
-            <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+            <span className="ff13-eyebrow">Bestiary · 238 Enemies &amp; 13 Analects</span>
+            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
               Enemy Bestiary &amp; Analects
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -502,9 +503,10 @@ export function DatalogView({
           aria-labelledby="datalog-tab-analects"
           className="crystal-panel overflow-hidden rounded-xl"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
-            <div className="space-y-0.5">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
+            <div className="space-y-1">
+              <span className="ff13-eyebrow">Pulse Lore</span>
+              <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 All 13 Analects (none missable)
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
