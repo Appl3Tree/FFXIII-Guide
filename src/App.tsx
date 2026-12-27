@@ -204,7 +204,7 @@ export function App() {
       </a>
 
       {/* Crystalline Telemetry Top Header */}
-      <header className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/88 backdrop-blur-md dark:bg-cocoon-950/92">
+      <header className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/90 backdrop-blur-md dark:bg-cocoon-950/95">
         <div className="mx-auto max-w-7xl px-3 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Brand + Ring */}
