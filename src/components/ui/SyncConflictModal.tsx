@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertTriangle, Cloud, GitMerge, HardDrive } from 'lucide-react';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { getProgressItemLabel } from '../../lib/labels';
+import { hasMeaningfulProgress } from '../../lib/storage';
 import { ModalShell } from './ModalShell';
 
 export function SyncConflictModal() {
@@ -11,6 +12,8 @@ export function SyncConflictModal() {
   if (!conflict) return null;
 
   const spoilerSafe = state.preferences.spoilerSafe;
+  const isEmptyCloudMigration =
+    conflict.reason !== 'concurrent-write' && !hasMeaningfulProgress(conflict.cloud);
 
   const handleChoose = async (choice: 'local' | 'cloud' | 'merge') => {
     setBusy(true);
@@ -26,15 +29,30 @@ export function SyncConflictModal() {
       open={Boolean(conflict)}
       dismissible={false}
       titleId="sync-conflict-title"
-      title="Cloud Sync Conflict Detected"
-      subtitle="Both this browser and your cloud account have different FFXIII progress. Choose which save to keep — no data is lost until you confirm."
+      title={
+        conflict.reason === 'concurrent-write'
+          ? 'Another Device Updated Your Cloud Save'
+          : isEmptyCloudMigration
+            ? 'Import Guest Progress to Cloud Account?'
+            : 'Cloud Sync Conflict Detected'
+      }
+      subtitle={
+        conflict.reason === 'concurrent-write'
+          ? 'Your cloud save changed on another tab or device before this save uploaded. Your upload was paused automatically so nothing is overwritten.'
+          : isEmptyCloudMigration
+            ? 'Your cloud account has no FFXIII save yet, while this browser has local guest progress. Choose whether to upload it or start fresh.'
+            : 'Both this browser and your cloud account have different FFXIII progress. Choose which save to keep — no data is lost until you confirm.'
+      }
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-4">
         <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-sm text-amber-900 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <p>
-            <strong>Recommended:</strong> <em>Merge Both</em> unions all completed checkboxes and preserves notes from both saves cleanly.
+            <strong>Recommended:</strong> <em>Merge Both</em>{' '}
+            {conflict.base
+              ? 'combines new checkmarks and preserves notes from both devices while respecting intentional unchecks.'
+              : 'unions all completed checkboxes and preserves notes from both saves cleanly.'}
           </p>
         </div>
 

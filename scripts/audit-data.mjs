@@ -27,6 +27,8 @@ const root = process.cwd();
 const errors = [];
 
 const walkthrough = await loadModule(path.join(root, 'src/data/walkthrough.ts'));
+const spheres = await loadModule(path.join(root, 'src/data/treasureSpheres.ts'));
+const datalog = await loadModule(path.join(root, 'src/data/datalog.ts'));
 const treasure = await loadModule(path.join(root, 'src/data/treasureHunter.ts'));
 const missions = await loadModule(path.join(root, 'src/data/missions.ts'));
 const achievements = await loadModule(path.join(root, 'src/data/achievements.ts'));
@@ -81,6 +83,50 @@ if (trials.length !== 17 || trials[0] !== 35 || trials[trials.length - 1] !== 51
   errors.push(`Expected 17 Titan's Trials (35..51), got ${trials.length}`);
 }
 
+// 3b. Physical Treasure Spheres (315 verified field spheres across Ch. 1–13)
+if (spheres.TREASURE_SPHERES.length !== 315) {
+  errors.push(`Expected 315 verified Treasure Spheres, got ${spheres.TREASURE_SPHERES.length}`);
+}
+if (new Set(spheres.ALL_SPHERE_IDS).size !== 315) {
+  errors.push('Duplicate IDs found in ALL_SPHERE_IDS');
+}
+const ch13Spheres = spheres.TREASURE_SPHERES.filter((s) => s.chapterNumber === 13);
+if (ch13Spheres.length !== 24) {
+  errors.push(`Expected 24 Chapter 13 spheres (23 Tesseracts + 1 Narthex), got ${ch13Spheres.length}`);
+}
+const ch9Silicone = spheres.TREASURE_SPHERES.find(
+  (s) => s.chapterNumber === 9 && /Silicone Oil/i.test(s.item),
+);
+if (!ch9Silicone || !/4 Silicone Oils/i.test(ch9Silicone.item)) {
+  errors.push(`Expected reconciled Ch. 9 External Berths "4 Silicone Oils", got ${ch9Silicone?.item}`);
+}
+
+// 3c. Datalog: 238 live Enemy Intel rows + 13 Analects
+if (datalog.ENEMY_INTEL.length !== 238) {
+  errors.push(`Expected 238 verified live Enemy Intel rows, got ${datalog.ENEMY_INTEL.length}`);
+}
+if (datalog.ANALECTS.length !== 13) {
+  errors.push(`Expected 13 verified Analects, got ${datalog.ANALECTS.length}`);
+}
+const beacons = datalog.ENEMY_INTEL.filter((e) => e.name === 'Targeting Beacon');
+if (beacons.length !== 2 || !beacons.every((b) => b.missable)) {
+  errors.push('Expected 2 separate permanently missable Targeting Beacon Intel entries (Ch. 4 & Ch. 12)');
+}
+const blades = datalog.ENEMY_INTEL.filter((e) => e.name === 'Centaurion Blade');
+if (blades.length !== 3) {
+  errors.push(`Expected 3 separate Centaurion Blade Intel entries (Ch. 10, M49 Tyrant, Ch. 13), got ${blades.length}`);
+}
+
+// 3d. Reconciled gear & Bhakti factual assertions
+const dragoon = treasure.WEAPON_FAMILIES.find((w) => w.tier1Name === 'Dragoon Lance');
+if (!dragoon || !/Stifled Magic/i.test(dragoon.specialProperty) || /Stagger Lock/i.test(dragoon.specialProperty)) {
+  errors.push('Dragoon Lance must document Stifled Magic (NOT Stagger Lock)');
+}
+const metalPlate = treasure.BHAKTI_PARTS.find((p) => p.name === 'Metal Plate');
+if (!metalPlate || !/Rust-eaten Bridge/i.test(metalPlate.location) || !/red-marked/i.test(metalPlate.location)) {
+  errors.push('Bhakti Metal Plate must point to the red-marked wall/old sign at start of Rust-eaten Bridge');
+}
+
 // 4. Achievements (36 total: 35 shared + 1 PS3 Platinum, ONLY Treasure Hunter missable)
 if (achievements.ACHIEVEMENTS.length !== 36) {
   errors.push(`Expected 36 achievement entries (35 shared + PS3 Platinum), got ${achievements.ACHIEVEMENTS.length}`);
@@ -122,5 +168,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `AUDIT:DATA PASSED — 13 chapters, 221 Treasure Hunter items (102 weapons + 119 accessories), 64 missions (10 Waystones), 36 achievements, ${labels.ALL_TRACKABLE_IDS.length} unique trackable IDs.`,
+  `AUDIT:DATA PASSED — 13 chapters, 315 physical spheres, 221 Treasure Hunter items, 64 missions (10 Waystones), 238 Enemy Intel + 13 Analects, 36 achievements, ${labels.ALL_TRACKABLE_IDS.length} unique trackable IDs.`,
 );

@@ -13,11 +13,13 @@ export interface AchievementJumpRequest {
 
 interface AchievementsViewProps {
   jumpRequest?: AchievementJumpRequest | null;
+  onJumpHandled?: (nonce: number) => void;
   onJumpToTreasure?: () => void;
 }
 
 export function AchievementsView({
   jumpRequest,
+  onJumpHandled,
   onJumpToTreasure,
 }: AchievementsViewProps) {
   const { state, isChecked, toggleChecked } = useGuideProgress();
@@ -33,11 +35,14 @@ export function AchievementsView({
     if (jumpRequest.achievementId === 'ach-ultimate-hero') {
       setPlatform('PS3');
     }
+    const nonce = jumpRequest.nonce;
+    const achId = jumpRequest.achievementId;
     const timer = window.setTimeout(() => {
-      scrollElementIntoView(document.getElementById(jumpRequest.achievementId));
+      scrollElementIntoView(document.getElementById(achId));
+      onJumpHandled?.(nonce);
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [jumpRequest]);
+  }, [jumpRequest, onJumpHandled]);
 
   const platformList = useMemo(
     () => ACHIEVEMENTS.filter((a) => a.platforms.includes(platform)),

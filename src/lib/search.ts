@@ -1,5 +1,6 @@
 import { ACHIEVEMENTS } from '../data/achievements';
 import { MECHANICS_HIGHLIGHTS } from '../data/crystarium';
+import { ANALECTS, ENEMY_INTEL } from '../data/datalog';
 import { CIETH_MISSIONS } from '../data/missions';
 import {
   ACCESSORY_CHAINS,
@@ -8,6 +9,7 @@ import {
   ULTIMATE_WEAPON_KEYS,
   WEAPON_FAMILIES,
 } from '../data/treasureHunter';
+import { TREASURE_SPHERES } from '../data/treasureSpheres';
 import { WALKTHROUGH_CHAPTERS } from '../data/walkthrough';
 import type { SearchResultItem } from '../types/guide';
 import { redactSpoilers } from './spoiler';
@@ -138,23 +140,24 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         targetView: 'treasure-hunter',
         targetSubTab: 'catalysts',
         targetAnchorId: cat.id,
-        keywords: `${cat.name} catalyst ${cat.shopPrice ?? ''} ${farm} ${cat.usedFor}`.toLowerCase(),
+        keywords: `${cat.name} catalyst ${cat.shopPrice ?? ''} ${farm} ${clean(cat.usedFor)}`.toLowerCase(),
       }),
     );
   }
 
   for (const part of BHAKTI_PARTS) {
     const loc = clean(part.location);
+    const note = clean(part.note);
     items.push(
       makeItem({
         id: `bhakti-${part.id}`,
         kind: 'checkpoint',
         title: spoilerSafe ? `Robot Repair: ${part.name}` : `Bhakti: ${part.name}`,
-        subtitle: `${loc} — ${part.note}`,
+        subtitle: `${loc} — ${note}`,
         targetView: 'treasure-hunter',
         targetSubTab: 'catalysts',
         targetAnchorId: part.id,
-        keywords: `${part.name} ${loc} ${part.note} ${spoilerSafe ? 'robot repair' : 'bhakti oerba'}`.toLowerCase(),
+        keywords: `${part.name} ${loc} ${note} ${spoilerSafe ? 'robot repair' : 'bhakti oerba'}`.toLowerCase(),
       }),
     );
   }
@@ -190,6 +193,63 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         targetView: 'achievements',
         targetAnchorId: a.id,
         keywords: `${a.name} ${desc} ${a.category} ${tip} achievement trophy`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const sp of TREASURE_SPHERES) {
+    const loc = clean(sp.location);
+    const map = clean(sp.map);
+    const notes = clean(sp.notes);
+    items.push(
+      makeItem({
+        id: `sphere-${sp.id}`,
+        kind: 'sphere',
+        title: `${sp.item} (Ch.${sp.chapterNumber} Sphere)`,
+        subtitle: `${loc} — ${map} · ${notes}`,
+        isMissable: sp.missable,
+        targetView: 'walkthrough',
+        targetChapterId: sp.chapterId,
+        targetAnchorId: sp.id,
+        keywords: `sphere treasure chest ch${sp.chapterNumber} chapter ${sp.chapterNumber} ${sp.item} ${loc} ${map} ${notes} ${clean(sp.cutoffTrigger)} ${sp.missable ? 'missable' : 'revisitable'}`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const e of ENEMY_INTEL) {
+    const displayName = clean(
+      spoilerSafe && e.spoilerSafeName ? e.spoilerSafeName : e.name,
+    );
+    const safeVariant = e.variantLabel ? clean(e.variantLabel) : '';
+    const variant = safeVariant ? ` (${safeVariant})` : '';
+    const locs = e.locations.map((l) => clean(l)).join(' · ');
+    const cutoff = clean(e.cutoffNote);
+    items.push(
+      makeItem({
+        id: `datalog-${e.id}`,
+        kind: 'intel',
+        title: `${displayName}${variant} — Intel #${String(e.slot).padStart(3, '0')}`,
+        subtitle: `${e.category} / ${e.subcategory} · HP ${e.hp} · ${locs}`,
+        isMissable: e.missable,
+        targetView: 'datalog',
+        targetAnchorId: e.id,
+        keywords: `datalog enemy intel bestiary loremaster #${e.slot} ${displayName} ${spoilerSafe ? '' : e.name} ${safeVariant} ${e.category} ${e.subcategory} ${locs} ${cutoff} ${e.commonDrop} ${e.rareDrop} ${e.missable ? 'missable' : ''}`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const an of ANALECTS) {
+    const acq =
+      !spoilerSafe && an.spoilerAcquisition ? an.spoilerAcquisition : clean(an.acquisition);
+    items.push(
+      makeItem({
+        id: `datalog-${an.id}`,
+        kind: 'analect',
+        title: `Analect ${an.numeral}: ${an.title}`,
+        subtitle: acq,
+        targetView: 'datalog',
+        targetAnchorId: an.id,
+        keywords: `analect ${an.numeral} ${an.title} datalog ${acq} ${an.linkedMissionNumber ? `m${an.linkedMissionNumber} mission ${an.linkedMissionNumber}` : ''}`.toLowerCase(),
       }),
     );
   }

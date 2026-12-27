@@ -6,6 +6,7 @@ import {
   CloudOff,
   Compass,
   Cpu,
+  Database,
   Download,
   Eye,
   EyeOff,
@@ -16,22 +17,33 @@ import {
   Sun,
   Trophy,
 } from 'lucide-react';
-import { AuthSyncModal } from './components/ui/AuthSyncModal';
-import { BackupModal } from './components/ui/BackupModal';
-import { CommandPalette } from './components/ui/CommandPalette';
 import { ProgressRing } from './components/ui/ProgressRing';
-import { SyncConflictModal } from './components/ui/SyncConflictModal';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
+import type { CrystariumJumpRequest } from './components/views/CrystariumView';
+import type { DatalogJumpRequest } from './components/views/DatalogView';
 import type { MissionJumpRequest } from './components/views/MissionsView';
 import type { TreasureJumpRequest } from './components/views/TreasureHunterView';
 import {
   WalkthroughView,
   type WalkthroughJumpRequest,
 } from './components/views/WalkthroughView';
+import { getProgressSummary } from './data/progressIds';
 import { useGuideProgress } from './hooks/useGuideProgress';
-import { getProgressSummary } from './lib/labels';
-import { scrollElementIntoView } from './lib/spoiler';
 import type { ActiveView, SearchResultItem } from './types/guide';
+
+// Pass 5: Lazy-load modals so search.ts, labels.ts, datalog.ts, treasureSpheres.ts, and heavy datasets stay OUT of the initial entry chunk
+const CommandPalette = lazy(() =>
+  import('./components/ui/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+const AuthSyncModal = lazy(() =>
+  import('./components/ui/AuthSyncModal').then((m) => ({ default: m.AuthSyncModal })),
+);
+const BackupModal = lazy(() =>
+  import('./components/ui/BackupModal').then((m) => ({ default: m.BackupModal })),
+);
+const SyncConflictModal = lazy(() =>
+  import('./components/ui/SyncConflictModal').then((m) => ({ default: m.SyncConflictModal })),
+);
 
 // P5-4: Code-split non-default views for snappy initial load
 const TreasureHunterView = lazy(() =>
@@ -41,6 +53,9 @@ const TreasureHunterView = lazy(() =>
 );
 const MissionsView = lazy(() =>
   import('./components/views/MissionsView').then((m) => ({ default: m.MissionsView })),
+);
+const DatalogView = lazy(() =>
+  import('./components/views/DatalogView').then((m) => ({ default: m.DatalogView })),
 );
 const CrystariumView = lazy(() =>
   import('./components/views/CrystariumView').then((m) => ({ default: m.CrystariumView })),
@@ -63,6 +78,7 @@ const NAV_TABS: {
   { id: 'walkthrough', label: 'Walkthrough (1–13)', shortLabel: 'Story', icon: BookOpen },
   { id: 'treasure-hunter', label: 'Treasure Hunter (221)', shortLabel: 'Treasure', icon: Gem },
   { id: 'missions', label: "Cie'th Missions (64)", shortLabel: 'Missions', icon: Compass },
+  { id: 'datalog', label: 'Datalog (238+13)', shortLabel: 'Datalog', icon: Database },
   { id: 'crystarium', label: 'Crystarium & Decks', shortLabel: 'Combat', icon: Cpu },
   { id: 'achievements', label: 'Achievements (35/36)', shortLabel: 'Trophies', icon: Trophy },
   { id: 'platforms', label: 'Platforms & Farming', shortLabel: 'Farming', icon: Monitor },
@@ -75,7 +91,18 @@ export function App() {
   const [walkthroughJump, setWalkthroughJump] = useState<WalkthroughJumpRequest | null>(null);
   const [treasureJump, setTreasureJump] = useState<TreasureJumpRequest | null>(null);
   const [missionJump, setMissionJump] = useState<MissionJumpRequest | null>(null);
+  const [datalogJump, setDatalogJump] = useState<DatalogJumpRequest | null>(null);
+  const [crystariumJump, setCrystariumJump] = useState<CrystariumJumpRequest | null>(null);
   const [achievementJump, setAchievementJump] = useState<AchievementJumpRequest | null>(null);
+
+  const clearAllJumps = useCallback(() => {
+    setWalkthroughJump(null);
+    setTreasureJump(null);
+    setMissionJump(null);
+    setDatalogJump(null);
+    setCrystariumJump(null);
+    setAchievementJump(null);
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
@@ -154,17 +181,21 @@ export function App() {
           return;
         }
       }
+      if (item.targetView === 'datalog' && item.targetAnchorId) {
+        setActiveView('datalog');
+        setDatalogJump({ anchorId: item.targetAnchorId, nonce: nextNonce() });
+        return;
+      }
+      if (item.targetView === 'crystarium' && item.targetAnchorId) {
+        setActiveView('crystarium');
+        setCrystariumJump({ anchorId: item.targetAnchorId, nonce: nextNonce() });
+        return;
+      }
       if (item.targetView === 'achievements' && item.targetAnchorId) {
         jumpToAchievementId(item.targetAnchorId);
         return;
       }
       setActiveView(item.targetView);
-      if (item.targetAnchorId) {
-        const anchor = item.targetAnchorId;
-        window.setTimeout(() => {
-          scrollElementIntoView(document.getElementById(anchor));
-        }, 120);
-      }
     },
     [
       jumpToAchievementId,
@@ -225,8 +256,8 @@ export function App() {
                   </span>
                 </div>
                 <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                  Treasure {summary.treasureDone}/221 · Missions {summary.missionsDone}/64 ·
-                  Trophies {summary.achievementsDone}/35 (36 PS3)
+                  Spheres {summary.spheresDone}/315 · Treasure {summary.treasureDone}/221 ·
+                  Missions {summary.missionsDone}/64 · Intel {summary.intelDone}/238
                 </p>
               </div>
             </div>
@@ -322,7 +353,10 @@ export function App() {
                   key={tab.id}
                   type="button"
                   aria-current={active ? 'page' : undefined}
-                  onClick={() => setActiveView(tab.id)}
+                  onClick={() => {
+                    clearAllJumps();
+                    setActiveView(tab.id);
+                  }}
                   className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold tracking-wide transition sm:text-sm ${
                     active
                       ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 shadow-sm dark:text-cyan-50'
@@ -340,11 +374,15 @@ export function App() {
       </header>
 
       {/* Compact Missables-Remaining Telemetry Ribbon */}
-      {summary.missablesRemaining > 0 && (
+      {(summary.missablesRemaining > 0 ||
+        summary.missableSpheresRemaining > 0 ||
+        summary.missableIntelRemaining > 0) && (
         <div className="border-b border-rose-500/25 bg-rose-500/10 px-4 py-1.5 text-center font-mono text-xs text-rose-900 dark:text-rose-200">
           <AlertTriangle className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
-          <strong>{summary.missablesRemaining}</strong> story-missable checkpoint(s) remaining ·
-          Golden Rule: Never sell Elemental Rings or Charms!
+          Missables left: <strong>{summary.missablesRemaining}</strong> steps ·{' '}
+          <strong>{summary.missableSpheresRemaining}</strong> spheres ·{' '}
+          <strong>{summary.missableIntelRemaining}</strong> Intel scans · Golden Rule: Never sell
+          last Elemental Ring/Charm route!
         </div>
       )}
 
@@ -352,11 +390,14 @@ export function App() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-44 px-3 py-6 focus:outline-none sm:scroll-mt-32 sm:px-6"
+        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-52 px-3 py-6 focus:outline-none sm:scroll-mt-40 sm:px-6 lg:scroll-mt-32"
       >
         {activeView === 'walkthrough' && (
           <WalkthroughView
             jumpRequest={walkthroughJump}
+            onJumpHandled={(n) =>
+              setWalkthroughJump((prev) => (prev?.nonce === n ? null : prev))
+            }
             onJumpToMission={jumpToMissionNum}
             onJumpToTreasure={jumpToTreasureId}
             onJumpToAchievement={jumpToAchievementId}
@@ -370,13 +411,44 @@ export function App() {
           }
         >
           {activeView === 'treasure-hunter' && (
-            <TreasureHunterView jumpRequest={treasureJump} />
+            <TreasureHunterView
+              jumpRequest={treasureJump}
+              onJumpHandled={(n) =>
+                setTreasureJump((prev) => (prev?.nonce === n ? null : prev))
+              }
+            />
           )}
-          {activeView === 'missions' && <MissionsView jumpRequest={missionJump} />}
-          {activeView === 'crystarium' && <CrystariumView />}
+          {activeView === 'missions' && (
+            <MissionsView
+              jumpRequest={missionJump}
+              onJumpHandled={(n) =>
+                setMissionJump((prev) => (prev?.nonce === n ? null : prev))
+              }
+            />
+          )}
+          {activeView === 'datalog' && (
+            <DatalogView
+              jumpRequest={datalogJump}
+              onJumpHandled={(n) =>
+                setDatalogJump((prev) => (prev?.nonce === n ? null : prev))
+              }
+              onJumpToMission={jumpToMissionNum}
+            />
+          )}
+          {activeView === 'crystarium' && (
+            <CrystariumView
+              jumpRequest={crystariumJump}
+              onJumpHandled={(n) =>
+                setCrystariumJump((prev) => (prev?.nonce === n ? null : prev))
+              }
+            />
+          )}
           {activeView === 'achievements' && (
             <AchievementsView
               jumpRequest={achievementJump}
+              onJumpHandled={(n) =>
+                setAchievementJump((prev) => (prev?.nonce === n ? null : prev))
+              }
               onJumpToTreasure={() => {
                 setActiveView('treasure-hunter');
                 setTreasureJump({ subTab: 'accessories', nonce: nextNonce() });
@@ -405,16 +477,24 @@ export function App() {
         </div>
       </footer>
 
-      {/* Modals */}
-      <CommandPalette
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        spoilerSafe={spoilerSafe}
-        onSelectResult={handleSelectSearchResult}
-      />
-      <AuthSyncModal open={authOpen} onClose={() => setAuthOpen(false)} />
-      <BackupModal open={backupOpen} onClose={() => setBackupOpen(false)} />
-      <SyncConflictModal />
+      {/* Lazy-Loaded Modals (mounted only when needed so search/labels stay out of entry bundle) */}
+      <Suspense fallback={null}>
+        {searchOpen && (
+          <CommandPalette
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            spoilerSafe={spoilerSafe}
+            onSelectResult={handleSelectSearchResult}
+          />
+        )}
+        {authOpen && (
+          <AuthSyncModal open={authOpen} onClose={() => setAuthOpen(false)} />
+        )}
+        {backupOpen && (
+          <BackupModal open={backupOpen} onClose={() => setBackupOpen(false)} />
+        )}
+        {conflict && <SyncConflictModal />}
+      </Suspense>
     </div>
   );
 }

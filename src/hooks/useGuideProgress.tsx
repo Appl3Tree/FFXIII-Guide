@@ -12,17 +12,23 @@ import type { User } from 'firebase/auth';
 import type { FirebaseServices } from '../lib/firebase';
 import { firebaseEnabled, GUIDE_SLUG } from '../lib/firebaseConfig';
 import {
-  buildSyncConflict,
   createDefaultState,
   getLocalStorageKey,
   hashPersistedState,
-  hasMeaningfulProgress,
-  isSameProgress,
+  isSafeStorageKey,
   LOCAL_STORAGE_KEY,
+  MAX_CHECKED_KEYS,
+  MAX_NOTE_KEYS,
+  MAX_NOTE_LENGTH,
   parseAndValidateBackupJson,
   parsePersistedState,
   serializeBackupJson,
 } from '../lib/storage';
+import {
+  GuideSyncEngine,
+  type CloudSyncAdapter,
+  type ConditionalWriteResult,
+} from '../lib/syncEngine';
 import type {
   GuidePersistedState,
   GuidePreferences,
@@ -81,6 +87,15 @@ function readScopedLocalState(uid: string | null): GuidePersistedState {
   }
 }
 
+function hasScopedLocalRecord(uid: string | null): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(getLocalStorageKey(uid)) !== null;
+  } catch {
+    return false;
+  }
+}
+
 function writeScopedLocalState(uid: string | null, next: GuidePersistedState): boolean {
   if (typeof window === 'undefined') return true;
   try {
@@ -123,7 +138,6 @@ function formatAuthError(err: unknown): string {
 
 async function loadFirebaseServices(): Promise<FirebaseServices | null> {
   if (!firebaseEnabled) return null;
-  // Intentional code-split: avoids loading Firebase SDK in Local-Only Mode when VITE_FIREBASE_* is unset.
   const mod = await import('../lib/firebase');
   return mod.getFirebaseServices();
 }
@@ -138,35 +152,107 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   const [conflict, setConflict] = useState<SyncConflict | null>(null);
 
   const latestStateRef = useRef<GuidePersistedState>(state);
-  const activeUidRef = useRef<string | null>(null);
-  const userRef = useRef<User | null>(null);
+  const lastExternalHashRef = useRef<string | null>(null);
   const servicesRef = useRef<FirebaseServices | null>(null);
-  const cloudReadyRef = useRef<boolean>(false);
-  const lastAckHashRef = useRef<string | null>(null);
-  const writeInFlightRef = useRef<boolean>(false);
-  const authGenRef = useRef<number>(0);
-  const conflictOwnerGenRef = useRef<number>(0);
   const debounceTimerRef = useRef<number | null>(null);
+  const engineRef = useRef<GuideSyncEngine | null>(null);
 
-  useEffect(() => {
-    latestStateRef.current = state;
-    const ok = writeScopedLocalState(activeUidRef.current, state);
-    if (!ok) {
-      setSyncError(
-        'Browser LocalStorage is unavailable or full; export a JSON backup to avoid data loss.',
-      );
-    }
-  }, [state]);
+  if (!engineRef.current) {
+    const adapter: CloudSyncAdapter = {
+      readCloud: async (uid: string) => {
+        const svc = servicesRef.current ?? (await loadFirebaseServices());
+        if (!svc || !firebaseEnabled) return null;
+        servicesRef.current = svc;
+        const ref = svc.doc(svc.db, 'users', uid, 'guides', GUIDE_SLUG);
+        const snap = await svc.getDoc(ref);
+        if (!snap.exists()) return null;
+        return parsePersistedState(snap.data());
+      },
+      writeCloudConditional: async (
+        uid: string,
+        nextState: GuidePersistedState,
+        expectedRemoteHash: string | null,
+      ): Promise<ConditionalWriteResult> => {
+        const svc = servicesRef.current ?? (await loadFirebaseServices());
+        if (!svc || !firebaseEnabled) {
+          throw new Error('Firebase is not configured.');
+        }
+        servicesRef.current = svc;
+        const ref = svc.doc(svc.db, 'users', uid, 'guides', GUIDE_SLUG);
+        const sanitizedNext = parsePersistedState(nextState);
+        const nextHash = hashPersistedState(sanitizedNext);
 
-  // Cross-tab LocalStorage sync (P1-10)
+        return svc.runTransaction(svc.db, async (tx) => {
+          const snap = await tx.get(ref);
+          const remoteState = snap.exists() ? parsePersistedState(snap.data()) : null;
+          const remoteHash = remoteState ? hashPersistedState(remoteState) : null;
+
+          if (remoteHash === nextHash) {
+            return { status: 'saved', hash: nextHash };
+          }
+          if (remoteHash !== expectedRemoteHash && remoteState !== null) {
+            return { status: 'conflict', remoteState, remoteHash: remoteHash! };
+          }
+
+          tx.set(ref, {
+            checked: sanitizedNext.checked,
+            notes: sanitizedNext.notes,
+            preferences: sanitizedNext.preferences,
+            guideSlug: GUIDE_SLUG,
+            schemaVersion: 2,
+            updatedAt: svc.serverTimestamp(),
+          });
+          return { status: 'saved', hash: nextHash };
+        });
+      },
+      readLocal: readScopedLocalState,
+      hasLocalRecord: hasScopedLocalRecord,
+      writeLocal: writeScopedLocalState,
+    };
+
+    engineRef.current = new GuideSyncEngine(state, adapter, {
+      onStateChange: (next) => {
+        latestStateRef.current = next;
+        setState(next);
+      },
+      onStatusChange: setSyncStatus,
+      onErrorChange: setSyncError,
+      onConflictChange: setConflict,
+    });
+  }
+
+  const applyUserMutation = useCallback(
+    (updater: (prev: GuidePersistedState) => GuidePersistedState) => {
+      setState((prev) => {
+        const next = updater(prev);
+        if (next === prev) return prev;
+        lastExternalHashRef.current = null;
+        latestStateRef.current = next;
+        const ok = engineRef.current?.setLocalState(next, true) ?? true;
+        if (!ok) {
+          setSyncError(
+            'Browser LocalStorage is unavailable or full; export a JSON backup to avoid data loss.',
+          );
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  // Cross-tab LocalStorage sync
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      const expectedKey = getLocalStorageKey(activeUidRef.current);
+      const persistUid = engineRef.current?.getPersistUid() ?? null;
+      const expectedKey = getLocalStorageKey(persistUid);
       if (e.key !== expectedKey || !e.newValue) return;
       try {
         const external = parsePersistedState(JSON.parse(e.newValue));
-        if (hashPersistedState(external) !== hashPersistedState(latestStateRef.current)) {
+        const extHash = hashPersistedState(external);
+        if (extHash !== hashPersistedState(latestStateRef.current)) {
+          lastExternalHashRef.current = extHash;
           latestStateRef.current = external;
+          engineRef.current?.applyExternalStorageState(external);
           setState(external);
         }
       } catch {
@@ -187,197 +273,59 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [state.preferences.theme]);
 
-  const drainCloudWrites = useCallback(async (uid: string, gen: number): Promise<void> => {
-    const svc = servicesRef.current ?? (await loadFirebaseServices());
-    if (!svc || !firebaseEnabled) return;
-    servicesRef.current = svc;
-    if (writeInFlightRef.current) return;
-    writeInFlightRef.current = true;
-    try {
-      while (gen === authGenRef.current && userRef.current?.uid === uid && cloudReadyRef.current) {
-        const snapshot = latestStateRef.current;
-        const hash = hashPersistedState(snapshot);
-        if (hash === lastAckHashRef.current) {
-          setSyncStatus('saved');
-          break;
-        }
-        setSyncStatus('saving');
-        setSyncError(null);
-        try {
-          const ref = svc.doc(svc.db, 'users', uid, 'guides', GUIDE_SLUG);
-          await svc.setDoc(ref, {
-            checked: snapshot.checked,
-            notes: snapshot.notes,
-            preferences: snapshot.preferences,
-            guideSlug: GUIDE_SLUG,
-            schemaVersion: 2,
-            updatedAt: svc.serverTimestamp(),
-          });
-          if (gen !== authGenRef.current || userRef.current?.uid !== uid) break;
-          lastAckHashRef.current = hash;
-          if (hashPersistedState(latestStateRef.current) === hash) {
-            setSyncStatus('saved');
-            break;
-          }
-        } catch (err) {
-          if (gen !== authGenRef.current || userRef.current?.uid !== uid) break;
-          setSyncStatus('error');
-          setSyncError(
-            err instanceof Error ? err.message : 'Failed to sync progress to cloud.',
-          );
-          break;
-        }
-      }
-    } finally {
-      writeInFlightRef.current = false;
-    }
-  }, []);
-
   const triggerBestEffortFlush = useCallback((): void => {
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
-    const activeUser = userRef.current;
-    if (!activeUser || !cloudReadyRef.current || !firebaseEnabled) return;
-    const hash = hashPersistedState(latestStateRef.current);
-    if (hash === lastAckHashRef.current) return;
-    void drainCloudWrites(activeUser.uid, authGenRef.current);
-  }, [drainCloudWrites]);
+    const engine = engineRef.current;
+    if (!engine || !firebaseEnabled || !engine.isCloudReady()) return;
+    if (hashPersistedState(latestStateRef.current) === engine.getLastSyncedHash()) return;
+    void engine.drainCloudWrites();
+  }, []);
 
-  // Dynamically load Firebase Auth + Firestore Lite ONLY when firebaseEnabled === true (P5-1)
+  // Dynamically load Firebase Auth + Firestore Lite ONLY when firebaseEnabled === true
   useEffect(() => {
     if (!firebaseEnabled) return;
     let disposed = false;
     let unsub: (() => void) | null = null;
+    const engine = engineRef.current!;
 
     void loadFirebaseServices().then((svc) => {
       if (disposed || !svc) return;
       servicesRef.current = svc;
 
       unsub = svc.onAuthStateChanged(svc.auth, async (nextUser) => {
-        const gen = ++authGenRef.current;
-        userRef.current = nextUser;
-        setUser(nextUser);
-        setSyncError(null);
-        setConflict(null);
-
         if (debounceTimerRef.current !== null) {
           window.clearTimeout(debounceTimerRef.current);
           debounceTimerRef.current = null;
         }
-
-        if (!nextUser) {
-          cloudReadyRef.current = false;
-          lastAckHashRef.current = null;
-          activeUidRef.current = null;
-          const guestState = readScopedLocalState(null);
-          latestStateRef.current = guestState;
-          setState(guestState);
-          setSyncStatus('signed-out');
-          return;
-        }
-
-        const prevUid = activeUidRef.current;
-        const guestSnapshot =
-          prevUid === null ? latestStateRef.current : createDefaultState();
-        const uidCachedState = readScopedLocalState(nextUser.uid);
-
-        activeUidRef.current = nextUser.uid;
-        const localCandidate = hasMeaningfulProgress(uidCachedState)
-          ? uidCachedState
-          : guestSnapshot;
-        latestStateRef.current = localCandidate;
-        setState(localCandidate);
-
-        cloudReadyRef.current = false;
-        setSyncStatus('loading-cloud');
-
-        try {
-          const ref = svc.doc(svc.db, 'users', nextUser.uid, 'guides', GUIDE_SLUG);
-          const snap = await svc.getDoc(ref);
-          if (gen !== authGenRef.current) return;
-
-          const localNow = latestStateRef.current;
-          const localHas = hasMeaningfulProgress(localNow);
-
-          if (!snap.exists()) {
-            if (localHas && prevUid === null && !hasMeaningfulProgress(uidCachedState)) {
-              conflictOwnerGenRef.current = gen;
-              setConflict(buildSyncConflict(localNow, createDefaultState()));
-              setSyncStatus('conflict');
-              return;
-            }
-            cloudReadyRef.current = true;
-            if (localHas) {
-              await drainCloudWrites(nextUser.uid, gen);
-            } else {
-              lastAckHashRef.current = hashPersistedState(localNow);
-              setSyncStatus('saved');
-            }
-            return;
-          }
-
-          const cloudState = parsePersistedState(snap.data());
-          const cloudHas = hasMeaningfulProgress(cloudState);
-
-          if (!localHas && cloudHas) {
-            lastAckHashRef.current = hashPersistedState(cloudState);
-            cloudReadyRef.current = true;
-            latestStateRef.current = cloudState;
-            setState(cloudState);
-            setSyncStatus('saved');
-            return;
-          }
-
-          if (isSameProgress(localNow, cloudState)) {
-            const adopted = !localHas ? cloudState : localNow;
-            lastAckHashRef.current = hashPersistedState(adopted);
-            cloudReadyRef.current = true;
-            if (!localHas) {
-              latestStateRef.current = adopted;
-              setState(adopted);
-            }
-            setSyncStatus('saved');
-            return;
-          }
-
-          conflictOwnerGenRef.current = gen;
-          setConflict(buildSyncConflict(localNow, cloudState));
-          setSyncStatus('conflict');
-        } catch (err) {
-          if (gen !== authGenRef.current) return;
-          setSyncStatus('error');
-          setSyncError(
-            err instanceof Error
-              ? err.message
-              : 'Could not load cloud save. Working with cached local state.',
-          );
-        }
+        setUser(nextUser);
+        await engine.handleAuthChange(nextUser?.uid ?? null);
       });
     });
 
     return () => {
       disposed = true;
-      authGenRef.current += 1;
+      engine.dispose();
       unsub?.();
     };
-  }, [drainCloudWrites]);
+  }, []);
 
-  // Debounced cloud sync
+  // Debounced cloud sync (skips follower-tab storage echoes to avoid duplicate Firestore transactions)
   useEffect(() => {
-    if (!firebaseEnabled || !user || !cloudReadyRef.current || conflict) return;
+    const engine = engineRef.current;
+    if (!firebaseEnabled || !user || !engine || !engine.isCloudReady() || conflict) return;
     const hash = hashPersistedState(state);
-    if (hash === lastAckHashRef.current && !writeInFlightRef.current) return;
+    if (hash === engine.getLastSyncedHash()) return;
+    if (lastExternalHashRef.current === hash) return;
 
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
     }
-    const gen = authGenRef.current;
-    const uid = user.uid;
     debounceTimerRef.current = window.setTimeout(() => {
       debounceTimerRef.current = null;
-      void drainCloudWrites(uid, gen);
+      void engine.drainCloudWrites();
     }, SYNC_DEBOUNCE_MS);
 
     return () => {
@@ -386,7 +334,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
         debounceTimerRef.current = null;
       }
     };
-  }, [state, user, conflict, drainCloudWrites]);
+  }, [state, user, conflict, syncStatus]);
 
   useEffect(() => {
     const handleFlush = () => triggerBestEffortFlush();
@@ -395,10 +343,17 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
         triggerBestEffortFlush();
       }
     };
+    const handleOnline = () => {
+      if (firebaseEnabled) {
+        void engineRef.current?.retrySync();
+      }
+    };
     window.addEventListener('pagehide', handleFlush);
+    window.addEventListener('online', handleOnline);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.removeEventListener('pagehide', handleFlush);
+      window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [triggerBestEffortFlush]);
@@ -408,86 +363,119 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
     [state.checked],
   );
 
-  const toggleChecked = useCallback((id: string) => {
-    setState((prev) => {
-      const nextChecked = { ...prev.checked };
-      if (Object.prototype.hasOwnProperty.call(nextChecked, id)) {
-        delete nextChecked[id];
-      } else {
-        nextChecked[id] = true;
-      }
-      return { ...prev, checked: nextChecked };
-    });
-  }, []);
-
-  const setCheckedMany = useCallback((ids: string[], value: boolean) => {
-    setState((prev) => {
-      const nextChecked = { ...prev.checked };
-      for (const id of ids) {
-        if (value) {
-          nextChecked[id] = true;
-        } else {
+  const toggleChecked = useCallback(
+    (id: string) => {
+      if (!isSafeStorageKey(id)) return;
+      applyUserMutation((prev) => {
+        const nextChecked = { ...prev.checked };
+        if (Object.prototype.hasOwnProperty.call(nextChecked, id)) {
           delete nextChecked[id];
+        } else {
+          if (Object.keys(nextChecked).length >= MAX_CHECKED_KEYS) return prev;
+          nextChecked[id] = true;
         }
-      }
-      return { ...prev, checked: nextChecked };
-    });
-  }, []);
+        return { ...prev, checked: nextChecked };
+      });
+    },
+    [applyUserMutation],
+  );
 
-  const setNote = useCallback((key: string, text: string) => {
-    setState((prev) => {
-      const nextNotes = { ...prev.notes };
-      if (text.trim().length === 0) {
-        delete nextNotes[key];
-      } else {
-        nextNotes[key] = text.slice(0, 4000);
-      }
-      return { ...prev, notes: nextNotes };
-    });
-  }, []);
+  const setCheckedMany = useCallback(
+    (ids: string[], value: boolean) => {
+      applyUserMutation((prev) => {
+        const nextChecked = { ...prev.checked };
+        let count = Object.keys(nextChecked).length;
+        for (const id of ids) {
+          if (!isSafeStorageKey(id)) continue;
+          const exists = Object.prototype.hasOwnProperty.call(nextChecked, id);
+          if (value && !exists) {
+            if (count >= MAX_CHECKED_KEYS) break;
+            nextChecked[id] = true;
+            count += 1;
+          } else if (!value && exists) {
+            delete nextChecked[id];
+            count -= 1;
+          }
+        }
+        return { ...prev, checked: nextChecked };
+      });
+    },
+    [applyUserMutation],
+  );
 
-  const updatePreferences = useCallback((patch: Partial<GuidePreferences>) => {
-    setState((prev) => ({
-      ...prev,
-      preferences: { ...prev.preferences, ...patch },
-    }));
-  }, []);
+  const setNote = useCallback(
+    (key: string, text: string) => {
+      if (!isSafeStorageKey(key)) return;
+      applyUserMutation((prev) => {
+        const nextNotes = { ...prev.notes };
+        if (text.trim().length === 0) {
+          delete nextNotes[key];
+        } else {
+          if (
+            !Object.prototype.hasOwnProperty.call(nextNotes, key) &&
+            Object.keys(nextNotes).length >= MAX_NOTE_KEYS
+          ) {
+            return prev;
+          }
+          nextNotes[key] = text.slice(0, MAX_NOTE_LENGTH);
+        }
+        return { ...prev, notes: nextNotes };
+      });
+    },
+    [applyUserMutation],
+  );
 
-  const toggleScope = useCallback((scope: ScopeTag) => {
-    setState((prev) => {
-      const has = prev.preferences.activeScopes.includes(scope);
-      const next = has
-        ? prev.preferences.activeScopes.filter((s) => s !== scope)
-        : [...prev.preferences.activeScopes, scope];
-      if (next.length === 0) return prev;
-      return {
+  const updatePreferences = useCallback(
+    (patch: Partial<GuidePreferences>) => {
+      applyUserMutation((prev) => ({
         ...prev,
-        preferences: { ...prev.preferences, activeScopes: next },
-      };
-    });
-  }, []);
+        preferences: { ...prev.preferences, ...patch },
+      }));
+    },
+    [applyUserMutation],
+  );
+
+  const toggleScope = useCallback(
+    (scope: ScopeTag) => {
+      applyUserMutation((prev) => {
+        const has = prev.preferences.activeScopes.includes(scope);
+        const next = has
+          ? prev.preferences.activeScopes.filter((s) => s !== scope)
+          : [...prev.preferences.activeScopes, scope];
+        if (next.length === 0) return prev;
+        return {
+          ...prev,
+          preferences: { ...prev.preferences, activeScopes: next },
+        };
+      });
+    },
+    [applyUserMutation],
+  );
 
   const resetProgress = useCallback(() => {
-    setState((prev) => ({
+    applyUserMutation((prev) => ({
       checked: {},
       notes: {},
       preferences: prev.preferences,
     }));
-  }, []);
+  }, [applyUserMutation]);
 
   const exportBackup = useCallback(
     () => serializeBackupJson(latestStateRef.current, GUIDE_SLUG),
     [],
   );
 
-  const importBackup = useCallback((rawJson: string) => {
-    const validated = parseAndValidateBackupJson(rawJson, GUIDE_SLUG);
-    setState(validated);
-    return {
-      checkedCount: Object.keys(validated.checked).length,
-      notesCount: Object.keys(validated.notes).length,
-    };
-  }, []);
+  const importBackup = useCallback(
+    (rawJson: string) => {
+      const validated = parseAndValidateBackupJson(rawJson, GUIDE_SLUG);
+      applyUserMutation(() => validated);
+      return {
+        checkedCount: Object.keys(validated.checked).length,
+        notesCount: Object.keys(validated.notes).length,
+      };
+    },
+    [applyUserMutation],
+  );
 
   const signInEmail = useCallback(async (email: string, password: string) => {
     const svc = servicesRef.current ?? (await loadFirebaseServices());
@@ -552,50 +540,38 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
-    if (activeUidRef.current) {
-      writeScopedLocalState(activeUidRef.current, latestStateRef.current);
+    const engine = engineRef.current;
+    const persistUid = engine?.getPersistUid() ?? null;
+    // Always persist latest state to active bucket (including `:guest` during pending guest migration)
+    writeScopedLocalState(persistUid, latestStateRef.current);
+    // Bounded best-effort cloud flush before sign-out so edits within the 900ms debounce window aren't stranded
+    if (
+      engine &&
+      engine.isCloudReady() &&
+      (typeof navigator === 'undefined' || navigator.onLine !== false) &&
+      hashPersistedState(latestStateRef.current) !== engine.getLastSyncedHash()
+    ) {
+      let timerId: number | null = null;
+      const deadline = new Promise<void>((resolve) => {
+        timerId = window.setTimeout(resolve, 2500);
+      });
+      try {
+        await Promise.race([engine.drainCloudWrites(), deadline]);
+      } finally {
+        if (timerId !== null) window.clearTimeout(timerId);
+      }
     }
     await svc.signOut(svc.auth);
   }, []);
 
   const retrySync = useCallback(async () => {
-    const activeUser = userRef.current;
-    if (!activeUser || !firebaseEnabled) return;
-    cloudReadyRef.current = true;
-    await drainCloudWrites(activeUser.uid, authGenRef.current);
-  }, [drainCloudWrites]);
+    if (!firebaseEnabled) return;
+    await engineRef.current?.retrySync();
+  }, []);
 
-  const resolveConflict = useCallback(
-    async (choice: 'local' | 'cloud' | 'merge') => {
-      if (!conflict || !userRef.current) return;
-      if (conflictOwnerGenRef.current !== authGenRef.current) {
-        setConflict(null);
-        return;
-      }
-      const uid = userRef.current.uid;
-      const gen = authGenRef.current;
-      const chosen =
-        choice === 'local'
-          ? conflict.local
-          : choice === 'cloud'
-            ? conflict.cloud
-            : conflict.merged;
-
-      setConflict(null);
-      cloudReadyRef.current = true;
-      latestStateRef.current = chosen;
-
-      if (choice === 'cloud') {
-        lastAckHashRef.current = hashPersistedState(chosen);
-        setState(chosen);
-        setSyncStatus('saved');
-      } else {
-        setState(chosen);
-        await drainCloudWrites(uid, gen);
-      }
-    },
-    [conflict, drainCloudWrites],
-  );
+  const resolveConflict = useCallback(async (choice: 'local' | 'cloud' | 'merge') => {
+    await engineRef.current?.resolveConflict(choice);
+  }, []);
 
   const clearSyncError = useCallback(() => setSyncError(null), []);
 

@@ -206,23 +206,91 @@ export function isSameProgress(a: GuidePersistedState, b: GuidePersistedState): 
 export function mergeStates(
   local: GuidePersistedState,
   cloud: GuidePersistedState,
+  base: GuidePersistedState | null = null,
 ): GuidePersistedState {
-  const mergedChecked: Record<string, true> = {
-    ...cloud.checked,
-    ...local.checked,
-  };
-  const mergedNotes: Record<string, string> = { ...cloud.notes };
-  for (const [key, localVal] of Object.entries(local.notes)) {
-    const cloudVal = Object.prototype.hasOwnProperty.call(cloud.notes, key)
-      ? cloud.notes[key]
-      : undefined;
-    if (!cloudVal || cloudVal.trim() === localVal.trim()) {
-      mergedNotes[key] = localVal;
+  const mergedChecked: Record<string, true> = {};
+  const allCheckedKeys = new Set([
+    ...Object.keys(local.checked),
+    ...Object.keys(cloud.checked),
+  ]);
+  for (const key of allCheckedKeys) {
+    const inLocal = Object.prototype.hasOwnProperty.call(local.checked, key);
+    const inCloud = Object.prototype.hasOwnProperty.call(cloud.checked, key);
+    if (inLocal && inCloud) {
+      mergedChecked[key] = true;
+    } else if (base) {
+      const inBase = Object.prototype.hasOwnProperty.call(base.checked, key);
+      // 3-way merge: if a key was in base and one side deliberately unchecked it, honor the uncheck.
+      // If a key is newly checked on either side (not in base), include it.
+      if (!inBase) {
+        mergedChecked[key] = true;
+      }
     } else {
-      const combined = `${localVal.trim()}\n---\n[Cloud]: ${cloudVal.trim()}`;
-      mergedNotes[key] = combined.slice(0, MAX_NOTE_LENGTH);
+      // No common base (e.g. initial guest -> cloud sign-in): safe union preserves all progress.
+      mergedChecked[key] = true;
     }
   }
+
+  const safeSlice = (text: string, maxLen: number): string => {
+    if (text.length <= maxLen) return text;
+    if (maxLen <= 0) return '';
+    const lastCode = text.charCodeAt(maxLen - 1);
+    // Avoid splitting a UTF-16 surrogate pair mid-character
+    if (lastCode >= 0xd800 && lastCode <= 0xdbff) {
+      return text.slice(0, maxLen - 1);
+    }
+    return text.slice(0, maxLen);
+  };
+
+  const mergedNotes: Record<string, string> = {};
+  const allNoteKeys = new Set([...Object.keys(local.notes), ...Object.keys(cloud.notes)]);
+  const sep = '\n---\n[Cloud]: ';
+  const budget = MAX_NOTE_LENGTH - sep.length;
+  const maxHalf = Math.floor(budget / 2);
+
+  for (const key of allNoteKeys) {
+    const localVal = Object.prototype.hasOwnProperty.call(local.notes, key)
+      ? local.notes[key]!
+      : undefined;
+    const cloudVal = Object.prototype.hasOwnProperty.call(cloud.notes, key)
+      ? cloud.notes[key]!
+      : undefined;
+    const baseVal =
+      base && Object.prototype.hasOwnProperty.call(base.notes, key)
+        ? base.notes[key]!
+        : undefined;
+
+    if (localVal === undefined && cloudVal !== undefined) {
+      if (!base || baseVal !== cloudVal) {
+        mergedNotes[key] = cloudVal;
+      }
+    } else if (cloudVal === undefined && localVal !== undefined) {
+      if (!base || baseVal !== localVal) {
+        mergedNotes[key] = localVal;
+      }
+    } else if (localVal !== undefined && cloudVal !== undefined) {
+      if (localVal.trim() === cloudVal.trim()) {
+        mergedNotes[key] = localVal;
+      } else if (base && localVal === baseVal) {
+        mergedNotes[key] = cloudVal;
+      } else if (base && cloudVal === baseVal) {
+        mergedNotes[key] = localVal;
+      } else {
+        const lTrim = localVal.trim();
+        const cTrim = cloudVal.trim();
+        if (lTrim.length + cTrim.length <= budget) {
+          mergedNotes[key] = `${lTrim}${sep}${cTrim}`;
+        } else if (lTrim.length <= maxHalf) {
+          mergedNotes[key] = `${lTrim}${sep}${safeSlice(cTrim, budget - lTrim.length)}`;
+        } else if (cTrim.length <= maxHalf) {
+          mergedNotes[key] = `${safeSlice(lTrim, budget - cTrim.length)}${sep}${cTrim}`;
+        } else {
+          mergedNotes[key] = `${safeSlice(lTrim, maxHalf)}${sep}${safeSlice(cTrim, budget - maxHalf)}`;
+        }
+      }
+    }
+  }
+
   return {
     checked: sanitizeCheckedMap(mergedChecked),
     notes: sanitizeNotesMap(mergedNotes),
@@ -233,6 +301,8 @@ export function mergeStates(
 export function buildSyncConflict(
   local: GuidePersistedState,
   cloud: GuidePersistedState,
+  base: GuidePersistedState | null = null,
+  reason: 'initial-load' | 'concurrent-write' = 'initial-load',
 ): SyncConflict {
   const localOnlyKeys = Object.keys(local.checked)
     .filter((k) => !Object.prototype.hasOwnProperty.call(cloud.checked, k))
@@ -252,7 +322,9 @@ export function buildSyncConflict(
   return {
     local,
     cloud,
-    merged: mergeStates(local, cloud),
+    merged: mergeStates(local, cloud, base),
+    base,
+    reason,
     localOnlyKeys,
     cloudOnlyKeys,
     differingNoteKeys,
@@ -322,7 +394,7 @@ export function parseAndValidateBackupJson(
 
   if (parsed.guideSlug !== expectedGuideSlug) {
     throw new Error(
-      `Backup belongs to guide "${String(parsed.guideSlug)}", expected "${expectedGuideSlug}".`,
+      `Backup belongs to guide "${String(parsed.guideSlug).slice(0, 64)}", expected "${expectedGuideSlug}".`,
     );
   }
 

@@ -28,6 +28,7 @@ const errors = [];
 
 const walkthrough = await loadModule(path.join(root, 'src/data/walkthrough.ts'));
 const treasure = await loadModule(path.join(root, 'src/data/treasureHunter.ts'));
+const datalog = await loadModule(path.join(root, 'src/data/datalog.ts'));
 
 // Every non-revisitable or partial chapter (Ch 1..10, 12, 13) MUST have a Point-of-No-Return banner
 for (const ch of walkthrough.WALKTHROUGH_CHAPTERS) {
@@ -92,6 +93,29 @@ for (const name of criticalItems) {
   if (!allAccessoryNames.has(name)) {
     errors.push(`Missing critical Treasure Hunter accessory: ${name}`);
   }
+}
+
+// Verify Ch. 4 & Ch. 12 Targeting Beacons do NOT falsely claim Ch. 12 backs up Ch. 4
+const ch4Text = JSON.stringify(walkthrough.WALKTHROUGH_CHAPTERS[3]);
+if (/one more chance exists in Ch\. 12/i.test(ch4Text)) {
+  errors.push('Ch. 4 walkthrough still claims Ch. 12 is a backup for Ch. 4 Targeting Beacon');
+}
+const ch10Text = JSON.stringify(walkthrough.WALKTHROUGH_CHAPTERS[9]);
+if (/backup chance in Ch\. 13/i.test(ch10Text)) {
+  errors.push('Ch. 10 walkthrough still claims Ch. 13 is a backup for Berserker Centaurion Blade');
+}
+const ch5Text = JSON.stringify(walkthrough.WALKTHROUGH_CHAPTERS[4]);
+if (/Magician’s Mark|Magician's Mark/i.test(ch5Text)) {
+  errors.push('Ch. 5 walkthrough still references non-existent Magician’s Mark sphere');
+}
+// Verify Analects are all marked non-missable
+if (datalog.ANALECTS.some((a) => a.missable)) {
+  errors.push('No Analect is permanently missable');
+}
+// Verify dual recovery rule on Elemental Rings (Charm★ OR Tier-3 Ring★)
+const ringsChain = treasure.ACCESSORY_CHAINS.find((c) => c.id === 'chain-elemental-rings');
+if (!ringsChain || !/Tier-3 Ring★/i.test(ringsChain.trapWarning ?? '')) {
+  errors.push('Elemental Rings trapWarning must document Tier-3 Ring★ dismantle recovery alongside Charm★');
 }
 
 if (errors.length > 0) {

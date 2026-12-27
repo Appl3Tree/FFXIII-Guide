@@ -7,7 +7,10 @@ const SPOILER_REPLACEMENTS: readonly [RegExp, string][] = [
   [/\bShaolong Gui\b/g, 'Post-Circle Rare Oretoise'],
   [/\bLong Gui\b/g, 'Post-Circle Super-Oretoise'],
   [/\bTiamat Eliminator\b/g, 'Ch. 13 Tesseract Gatekeeper'],
+  [/\bTiamat\b/g, 'Ch. 13 Tesseract Gatekeeper'],
   [/\bWladislaus\b/g, 'Tesseract Knight Mini-Boss'],
+  [/\bAnima\b/g, 'Ch. 2 Sanctum Core'],
+  [/\bBrynhildr\b/g, "Sazh's Eidolon"],
   [/\bOrphan[’']s Cradle\b/g, 'Chapter 13 Final Area'],
   [/\bOrphan\b/g, 'Final Story Boss'],
   [/\bBarthandelus\b/g, 'Major Story Commander'],
@@ -35,6 +38,6 @@ export function scrollElementIntoView(el: HTMLElement | null): void {
   if (!el) return;
   el.scrollIntoView({
     behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-    block: 'center',
+    block: 'start',
   });
 }

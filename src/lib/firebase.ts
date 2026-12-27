@@ -14,6 +14,7 @@ import {
   doc,
   getDoc,
   getFirestore,
+  runTransaction,
   serverTimestamp,
   setDoc,
   type Firestore,
@@ -34,6 +35,7 @@ export interface FirebaseServices {
   doc: typeof doc;
   getDoc: typeof getDoc;
   setDoc: typeof setDoc;
+  runTransaction: typeof runTransaction;
   serverTimestamp: typeof serverTimestamp;
 }
 
@@ -63,6 +65,7 @@ export function getFirebaseServices(): FirebaseServices | null {
     doc,
     getDoc,
     setDoc,
+    runTransaction,
     serverTimestamp,
   };
   return cachedServices;

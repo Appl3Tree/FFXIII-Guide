@@ -47,7 +47,34 @@ const checks = [
   { query: 'Stagger', expectMatch: /Stagger|Chain/i, index: safeIndex },
   { query: 'Blazefire Saber', expectMatch: /Blazefire/i, index: safeIndex },
   { query: 'Fire Charm', expectMatch: /Fire Charm/i, index: safeIndex },
+  { query: 'Targeting Beacon', expectMatch: /Targeting Beacon/i, index: safeIndex },
+  { query: 'Centaurion Blade', expectMatch: /Centaurion Blade/i, index: safeIndex },
+  { query: 'Analect XII', expectMatch: /Door of Souls|Analect XII/i, index: safeIndex },
+  { query: '4 Silicone Oils', expectMatch: /4 Silicone Oils/i, index: safeIndex },
 ];
+
+// Verify spoiler-safe index leaks zero late-game boss/location/robot names
+const safeJoined = JSON.stringify(safeIndex);
+for (const forbidden of [
+  'Barthandelus',
+  'Orphan',
+  'Cid Raines',
+  'Long Gui',
+  'Shaolong Gui',
+  'Oerba',
+  'Bhakti',
+  'Tiamat',
+  'Wladislaus',
+  'Attacus',
+  'Vercingetorix',
+  'Proudclad',
+  'Anima',
+  'Brynhildr',
+]) {
+  if (safeJoined.includes(forbidden)) {
+    errors.push(`Spoiler-safe search index leaked "${forbidden}"`);
+  }
+}
 
 for (const c of checks) {
   const res = searchMod.runSearch(c.query, c.index, 8);

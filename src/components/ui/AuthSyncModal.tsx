@@ -168,10 +168,13 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => void retrySync()}
-                className="rounded bg-cyan-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-cyan-800"
+                onClick={() => {
+                  setBusy(true);
+                  void retrySync().finally(() => setBusy(false));
+                }}
+                className="rounded bg-cyan-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-cyan-800 disabled:opacity-50"
               >
-                Retry Sync
+                {busy ? 'Retrying…' : 'Retry Sync'}
               </button>
             </div>
           )}
@@ -205,17 +208,36 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
                 { id: 'signup', label: 'Create Account', icon: UserPlus },
                 { id: 'reset', label: 'Reset Password', icon: KeyRound },
               ] as const
-            ).map((tab) => {
+            ).map((tab, idx, arr) => {
               const Icon = tab.icon;
               const active = mode === tab.id;
               return (
                 <button
                   key={tab.id}
+                  id={`auth-tab-${tab.id}`}
                   type="button"
                   role="tab"
+                  tabIndex={active ? 0 : -1}
                   aria-selected={active}
+                  aria-controls="auth-tabpanel"
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      const nextIdx =
+                        e.key === 'ArrowRight'
+                          ? (idx + 1) % arr.length
+                          : (idx - 1 + arr.length) % arr.length;
+                      const nextTab = arr[nextIdx]!;
+                      setMode(nextTab.id);
+                      setPassword('');
+                      setLocalError(null);
+                      setFeedback(null);
+                      document.getElementById(`auth-tab-${nextTab.id}`)?.focus();
+                    }
+                  }}
                   onClick={() => {
                     setMode(tab.id);
+                    setPassword('');
                     setLocalError(null);
                     setFeedback(null);
                   }}
@@ -232,7 +254,13 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
             })}
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form
+            id="auth-tabpanel"
+            role="tabpanel"
+            aria-labelledby={`auth-tab-${mode}`}
+            onSubmit={handleSubmit}
+            className="space-y-3"
+          >
             <div>
               <label
                 htmlFor="auth-email"

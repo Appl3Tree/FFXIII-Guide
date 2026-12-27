@@ -19,6 +19,7 @@ export interface MissionJumpRequest {
 
 interface MissionsViewProps {
   jumpRequest?: MissionJumpRequest | null;
+  onJumpHandled?: (nonce: number) => void;
 }
 
 type MissionQuickFilter =
@@ -30,7 +31,7 @@ type MissionQuickFilter =
   | 'rank-a'
   | 'incomplete';
 
-export function MissionsView({ jumpRequest }: MissionsViewProps) {
+export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) {
   const { state, isChecked, toggleChecked } = useGuideProgress();
   const [regionFilter, setRegionFilter] = useState<string>('ALL');
   const [quickFilter, setQuickFilter] = useState<MissionQuickFilter>('all');
@@ -48,13 +49,14 @@ export function MissionsView({ jumpRequest }: MissionsViewProps) {
     setQuickFilter('all');
     setQuery('');
     setExpandedMission(jumpRequest.missionNumber);
+    const nonce = jumpRequest.nonce;
+    const missionNum = jumpRequest.missionNumber;
     const timer = window.setTimeout(() => {
-      scrollElementIntoView(
-        document.getElementById(`mission-card-${jumpRequest.missionNumber}`),
-      );
+      scrollElementIntoView(document.getElementById(`mission-card-${missionNum}`));
+      onJumpHandled?.(nonce);
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [jumpRequest]);
+  }, [jumpRequest, onJumpHandled]);
 
   const completedCount = useMemo(
     () => CIETH_MISSIONS.filter((m) => isChecked(m.id)).length,

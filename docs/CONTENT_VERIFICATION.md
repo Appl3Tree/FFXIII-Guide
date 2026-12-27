@@ -37,6 +37,27 @@ Every gameplay claim, permanent missable, achievement condition, platform nuance
 
 ---
 
+## 2b. Reopened Wave 1 Row-Level Content Reconciliation (2026-12-26)
+
+Every row of the Treasure Sphere inventory, Enemy Intel Datalog, Analects, Equipment/Catalyst/Bhakti data, and Chapters 1–13 route cutoffs was re-audited against primary sources and programmatically reconciled:
+
+1. **Physical Field Treasure Spheres (`src/data/treasureSpheres.ts` — 315 verified rows):**
+   - **Sources:** Gamer Corner full treasure CSV (`https://guides.gamercorner.net/ffxiii/tables/treasure/csv`, 378 raw mixed records) × Lost_Nemo10 GameFAQs #80345 (`chapter-1`..`chapter-13`) × Jegged walkthroughs.
+   - **Classification hygiene:** Excluded 5 starting inventory items, 20 boss/story drops, 4 story key-item gifts (`Serah's Tear`, `Com Unit`, `Grav-con Unit`, sheep `Fluffy Wool`), 16 Chocobo digging prizes, 10 Bhakti parts/step rewards, and 4 repeatable sheep wool items; collapsed the 6 Chapter 4 Pulse Armament tier rows into 2 physical conditional prize spheres (`Spark Ring` at 35+ total kills; `999 Gil` at 40+ Sweeping Blow kills) → **315 physical field spheres** (198 permanently/first-pass missable, 117 revisitable; exact 23 Tesseracts + 1 Narthex = 24 in Chapter 13).
+   - **Discrepancies resolved:** Ch. 9 External Berths **Silicone Oil ×4** (not Gamer Corner CSV's ×3; verified via GameFAQs #80345 & Jegged); Ch. 12 Siren Park **single sphere containing Blaze Ring ×2** (not two spheres); Ch. 13 Section 3 **Tear of Woe ×9** (not Jegged's ×2); Ch. 5 bogus Magician's Mark sphere removed; Ch. 12 Leviathan Plaza glass warns to kill the Plaza Adamantoise first rather than promising a ledge-only bypass; Ch. 13 warns progressively before each fal'Cie platform rearrangement (Sections 1–3 statue, Section 4 Jabberwocky/Bandersnatch, Section 5 warp behind Immortal before Wladislaus, Section 6 post-Tiamat warp; Narthex portal still returns to the opening hub).
+2. **Datalog Enemy Intel & Analects (`src/data/datalog.ts` — 238 live Enemy Intel rows + 13 Analects):**
+   - **Sources:** Final Fantasy Wiki Datalog transcription (`Datalog_(Final_Fantasy_XIII)/Enemy_Intel`) × Gamer Corner Monsters CSV (`tables/monsters/csv`, 243 battle records) & direct location/monster pages × bover_87 GameFAQs #78046 × Piggyback Official Guide.
+   - **Exact 238-row join:** Excluded the 3 explicitly dummied Wiki rows (`Wurtzitoise`, `Rotten Tomato`, staggered `Orphan`) and the 5 non-Datalog battle-form records (`Geiseric's Fist` + duplicate rounds of Ch. 1 Manasvin Warmech, Garuda Interceptor, Dreadnought, Kalavinka Striker) → **238/238 exact 1-to-1 Datalog match**.
+   - **Critical missable corrections:** Ch. 4 (`975 HP`, PSICOM Tracker + Uhlan in Scavenger's Trail) and Ch. 12 (`15,840 HP`, Sanctum Seraph + Bulwarker on The Skywalk) **Targeting Beacons are TWO separate permanently missable entries**; Ch. 10 Berserker, Ch. 11/M49 Tyrant, and Ch. 13 Immortal **Centaurion Blades are THREE separate entries**; Ch. 1–2 explicitly noted as pre-Libra (Libra unlocks at Ch. 3 Alpha Behemoth); `Skata'ne` also appears in Ch. 11 Mah'habara Abandoned Dig; `Adamanchelid` (M33) & `Adamantortoise` (M63) remain permanently accessible after Steppe Gui evolution; all **13 Analects** verified 100% non-missable (`XII` = Ch. 11 Oerba boss, others = repeatable Cie'th Missions).
+3. **Treasure Hunter Gear, Recovery & Bhakti Corrections (`src/data/treasureHunter.ts` & `TreasureUpgradeTreeSvg.tsx`):**
+   - Elemental Ring Tier-1 recovery works by dismantling **EITHER** the matching **Charm★** OR the matching **Tier-3 Ring★** (updated text + SVG).
+   - Added missing free ring sources: Ch. 6 **Enlil 100% Fulmen Ring**, Ch. 6 **Enki 100% Riptide Ring**, Ch. 11 **Taejin's Tower 4th Tier Gale Ring**.
+   - **Dragoon Lance** corrected from Stagger Lock to **Stifled Magic**.
+   - **Imperial Armlet** documented as a **guaranteed Ch. 13 Tiamat Eliminator drop** (saving an 840,000 gil Dark Matter) and **Goddess's Favor** as a **guaranteed Ch. 11 Oerba boss drop**.
+   - **Steppe Gui evolution** corrected to require **all seven** Cie'th Stone Circle Missions (`56–62`), with verified base rare drop rates (Shaolong Gui Dark Matter 5%, Adamantoise/Adamantortoise Trap 1%, Long Gui Trap 5%).
+   - **Gilgamesh, Inc.** 6 expensive weapons document optional Faultwarrens battle spoil drops (`M45–M50`).
+   - **Bhakti Metal Plate** corrected to the **red-marked wall/old sign right after crossing the metal sheets at the start of Rust-eaten Bridge** (near Derelict Depot; farther wrecked train cars are the Taming Pole landmark).
+
 ## 3. Custom Inline SVG Verification Log
 
 1. **`GranPulseSchematicSvg.tsx` (Verified Schematic Diagram):**

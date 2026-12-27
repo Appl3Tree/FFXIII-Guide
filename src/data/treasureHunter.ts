@@ -78,7 +78,7 @@ const RAW_WEAPONS: RawWeaponRow[] = [
 
   // Fang -> Kain's Lance (8)
   ['fang', 'Fang', 'Kain’s Lance', 'Bladed Lance', 'Perovskite', 'Glaive', 'Starting / Up in Arms', 'Balanced Strength & Magic', 'Balanced'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Dragoon Lance', 'Uraninite', 'Dragonhorn', 'Gilgamesh, Inc. (Unlock via M46)', 'Highest raw Strength; Stagger Lock', 'Independent'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Dragoon Lance', 'Uraninite', 'Dragonhorn', 'Gilgamesh, Inc. (Unlock via M46) / Optional M46 battle drop', 'Highest raw Strength; Stifled Magic (cannot cast spells)', 'Independent'],
   ['fang', 'Fang', 'Kain’s Lance', 'Partisan', 'Perovskite', 'Rhomphaia', 'Ch. 11 Vallis Media / Up in Arms', 'High Magic focus', 'Magic'],
   ['fang', 'Fang', 'Kain’s Lance', 'Shamanic Spear', 'Uraninite', 'Heretic’s Halberd', 'Ch. 13 Tesseracts / Gilgamesh, Inc.', 'High Magic; Dismantles T3★ → 3 Traps!', 'Magic'],
   ['fang', 'Fang', 'Kain’s Lance', 'Punisher', 'Scarletite', 'Banescissor Spear', 'Ch. 12 / Plautus’s Workshop', 'Stagger: TP Charge', 'Gestalt'],
@@ -119,7 +119,10 @@ export const WEAPON_FAMILIES: WeaponFamily[] = RAW_WEAPONS.map((r) => {
     specialProperty,
     synthesisGroup,
     trapSeverity: 'buyable',
-    notes: 'All 48 Tier-1 weapons are purchasable via Retail Network once shops unlock.',
+    notes:
+      shopName === 'Gilgamesh, Inc.' && !sourceAndShop.includes('Ch.')
+        ? 'Purchasable at Gilgamesh, Inc. (unlocked via Mission 46); also an optional Faultwarrens battle spoil drop (M45 Tigerclaw, M46 Dragoon Lance, M47 Malphas, M48 Aldebarans, M49 Organyx, M50 Sacrificial Circle).'
+        : 'All 48 Tier-1 weapons are purchasable via Retail Network once shops unlock.',
   };
 });
 
@@ -155,34 +158,34 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
     category: 'Elemental Rings',
     trapSeverity: 'fatal',
     trapWarning:
-      'FATAL TREASURE HUNTER TRAP: Zero Elemental Rings are sold in shops! Never sell or dismantle any Ring until all 3 tiers of that element are registered. Backup Tier-1 recovery requires dismantling a ★ maxed Elemental Charm of the same element.',
+      'FATAL TREASURE HUNTER TRAP: Zero Elemental Rings are sold in shops! Never sell your last Ring or Charm route for an unfinished element. Tier-1 Rings can be recovered by dismantling EITHER the matching Elemental Charm★ OR the matching Tier-3 Ring★ (so even a surviving Tier-2 Ring can upgrade → Tier-3★ → dismantle → Tier-1!).',
     dismantleNote:
-      'Backup recovery: Level matching Elemental Charm to ★ → Dismantle → Tier-1 Ring (then Cobaltite → Tier 2, Uraninite → Tier 3).',
+      'Dual backup recovery: Dismantle matching Elemental Charm★ OR Tier-3 Ring★ → Tier-1 Ring (then Cobaltite → Tier 2, Uraninite → Tier 3).',
     tags: ['base', 'missable'],
     tiers: [
-      mkTier('Ember Ring', 'Ch. 4 Vile Peaks (×2) / Ch. 9 Palamecia / Dismantle Fire Charm★', 'Cobaltite'),
-      mkTier('Blaze Ring', 'Upgrade Ember Ring / Ch. 12 Siren Park (×2) / M27 / M53', 'Uraninite'),
-      mkTier('Salamandrine Ring', 'Upgrade Blaze Ring★ with Uraninite'),
+      mkTier('Ember Ring', 'Ch. 4 Vile Peaks (×2) / Ch. 9 Palamecia / Dismantle Fire Charm★ or Salamandrine Ring★', 'Cobaltite'),
+      mkTier('Blaze Ring', 'Upgrade Ember Ring / Ch. 12 Siren Park (1 sphere of ×2) / M27 / M53', 'Uraninite'),
+      mkTier('Salamandrine Ring', 'Upgrade Blaze Ring★ with Uraninite (★ dismantles → Ember Ring)'),
 
-      mkTier('Frost Ring', 'Mission 11 (×2) / Dismantle Ice Charm★', 'Cobaltite'),
+      mkTier('Frost Ring', 'Mission 11 (×2) / Dismantle Ice Charm★ or Boreal Ring★', 'Cobaltite'),
       mkTier('Icicle Ring', 'Upgrade Frost Ring★ with Cobaltite', 'Uraninite'),
-      mkTier('Boreal Ring', 'Upgrade Icicle Ring★ with Uraninite'),
+      mkTier('Boreal Ring', 'Upgrade Icicle Ring★ with Uraninite (★ dismantles → Frost Ring)'),
 
-      mkTier('Spark Ring', 'Ch. 3 Bresha / Ch. 4 Vile Peaks / Ch. 9 Palamecia / Dismantle Lightning Charm★', 'Cobaltite'),
-      mkTier('Fulmen Ring', 'Upgrade Spark Ring / Mission 06', 'Uraninite'),
-      mkTier('Raijin Ring', 'Upgrade Fulmen Ring★ with Uraninite'),
+      mkTier('Spark Ring', 'Ch. 3 Bresha / Ch. 4 Vile Peaks / Ch. 9 Palamecia / Dismantle Lightning Charm★ or Raijin Ring★', 'Cobaltite'),
+      mkTier('Fulmen Ring', 'Ch. 6 Enlil 100% boss drop / Mission 06 / Upgrade Spark Ring★', 'Uraninite'),
+      mkTier('Raijin Ring', 'Upgrade Fulmen Ring★ with Uraninite (★ dismantles → Spark Ring)'),
 
-      mkTier('Aqua Ring', 'Ch. 6 Sunleth / Ch. 7 / Dismantle Water Charm★', 'Cobaltite'),
-      mkTier('Riptide Ring', 'Ch. 11 Sulyya Springs sphere / Upgrade Aqua Ring★ with Cobaltite', 'Uraninite'),
-      mkTier('Nereid Ring', 'Upgrade Riptide Ring★ with Uraninite'),
+      mkTier('Aqua Ring', 'Ch. 6 Sunleth / Ch. 7 / Dismantle Water Charm★ or Nereid Ring★', 'Cobaltite'),
+      mkTier('Riptide Ring', 'Ch. 6 Enki 100% boss drop / Ch. 11 Sulyya Springs / Upgrade Aqua Ring★', 'Uraninite'),
+      mkTier('Nereid Ring', 'Upgrade Riptide Ring★ with Uraninite (★ dismantles → Aqua Ring)'),
 
-      mkTier('Zephyr Ring', 'Ch. 11 Archylte Steppe / Dismantle Wind Charm★', 'Cobaltite'),
-      mkTier('Gale Ring', 'Upgrade Zephyr Ring / Mission 52 / Ch. 13 Tesseracts', 'Uraninite'),
-      mkTier('Sylphid Ring', 'Upgrade Gale Ring★ with Uraninite'),
+      mkTier('Zephyr Ring', 'Ch. 11 Archylte Steppe / Dismantle Wind Charm★ or Sylphid Ring★', 'Cobaltite'),
+      mkTier('Gale Ring', 'Ch. 11 Taejin’s Tower 4th Tier / Mission 52 / Ch. 13 Tesseracts / Upgrade Zephyr Ring★', 'Uraninite'),
+      mkTier('Sylphid Ring', 'Upgrade Gale Ring★ with Uraninite (★ dismantles → Zephyr Ring)'),
 
-      mkTier('Clay Ring', 'Ch. 11 Archylte Steppe & Taejin’s Tower 6F / Dismantle Earth Charm★', 'Cobaltite'),
+      mkTier('Clay Ring', 'Ch. 11 Archylte Steppe & Taejin’s Tower 6F / Dismantle Earth Charm★ or Gaian Ring★', 'Cobaltite'),
       mkTier('Siltstone Ring', 'Upgrade Clay Ring / Mission 39', 'Uraninite'),
-      mkTier('Gaian Ring', 'Upgrade Siltstone Ring★ with Uraninite'),
+      mkTier('Gaian Ring', 'Upgrade Siltstone Ring★ with Uraninite (★ dismantles → Clay Ring)'),
     ],
   },
 
@@ -203,7 +206,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
       mkTier('Water Charm', 'Ch. 11 Font of Namva & Sulyya Springs', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Aqua Ring)'),
       mkTier('Wind Charm', 'Ch. 11 Archylte Steppe – Central Expanse', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Zephyr Ring)'),
       mkTier('Earth Charm', 'Ch. 11 Archylte Steppe – Eastern Tors', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Clay Ring)'),
-      mkTier('Twenty-Sided Die', 'Mission 48 reward / M64 common drop / Any Charm★ + Mnar Stone'),
+      mkTier('Twenty-Sided Die', 'Mission 48 first clear (best!) / M64 common-slot drop (5% base) / Any Charm★ + Mnar Stone'),
     ],
   },
 
@@ -235,7 +238,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
       mkTier('Genji Glove', 'FINITE (3 max): Missions 51, 62, 63 (breaks 99,999 damage cap)'),
 
       mkTier('Entite Ring', '15th Chocobo Dig / Sanctum Labs (120,000 gil)', 'Uraninite'),
-      mkTier('Goddess’s Favor', 'Upgrade Entite Ring★ (★ dismantles to Ribbon!)'),
+      mkTier('Goddess’s Favor', 'Guaranteed drop from Ch. 11 Oerba Finale Boss (saves Uraninite!) / Upgrade Entite Ring★ (★ dismantles → Ribbon)'),
       mkTier('Ribbon', '20th Chocobo Dig (guaranteed!) / M64 rare / Dismantle Goddess’s Favor★', 'Dark Matter'),
       mkTier('Super Ribbon', 'Upgrade Ribbon★ with Dark Matter'),
     ],
@@ -298,7 +301,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
       mkTier('Magus’s Bracelet', 'Upgrade Witch’s Bracelet★ with Adamantite'),
 
       mkTier('Royal Armlet', 'M12 / M61 / Sanctum Labs (200,000 gil)', 'Dark Matter'),
-      mkTier('Imperial Armlet', 'Upgrade Royal Armlet★ with Dark Matter (verified: Dark Matter, NOT Adamantite)'),
+      mkTier('Imperial Armlet', 'Guaranteed drop from Ch. 13 Tiamat Eliminator (saves 840,000 gil Dark Matter!) / Optional: Royal Armlet★ + Dark Matter'),
     ],
   },
 
@@ -382,16 +385,16 @@ export const CATALYSTS: CatalystInfo[] = [
   { id: 'cat-mnar-stone', name: 'Mnar Stone', shopPrice: 'The Motherlode — 60,000 gil', bestFarmSource: 'Buy / Missions 47, 60', usedFor: 'Connoisseur Catalog, Energy Sash, Mythril Bangle, Charm → 20-Sided Die' },
   { id: 'cat-scarletite', name: 'Scarletite', shopPrice: 'The Motherlode — 100,000 gil', bestFarmSource: 'Sacrifice rare drop (Late Ch. 12 / Ch. 13; 25% at 5★ Normal!)', usedFor: 'Tetradic Tiara, Platinum Bangle, Power Glove, Weirding Glyph, 12 Tier-1 weapons' },
   { id: 'cat-adamantite', name: 'Adamantite', shopPrice: 'R&D Depot — 220,000 gil', bestFarmSource: 'Buy from R&D Depot (unlocked via Mission 07)', usedFor: 'Champion’s Belt, Magus’s Bracelet, Diamond Bangle, Axis Blade, Umbra, Healer’s Staff' },
-  { id: 'cat-dark-matter', name: 'Dark Matter', shopPrice: 'R&D Depot — 840,000 gil', bestFarmSource: 'Shaolong Gui rare drop (Normal Mode + Connoisseur Catalog after M62)', usedFor: 'Imperial Armlet, Super Ribbon, Wurtzite Bangle, Kaiser Knuckles, Magistral Crest, Procyons' },
-  { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Long Gui rare drop (Normal Mode) OR dismantle maxed T3★ Kain’s Lance (Shamanic) / Nirvana (Mistilteinn) → 3 Traps!', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
+  { id: 'cat-dark-matter', name: 'Dark Matter', shopPrice: 'R&D Depot — 840,000 gil', bestFarmSource: 'Shaolong Gui 5% base rare drop (Normal Mode + Connoisseur Catalog after completing ALL SEVEN Cie’th Stone Circle Missions 56–62)', usedFor: 'Super Ribbon, Wurtzite Bangle, Kaiser Knuckles, Magistral Crest, Procyons (Imperial Armlet drops free from Ch. 13 Tiamat!)' },
+  { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Adamantoise/Adamantortoise 1% base or Long Gui 5% base rare drop (Normal Mode, post-M56–62) OR dismantle maxed T3★ Kain’s Lance (Shamanic) / Nirvana (Mistilteinn) → 3 Traps!', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
 ];
 
 export const BHAKTI_PARTS: { id: string; name: string; location: string; note: string }[] = [
-  { id: 'bhakti-part-01', name: 'Power Cable', location: 'Village Proper — cargo cart outside Dilapidated Dwelling', note: 'Glowing salvage point in the open courtyard.' },
-  { id: 'bhakti-part-02', name: 'Battery Pack', location: 'Desolate Mill — upstairs house near Village Proper entry', note: 'Defeat the Vetala inside the house to claim.' },
-  { id: 'bhakti-part-03', name: 'Trochoid Gear', location: 'Village Proper — waterfront beneath giant tree roots', note: 'Defeat the lone red-marked Vampire outdoors.' },
-  { id: 'bhakti-part-04', name: 'Aspheric Lens', location: 'Deserted Schoolhouse — ground floor back desk/wall', note: 'Defeat the Vetala + 2 Chonchons inside the schoolhouse.' },
-  { id: 'bhakti-part-05', name: 'Metal Plate', location: 'Rust-eaten Bridge — wrecked train/vehicle', note: 'On the bridge approach before the Ch. 11 boss.' },
+  { id: 'bhakti-part-01', name: 'Power Cable', location: 'Village Proper — cargo cart outside Dilapidated Dwelling', note: 'Glowing salvage point in the open courtyard (examine Bhakti first).' },
+  { id: 'bhakti-part-02', name: 'Battery Pack', location: 'Desolate Mill — wall/shelves after the Vetala', note: 'Defeat the Vetala inside the mill to claim.' },
+  { id: 'bhakti-part-03', name: 'Trochoid Gear', location: 'Village Proper — lone Vampire wandering among giant tree roots', note: 'Defeat the lone red-marked Vampire outdoors.' },
+  { id: 'bhakti-part-04', name: 'Aspheric Lens', location: 'Deserted Schoolhouse — ground-floor desk after Vetala + 2 Chonchons', note: 'Defeat the enemies inside the schoolhouse.' },
+  { id: 'bhakti-part-05', name: 'Metal Plate', location: 'Rust-eaten Bridge — red-marked wall/old sign right after crossing the opening metal sheets (near Derelict Depot)', note: 'At the start of the bridge — farther wrecked train cars are the Taming Pole landmark, not the Metal Plate.' },
   { id: 'bhakti-inspect', name: 'Final Treasure Hunter Inspection', location: 'Dilapidated Dwelling (Speak to Bhakti)', note: 'Unlocks Treasure Hunter trophy/achievement once all 221 items have been held!' },
 ];
 

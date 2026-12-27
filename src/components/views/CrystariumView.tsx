@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Cpu, Layers, Sparkles, Zap } from 'lucide-react';
 import {
   CRYSTARIUM_STAGES,
@@ -6,11 +7,32 @@ import {
   ROLE_BONUSES,
 } from '../../data/crystarium';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
+import { scrollElementIntoView } from '../../lib/spoiler';
 import { SpoilerText } from '../ui/SpoilerText';
 
-export function CrystariumView() {
+export interface CrystariumJumpRequest {
+  anchorId: string;
+  nonce: number;
+}
+
+interface CrystariumViewProps {
+  jumpRequest?: CrystariumJumpRequest | null;
+  onJumpHandled?: (nonce: number) => void;
+}
+
+export function CrystariumView({ jumpRequest, onJumpHandled }: CrystariumViewProps) {
   const { state } = useGuideProgress();
   const spoilerSafe = state.preferences.spoilerSafe;
+
+  useEffect(() => {
+    if (!jumpRequest) return;
+    const { anchorId, nonce } = jumpRequest;
+    const timer = window.setTimeout(() => {
+      scrollElementIntoView(document.getElementById(anchorId));
+      onJumpHandled?.(nonce);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [jumpRequest, onJumpHandled]);
 
   return (
     <div className="space-y-6">
@@ -20,7 +42,7 @@ export function CrystariumView() {
           <article
             key={m.id}
             id={m.id}
-            className="crystal-panel min-w-0 scroll-mt-44 rounded-2xl p-5 space-y-2.5 sm:scroll-mt-32"
+            className="crystal-panel min-w-0 scroll-mt-52 rounded-2xl p-5 space-y-2.5 sm:scroll-mt-40 lg:scroll-mt-32"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900 dark:text-cyan-100">

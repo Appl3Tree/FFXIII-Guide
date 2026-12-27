@@ -14,10 +14,13 @@ interface CommandPaletteProps {
 const KIND_LABELS: Record<SearchResultItem['kind'], string> = {
   chapter: 'Chapter',
   checkpoint: 'Step',
+  sphere: 'Sphere',
   missable: 'Missable',
   weapon: 'Weapon',
   accessory: 'Accessory',
   mission: 'Mission',
+  intel: 'Intel',
+  analect: 'Analect',
   boss: 'Boss',
   achievement: 'Trophy',
   mechanic: 'Mechanic',

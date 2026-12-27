@@ -161,11 +161,11 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
           </text>
 
           <rect x="516" y="80" width="122" height="54" rx="8" fill="#1e1b4b" stroke="#a78bfa" />
-          <text x="577" y="102" textAnchor="middle" fill="#ede9fe" fontSize="11" fontWeight="700">
-            Element Charm
+          <text x="577" y="100" textAnchor="middle" fill="#ede9fe" fontSize="10.5" fontWeight="700">
+            Charm★ OR T3 Ring★
           </text>
-          <text x="577" y="119" textAnchor="middle" fill="#c4b5fd" fontSize="9.5">
-            Level to ★ MAX
+          <text x="577" y="118" textAnchor="middle" fill="#c4b5fd" fontSize="9.2">
+            Either recovers T1!
           </text>
 
           <line x1="638" y1="107" x2="670" y2="107" stroke="#34d399" strokeWidth="2" />

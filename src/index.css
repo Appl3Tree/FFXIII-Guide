@@ -17,6 +17,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --bg-canvas: #eef5fb;
     --bg-surface: rgba(255, 255, 255, 0.9);
     --bg-surface-strong: #ffffff;
@@ -32,6 +33,7 @@
   }
 
   .dark {
+    color-scheme: dark;
     --bg-canvas: #040914;
     --bg-surface: rgba(9, 20, 39, 0.8);
     --bg-surface-strong: rgba(13, 28, 54, 0.94);

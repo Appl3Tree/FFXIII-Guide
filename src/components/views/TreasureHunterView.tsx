@@ -24,6 +24,7 @@ export interface TreasureJumpRequest {
 
 interface TreasureHunterViewProps {
   jumpRequest?: TreasureJumpRequest | null;
+  onJumpHandled?: (nonce: number) => void;
 }
 
 const CHARACTER_TABS: { id: 'all' | CharacterId; label: string }[] = [
@@ -53,7 +54,7 @@ const CHAIN_HAYSTACK = new Map(
   ]),
 );
 
-export function TreasureHunterView({ jumpRequest }: TreasureHunterViewProps) {
+export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunterViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany } = useGuideProgress();
   const [subTab, setSubTab] = useState<'accessories' | 'weapons' | 'catalysts'>('accessories');
   const [charFilter, setCharFilter] = useState<'all' | CharacterId>('all');
@@ -69,14 +70,17 @@ export function TreasureHunterView({ jumpRequest }: TreasureHunterViewProps) {
     setCharFilter('all');
     setTrapFilter('all');
     setQuery('');
+    const nonce = jumpRequest.nonce;
     if (jumpRequest.anchorId) {
       const targetId = jumpRequest.anchorId;
       const timer = window.setTimeout(() => {
         scrollElementIntoView(document.getElementById(targetId));
+        onJumpHandled?.(nonce);
       }, 70);
       return () => window.clearTimeout(timer);
     }
-  }, [jumpRequest]);
+    onJumpHandled?.(nonce);
+  }, [jumpRequest, onJumpHandled]);
 
   const { heldTotal, heldWeapons, heldAccessories } = useMemo(() => {
     let w = 0;
@@ -529,7 +533,9 @@ export function TreasureHunterView({ jumpRequest }: TreasureHunterViewProps) {
                       <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
                         {redactSpoilers(cat.bestFarmSource, spoilerSafe)}
                       </td>
-                      <td className="py-2.5 text-slate-600 dark:text-slate-400">{cat.usedFor}</td>
+                      <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                        {redactSpoilers(cat.usedFor, spoilerSafe)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -573,7 +579,8 @@ export function TreasureHunterView({ jumpRequest }: TreasureHunterViewProps) {
                         {part.name}
                       </p>
                       <p className="text-slate-600 dark:text-slate-400">
-                        {redactSpoilers(part.location, spoilerSafe)} — {part.note}
+                        {redactSpoilers(part.location, spoilerSafe)} —{' '}
+                        {redactSpoilers(part.note, spoilerSafe)}
                       </p>
                     </div>
                   </li>

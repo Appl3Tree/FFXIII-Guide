@@ -18,9 +18,57 @@ export type ActiveView =
   | 'walkthrough'
   | 'treasure-hunter'
   | 'missions'
+  | 'datalog'
   | 'crystarium'
   | 'achievements'
   | 'platforms';
+
+export interface TreasureSphereEntry {
+  id: string;
+  chapterNumber: number;
+  chapterId: string;
+  location: string;
+  map: string;
+  item: string;
+  notes: string;
+  missable: boolean;
+  cutoffTrigger: string;
+}
+
+export interface EnemyIntelEntry {
+  id: string;
+  slot: number;
+  category:
+    | 'Soldiers'
+    | 'Militarized Units'
+    | 'Feral Creatures'
+    | 'Pulse Automata'
+    | "Cie'th"
+    | 'Others';
+  subcategory: string;
+  name: string;
+  variantLabel?: string;
+  spoilerSafeName?: string;
+  hp: string;
+  staggerPoint: string;
+  commonDrop: string;
+  rareDrop: string;
+  firstChapter: number;
+  chapters: number[];
+  locations: string[];
+  missable: boolean;
+  cutoffNote: string;
+}
+
+export interface AnalectEntry {
+  id: string;
+  numeral: string;
+  title: string;
+  acquisition: string;
+  spoilerAcquisition?: string;
+  linkedMissionNumber?: number;
+  missable: boolean;
+}
 
 export interface SpoilerString {
   safe: string;
@@ -205,6 +253,8 @@ export interface SyncConflict {
   local: GuidePersistedState;
   cloud: GuidePersistedState;
   merged: GuidePersistedState;
+  base?: GuidePersistedState | null;
+  reason?: 'initial-load' | 'concurrent-write';
   localOnlyKeys: string[];
   cloudOnlyKeys: string[];
   differingNoteKeys: string[];
@@ -215,10 +265,13 @@ export interface SearchResultItem {
   kind:
     | 'chapter'
     | 'checkpoint'
+    | 'sphere'
     | 'missable'
     | 'weapon'
     | 'accessory'
     | 'mission'
+    | 'intel'
+    | 'analect'
     | 'boss'
     | 'achievement'
     | 'mechanic';

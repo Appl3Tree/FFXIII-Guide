@@ -1,7 +1,7 @@
 # FFXIII-Guide — Automated & Real Browser QA Report
 
-**Date:** 2026-12-26  
-**Final Verification:** Executed strictly AFTER all 6-persona remediation edits.
+**Date:** 2026-12-26 (Reopened Wave 1 Final Verification)  
+**Final Verification:** Executed strictly AFTER all Round-2 6-persona remediation edits and the WebKit dark-mode `<select>` contrast fix.
 
 ---
 
@@ -10,39 +10,37 @@
 | --- | --- | --- | --- |
 | TypeScript Strict Check (incl. `tests/`) | `npm run typecheck` | **PASS** | 0 errors (`tsc -b`) |
 | ESLint 9 Flat Config | `npm run lint` | **PASS** | 0 errors, 0 warnings |
-| Unit Tests (Vitest) | `npm test` | **PASS** | 2 files, 8/8 tests passing (storage, sync conflict merge, prototype-pollution & shadowing guards, search, spoiler-safe labels) |
-| Data Integrity Audit | `npm run audit:data` | **PASS** | 13 chapters, 221 Treasure Hunter items (102 weapons + 119 accessories), 64 missions (exact 10 Waystones), 36 achievements, 372 unique trackable IDs |
-| Missables & Trap Audit | `npm run audit:missables` | **PASS** | All one-way chapters carry PONR banners, all missable checkpoints carry cutoff warnings, all 29 critical rings/charms/uniques guarded |
-| Search Relevance Audit | `npm run audit:search` | **PASS** | 12/12 critical queries hit in top 5 across 371 indexed entries |
-| Production Build + SPA Fallback | `npm run build` | **PASS** | `dist/404.html` generated; zero chunk warnings; CSS `36.56 kB` (`7.21 kB` gzip); 5 lazy views (`4.9–22.5 kB`); Firebase Lite chunk `312.5 kB` (`69.3 kB` gzip, lazy-loaded) |
+| Unit Tests (Vitest) | `npm test` | **PASS** | 3 files, **17/17 tests passing** (storage, proportional surrogate-safe note merge, 3-way merge, conflict-safe `GuideSyncEngine` retry/concurrent-write/StrictMode/preference reconciliation, search, spoiler-safe labels) |
+| Data Integrity Audit | `npm run audit:data` | **PASS** | 13 chapters, **315 verified physical Treasure Spheres**, **221 Treasure Hunter items**, **64 missions (10 Waystones)**, **238 live Enemy Intel + 13 Analects**, 36 achievements, **938 unique trackable IDs** |
+| Missables & Trap Audit | `npm run audit:missables` | **PASS** | All one-way chapters carry PONR banners, all missable checkpoints carry cutoff warnings, Ch. 4 & Ch. 12 Targeting Beacons / 3 Centaurion Blades / dual Elemental Ring recovery verified |
+| Search Relevance & Spoiler Audit | `npm run audit:search` | **PASS** | **16/16 queries hit in top 5** across 937 indexed entries; **0 leaks** across all 14 protected spoiler terms |
+| Production Build + SPA Fallback | `npm run build` | **PASS** | `dist/404.html` generated; initial entry `index.js` **148.54 kB (41.10 kB gzip)** (down 64% via `progressIds.ts` + lazy modals/datasets); `datalog.js` (11.72 kB gz), `treasureSpheres.js` (11.12 kB gz), `firebase.js` (72.62 kB gz) all code-split |
 | Production Dependency Audit | `npm audit --omit=dev` | **PASS** | **0 vulnerabilities** (`firebase@13.5.1`) |
 
 ---
 
-## 2. Real Headless Browser QA (Chromium via `vite preview`)
-Tested against production build (`http://127.0.0.1:4173/FFXIII-Guide/`) across all 3 required viewports:
+## 2. Real Headless Browser QA (`vite preview` @ `http://127.0.0.1:4173/FFXIII-Guide/`)
+Tested against the production build across all 3 required viewports and all 7 workspace views:
 
-| Viewport | Overflow Check (`scrollWidth / clientWidth`) | Result |
-| --- | --- | --- |
-| **Desktop (`1440×900`)** | `1440 / 1440` (0px overflow) | **PASS** |
-| **Tablet (`768×1024`)** | `768 / 768` (0px overflow) | **PASS** |
-| **Mobile (`390×844`)** | `390 / 390` (0px overflow; `CrystariumView` formula `<article>` right edge `378px`) | **PASS** |
+| Viewport | Views Checked | Overflow Check (`scrollWidth / clientWidth`) | Result |
+| --- | --- | --- | --- |
+| **Desktop (`1440×900`)** | All 7/7 views (`Story`, `Treasure`, `Missions`, `Datalog`, `Combat`, `Trophies`, `Farming`) | `1440 / 1440` on all 7 views (0px overflow) | **PASS** |
+| **Tablet (`768×1024`)** | All 7/7 views | `768 / 768` on all 7 views (0px overflow) | **PASS** |
+| **Mobile (`390×844`)** | All 7/7 views | `390 / 390` on all 7 views (0px overflow) | **PASS** |
 
 ### Interactive Flows & Runtime Assertions Verified
-- **Checkbox toggle + full page reload persistence:** Verified checked state persists across `tab.reload()` via LocalStorage.
-- **Spoiler-Safe Mode (default ON) & Zero Leak Audit:** Confirmed **0 leaks** (`Bhakti`, `Oerba`, `Attacus`, `Vercingetorix`, `Long Gui`, `Shaolong Gui`, `Tiamat Eliminator`) across Walkthrough Ch. 11, Treasure Hunter Vault, Missions, Achievements, and Platforms; confirmed global toggle reveals & re-hides cleanly.
+- **Zero-Overhead Initial Load:** Initial network trace fetched only `index.js`, `vendor.js`, `index.css`, and latin fonts — **`firebase: false`, `datalog: false`, `treasureSpheres: false`**.
+- **Per-Chapter Sphere Expand + Checkbox Toggle + Reload Persistence:** Expanded Chapter 1 `Show All 8 Spheres`, checked `#chk-ch01-cp-01` and `#chk-sph-ch01-01`, reloaded page, confirmed both remained checked and header read `Spheres 1/315`.
+- **Spoiler-Safe Mode (default ON) & Zero Leak Audit:** Automated DOM scan across all 7 views confirmed **0 leaks** across all 14 terms (`Barthandelus`, `Orphan`, `Cid Raines`, `Long Gui`, `Shaolong Gui`, `Oerba`, `Bhakti`, `Tiamat`, `Wladislaus`, `Attacus`, `Vercingetorix`, `Proudclad`, `Anima`, `Brynhildr`). Toggling global Spoiler Mode OFF revealed them and toggling back ON re-hid cleanly.
 - **Cross-View Global Search (`Ctrl+K`):**
-  - Searching `Blazefire Saber` + `Enter` switched to Treasure Hunter and automatically activated the `Weapons` sub-tab (`aria-selected="true"`).
-  - Searching `Ultimate Hero` + `Enter` switched to Achievements and automatically selected the `PS3 (36)` platform view.
-- **Dark & Light Themes:** Both *Cocoon Nocturne* (dark) and *Cocoon Daylight* (light) visually inspected with crisp WCAG AA contrast and properly tinted warning banners.
-- **Backup & Local-Only Auth Modals:** Opened cleanly, rendered Local-Only status clearly, dismissed cleanly via `Escape`.
-- **Network, Console & Zero-Overhead Local Mode:**
-  - Console errors: **0**
-  - Uncaught page errors: **0**
-  - Failed asset/network requests: **0**
-  - Firebase JS chunk fetched in Local-Only Mode: **`false` (0 KB downloaded)**
+  - `4 Silicone Oils` → switched to Chapter 9 Walkthrough and auto-expanded lazy Chapter 9 Treasure Spheres.
+  - `Targeting Beacon` → switched to `DatalogView` with both `#intel-006` (Ch. 4, 975 HP) and `#intel-007` (Ch. 12, 15,840 HP) visible.
+- **JSON Export → Reset → JSON Import Round-Trip:** Exported backup JSON via `BackupModal`, confirmed two-step Reset cleared `localStorage` checked keys to `[]`, uploaded the exported JSON via `<input type="file">`, and verified exact restoration of checked state.
+- **Auth Modal Local-Only Fallback:** Opened `Cloud Sync & Account`, verified `Local-Only Mode` messaging, dismissed via `Escape`.
+- **WebKit Dark-Mode `<select>` Defect Caught & Fixed:** Visual inspection of Mobile `DatalogView` caught a white native `<select>` background masking white dark-mode text; fixed via `color-scheme: dark` + `appearance-none` custom chevron and re-verified visually in a clean screenshot (`0` console errors, `0` failed requests, `390/390`).
+- **Runtime Hygiene:** **0** app console errors, **0** uncaught page errors, **0** failed requests, **0 KB** Firebase SDK downloaded in Local-Only Mode.
 
-### Visual SVG Verification (Headless Chromium Screenshots)
-1. **`TreasureUpgradeTreeSvg`:** Crisp 2-panel Weapon Convergence + Elemental Charm→Ring Fatal Trap schematic; zero text overflow or clipping inside inner boxes; spoiler-safe subtitle verified.
-2. **`GranPulseSchematicSvg`:** All 8 Gran Pulse regions, `M30 → Haerii` and `M34 → Trials` Paling path, `M12`/`M14` internal Steppe gates, and all 10 Waystone chips rendered cleanly with zero overlaps and spoiler-safe `Ch. 11 Terminus Village` label.
-3. **`TitansTrialsSvg`:** All 17 nodes (`A1` M35 through `E6` M50 + secret `E7` M51) with verified M38 (`Verdelet ×3 + Adroa`) and M48 (`Verdelet ×4`) counts, symmetrical outer-gutter golden M51 unlock rails, `→M51` badges on `D1–D4`, and spoiler-safe `FINAL TRIAL` label verified.
+### Visual SVG Verification (Headless Browser Screenshots)
+1. **`TreasureUpgradeTreeSvg` (Desktop & Mobile):** Verified updated `Charm★ OR T3 Ring★ / Either recovers T1!` box, crisp padding, zero text clipping, spoiler-safe subtitle.
+2. **`GranPulseSchematicSvg` (Desktop & Mobile):** All 8 regions, `M30 → Haerii`, `M34 → Trials`, `M12`/`M14`, all 10 Waystone chips, and spoiler-safe `Ch. 11 Terminus Village` verified.
+3. **`TitansTrialsSvg` (Desktop & Mobile):** All 17 nodes (`A1–E6` + `SECRET E7 · M51: FINAL TRIAL`), symmetrical outer-gutter gold unlock rails, and `→M51` badges verified.

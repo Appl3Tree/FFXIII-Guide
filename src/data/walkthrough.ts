@@ -18,45 +18,46 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       {
         id: 'ponr-ch01',
         severity: 'critical',
-        title: 'Last Chance — Chapter 1 One-Way Area',
-        when: 'Riding Snow’s hoverbike and ending the chapter',
-        consequence: 'All Chapter 1 spheres and encounters become permanently inaccessible.',
+        title: 'Last Chance — Chapter 1 Progressive Segment Lockouts',
+        when: 'Each party switch (11-E, 6-W, Snow leaving 3-N) and Hope/Vanille examining their hover vehicle',
+        consequence: 'Early segments seal immediately on party switch — you cannot backtrack with a later group. PSICOM Aerial Recon is Chapter 1-only.',
         checklistBeforeProceeding: [
-          'Open every Treasure Sphere along the train wreck and broken viaduct.',
-          'Collect the Power Circle sphere during Snow’s segment (buyable much later, saves early gil).',
+          'Lightning/Sazh (13-E→11-E): grab 50 Gil behind the 11-E landing point and confirm Aerial Recon (12-E) Datalog tick (pre-Libra chapter — fight until filled).',
+          'Snow (5-W→6-W): grab 50 Gil behind 5-W start and Iron Bangle left of post-cutscene 6-W start.',
+          'Snow (3-N): grab Power Circle straight ahead on the main path and 100 Gil in the right-hand nook past the left stairs/catwalk before Snow leaves.',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch01-cp-01',
-        label: 'Collect Iron Bangle & early Potion spheres (Lightning/Sazh)',
+        label: 'Sweep Lightning/Sazh viaduct spheres (13-E → 11-E) & check Aerial Recon Intel',
         detail:
-          'Check every side alcove along the burning viaduct before advancing past the barricades. Equip the Iron Bangle immediately.',
+          'Open Potion (13-E), 2 Potions & Iron Bangle (12-E), and 50 Gil tucked behind your landing point on 11-E. Libra is NOT unlocked yet — fight PSICOM Aerial Recon thoroughly (12-E & Snow’s 3-N) and check its Datalog tick before leaving.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Leaving the viaduct at the end of Lightning’s opening sequence.',
+        cutoffWarning: 'Switching from Lightning/Sazh on 11-E seals 13-E/12-E/11-E permanently.',
       },
       {
         id: 'ch01-cp-02',
         label: 'Defeat Manasvin Warmech (Instrument of Fate)',
         detail:
-          'Use Blitz/Attack combos and heal with Potions during Wave Cannon wind-ups. Unlocks your first story trophy/achievement mid-Chapter 1.',
+          'Use Blitz/Attack combos and heal with Potions during Wave Cannon wind-ups. Both the 360-HP and 990-HP Chapter 1 rounds share a single Enemy Intel entry (Ch. 3’s Warmech is a separate row).',
         tags: ['base'],
         linkedAchievementId: 'ach-instrument-of-fate',
       },
       {
         id: 'ch01-cp-03',
-        label: 'Collect Power Circle & Gil spheres before Snow’s hoverbike',
+        label: 'Sweep Snow’s 5-W, 6-W & 3-N spheres (Power Circle, Iron Bangle, Gil)',
         detail:
-          'Sweep the far side of the plaza before interacting with the hoverbike. Power Circle is a closed-area sphere (later buyable in Up in Arms, so not a fatal Trophy lock, but worth grabbing free).',
+          'Grab 50 Gil behind Snow’s 5-W start and Iron Bangle left of his post-scene 6-W start. On 3-N, Power Circle sits straight ahead on the main path, and 100 Gil sits in the right-hand nook after crossing the left stairs/catwalk.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Mounting the hoverbike seals Snow’s plaza permanently.',
+        cutoffWarning: 'Snow’s departure seals 3-N; Hope/Vanille examining their hover vehicle ends Chapter 1.',
         linkedTreasureId: 'snow-power-circle',
       },
       {
         id: 'ch01-cp-04',
-        label: 'Complete Chapter 1 (Instrument of Dissent)',
-        detail: 'Finish the rail escape sequence to enter Chapter 2 and unlock Instrument of Dissent.',
+        label: 'Complete Chapter 1 via Hope/Vanille hover vehicle (Instrument of Dissent)',
+        detail: 'Examine Hope/Vanille’s hover vehicle to conclude the rail escape and unlock Instrument of Dissent.',
         tags: ['base'],
         linkedAchievementId: 'ach-instrument-of-dissent',
       },
@@ -108,21 +109,21 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch02-cp-01',
-        label: 'Loot Power Wristband & Gladius Treasure Spheres',
+        label: 'Sweep all 11 Pulse Vestige spheres across both Ambulatory passes & verify Zwerg Scandroid / Myrmidon Intel',
         detail:
-          'Check every branch walkway in the upper chambers before activating the elevator. Gladius gives Lightning high early Strength.',
+          'Sweep Vanille/Hope (Sacrarium: 30 Gil behind start, Iron Bangle opposite) and Snow (House of Stairs: 2 Potions behind start on both visits). Gladius is in the second open Ambulatory area on Lightning/Sazh’s FIRST visit (past a Pantheron + 2 Zwerg Scandroids); Power Wristband is on the left branch with 2 Ghouls at the start of their SECOND Ambulatory visit. Pre-Libra chapter: fight Zwerg Scandroid & Myrmidon until their Datalog ticks fill (last chance for both!). Grab Potion ×5 across from the Anima’s Throne save station.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Ascending to the final sanctum boss.',
+        cutoffWarning: 'Each party switch seals its segment; triggering the Anima’s Throne boss seals Chapter 2 permanently.',
         linkedTreasureId: 'lightning-gladius',
       },
       {
         id: 'ch02-cp-02',
-        label: 'Defeat Chapter 2 Boss & retain Doctor’s Code drop',
+        label: 'Defeat Chapter 2 Boss & both Manipulators (3 separate Intel rows) + retain Doctor’s Code',
         detail:
-          'Destroy both Manipulators first so the core becomes chainable. Common drop is Doctor’s Code (only 3 finite copies in the entire game — never sell it!).',
-        spoilerDetail: 'Boss: fal’Cie Anima (Right & Left Manipulators must fall first).',
+          'Destroy BOTH Right Manipulator and Left Manipulator before finishing the core — all three are separate Datalog Enemy Intel entries! Guaranteed common drop is Doctor’s Code (one of only 3 finite copies — never sell it!).',
+        spoilerDetail: 'Boss: fal’Cie Anima + Right Manipulator + Left Manipulator.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Do NOT sell Doctor’s Code after obtaining it.',
+        cutoffWarning: 'Defeat both Manipulators before finishing the core; NEVER sell Doctor’s Code.',
         linkedTreasureId: 'acc-doctors-code',
       },
       {
@@ -196,10 +197,11 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'ch03-cp-03',
-        label: 'Loot Pearlwing Staff, Deneb Duellers & Magician’s Mark spheres',
-        detail: 'Explore side terraces around the frozen waterworks before triggering the end-boss stairs.',
+        label: 'Loot Pearlwing Staff, Magician’s Mark, Deneb Duellers & final Echoes spheres',
+        detail:
+          'Pearlwing Staff is at the opening left fork in The Waters Stilled; Magician’s Mark is in Amid Timebound Waves (left behind the soldiers); Deneb Duellers is in Forgotten Commons. Before climbing Echoes of the Past stairs into Garuda Interceptor, grab Phoenix Down (right) and Librascope ×2 (left) by the final save station. Also note the Librascope sphere on the ledge behind the Alpha Behemoth Libra tutorial!',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Triggering the Chapter 3 boss stairs.',
+        cutoffWarning: 'Climbing the Echoes of the Past stairs into Garuda Interceptor seals Lake Bresha permanently.',
       },
       {
         id: 'ch03-cp-04',
@@ -257,18 +259,18 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     crystariumCap: 'Stage 3 unlocked mid-chapter after defeating the Chapter 4 mid-boss',
     leadPartySafe: 'Alternating Sazh/Vanille and Lightning/Hope pairs',
     overview:
-      'Huge missable alert chapter: two Ember Rings, Spark Ring spheres, AND a missable Datalog enemy (Targeting Beacon summoned by Uhlan in Scavenger’s Trail). Do not kill Uhlans too fast before letting one summon a Targeting Beacon!',
+      'Huge missable alert chapter: two Ember Rings, two Spark Ring spheres (including Hope’s one-run Pulse Armament walker mini-game), AND a PERMANENTLY MISSABLE Chapter 4 Targeting Beacon (975 HP — Chapter 12’s 15,840-HP Beacon is a SEPARATE Datalog row!).',
     ponrBanners: [
       {
         id: 'ponr-ch04',
         severity: 'critical',
-        title: 'Last Chance — Chapter 4 Scraplands & Targeting Beacon Intel',
-        when: 'Walking toward the blue sky exit after Scrap Processing',
-        consequence: 'All Vile Peaks spheres (Ember Rings, Spark Ring, Ninurta) close permanently.',
+        title: 'Last Chance — Pulse Armament One-Run Cutoff & Chapter 4 Targeting Beacon',
+        when: 'Finishing Hope’s Pulse Armament sequence, leaving Scavenger’s Trail, and walking toward open sky after Scrap Processing',
+        consequence: 'The 975-HP Chapter 4 Targeting Beacon is PERMANENTLY MISSABLE (Ch. 12 does NOT recover it — they are two separate Datalog entries!). Pulse Armament cannot be replayed once completed.',
         checklistBeforeProceeding: [
-          'Loot Ember Ring in Devastated Dreams AND Scrap Processing (NEVER sell!).',
-          'Loot Spark Ring in Scavenger’s Trail (plus Pulse Armament bonus) and Ninurta.',
-          'Let an Uhlan summon a Targeting Beacon in Scavenger’s Trail and scan it with Libra for 100% Enemy Intel.',
+          'Scavenger’s Trail (Hope’s Pulse Armament): defeat ALL 43/43 enemies (trampling stragglers counts!) to guarantee the Spark Ring prize sphere, with 40+ Sweeping Blow kills for 999 Gil.',
+          'Scavenger’s Trail (Combat): keep BOTH PSICOM Tracker and Uhlan alive until the human Tracker deploys the 975-HP Targeting Beacon — scan it with Libra immediately!',
+          'Loot Ember Ring in Devastated Dreams AND Scrap Processing, Ninurta, the upper Scavenger’s Trail Spark Ring, and 300 Gil in the Scrap Processing exit tunnel before walking toward open sky.',
         ],
       },
     ],
@@ -279,34 +281,35 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         detail:
           'Check every side salvage ramp during Hope/Lightning’s climb. Keep the Ember Ring safely for Blaze → Salamandrine Ring.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Leaving Vile Peaks seals Devastated Dreams permanently.',
+        cutoffWarning: 'Switching parties / leaving Devastated Dreams seals it permanently.',
         linkedTreasureId: 'acc-ember-ring',
       },
       {
         id: 'ch04-cp-02',
-        label: 'Defeat Chapter 4 Mid-Boss (Unlocks Crystarium Stage 3)',
+        label: 'Defeat Chapter 4 Mid-Boss (Unlocks Crystarium Stage 3) & ace Pulse Armament',
         detail:
-          'Debuff with Vanille (Deprotect/Deshell) and buff with Sazh (Synergist), then chain through Stagger.',
-        spoilerDetail: 'Mid-Boss: Dreadnought.',
-        tags: ['base'],
+          'Debuff Dreadnought with Vanille (Deprotect/Deshell) and buff with Sazh (Synergist). Later in Scavenger’s Trail during Hope’s one-run Pulse Armament walker sequence, defeat ALL 43/43 enemies to guarantee the Spark Ring sphere (and 40+ Sweeping Blow kills for 999 Gil).',
+        spoilerDetail: 'Mid-Boss: Dreadnought (both battle rounds share 1 Datalog entry).',
+        tags: ['base', 'missable'],
+        cutoffWarning: 'Pulse Armament is a one-run segment cutoff.',
       },
       {
         id: 'ch04-cp-03',
-        label: 'Scan summoned Targeting Beacon (100% Enemy Intel) & loot Spark Ring',
+        label: 'Scan Ch. 4 Targeting Beacon (975 HP — PERMANENTLY MISSABLE!) & upper Spark Ring',
         detail:
-          'In Scavenger’s Trail, stall an Uhlan briefly until it calls a Targeting Beacon, then cast Libra (one more chance exists in Ch. 12 Skywalk via Bulwarker). Also grab the Spark Ring sphere nearby.',
+          'In Scavenger’s Trail, keep BOTH a PSICOM Tracker and an Uhlan alive until the human PSICOM Tracker deploys the 975-HP Targeting Beacon (the Uhlan uses it, not deploys it), then scan with Libra! IMPORTANT: Chapter 12’s Targeting Beacon is a DIFFERENT Datalog row — missing Ch. 4’s locks 238/238 Intel permanently. Also loot the separate Spark Ring on the upper Scavenger’s Trail route.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Leaving Scavenger’s Trail / finishing Chapter 4.',
+        cutoffWarning: 'Leaving Scavenger’s Trail seals the 975-HP Targeting Beacon permanently.',
         linkedTreasureId: 'acc-spark-ring',
       },
       {
         id: 'ch04-cp-04',
-        label: 'Loot 2nd Ember Ring (Scrap Processing) & clear Lightning’s Trial (Instrument of Vengeance)',
+        label: 'Sweep Scrap Processing (2nd Ember Ring, generator branches, exit 300 Gil) & clear Lightning’s Trial',
         detail:
-          'Check the Scrap Processing side platform for a second Ember Ring before the blue-sky exit. For Lightning’s trial, open with Symbiosis (SYN/MED) to heal wounded allies and build chain.',
+          'Finish all Scrap Processing generator branches (including the 2nd Ember Ring and Iron Shell ×8) and grab 300 Gil in the exit tunnel before walking toward open sky. For Lightning’s trial, open with Symbiosis (SYN/MED).',
         spoilerDetail: 'Trial: Odin.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Walking toward the blue sky ends Chapter 4 permanently.',
+        cutoffWarning: 'Walking toward open sky ends Chapter 4 permanently.',
         linkedAchievementId: 'ach-instrument-of-vengeance',
       },
     ],
@@ -363,18 +366,19 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         when: 'Taking the final lift up to the Chapter 5 boss',
         consequence: 'All prior Gapra Whitewood corridors and unique enemy scans close permanently.',
         checklistBeforeProceeding: [
-          'Scan Corps Marksman and Milvus Velocycle in Bioweapons Maintenance with Libra.',
-          'Grab Edged Carbine (Lightning), Hawkeye (Hope), and Magician’s Mark spheres.',
+          'Scan Corps Marksman and Milvus Velocycle in Bioweapons Maintenance with Libra before the boss elevator.',
+          'Grab Hawkeye (Research Corridor ledge guarded by Vespids), Edged Carbine (Field Trial Range N guarded by Barbed Specter), and the final Ethersol near the Bioweapons Maintenance save station.',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch05-cp-01',
-        label: 'Loot Edged Carbine & Hawkeye Treasure Spheres',
-        detail: 'Check side forest clearings before crossing each security bridge. Hawkeye gives Hope his highest raw Magic.',
+        label: 'Loot Hawkeye (Research Corridor) & Edged Carbine (Field Trial Range N) + final Ethersol',
+        detail:
+          'Hawkeye sits on the Research Corridor ledge guarded by Vespids (Hope’s highest raw Magic weapon); Edged Carbine is in Field Trial Range N guarded by a Barbed Specter. Grab the final Ethersol by the Bioweapons Maintenance save station before riding the boss elevator.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Riding the maintenance lifts forward seals prior sections.',
+        cutoffWarning: 'Taking the Bioweapons Maintenance elevator triggers Aster Protoflorian and seals Chapter 5.',
         linkedTreasureId: 'hope-hawkeye',
       },
       {
@@ -460,18 +464,18 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'ch06-cp-03',
-        label: 'Toggle weather switches & scan all 6 Sunleth-only enemies (100% Intel)',
+        label: 'Toggle BOTH weather states in Rain-spotted Vale & scan all 6 Sunleth-exclusive enemies',
         detail:
-          'Scan Flandragora, Hedge Frog, Scalebeast, Mud Frog (rain), Garchimacera, and Wyvern (sun/rain shift) with Libra before moving past the final weather orb.',
+          'Scan Flandragora, Hedge Frog, Scalebeast, Mud Frog (RAIN weather), Garchimacera, and Wyvern (SUNNY weather) with Libra before Hemmed in Stone. (Gremlin also appears here, but first appears in Ch. 4.)',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Leaving Sunleth after the twin bosses.',
+        cutoffWarning: 'Entering Hemmed in Stone for Enki & Enlil seals Sunleth permanently.',
       },
       {
         id: 'ch06-cp-04',
-        label: 'Defeat Chapter 6 Twin Bosses (Unlocks Stage 5 & Instrument of Rebellion)',
+        label: 'Defeat Chapter 6 Twin Bosses (100% Fulmen & Riptide Ring drops! Unlocks Stage 5)',
         detail:
-          'One is weak to Lightning (immune Water); the other is weak to Water (immune Lightning). Poison + Deprotect/Deshell + Haste melts them one at a time.',
-        spoilerDetail: 'Bosses: Enki & Enlil.',
+          'One is weak to Lightning (immune Water); the other is weak to Water (immune Lightning). Poison + Deprotect/Deshell + Haste melts them one at a time. Bonus: Enlil drops a guaranteed Fulmen Ring and Enki drops a guaranteed Riptide Ring — NEVER sell either!',
+        spoilerDetail: 'Bosses: Enki (100% Riptide Ring) & Enlil (100% Fulmen Ring).',
         tags: ['base'],
         linkedAchievementId: 'ach-instrument-of-rebellion',
       },
@@ -489,7 +493,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'Buff Haste/Bravery/Faith with Sazh while Vanille applies Poison/Deprotect/Deshell.',
           'Burn one beast completely during Stagger, then finish the second easily.',
         ],
-        dropsAndRewards: 'Unlocks Crystarium Stage 5',
+        dropsAndRewards: 'Guaranteed Riptide Ring (Enki) & Fulmen Ring (Enlil) + Unlocks Crystarium Stage 5',
       },
     ],
   },
@@ -506,38 +510,39 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     leadPartySafe: 'Rotating pairs & trios (Lightning/Hope, Snow/Hope, Lightning + ally)',
     leadPartyReal: 'Lightning/Hope, Snow/Hope, Lightning/Fang, then Snow/Hope/Fang',
     overview:
-      'Collect the second Aqua Ring in Nutriculture Complex, scan the hidden Lucidon enemy in the Nutriculture secret room, and watch out for progressive sub-area lockouts.',
+      'Four distinct progressive cutoffs: Nutriculture Complex (Aqua Ring + Lucidon Intel), Rivera Towers (Snow/Hope’s first Ushumgal Subjugator), Lightning/Fang’s urban pass (Gae Bolg in Western Promenade, Axis Blade in Central Arcade), and the Estheim Residence attack before Havoc Skytank.',
     ponrBanners: [
       {
         id: 'ponr-ch07',
         severity: 'critical',
-        title: 'Progressive Lockouts — Nutriculture Complex & Palumpolum',
-        when: 'Departing the Nutriculture platform, clearing Rivera Towers, and finishing Chapter 7',
-        consequence: 'Aqua Ring sphere, secret Lucidon Intel, and Paladin/Gae Bolg/Axis Blade spheres close permanently.',
+        title: '4 Progressive Lockouts — Nutriculture, Rivera Towers, Urban Pass & Residence',
+        when: 'Nutriculture exit platform → Rivera Towers boss → Lightning/Fang segment switch → Havoc Skytank',
+        consequence: 'Each sub-area seals permanently on transition. Scan BOTH Ushumgal Subjugator fights (separate Datalog rows!) and all 4 Havoc Skytank parts.',
         checklistBeforeProceeding: [
-          'Loot Aqua Ring in Nutriculture Complex before departing the platform.',
-          'Enter the Nutriculture secret room to Libra-scan Lucidon (100% Enemy Intel).',
-          'Collect Paladin, Gae Bolg, Axis Blade, Vidofnir, and Brawler’s Wristband spheres along urban side alleys.',
+          'Nutriculture Complex: flip side-platform switches for BOTH rooms (Holy Water ×4 / Phoenix Down, then Mobius Coil ×2 / Aqua Ring) and scan Nutriculture-exclusive Lucidon (appears on walkways AND optional side room).',
+          'Rivera Towers: sweep spheres (including Paladin) before Snow/Hope’s Ushumgal Subjugator #1.',
+          'Lightning/Fang pass: loot Gae Bolg (Western Promenade) and Axis Blade (Central Arcade) — NOT in Rivera Towers.',
+          'Estheim Residence defense: grab Brawler’s Wristband & Vidofnir detours before Havoc Skytank (scan all 4 hull/turret targets!).',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch07-cp-01',
-        label: 'Loot Aqua Ring & scan hidden Lucidon (Nutriculture Complex)',
+        label: 'Open both Nutriculture switch rooms (Aqua Ring) & scan Lucidon',
         detail:
-          'Check the side room in Nutriculture Complex for both the Aqua Ring sphere and the unique Lucidon encounter before taking the exit platform.',
+          'Before riding the Nutriculture exit platform to street level, operate the side-platform switches to open both side rooms (Holy Water ×4 + Phoenix Down, then Mobius Coil ×2 + Aqua Ring). Scan Lucidon (exclusive to Nutriculture Complex — found on walkways as well as the optional Flanitor/Lucidon room).',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Departing the Nutriculture platform seals this sub-area immediately.',
+        cutoffWarning: 'Taking the Nutriculture exit platform to street level seals it immediately.',
         linkedTreasureId: 'acc-aqua-ring',
       },
       {
         id: 'ch07-cp-02',
-        label: 'Loot Paladin, Axis Blade, Vidofnir & Gae Bolg spheres through city alleys',
+        label: 'Sweep Rivera Towers (Paladin), Lightning/Fang pass (Gae Bolg, Axis Blade) & Residence (Vidofnir, Brawler’s Wristband)',
         detail:
-          'Sweep every urban side corridor before Rivera Towers and the residential defense sequence.',
+          'Sweep Rivera Towers before Snow/Hope’s Ushumgal Subjugator #1. During Lightning/Fang’s separate pass, grab Gae Bolg in Western Promenade and Axis Blade in Central Arcade. Scan Ushumgal Subjugator #2 in Felix Heights, then finish the Estheim Residence detours (Brawler’s Wristband) before Havoc Skytank.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Defeating the Rivera Towers boss and triggering the Chapter 7 finale.',
+        cutoffWarning: 'Each party switch / boss trigger seals its sub-area permanently.',
       },
       {
         id: 'ch07-cp-03',
@@ -587,22 +592,25 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       {
         id: 'ponr-ch08',
         severity: 'warning',
-        title: 'Last Chance — Chapter 8 Park Spheres',
-        when: 'Advancing past the Clock Tower save point to the destination marker',
-        consequence: 'All Nautilus spheres (Spica Defenders, etc.) become permanently inaccessible.',
+        title: 'Last Chance — All 5 Nautilus Spheres & Chocobo Chick Prize',
+        when: 'Passing the marker past the Clock Tower save station into Midlight Reaper → Brynhildr',
+        consequence: 'All 5 Nautilus spheres become permanently inaccessible once Midlight Reaper triggers.',
         checklistBeforeProceeding: [
-          'Open all park spheres before crossing the Clock Tower plaza.',
-          'Use Libra on Midlight Reaper and during Sazh’s Gestalt Trial.',
+          'Park Square: Phoenix Down sphere.',
+          'Chocobo Corral: examine the runaway chocobo chick FOUR times to spawn the Star Pendant sphere.',
+          'The Mall: Spica Defenders sphere (Sazh).',
+          'The Clock Tower: Guardian Amulet and Healer’s Staff (Vanille) spheres before passing the save station.',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch08-cp-01',
-        label: 'Collect Spica Defenders & Healer’s Staff (Clock Tower) spheres',
-        detail: 'Check side walkways around the fountain, Chocobo enclosure, and Clock Tower alcove before advancing.',
+        label: 'Collect all 5 Nautilus spheres (Phoenix Down, Star Pendant, Spica Defenders, Guardian Amulet, Healer’s Staff)',
+        detail:
+          'Grab Phoenix Down in Park Square, find the chocobo chick 4 times in Chocobo Corral for the conditional Star Pendant sphere, grab Spica Defenders in The Mall, and collect Guardian Amulet + Healer’s Staff at The Clock Tower before passing the save station.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Advancing past the Clock Tower save point.',
+        cutoffWarning: 'Passing the marker beyond the Clock Tower save station triggers Midlight Reaper → Brynhildr.',
       },
       {
         id: 'ch08-cp-02',
@@ -648,24 +656,25 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       {
         id: 'ponr-ch09',
         severity: 'critical',
-        title: 'Last Chance — Flagship Elemental Rings & Bridge Access',
-        when: 'Entering the boss sequence from the final Bridge Access save point',
-        consequence: 'The entire flagship closes forever, along with its Ember Ring and Spark Ring spheres.',
+        title: 'Progressive Flagship Lockouts — Crew Corridors BEFORE Party Switch!',
+        when: 'Exiting Crew Corridors → finishing Primary Engine Bay → Kalavinka Striker → Bridge Access finale boss',
+        consequence: 'Do NOT wait until Bridge Access for Ember Ring! Exiting Crew Corridors switches control to Sazh/Vanille and seals Crew Corridors permanently.',
         checklistBeforeProceeding: [
-          'Loot Ember Ring in Crew Corridors and Spark Ring on Starboard Weather Deck.',
-          'Collect Lifesaber, Pandoran Spear, Umbra (Bridge Access), and Whistlewind Scarf spheres.',
-          'Prepare a defensive/healing Paradigm (Combat Clinic / Protection) for the Chapter 9 boss’s Destrudo blast.',
+          'Crew Corridors (Lightning/Fang/Hope): grab Ember Ring, Lifesaber, and Pandoran Spear BEFORE exiting Crew Corridors.',
+          'Sazh/Vanille pass (Cargo Access → Rotary Shaft → Primary Engine Bay → External Berths): sweep every sphere (incl. Silicone Oil ×4 on External Berths high ledge) before finishing Primary Engine Bay.',
+          'Starboard Weather Deck: grab Spark Ring in the last large deck area BEFORE Kalavinka Striker.',
+          'Bridge Access: sweep Umbra & Whistlewind Scarf branches before walking past the final save station into the Chapter 9 boss (scan all 4 Pauldrons/Ailettes!).',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch09-cp-01',
-        label: 'Loot Ember Ring (Crew Corridors) & Spark Ring (Starboard Weather Deck)',
+        label: 'Loot Ember Ring, Lifesaber & Pandoran Spear (Crew Corridors) + Spark Ring (Starboard Weather Deck)',
         detail:
-          'Extra copies of Ember Ring and Spark Ring safeguard your Fire and Lightning Ring families for Treasure Hunter.',
+          'CRITICAL TIMING: Grab Ember Ring, Lifesaber, and Pandoran Spear BEFORE exiting Crew Corridors (where control switches to Sazh/Vanille). Finish Sazh/Vanille’s Cargo Access → Primary Engine Bay sweep, then grab Spark Ring in the last large Starboard Weather Deck area before Kalavinka Striker.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Entering the Bridge Access boss battle.',
+        cutoffWarning: 'Exiting Crew Corridors seals Ember Ring immediately; Kalavinka seals Starboard Weather Deck; Bridge Access finale seals the flagship.',
         linkedTreasureId: 'acc-ember-ring',
       },
       {
@@ -716,51 +725,51 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     isTitleSpoiler: true,
     regionSummary: 'Subterranean training facility beneath Cocoon.',
     revisitable: 'never',
-    revisitNote: 'Permanently sealed upon opening the large door to the end-of-chapter Gestalt Trial.',
+    revisitNote: 'Sweep all Fifth Ark spheres and spawns BEFORE opening the Apse door to Bahamut (the blue walkway after Bahamut ends Chapter 10 permanently).',
     crystariumCap: 'ALL 6 ROLES unlock at Chapter 10 start; Stage 8 unlocks mid-chapter after the boss!',
     leadPartySafe: 'Full 6-character roster with free party leader selection',
     overview:
-      'Secondary Roles unlock for all 6 characters at the start of Chapter 10! Huge Enemy Intel alert: 11+ facility-exclusive enemies plus summoned Centaurion Blade appear here. Also collect Rigels, Alicanto, Feymark, and Tetradic Crown (from mid-boss).',
+      'Secondary Roles unlock for all 6 characters at Chapter 10 start! Huge Enemy Intel alert: 3 spawned targets MUST be triggered and scanned here — Phosphoric Ooze → Merge (Alchemic Ooze), Imp → Conjure (Ahriman), and Berserker → Forge Blade (Berserker’s Centaurion Blade — a SEPARATE Datalog row from Ch. 11 Tyrant & Ch. 13 Immortal!).',
     ponrBanners: [
       {
         id: 'ponr-ch10',
         severity: 'critical',
-        title: 'Last Chance — Fifth Ark Exclusive Enemy Intel Roster',
-        when: 'Opening the large final chamber door to the Chapter 10 Gestalt Trial',
-        consequence: 'All Fifth Ark-only Enemy Intel entries and spheres become permanently unavailable.',
+        title: 'Last Chance — Fifth Ark Spawned Enemy Intel (3 Separate Centaurion Blades!)',
+        when: 'Opening the Apse door to Bahamut (the blue walkway afterward exits Chapter 10 forever)',
+        consequence: 'Alchemic Ooze, Ahriman, and Berserker’s Centaurion Blade are PERMANENTLY MISSABLE here. Chapter 13’s Immortal Blade is a DIFFERENT Datalog row and does NOT cover Chapter 10’s!',
         checklistBeforeProceeding: [
-          'Libra-scan Fifth Ark exclusives: Pulsework Knight, Circuitron, Noctilucale, Phosphoric Ooze, Alchemic Ooze, Skata’ne, Stikini, Berserker, Greater Behemoth, Imp, Ahriman.',
-          'Let the forging enemy summon Centaurion Blade and scan it before finishing the battle (backup chance in Ch. 13 Tesseracts).',
-          'Keep Tetradic Crown awarded by the Chapter 10 mid-boss safely.',
+          'Trigger & Libra-scan all 3 Fifth Ark spawns: let Phosphoric Oozes cast Merge → Alchemic Ooze; let an Imp cast Conjure → Ahriman; let a Berserker cast Forge Blade → Centaurion Blade.',
+          'Scan remaining Ark exclusives (Pulsework Knight, Circuitron, Noctilucale, Phosphoric Ooze, Stikini, Berserker, Greater Behemoth, Imp). Note: Skata’ne also returns in Ch. 11 Mah’habara Abandoned Dig.',
+          'Loot Rigels (Hibernatorium), Alicanto (Inner Conduit), and Feymark (The Synthrona). Tetradic Crown is the mid-boss battle reward, not a field sphere.',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch10-cp-01',
-        label: 'Unlock Secondary Roles at start & defeat Chapter 10 Mid-Boss (Unlocks Stage 8)',
+        label: 'Unlock Secondary Roles at start & defeat Chapter 10 Mid-Boss (Tetradic Crown battle reward + Stage 8)',
         detail:
-          'All 6 roles open in Upper Traverse; keep buffs up against the mid-boss, shift to Sentinel/Medic during his aggressive stance, and keep the Tetradic Crown drop for Treasure Hunter!',
-        spoilerDetail: 'Mid-Boss: Cid Raines.',
+          'All 6 roles open in Upper Traverse; keep buffs up against the mid-boss, shift to Sentinel/Medic during his aggressive stance, and retain the Tetradic Crown battle reward for Treasure Hunter!',
+        spoilerDetail: 'Mid-Boss: Cid Raines (awards Tetradic Crown + Moogleworks shop pass).',
         tags: ['base'],
         linkedTreasureId: 'acc-tetradic-crown',
       },
       {
         id: 'ch10-cp-02',
-        label: 'Scan all Chapter 10 exclusive enemies & summoned Centaurion Blade',
+        label: 'Trigger & scan all 3 Fifth Ark spawns (Alchemic Ooze, Ahriman, Berserker Centaurion Blade) + exclusives',
         detail:
-          'Use Libra/Librascope on every unique enemy type in the lower tiers (Pulsework Knight, Circuitron, Oozes, Skata’ne, Stikini, Berserker, Greater Behemoth, Imp, Ahriman, Centaurion Blade).',
+          'Let Phosphoric Oozes Merge into Alchemic Ooze, let an Imp Conjure Ahriman, and let a Berserker Forge Blade into its Centaurion Blade — then scan each immediately! (Berserker, M49 Tyrant, and Ch. 13 Immortal Blades are THREE distinct Datalog rows.) Also scan Pulsework Knight, Circuitron, Noctilucale, Stikini, and Greater Behemoth.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Opening the final chamber door seals Chapter 10 permanently.',
+        cutoffWarning: 'Opening the Apse door / taking the blue walkway after Bahamut seals Chapter 10 permanently.',
       },
       {
         id: 'ch10-cp-03',
-        label: 'Loot Rigels, Alicanto & Feymark spheres, then clear Fang’s Trial (Instrument of Hope)',
+        label: 'Loot Rigels (Hibernatorium), Alicanto (Inner Conduit) & Feymark (Synthrona), then clear Fang’s Trial',
         detail:
-          'Sweep the side platforms before the final door. Fang’s Gestalt Trial yields to Sentinel defense, Saboteur debuffs, and steady chain.',
+          'Sweep all 15 Fifth Ark spheres before opening the Apse door to Fang’s Gestalt Trial (blue walkway after victory transitions to Chapter 11).',
         spoilerDetail: 'Trial: Bahamut.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Opening the final door ends Chapter 10.',
+        cutoffWarning: 'Opening the Apse door to Bahamut.',
         linkedAchievementId: 'ach-instrument-of-hope',
       },
     ],
@@ -819,29 +828,29 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         title: 'Optional Chapter 11 Datalog Entry & Temporary Departure',
         when: 'Boarding the airship after the Chapter 11 end boss',
         consequence:
-          'Gran Pulse is NOT permanently lost (you return in Chapter 13 & Postgame), but trigger the Yaschas Massif Ascendant Scarp fal’Cie Datalog scene while here. Also NEVER complete Mission 62 until ready to upgrade Steppe turtles!',
+          'Confirming departure on the Oerba airship only temporarily closes Gran Pulse until the Chapter 13 Vallis Media portal — ordinary Gran Pulse spheres are NOT permanently missable! However, trigger the optional Yaschas Massif story Datalog scene before Ch. 12, and NEVER finish ALL SEVEN Cie’th Stone Circle Missions (56–62) until ready for Steppe Gui evolution.',
         checklistBeforeProceeding: [
-          'Trigger the optional fal’Cie Datalog scene at Yaschas Massif – Ascendant Scarp (plus the two optional party cutscenes at Tsubaddran Highlands Save Station & Paddraean Archaeopolis).',
-          'Collect all 6 finite Elemental Charms across Archylte Steppe & Sulyya Springs (keep safe!).',
-          'Unlock Chocobos (Mission 14) and repair the late Chapter 11 village robot (5 spare parts).',
+          'Yaschas Massif optional scenes (NOT Enemy Intel or Analects): enter Paddraean Archaeopolis (Fang/Vanille scene), then walk back through Ascendant Scarp (Hope/Snow scene — adds a story Datalog entry!) before advancing to Chapter 12.',
+          'Sulyya Springs: examine the water edge to raise hidden platforms for Uraninite + Riptide Ring (1st raised platform) and Mnar Stone + Water Charm (2nd raised platform).',
+          'Steppe Gui warning: completing ALL SEVEN of Missions 56–62 (not M62 alone) evolves most Steppe turtles into Long Gui / Shaolong Gui (M33 & M63 preserve Adamanchelid & Adamantortoise Intel).',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch11-cp-01',
-        label: 'Trigger Ascendant Scarp optional Datalog scene & unlock early Waystones (M04/06/08/09)',
+        label: 'Trigger Yaschas Massif optional scenes (Paddraean → Ascendant Scarp) & unlock early Waystones (M04/06/08/09)',
         detail:
-          'Visit Yaschas Massif early for Missions 03–07 (Mission 07 unlocks R&D Depot shop!) and trigger the optional fal’Cie scene at Ascendant Scarp plus the two optional party cutscenes at Tsubaddran Highlands & Paddraean Archaeopolis.',
+          'Visit Yaschas Massif for Missions 03–07 (Mission 07 unlocks R&D Depot!). Enter Paddraean Archaeopolis for the Fang/Vanille scene, then walk back through Ascendant Scarp for the Hope/Snow scene (adds a story Datalog entry — neither scene is an Enemy Intel scan or Analect).',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Trigger the Ascendant Scarp optional scene during Chapter 11 for complete Datalog.',
+        cutoffWarning: 'Trigger the Paddraean Archaeopolis → Ascendant Scarp story Datalog scene before departing for Chapter 12.',
         linkedMissionNumber: 7,
       },
       {
         id: 'ch11-cp-02',
-        label: 'Collect all 6 finite Elemental Charms (Treasure Hunter Recovery Safety Net)',
+        label: 'Collect all 6 finite Elemental Charms (incl. Sulyya Springs raised platforms)',
         detail:
-          'Fire/Ice/Lightning/Wind/Earth Charms are in Archylte Steppe spheres (extra Ice Charm in Mah’habara); Water Charm is in Font of Namva & Sulyya Springs. NEVER sell or prematurely transmute them into Twenty-Sided Die before all 18 Elemental Rings are registered!',
+          'Fire/Ice/Lightning/Wind/Earth Charms are in Archylte Steppe spheres (2nd Ice Charm in Mah’habara); Water Charms are in Font of Namva & Sulyya Springs (examine the water in Sulyya Springs to raise platforms: 1st has Uraninite + Riptide Ring, 2nd has Mnar Stone + Water Charm). Never sell your last Charm or Ring recovery route!',
         tags: ['base', 'missable'],
         cutoffWarning: 'Finite copies — do not sell or transmute to Twenty-Sided Die until Ring paths are secured.',
         linkedTreasureId: 'acc-fire-charm',
@@ -907,7 +916,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'Keep Haste, Protect, Shell, and Veil active; cleanse ailments promptly.',
           'Shift to Combat Clinic whenever Thanatosian Laughter is telegraphed.',
         ],
-        dropsAndRewards: 'Unlocks Crystarium Stage 9 + Mission 55 (Growth Egg) prerequisite',
+        dropsAndRewards: 'Guaranteed Goddess’s Favor drop + Analect XII + Unlocks Crystarium Stage 9 & Mission 55 prerequisite',
       },
     ],
   },
@@ -920,42 +929,43 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     regionSummary: 'Grand highway, Siren Park, and capital hall gauntlet.',
     revisitable: 'partial',
     revisitNote:
-      'Early Chapter 12 (Grand Prix Circuit & Siren Park) is permanently one-way! Only late Edenhall is reachable via the Ch. 13 portal.',
+      'Grand Prix Circuit NEVER reopens after the Skywalk exit cutscene! The Chapter 13 Eden portal allows backtracking at least to the Leviathan Plaza Adamantoise (safe practice: sweep Siren Park on first pass before entering Leviathan Plaza).',
     crystariumCap: 'No new Crystarium stage in Chapter 12 (remains Stage 9)',
     leadPartySafe: 'Full 6-character roster',
     overview:
-      'High-intensity gauntlet through the capital. Collect both Blaze Ring spheres in Siren Park, Lionheart, Rebel Heart, Otshirvani, Punisher, Mistilteinn, and Antares Deluxes, stay off the center glass floor in Leviathan Plaza until looting the side ledges, and scan Targeting Beacon via Bulwarker on the Skywalk if missed in Chapter 4!',
+      'High-intensity gauntlet through Eden. Grab Lionheart & 9,240 Gil in Grand Prix Circuit before the Skywalk cutscene, scan the SEPARATE Chapter 12 Targeting Beacon (15,840 HP) deployed by Sanctum Seraph on The Skywalk, collect Siren Park’s single sphere containing Blaze Ring ×2, and KILL the Leviathan Plaza Adamantoise before approaching the breakable glass floor!',
     ponrBanners: [
       {
         id: 'ponr-ch12',
         severity: 'critical',
-        title: 'Last Chance — Early Chapter 12 Highway, Glass Floor Trap & Targeting Beacon',
-        when: 'Stepping on Leviathan Plaza’s center glass floor / taking the final Ch. 12 lift into Ch. 13',
+        title: 'Last Chance — Grand Prix Circuit, Ch. 12 Targeting Beacon & Breakable Glass',
+        when: 'Exiting Grand Prix Circuit → taking the Skywalk elevator to Expressway → approaching Leviathan Plaza glass',
         consequence:
-          'Grand Prix Circuit and Siren Park spheres (Blaze Ring ×2, Champion’s Badge, Particle Accelerators) and Skywalk Bulwarker scans cannot be revisited via the Ch. 13 portal. Stepping onto the center glass floor while the plaza turtle is alive shatters the floor and permanently locks both side-ledge spheres (Plush Chocobo & Particle Accelerators)!',
+          'Grand Prix Circuit seals permanently. Chapter 12’s 15,840-HP Targeting Beacon is a DISTINCT Datalog entry from Chapter 4’s! Once the Leviathan Plaza glass breaks, any unopened sphere on it (Particle Accelerator ×6 left / Plush Chocobo right) is lost forever.',
         checklistBeforeProceeding: [
-          'Let a Bulwarker summon Targeting Beacon on the Skywalk & scan it if missed in Ch. 4.',
-          'Loot Blaze Ring ×2 in Siren Park and Champion’s Badge, Power Glove, Rebel Heart, Otshirvani, Lionheart, Punisher, Mistilteinn & Antares Deluxes.',
-          'Keep OFF Leviathan Plaza’s center glass floor until looting the side-ledge Particle Accelerators & Plush Chocobo (or kill the turtle first).',
+          'Grand Prix Circuit: grab Lionheart (by the float) and 9,240 Gil (catwalk right of 2nd platform) BEFORE the exit cutscene to Skywalk.',
+          'The Skywalk (final formation before Expressway elevator): leave a Sanctum Seraph alive alongside the Bulwarker until the Seraph deploys the 15,840-HP Targeting Beacon — scan BOTH Beacon and Bulwarker!',
+          'First-pass weapon & ring sweep: Rebel Heart & Otshirvani (Expressway), Punisher (Ramuh Interchange), single sphere of Blaze Ring ×2 & Champion’s Badge (Siren Park), Antares Deluxes (Leviathan Plaza), Mistilteinn (Edenhall Grand Foyer), Power Glove (Edenhall).',
+          'Leviathan Plaza glass: KILL the plaza Adamantoise BEFORE approaching the glass to guarantee BOTH Particle Accelerator ×6 (left) and Plush Chocobo (right). Do NOT rely on trying to sidestep while it lives!',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch12-cp-01',
-        label: 'Scan Bulwarker-summoned Targeting Beacon on Skywalk (Final Chance for 100% Intel)',
+        label: 'Loot Grand Prix Circuit (Lionheart, 9,240 Gil) & scan Ch. 12 Targeting Beacon (15,840 HP) on Skywalk',
         detail:
-          'If you missed Targeting Beacon in Chapter 4, let a Bulwarker summon one on the Skywalk and cast Libra before defeating it.',
+          'Collect Lionheart near the float and 9,240 Gil on the catwalk right of the 2nd platform before the Skywalk cutscene. In the final Skywalk battle before the elevator to Expressway, leave a Sanctum Seraph alive with the Bulwarker until the Seraph deploys the separate 15,840-HP Targeting Beacon — scan BOTH before advancing!',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Advancing past the Skywalk into Siren Park.',
+        cutoffWarning: 'Grand Prix Circuit exit cutscene; taking the Skywalk elevator to Expressway.',
       },
       {
         id: 'ch12-cp-02',
-        label: 'Loot Blaze Ring ×2, Champion’s Badge, Weapons & Glass-Floor Ledge Spheres',
+        label: 'Sweep Expressway/Ramuh/Siren Park (1 sphere of Blaze Ring ×2) & kill Plaza Adamantoise for BOTH glass spheres',
         detail:
-          'Sweep Siren Park completely for two Tier-2 Blaze Rings, Champion’s Badge, Rebel Heart, Otshirvani, Punisher, Mistilteinn, Lionheart, and Antares Deluxes. In Leviathan Plaza, hug the outer ledges to grab Particle Accelerators & Plush Chocobo BEFORE stepping onto the breakable center glass floor!',
+          'Collect Rebel Heart & Otshirvani (Expressway), Punisher (Ramuh Interchange), Siren Park’s single sphere containing Blaze Ring ×2 (lower-park right branch) & Champion’s Badge, Antares Deluxes (Leviathan Plaza), Mistilteinn (Edenhall Grand Foyer), and Power Glove (Edenhall). For Leviathan Plaza’s breakable glass (Particle Accelerator ×6 left, Plush Chocobo right), KILL the Adamantoise first (or return via Ch. 13’s Eden portal at Stage 10) so the glass never shatters before looting both!',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Shattering the glass floor or taking the lift to Chapter 13.',
+        cutoffWarning: 'Shattering Leviathan Plaza glass loses unopened spheres permanently; sweep Siren Park before Leviathan Plaza.',
         linkedTreasureId: 'acc-blaze-ring',
       },
       {
@@ -997,49 +1007,50 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     regionSummary: 'Dimensional Tesseracts, return portals, and final throne.',
     revisitable: 'partial',
     revisitNote:
-      'The Tesseracts seal PERMANENTLY when using the warp after the Tesseract Final Gatekeeper! Clear save returns you to the Narthex with portals back to Ch. 11 & late Ch. 12.',
+      'Tesseracts platforms seal PROGRESSIVELY at each fal’Cie rearrangement (not just at Tiamat!). After Tiamat’s warp to Narthex, the deep Tesseracts route & Wladislaus area vanish forever, though the Narthex portal still returns to the opening entrance hub (with Gran Pulse & Eden portals) on a Clear Save.',
     crystariumCap: 'Stage 10 unlocks AFTER clearing the final boss & loading your Clear Save',
     leadPartySafe: 'Full 6-character roster — postgame continues seamlessly from Clear Save',
     overview:
-      'CRITICAL ONE-WAY DUNGEON ALERT: The Tesseracts vanish permanently after the Tesseract Final Gatekeeper! Scan all 9 Tesseract-exclusive enemies (including Immortal’s summoned Centaurion Blade) and grab Gale Ring, Tetradic Crown, Shamanic Spear, Adamant Bangle, Weirding Glyph, and Elixir before taking the Narthex warp.',
+      'PROGRESSIVE ONE-WAY DUNGEON ALERT: Do NOT wait until Tiamat Eliminator to sweep The Tesseracts! Each fal’Cie platform rearrangement seals prior sections behind you (23 Tesseracts spheres across Sections 1–6 + 1 Narthex Ethersol sphere). Scan all Tesseract-exclusive enemies (including Immortal’s separate Centaurion Blade!) before each transfer.',
     ponrBanners: [
       {
         id: 'ponr-ch13-tesseracts',
         severity: 'critical',
-        title: 'PERMANENT SEAL — Tesseracts Close Forever After Tesseract Gatekeeper',
-        when: 'Taking the warp after the Tesseract Final Gatekeeper into the Narthex',
+        title: '4 PROGRESSIVE TESSERACTS LOCKS — Warn Before EACH Platform Rearrangement!',
+        when: 'Section 3 fal’Cie statue → Section 4 Jabberwocky/Bandersnatch transfer → Section 5 Wladislaus statue → Post-Tiamat Narthex warp',
         consequence:
-          'The Tesseracts can NEVER be revisited, even on a Clear Save! All 9 Tesseract-only Enemy Intel entries and spheres (Gale Ring, Tetradic Crown, Shamanic Spear, Adamant Bangle, Weirding Glyph, Elixir) are gone forever.',
+          'Each rearrangement permanently seals earlier Tesseract sections! The post-Tiamat warp closes the deep route forever (the entrance hub with Gran Pulse/Eden portals remains reachable from Narthex).',
         checklistBeforeProceeding: [
-          'Libra-scan all 9 Tesseract exclusives (Sanctum Templar, Aquila Velocycle, Immortal, summoned Centaurion Blade via Forge Blade, Megrim Thresher, Dagonite, Jabberwocky, Bandersnatch, and the Tesseract Knight mini-boss).',
-          'Loot Gale Ring (Section 3), Tetradic Crown (Section 4), and Shamanic Spear / Adamant Bangle / Weirding Glyph / Elixir (Section 5).',
-          'Note: The Narthex final 3 battles are NOT a permanent lock — your Clear Save returns right before them with Stage 10 Crystarium unlocked!',
+          'Sections 1–3 (BEFORE activating the Section 3 fal’Cie statue): scan Aquila Velocycle, Megrim Thresher & Dagonite; loot Aegisol ×2, Tear of Woe ×9, Gale Ring (left ramp), and Shamanic Spear (short Dagonite dead end — also buyable later at Gilgamesh, Inc.).',
+          'Section 4 (BEFORE Jabberwocky & Bandersnatch transfer): loot Tetradic Crown detour, Starblossom Seed ×6, Black Mycelium ×8, and Rhodochrosite; scan Jabberwocky & Bandersnatch.',
+          'Section 5 (BEFORE triggering the Wladislaus statue): let Immortal cast Forge Blade → scan Immortal’s Centaurion Blade, then take the WARP BEHIND IMMORTAL for Weirding Glyph, Adamant Bangle, Scarletite, and the unique Elixir sphere!',
+          'Section 6 (BEFORE post-Tiamat warp to Narthex): scan Sanctum Templar, Wladislaus & Tiamat Eliminator (guaranteed Imperial Armlet drop!), and grab 3,000 & 5,000 Gil on the final ramps. (Narthex final 3 battles are replayable from Clear Save; scan BOTH Orphan forms manually.)',
         ],
       },
     ],
     checkpoints: [
       {
         id: 'ch13-cp-01',
-        label: 'Note the two Return Portals in the opening chamber (Ch. 11 & Late Ch. 12)',
+        label: 'Note the two Return Portals in the opening hub (Vallis Media & Eden — backtracks at least to Leviathan Plaza)',
         detail:
-          'Left portal returns to Vallis Media (open world); right portal returns to late Chapter 12. Both remain permanently accessible from the Narthex on your Clear Save.',
+          'The Narthex portal returns to this opening hub even after Tiamat and on a Clear Save (Sacrifices remain available with less convenient respawns). Left portal returns to Gran Pulse; right portal returns to Eden.',
         tags: ['base'],
       },
       {
         id: 'ch13-cp-02',
-        label: 'Scan all 9 Tesseract-exclusive enemies & summoned Centaurion Blade',
+        label: 'Scan all Tesseract exclusives BEFORE each transfer (incl. Immortal’s Centaurion Blade)',
         detail:
-          'Let Immortal use Forge Blade to summon Centaurion Blade and scan it. Scan Sanctum Templar, Aquila Velocycle, Megrim Thresher, Dagonite, Jabberwocky, Bandersnatch, and the Tesseract Knight mini-boss before the Narthex warp.',
+          'Sections 1–3: Aquila Velocycle, Megrim Thresher, Dagonite. Section 4: Jabberwocky & Bandersnatch. Section 5: Immortal AND its summoned Centaurion Blade (separate Datalog row from Ch. 10 Berserker & M49 Tyrant!). Section 6: Sanctum Templar, Wladislaus & Tiamat Eliminator (multiple Templar/Wladislaus encounters exist before Narthex).',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Taking the warp after the Tesseract Final Gatekeeper seals the Tesseracts permanently.',
+        cutoffWarning: 'Progressive locks at Section 3 statue, Section 4 duo, Section 5 Wladislaus, and post-Tiamat warp.',
       },
       {
         id: 'ch13-cp-03',
-        label: 'Loot Gale Ring, Tetradic Crown, Shamanic Spear, Adamant Bangle & Weirding Glyph',
+        label: 'Sweep all 23 Tesseracts spheres before each transformation (Gale Ring, Tetradic Crown, Warp Behind Immortal)',
         detail:
-          'Explore every Tesseract platform detour before fighting the final gatekeeper (Section 5 holds the unbuyable Adamant Bangle, Weirding Glyph, Shamanic Spear, and Elixir!). Also great spot to farm Sacrifices for Perfumes/Scarletite.',
+          'Section 3 (before fal’Cie statue): Aegisol ×2, Tear of Woe ×9, Gale Ring, Shamanic Spear (buyable at Gilgamesh, Inc., free here). Section 4 (before duo): Tetradic Crown, Starblossom Seed ×6, Black Mycelium ×8, Rhodochrosite. Section 5 (use WARP BEHIND IMMORTAL before Wladislaus statue!): Weirding Glyph, Adamant Bangle, Scarletite, and the unique Elixir sphere. Section 6: 3,000 & 5,000 Gil + Narthex Ethersol.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Warping to the Narthex after the Tesseract Final Gatekeeper.',
+        cutoffWarning: 'Each platform transformation seals prior Tesseracts spheres permanently.',
         linkedTreasureId: 'acc-gale-ring',
       },
       {
@@ -1081,8 +1092,9 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         ],
         strategy: [
           'Maintain Haste/Protect/Shell and burn during ground-form launch windows.',
-          'Remember: taking the warp AFTER this victory seals the Tesseracts forever!',
+          'Remember: taking the warp AFTER this victory seals the deep Tesseracts route forever (entrance hub stays reachable from Narthex)!',
         ],
+        dropsAndRewards: 'Guaranteed Imperial Armlet drop (saves 840,000 gil Dark Matter!)',
       },
       {
         id: 'boss-ch13-final',

@@ -2,17 +2,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertOctagon,
   AlertTriangle,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Compass,
   Info,
+  Package,
   ShieldAlert,
   Swords,
 } from 'lucide-react';
+import { SPHERE_IDS_BY_CHAPTER } from '../../data/progressIds';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
-import type { ScopeTag, WalkthroughChapter } from '../../types/guide';
+import type { ScopeTag, TreasureSphereEntry, WalkthroughChapter } from '../../types/guide';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { ScopeBadge } from '../ui/ScopeBadge';
 import { ScratchpadBox } from '../ui/ScratchpadBox';
@@ -26,6 +30,7 @@ export interface WalkthroughJumpRequest {
 
 interface WalkthroughViewProps {
   jumpRequest?: WalkthroughJumpRequest | null;
+  onJumpHandled?: (nonce: number) => void;
   onJumpToMission?: (missionNum: number) => void;
   onJumpToTreasure?: (treasureId: string) => void;
   onJumpToAchievement?: (achievementId: string) => void;
@@ -40,6 +45,7 @@ const SCOPE_OPTIONS: { tag: ScopeTag; label: string }[] = [
 
 export function WalkthroughView({
   jumpRequest,
+  onJumpHandled,
   onJumpToMission,
   onJumpToTreasure,
   onJumpToAchievement,
@@ -53,6 +59,12 @@ export function WalkthroughView({
     toggleScope,
   } = useGuideProgress();
   const [expandedBossId, setExpandedBossId] = useState<string | null>(null);
+  const [spheresOpen, setSpheresOpen] = useState(false);
+  const [spheresOnlyMissable, setSpheresOnlyMissable] = useState(false);
+  const [spheresByChapter, setSpheresByChapter] = useState<Record<
+    string,
+    TreasureSphereEntry[]
+  > | null>(null);
   const chapterHeaderRef = useRef<HTMLElement>(null);
 
   const spoilerSafe = state.preferences.spoilerSafe;
@@ -60,25 +72,49 @@ export function WalkthroughView({
   const hideCompleted = state.preferences.hideCompleted;
   const activeScopes = state.preferences.activeScopes;
 
-  // P1-3: Handle search jump requests cleanly (expands boss, unhides completed if needed, scrolls into view)
+  // Lazy-load full 315-sphere dataset only when a player expands a chapter's spheres (keeps initial bundle lean)
+  useEffect(() => {
+    if (!spheresOpen || spheresByChapter) return;
+    let active = true;
+    void import('../../data/treasureSpheres').then((mod) => {
+      if (active) setSpheresByChapter(mod.SPHERES_BY_CHAPTER);
+    });
+    return () => {
+      active = false;
+    };
+  }, [spheresOpen, spheresByChapter]);
+
+  // P1-3: Handle search jump requests cleanly (expands boss/spheres, unhides completed if needed, scrolls into view, consumes jump)
   useEffect(() => {
     if (!jumpRequest) return;
+    const isSphereJump = Boolean(jumpRequest.anchorId?.startsWith('sph-'));
     if (jumpRequest.anchorId?.startsWith('boss-')) {
       setExpandedBossId(jumpRequest.anchorId);
+    }
+    if (isSphereJump) {
+      setSpheresOpen(true);
+      setSpheresOnlyMissable(false);
     }
     if (jumpRequest.anchorId && hideCompleted) {
       updatePreferences({ hideCompleted: false });
     }
+    if (isSphereJump && !spheresByChapter) {
+      // Wait for lazy treasureSpheres chunk to render before scrolling and consuming the jump
+      return;
+    }
+    const anchorId = jumpRequest.anchorId;
+    const nonce = jumpRequest.nonce;
     const timer = window.setTimeout(() => {
-      if (jumpRequest.anchorId) {
-        scrollElementIntoView(document.getElementById(jumpRequest.anchorId));
+      if (anchorId) {
+        scrollElementIntoView(document.getElementById(anchorId));
       } else {
         scrollElementIntoView(chapterHeaderRef.current);
       }
+      onJumpHandled?.(nonce);
     }, 60);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jumpRequest]);
+  }, [jumpRequest, spheresByChapter]);
 
   const activeChapterIndex = Math.max(
     0,
@@ -87,12 +123,42 @@ export function WalkthroughView({
   const chapter: WalkthroughChapter =
     WALKTHROUGH_CHAPTERS[activeChapterIndex] ?? WALKTHROUGH_CHAPTERS[0]!;
 
+  const checkedForHideFilter = hideCompleted ? state.checked : null;
+
   const visibleCheckpoints = useMemo(() => {
     return chapter.checkpoints.filter((cp) => {
-      if (hideCompleted && isChecked(cp.id)) return false;
+      if (checkedForHideFilter && Object.prototype.hasOwnProperty.call(checkedForHideFilter, cp.id)) {
+        return false;
+      }
       return cp.tags.some((t) => activeScopes.includes(t));
     });
-  }, [chapter.checkpoints, hideCompleted, isChecked, activeScopes]);
+  }, [chapter.checkpoints, checkedForHideFilter, activeScopes]);
+
+  const chapterSphereIds = useMemo(
+    () => SPHERE_IDS_BY_CHAPTER[chapter.id] ?? [],
+    [chapter.id],
+  );
+  const chapterSpheres = useMemo(
+    () => (spheresByChapter ? spheresByChapter[chapter.id] ?? [] : []),
+    [spheresByChapter, chapter.id],
+  );
+  const chapterSpheresDone = useMemo(
+    () =>
+      chapterSphereIds.reduce(
+        (n, id) => n + (Object.prototype.hasOwnProperty.call(state.checked, id) ? 1 : 0),
+        0,
+      ),
+    [chapterSphereIds, state.checked],
+  );
+  const visibleSpheres = useMemo(() => {
+    return chapterSpheres.filter((sp) => {
+      if (checkedForHideFilter && Object.prototype.hasOwnProperty.call(checkedForHideFilter, sp.id)) {
+        return false;
+      }
+      if (spheresOnlyMissable && !sp.missable) return false;
+      return true;
+    });
+  }, [chapterSpheres, checkedForHideFilter, spheresOnlyMissable]);
 
   const chapterCompleted = chapter.checkpoints.filter((cp) => isChecked(cp.id)).length;
   const chapterTotal = chapter.checkpoints.length;
@@ -138,7 +204,7 @@ export function WalkthroughView({
                 <button
                   key={ch.id}
                   type="button"
-                  onClick={() => selectChapter(ch.id)}
+                  onClick={() => selectChapter(ch.id, true)}
                   aria-current={isActive ? 'step' : undefined}
                   className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
                     isActive
@@ -215,7 +281,7 @@ export function WalkthroughView({
         {/* Chapter Telemetry Header */}
         <section
           ref={chapterHeaderRef}
-          className="crystal-panel crystal-grid-bg scroll-mt-44 rounded-2xl p-5 sm:scroll-mt-32"
+          className="crystal-panel crystal-grid-bg scroll-mt-52 rounded-2xl p-5 sm:scroll-mt-40 lg:scroll-mt-32"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-1.5">
@@ -377,7 +443,7 @@ export function WalkthroughView({
                   <li
                     key={cp.id}
                     id={cp.id}
-                    className={`flex scroll-mt-44 items-start gap-2.5 rounded-xl border p-3 transition sm:scroll-mt-32 ${
+                    className={`flex scroll-mt-52 items-start gap-2.5 rounded-xl border p-3 transition sm:scroll-mt-40 lg:scroll-mt-32 ${
                       done
                         ? 'border-emerald-500/30 bg-emerald-500/8 opacity-85'
                         : isMissable
@@ -389,7 +455,7 @@ export function WalkthroughView({
                       id={`chk-${cp.id}`}
                       checked={done}
                       onChange={() => toggleChecked(cp.id)}
-                      ariaLabel={`Mark step complete: ${cp.label}`}
+                      ariaLabel={`Mark step complete: ${redactSpoilers(cp.label, spoilerSafe)}`}
                       accent={isMissable ? 'crimson' : 'cyan'}
                     />
                     <div className="min-w-0 flex-1 space-y-1 pt-1">
@@ -463,6 +529,126 @@ export function WalkthroughView({
           )}
         </section>
 
+        {/* Per-Chapter Verified Treasure Spheres Checklist */}
+        {chapterSphereIds.length > 0 && (
+          <section className="crystal-panel rounded-2xl p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="flex items-center gap-2 font-display text-xl font-bold tracking-wide text-slate-900 dark:text-cyan-100">
+                  <Package className="h-5 w-5 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
+                  Chapter {chapter.chapterNumber} Treasure Spheres ({chapterSpheresDone}/{chapterSphereIds.length})
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Physical field spheres reconciled across Gamer Corner CSV, GameFAQs #80345, and Jegged.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {spheresOpen && (
+                  <button
+                    type="button"
+                    aria-pressed={spheresOnlyMissable}
+                    onClick={() => setSpheresOnlyMissable((v) => !v)}
+                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                      spheresOnlyMissable
+                        ? 'border-rose-500 bg-rose-500/20 text-rose-900 dark:text-rose-200'
+                        : 'border-cyan-500/30 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    Missable Only
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-expanded={spheresOpen}
+                  aria-controls={`spheres-list-${chapter.id}`}
+                  onClick={() => setSpheresOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/12 px-3 py-1.5 text-xs font-bold text-slate-900 transition hover:bg-cyan-500/20 dark:text-cyan-100"
+                >
+                  {spheresOpen ? (
+                    <>
+                      Hide Spheres
+                      <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                    </>
+                  ) : (
+                    <>
+                      Show All {chapterSphereIds.length} Spheres
+                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {spheresOpen && (
+              <div id={`spheres-list-${chapter.id}`} className="mt-3">
+                {!spheresByChapter ? (
+                  <p className="rounded-xl border border-dashed border-cyan-500/30 p-4 text-center font-mono text-xs text-slate-600 dark:text-slate-400">
+                    Loading Chapter {chapter.chapterNumber} sphere inventory…
+                  </p>
+                ) : visibleSpheres.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-cyan-500/30 p-4 text-center text-xs text-slate-600 dark:text-slate-400">
+                    No Treasure Spheres match your current filters.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {visibleSpheres.map((sp) => {
+                      const done = isChecked(sp.id);
+                      return (
+                        <li
+                          key={sp.id}
+                          id={sp.id}
+                          className={`flex scroll-mt-52 items-start gap-2.5 rounded-xl border p-2.5 transition sm:scroll-mt-40 lg:scroll-mt-32 ${
+                            done
+                              ? 'border-emerald-500/30 bg-emerald-500/8 opacity-85'
+                              : sp.missable
+                                ? 'border-rose-500/35 bg-rose-500/6'
+                                : 'border-cyan-500/20 bg-white/50 dark:bg-slate-950/45'
+                          }`}
+                        >
+                          <CrystalCheckbox
+                            id={`chk-${sp.id}`}
+                            checked={done}
+                            onChange={() => toggleChecked(sp.id)}
+                            ariaLabel={`Mark Chapter ${sp.chapterNumber} sphere ${sp.item} collected`}
+                            accent={sp.missable ? 'crimson' : 'cyan'}
+                          />
+                          <div className="min-w-0 flex-1 space-y-0.5 pt-0.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span
+                                className={`text-xs font-bold sm:text-sm ${
+                                  done
+                                    ? 'line-through text-slate-500 dark:text-slate-400'
+                                    : 'text-slate-900 dark:text-slate-100'
+                                }`}
+                              >
+                                {sp.item}
+                              </span>
+                              <span className="rounded bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-cyan-900 dark:text-cyan-200">
+                                {redactSpoilers(sp.map, spoilerSafe)}
+                              </span>
+                              {sp.missable && (
+                                <span className="rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200">
+                                  Missable
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-700 dark:text-slate-300">
+                              {redactSpoilers(sp.notes, spoilerSafe)}
+                            </p>
+                            <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                              Cutoff: {redactSpoilers(sp.cutoffTrigger, spoilerSafe)}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
         {/* Bosses & Eidolon Encounters */}
         {chapter.bosses.length > 0 && (
           <section className="crystal-panel rounded-2xl p-5 space-y-3">
@@ -478,7 +664,7 @@ export function WalkthroughView({
                   <div
                     key={boss.id}
                     id={boss.id}
-                    className="scroll-mt-44 rounded-xl border border-amber-500/30 bg-white/60 p-4 dark:bg-slate-950/60 sm:scroll-mt-32"
+                    className="scroll-mt-52 rounded-xl border border-amber-500/30 bg-white/60 p-4 dark:bg-slate-950/60 sm:scroll-mt-40 lg:scroll-mt-32"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
