@@ -1,65 +1,52 @@
 rules_version = '2';
 
+// Standalone Firestore rules scoped strictly to Final Fantasy XIII (`ff13`).
+//
+// SHARED-PROJECT WARNING:
+// Do NOT deploy or paste this file over a shared Firebase project's live rules.
+// Overwriting live rules would block sibling guides (e.g., `ff8` writing `state`
+// with `schemaVersion: 2`, `ff9`'s revisioned `library` envelope, `ffta`, `ffta2`)
+// and any other collections hosted in the same project.
+//
+// To harden `ff13` inside an existing shared ruleset WITHOUT changing other clients:
+// 1. Export/back up the live rules from Firebase Console first.
+// 2. Keep all existing non-`ff13` rules intact.
+// 3. Because overlapping Firestore `match` blocks are OR-combined, guard the
+//    existing wildcard `/users/{userId}/guides/{guideSlug}` `create`/`update`
+//    rules with `(guideSlug != 'ff13' || validFf13Doc())` (or `guideSlug != 'ff13'`
+//    if placing `match /users/{userId}/guides/ff13` alongside it).
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAllowedGuideSlug(slug) {
-      return slug in [
-        'ff13',
-        'ff13-2',
-        'ff13-lr',
-        'ff15',
-        'ff16',
-        'woff',
-        'ff-type-0',
-        'ff7-remake',
-        'ff7-rebirth',
-        'ff7-ever-crisis',
-        'ff8',
-        'ffta',
-        'ffta2'
-      ];
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
     }
 
-    match /users/{userId}/guides/{guideSlug} {
-      allow get: if request.auth != null
-        && request.auth.uid == userId
-        && isAllowedGuideSlug(guideSlug);
-
-      allow create, update: if request.auth != null
-        && request.auth.uid == userId
-        && isAllowedGuideSlug(guideSlug)
-        && request.resource.data.guideSlug == guideSlug
-        && request.resource.data.schemaVersion is int
-        && request.resource.data.schemaVersion >= 1
-        && request.resource.data.schemaVersion <= 2
-        && request.resource.data.checked is map
-        && request.resource.data.checked.size() <= 5000
-        && request.resource.data.updatedAt == request.time
-        && (!('notes' in request.resource.data)
-            || (request.resource.data.notes is map && request.resource.data.notes.size() <= 500))
-        && (!('preferences' in request.resource.data)
-            || (request.resource.data.preferences is map && request.resource.data.preferences.size() <= 50))
-        && (!('state' in request.resource.data)
-            || (request.resource.data.schemaVersion == 1
-                && request.resource.data.state is map
-                && request.resource.data.state.size() <= 50))
-        && (!('preferenceUpdatedAt' in request.resource.data)
-            || request.resource.data.preferenceUpdatedAt is timestamp
-            || request.resource.data.preferenceUpdatedAt is int)
-        && request.resource.data.keys().hasOnly([
+    function validFf13Doc() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['checked', 'guideSlug', 'schemaVersion', 'updatedAt'])
+        && data.keys().hasOnly([
           'checked',
           'notes',
           'preferences',
-          'preferenceUpdatedAt',
-          'state',
           'guideSlug',
           'schemaVersion',
           'updatedAt'
-        ]);
+        ])
+        && data.guideSlug == 'ff13'
+        && data.schemaVersion is int
+        && data.schemaVersion == 2
+        && data.checked is map
+        && data.checked.size() <= 5000
+        && data.updatedAt == request.time
+        && (!('notes' in data)
+            || (data.notes is map && data.notes.size() <= 500))
+        && (!('preferences' in data)
+            || (data.preferences is map && data.preferences.size() <= 50));
+    }
 
-      allow delete: if request.auth != null
-        && request.auth.uid == userId
-        && isAllowedGuideSlug(guideSlug);
+    match /users/{userId}/guides/ff13 {
+      allow get, delete: if owns(userId);
+      allow create, update: if owns(userId) && validFf13Doc();
     }
 
     match /{document=**} {

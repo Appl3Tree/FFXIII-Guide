@@ -119,3 +119,8 @@ Tested against the production build across all 3 required viewports and all 7 wo
   - Updated `src/components/views/JourneyView.tsx` to gate `activeBookmarkId` and the `Resume Walkthrough` label on `bookmarkChapterId(bookmarkedSectionId) === normalizedChapterId`, preventing cross-chapter bookmark anchors from suppressing scroll-to-top or targeting a missing section; added a separate `Resume bookmark (Ch. N)` button whenever the saved bookmark lives in another chapter.
   - Reset All Progress clears reviewed warnings alongside checked items and notes. It keeps the bookmark, chapter selection, game version, and display settings.
 - **Regression coverage:** Backup round-trip for warning reviews and game version, guest-to-account merge, and concurrent saves that add a review on one device and undo a review on another. Browser scenarios: continuing a different chapter without a stale bookmark, resuming within the selected chapter, and opening a bookmark in another chapter.
+
+## Shared Firestore Compatibility
+- The Cloud Firestore Emulator (v1.19.8) passed 13 checks against the standalone XIII rules: authenticated owner operations, signed-out and cross-user denial, malformed writes, and access outside the XIII document path.
+- A representative shared ruleset with the XIII validator added only to the `ff13` create/update path passed 11 checks. It accepted the FFVIII v2 `state` payload, FFIX revisioned writes, and FFTA/FFTA2 writes; dashboard owner access remained intact; an unexpected `state` field was rejected for XIII.
+- This was a local emulator check, not a test of the currently deployed Firebase rules. No live rules were changed.
