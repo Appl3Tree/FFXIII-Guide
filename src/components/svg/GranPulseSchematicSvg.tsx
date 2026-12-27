@@ -116,8 +116,10 @@ export function GranPulseSchematicSvg({
     },
   ];
 
-  const isWaystoneDone = (num: number) =>
-    Boolean(checked[`mission-${String(num).padStart(2, '0')}`]);
+  const isWaystoneDone = (num: number) => {
+    const pad = String(num).padStart(2, '0');
+    return Boolean(checked[`mission-${pad}`] || checked[`mission-clear-${pad}`]);
+  };
 
   const unlockedWaystoneCount = [4, 6, 8, 9, 17, 18, 19, 20, 28, 31].filter(
     isWaystoneDone,

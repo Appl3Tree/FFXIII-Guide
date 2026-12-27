@@ -62,10 +62,12 @@ export function TitansTrialsSvg({
   onSelectMission,
   spoilerSafe,
 }: TitansTrialsSvgProps) {
-  const completedTrials = TRIAL_NODES.filter(
-    (n) => checked[`mission-${String(n.mission).padStart(2, '0')}`],
-  ).length;
-  const m51Done = Boolean(checked['mission-51']);
+  const isTrialDone = (num: number) => {
+    const pad = String(num).padStart(2, '0');
+    return Boolean(checked[`mission-${pad}`] || checked[`mission-clear-${pad}`]);
+  };
+  const completedTrials = TRIAL_NODES.filter((n) => isTrialDone(n.mission)).length;
+  const m51Done = isTrialDone(51);
 
   const m51Label = spoilerSafe
     ? 'SECRET E7 · M51: FINAL TRIAL (GENJI GLOVE)'
@@ -118,9 +120,7 @@ export function TitansTrialsSvg({
           {TRIAL_EDGES.map(([from, to]) => {
             const a = NODE_BY_TIER[from]!;
             const b = NODE_BY_TIER[to]!;
-            const bothDone =
-              Boolean(checked[`mission-${a.mission}`]) &&
-              Boolean(checked[`mission-${b.mission}`]);
+            const bothDone = isTrialDone(a.mission) && isTrialDone(b.mission);
             return (
               <line
                 key={`${from}-${to}`}
@@ -155,7 +155,7 @@ export function TitansTrialsSvg({
 
           {/* Nodes A1..E6 */}
           {TRIAL_NODES.map((node) => {
-            const done = Boolean(checked[`mission-${node.mission}`]);
+            const done = isTrialDone(node.mission);
             const isKeyShop = node.mission === 46 || node.mission === 45;
             const isTierD = node.tier.startsWith('D');
             return (

@@ -886,8 +886,8 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         equipment: ['Keep an HP bangle on Hope, a Magic boost on Lightning, and Strength on Fang. Free up shared accessories from Snow if he is still wearing them.'],
         shop: ['Save before leaving. If short on recovery items, Unicorn Mart sells Potions, Painkillers (Pain), and Mallets (Fog); the latter two are useful against Raiders.'],
       },
-      fight('Short-field Landing Deck: forced landing fight', 'Use the preset deck in your first battle. Cast Libra on the two new types (one Infiltrator and two Raiders) as TP permits and take out the Infiltrator first. Both appear again just ahead.', ['intel-011', 'intel-004']),
-      walk('Talk to Rygdea at the end of the Lindblum walkway. The landing scene goes straight into that fight.'),
+      walk('Talk to Rygdea at the end of the Lindblum walkway. The landing scene starts the forced fight immediately.'),
+      fight('Short-field Landing Deck: forced landing fight', 'The scene drops you straight into one Infiltrator and two Raiders. Use the preset deck, cast Libra as TP permits, and take out the Infiltrator first. Both appear again just ahead.', ['intel-011', 'intel-004']),
       {
         kind: 'prep',
         title: 'At the Landing Deck Save Station: set the combat deck',

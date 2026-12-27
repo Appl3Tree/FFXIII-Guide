@@ -164,7 +164,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     crystariumCap: 'Stage 1 at chapter start → Stage 2 unlocked after Chapter 3 end boss',
     leadPartySafe: 'Lightning / Snow / Vanille, then Lightning / Vanille / Sazh; Snow solo trial',
     overview:
-      'Paradigms, Crystarium (Stage 1), and Libra unlock here! Begin scanning every new enemy with Libra/Librascope for Loremaster (100 full entries) and 100% Enemy Intel. Grab the first Spark Ring in Forgotten Commons.',
+      'Paradigms and Crystarium (Stage 1) open early, while Techniques and Libra unlock mid-chapter at the Alpha Behemoth tutorial (defeat early Ghoul, Wight, Warden, Enforcer, and Bloodfang Bass packs along the way since they do not return afterward). Grab the first Spark Ring in Forgotten Commons.',
     ponrBanners: [
       {
         id: 'ponr-ch03',
@@ -182,9 +182,9 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch03-cp-01',
-        label: 'Activate Crystarium Stage 1 & begin Libra scanning',
+        label: 'Activate Crystarium Stage 1 & set opening paradigms',
         detail:
-          'Spend the first CP in the party’s available roles and set Relentless Assault and Solidarity before the fork. Libra can reveal weaknesses without filling the whole Intel entry.',
+          'Spend the first CP in the party’s available roles and set Relentless Assault and Solidarity before the fork. Techniques and Libra unlock later in Lake Bresha at the Alpha Behemoth tutorial.',
         tags: ['base'],
       },
       {
@@ -219,7 +219,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'boss-ch03-warmech',
         name: { safe: 'Manasvin Warmech (Rematch)', real: 'Manasvin Warmech (Ch. 3 Rematch)', isSpoiler: false },
         location: 'Lake Bresha — A Silent Maelstrom',
-        weaknesses: 'Lightning and Water are its weaknesses. Use Libra only to guide allied attacks; victory completes this new Intel entry.',
+        weaknesses: 'Lightning and Water are its weaknesses. Libra is still locked until the Alpha Behemoth ahead; victory completes this new Intel entry automatically.',
         staggerNotes: '32,400 HP; staggers at 160% and can still attack while staggered.',
         recommendedParty: 'Lightning / Snow / Vanille (fixed)',
         partyOrder: ['Lightning', 'Snow', 'Vanille'],
@@ -532,7 +532,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         consequence: 'Each sub-area seals permanently on transition. Scan BOTH Ushumgal Subjugator fights (separate Datalog rows!) and all 4 Havoc Skytank parts.',
         checklistBeforeProceeding: [
           'Nutriculture Complex: flip side-platform switches for BOTH rooms (Holy Water ×4 / Phoenix Down, then Mobius Coil ×2 / Aqua Ring) and scan Nutriculture-exclusive Lucidon (appears on walkways AND optional side room).',
-          'Rivera Towers: take Paladin and Vidofnir before Snow and Hope’s pursuit boss.',
+          'Pedestrian Terraces: take Paladin on the raised central platform before the ice-drop scene. Rivera Towers: take Vidofnir before Snow and Hope’s pursuit boss.',
           'Fang and Lightning: take Gae Bolg in Western Promenade and Axis Blade in Central Arcade.',
           'Estheim Residence: take Brawler’s Wristband and scan an Aerial Sniper during the one-time TV raid. Use a Librascope on all five targets of the final battle.',
         ],
@@ -552,7 +552,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ch07-cp-02',
         label: 'Finish the towers, promenade, arcade, and residence sweeps',
         detail:
-          'Take Paladin and Vidofnir in Rivera Towers. On the next pass, take Gae Bolg in Western Promenade and Axis Blade in Central Arcade. At the residence, take Brawler’s Wristband and confirm Intel from the one-time TV raid before going to the escape door.',
+          'Take Paladin in Pedestrian Terraces and Vidofnir in Rivera Towers. On the next pass, take Gae Bolg in Western Promenade and Axis Blade in Central Arcade. At the residence, take Brawler’s Wristband and confirm Intel from the one-time TV raid before going to the escape door.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Each party switch / boss trigger seals its sub-area permanently.',
       },
@@ -683,10 +683,10 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     regionSummary: 'Subterranean training facility beneath Cocoon.',
     revisitable: 'never',
     revisitNote: 'Do the Ark sweep before entering the Vaults. The closing door cuts off the earlier halls; two Berserkers remain inside.',
-    crystariumCap: 'ALL 6 ROLES unlock at Chapter 10 start; Stage 8 unlocks mid-chapter after the boss!',
-    leadPartySafe: 'Full 6-character roster with free party leader selection',
+    crystariumCap: 'Stage 7 at entry; Secondary Roles & free leader selection open after the Upper Traverse stairs fight; Stage 8 unlocks after the mid-boss!',
+    leadPartySafe: 'Lightning leads for the opening stairs fight, then full 6-character roster with free leader selection',
     overview:
-      'Secondary Roles unlock for all 6 characters at Chapter 10 start! Huge Enemy Intel alert: 3 spawned targets MUST be triggered and scanned here — Phosphoric Ooze → Merge (Alchemic Ooze), Imp → Conjure (Ahriman), and Berserker → Forge Blade (Berserker’s Centaurion Blade — a SEPARATE Datalog row from Ch. 11 Tyrant & Ch. 13 Immortal!).',
+      'All 6 roles and free leader selection open right after the first Upper Traverse stairs fight! Huge Enemy Intel alert: 3 spawned targets MUST be triggered and scanned before Vaults — Phosphoric Ooze → Merge (Alchemic Ooze), Imp → Conjure (Ahriman), and Berserker → Forge Blade (Berserker’s Centaurion Blade — a SEPARATE Datalog row from Ch. 11 Tyrant & Ch. 13 Immortal!).',
     ponrBanners: [
       {
         id: 'ponr-ch10',
@@ -704,7 +704,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch10-cp-01',
-        label: 'Unlock Secondary Roles at start & defeat Chapter 10 Mid-Boss (Tetradic Crown battle reward + Stage 8)',
+        label: 'Unlock Secondary Roles in Upper Traverse & defeat Chapter 10 Mid-Boss (Tetradic Crown battle reward + Stage 8)',
         detail:
           'All 6 roles open in Upper Traverse; keep buffs up against the mid-boss, shift to Sentinel/Medic during his aggressive stance, and retain the Tetradic Crown battle reward for Treasure Hunter!',
         spoilerDetail: 'Mid-Boss: Cid Raines (awards Tetradic Crown + Moogleworks shop pass).',
@@ -797,7 +797,6 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'Walk through Tsubaddran Highlands into Paddraean Archaeopolis, then back through Ascendant Scarp. Walking the return leg matters; the scene there adds a story Datalog entry.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Take the Yaschas detour before following the story into Mah’habara.',
-        linkedMissionNumber: 7,
       },
       {
         id: 'ch11-cp-02',
@@ -810,11 +809,10 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'ch11-cp-03',
-        label: 'Complete Mission 14 (Unlock Chocobos) & dig 20 buried treasures (Guaranteed Ribbon)',
+        label: 'Dig 20 buried treasures by Chocobo (Guaranteed Ribbon & Gysahl Wreath)',
         detail:
-          'Mission 14 awards Gysahl Reins. Digging 5 times guarantees Tetradic Crown, 10 guarantees Tetradic Tiara, and 20 guarantees Ribbon (and earns Gysahl Wreath).',
+          'After unlocking Chocobos via Mission 14 (Gysahl Reins), digging 5 times guarantees Tetradic Crown, 10 guarantees Tetradic Tiara, and 20 guarantees Ribbon (and earns Gysahl Wreath).',
         tags: ['base', 'postgame'],
-        linkedMissionNumber: 14,
       },
       {
         id: 'ch11-cp-04',
@@ -823,7 +821,6 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'Pass both Chapter 11 Gestalt Trials and ascend the Tower via mandatory story Missions 21–26.',
         spoilerDetail: 'Trials: Alexander (Hope) & Hecatoncheir (Vanille). Tower Boss: Dahaka.',
         tags: ['base'],
-        linkedMissionNumber: 21,
       },
       {
         id: 'ch11-cp-05',
@@ -907,7 +904,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     crystariumCap: 'No new Crystarium stage in Chapter 12 (remains Stage 9)',
     leadPartySafe: 'Full 6-character roster',
     overview:
-      'High-intensity gauntlet through Eden. Grab Lionheart & 9,240 Gil in Grand Prix Circuit before the Skywalk cutscene, scan the SEPARATE Chapter 12 Targeting Beacon (15,840 HP) deployed by Sanctum Seraph on The Skywalk, collect Siren Park’s single sphere containing Blaze Ring ×2, and KILL the Leviathan Plaza Adamantoise before approaching the breakable glass floor!',
+      'High-intensity gauntlet through Eden. Grab Lionheart & 9,240 Gil in Grand Prix Circuit before the Skywalk cutscene, scan the SEPARATE Chapter 12 Targeting Beacon (15,840 HP) deployed by Sanctum Seraph on The Skywalk, collect Siren Park’s single sphere containing Blaze Ring ×2, and either defeat the Leviathan Plaza Adamantoise before touching the glass spheres OR take the solid outer-walkway bypass and return for them later!',
     ponrBanners: [
       {
         id: 'ponr-ch12',
@@ -920,7 +917,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'Grand Prix Circuit: grab Lionheart (by the float) and 9,240 Gil (catwalk right of 2nd platform) BEFORE the exit cutscene to Skywalk.',
           'The Skywalk (final formation before Expressway elevator): leave a Sanctum Seraph alive alongside the Bulwarker until the Seraph deploys the 15,840-HP Targeting Beacon — scan BOTH Beacon and Bulwarker!',
           'First-pass weapon & ring sweep: Rebel Heart & Otshirvani (Expressway), Punisher (Ramuh Interchange), single sphere of Blaze Ring ×2 & Champion’s Badge (Siren Park), Antares Deluxes (Leviathan Plaza), Mistilteinn (Edenhall Grand Foyer), Power Glove (Edenhall).',
-          'Leviathan Plaza glass: KILL the plaza Adamantoise BEFORE approaching the glass to guarantee BOTH Particle Accelerator ×6 (left) and Plush Chocobo (right). Do NOT rely on trying to sidestep while it lives!',
+          'Leviathan Plaza glass: either KILL the plaza Adamantoise BEFORE approaching the glass to claim Particle Accelerator ×6 (left) and Plush Chocobo (right) now, OR stay on the solid outer walkway to bypass it safely and return later via the Chapter 13 Eden portal.',
         ],
       },
     ],
@@ -946,7 +943,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ch12-cp-03',
         label: 'Win both armored-frame battles and enter Chapter 13',
         detail:
-          'Your first fight is at Ramuh Interchange and the rematch is in the capital hall. Check this after you win the rematch and move on.',
+          'Your first fight is on the Expressway and the rematch is in the capital hall. Check this after you win the rematch and move on.',
         spoilerDetail: 'Bosses: Anavatapta Warmech and Proudclad (both encounters).',
         tags: ['base'],
       },

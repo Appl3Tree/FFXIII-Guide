@@ -329,7 +329,7 @@ export function App() {
           : 'border-cyan-500/35 bg-cyan-500/10 text-slate-900 dark:text-cyan-100';
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -371,7 +371,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/35 bg-white/80 px-2 text-xs font-semibold text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/35 bg-white/80 px-2 text-xs font-semibold text-slate-800 hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
                 aria-label="Open Global Search (Ctrl+K)"
               >
                 <Search className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
@@ -385,7 +385,7 @@ export function App() {
                 type="button"
                 aria-pressed={spoilerSafe}
                 onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
-                className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition sm:h-10 sm:px-3 ${
+                className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2 text-xs font-bold sm:h-10 sm:px-3 ${
                   spoilerSafe
                     ? 'border-violet-500/50 bg-violet-500/15 text-violet-900 dark:text-violet-200'
                     : 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200'
@@ -409,7 +409,7 @@ export function App() {
                   updatePreferences({ theme: theme === 'dark' ? 'light' : 'dark' })
                 }
                 aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-white/80 text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:size-10"
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-white/80 text-slate-800 hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:size-10"
               >
                 {theme === 'dark' ? (
                   <Sun className="h-4 w-4" aria-hidden="true" />
@@ -422,7 +422,7 @@ export function App() {
                 type="button"
                 onClick={() => setBackupOpen(true)}
                 aria-label="Export or Import JSON Backup"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-white/80 px-2 text-xs font-semibold text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-white/80 px-2 text-xs font-semibold text-slate-800 hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden lg:inline">Backup</span>
@@ -432,7 +432,7 @@ export function App() {
                 type="button"
                 onClick={() => setAuthOpen(true)}
                 aria-label={`Cloud Sync & Account (${syncLabel})`}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition sm:h-10 sm:px-3 ${syncBtnClass}`}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold sm:h-10 sm:px-3 ${syncBtnClass}`}
               >
                 {firebaseEnabled && user ? (
                   <Cloud className="h-4 w-4" aria-hidden="true" />
@@ -471,7 +471,7 @@ export function App() {
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
-                  className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold tracking-wide transition sm:text-sm ${
+                  className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold tracking-wide sm:text-sm ${
                     active
                       ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 shadow-sm dark:text-cyan-50'
                       : 'border-transparent text-slate-700 hover:border-cyan-500/25 hover:bg-cyan-500/10 dark:text-slate-300'

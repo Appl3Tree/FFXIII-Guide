@@ -145,4 +145,24 @@ describe('FFXIII storage, conflict merge, and backup validation', () => {
     const oversize = 'x'.repeat(MAX_IMPORT_BYTES + 10);
     expect(() => parseAndValidateBackupJson(oversize, 'ff13')).toThrow(/maximum allowed size/i);
   });
+
+  it('round-trips and 3-way merges additive mission-clear-XX keys alongside legacy mission-XX keys', () => {
+    const base = parsePersistedState({
+      checked: { 'mission-clear-01': true, 'mission-clear-02': true, 'mission-02': true },
+    });
+    const raw = serializeBackupJson(base, 'ff13');
+    const restored = parseAndValidateBackupJson(raw, 'ff13');
+    expect(restored.checked).toEqual({
+      'mission-clear-01': true,
+      'mission-clear-02': true,
+      'mission-02': true,
+    });
+
+    const deviceA = parsePersistedState({ checked: { 'mission-clear-02': true, 'mission-02': true } }); // unchecked clear-01
+    const deviceB = parsePersistedState({
+      checked: { 'mission-clear-01': true, 'mission-01': true, 'mission-clear-02': true, 'mission-02': true },
+    }); // upgraded 01 to 5-star
+    const merged = mergeStates(deviceA, deviceB, base);
+    expect(merged.checked['mission-01']).toBe(true);
+  });
 });

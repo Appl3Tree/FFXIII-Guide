@@ -6,6 +6,7 @@ import {
   PALING_MISSION_NUMBERS,
 } from '../../data/missions';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
+import { isMissionCleared } from '../../lib/routeContext';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import { GranPulseSchematicSvg } from '../svg/GranPulseSchematicSvg';
 import { TitansTrialsSvg } from '../svg/TitansTrialsSvg';
@@ -29,10 +30,11 @@ type MissionQuickFilter =
   | 'trials'
   | 'circle'
   | 'rank-a'
-  | 'incomplete';
+  | 'unplayed'
+  | 'needs-5-star';
 
 export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) {
-  const { state, isChecked, toggleChecked } = useGuideProgress();
+  const { state, isChecked, setMissionResult } = useGuideProgress();
   const [regionFilter, setRegionFilter] = useState<string>('ALL');
   const [quickFilter, setQuickFilter] = useState<MissionQuickFilter>('all');
   const [query, setQuery] = useState('');
@@ -58,10 +60,23 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
     return () => window.clearTimeout(timer);
   }, [jumpRequest, onJumpHandled]);
 
+  const clearedCount = useMemo(
+    () => CIETH_MISSIONS.filter((m) => isMissionCleared(m.number, isChecked)).length,
+    [isChecked],
+  );
+
   const completedCount = useMemo(
     () => CIETH_MISSIONS.filter((m) => isChecked(m.id)).length,
     [isChecked],
   );
+
+  const setMissionCleared = (missionNumber: number, nextCleared: boolean) => {
+    setMissionResult(missionNumber, nextCleared ? 'cleared' : 'none');
+  };
+
+  const setMissionFiveStar = (missionNumber: number, nextFiveStar: boolean) => {
+    setMissionResult(missionNumber, nextFiveStar ? 'five-star' : 'cleared');
+  };
 
   const filteredMissions = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -87,7 +102,8 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
         return false;
       }
       if (quickFilter === 'rank-a' && m.rank !== 'A') return false;
-      if (quickFilter === 'incomplete' && isChecked(m.id)) return false;
+      if (quickFilter === 'unplayed' && isMissionCleared(m.number, isChecked)) return false;
+      if (quickFilter === 'needs-5-star' && isChecked(m.id)) return false;
 
       if (q) {
         const title = redactSpoilers(m.title, spoilerSafe);
@@ -128,16 +144,21 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
                 Irreversible World-State Notice — Cie&apos;th Stone Circle (Missions 56–62)
               </h2>
               <p className="text-xs leading-relaxed">
-                Completing all 7 Circle missions (<strong>Missions 56–62</strong>) permanently upgrades most wandering oretoises on the Archylte Steppe into far stronger endgame variants. Farm your initial Gil (Platinum Ingots) on standard turtles <strong>before</strong> finishing Mission 62! (One standard Adamantoise remains in Eastern Tors, and Mission 63 remains repeatable.)
+                Completing all 7 distinct Circle missions (<strong>Missions 56–62 in any order</strong>) permanently upgrades most wandering oretoises on the Archylte Steppe into far stronger endgame variants. Farm your initial Gil (Platinum Ingots) on standard turtles <strong>before</strong> clearing your 7th Circle mission! (One standard Steppe Adamantoise plus Eden’s Leviathan Plaza Adamantoise remain, and Missions 33 and 63 stay repeatable.)
               </p>
             </div>
           </div>
           <div className="crystal-cut border border-amber-500/40 bg-white/80 px-4 py-2 text-right dark:bg-slate-950/80">
             <p className="font-mono text-[11px] uppercase text-slate-600 dark:text-slate-400">
-              5★ Missions Cleared
+              Cleared · 5★ (L&apos;Cie Paragon)
             </p>
-            <p className="font-mono text-2xl font-bold text-slate-950 dark:text-emerald-300">
-              {completedCount}/64
+            <p className="font-mono text-xl font-bold text-slate-950 dark:text-emerald-300">
+              <span className="text-cyan-800 dark:text-cyan-300">{clearedCount}/64</span>
+              <span className="mx-1.5 text-slate-400">·</span>
+              <span>{completedCount}/64 5★</span>
+            </p>
+            <p className="text-[10px] text-slate-600 dark:text-slate-400">
+              Cleared unlocks travel/rewards · 5★ counts for Paragon
             </p>
           </div>
         </div>
@@ -169,7 +190,8 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
               { id: 'trials', label: "Titan's Trials (35–51)" },
               { id: 'circle', label: 'Circle (56–62)' },
               { id: 'rank-a', label: 'Class A' },
-              { id: 'incomplete', label: 'Remaining' },
+              { id: 'unplayed', label: 'Unplayed' },
+              { id: 'needs-5-star', label: 'Needs 5★' },
             ] as const
           ).map((f) => (
             <button
@@ -209,6 +231,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
         {filteredMissions.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No missions match these filters.</p>}
         {filteredMissions.map((m) => {
           const done = isChecked(m.id);
+          const cleared = isMissionCleared(m.number, isChecked);
           const isPaling = (PALING_MISSION_NUMBERS as readonly number[]).includes(m.number);
           const isCircle = (CIRCLE_MISSION_NUMBERS as readonly number[]).includes(m.number);
           const isExpanded = expandedMission === m.number;
@@ -222,19 +245,40 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
               className={`crystal-panel route-anchor rounded-2xl p-4 transition ${
                 done
                   ? 'border-emerald-500/35 bg-emerald-500/8'
-                  : isExpanded
-                    ? 'border-cyan-400 ring-1 ring-cyan-400/40'
-                    : ''
+                  : cleared
+                    ? 'border-cyan-500/35 bg-cyan-500/[0.06]'
+                    : isExpanded
+                      ? 'border-cyan-400 ring-1 ring-cyan-400/40'
+                      : ''
               }`}
             >
               <div className="flex items-start gap-2.5">
-                <CrystalCheckbox
-                  id={`chk-${m.id}`}
-                  checked={done}
-                  onChange={() => toggleChecked(m.id)}
-                  ariaLabel={`Mark Mission ${m.number} (${displayTitle}) 5-starred`}
-                  accent="emerald"
-                />
+                <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5 sm:flex-row sm:gap-2">
+                  <div className="flex flex-col items-center">
+                    <CrystalCheckbox
+                      id={`chk-${m.id}-clear`}
+                      checked={cleared}
+                      onChange={() => setMissionCleared(m.number, !cleared)}
+                      ariaLabel={`Mark Mission ${m.number} (${displayTitle}) cleared`}
+                      accent="cyan"
+                    />
+                    <span className="font-mono text-[10px] font-semibold text-slate-600 dark:text-cyan-200/85">
+                      Clear
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <CrystalCheckbox
+                      id={`chk-${m.id}`}
+                      checked={done}
+                      onChange={() => setMissionFiveStar(m.number, !done)}
+                      ariaLabel={`Mark Mission ${m.number} (${displayTitle}) 5-starred`}
+                      accent="emerald"
+                    />
+                    <span className="font-mono text-[10px] font-semibold text-emerald-800 dark:text-emerald-300">
+                      5★
+                    </span>
+                  </div>
+                </div>
                 <div className="min-w-0 flex-1 space-y-1.5 pt-0.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">

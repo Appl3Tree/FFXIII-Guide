@@ -1,7 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { WalkthroughSectionCard } from '../src/components/ui/WalkthroughSectionCard';
+import { ACHIEVEMENTS } from '../src/data/achievements';
+import { ANALECTS } from '../src/data/datalog';
+import { TREASURE_SPHERES } from '../src/data/treasureSpheres';
+import { WALKTHROUGH_CHAPTERS } from '../src/data/walkthrough';
+import { SECTIONS_CH10_TO_11 } from '../src/data/walkthroughSections/ch10to11';
+import { SECTIONS_POSTGAME } from '../src/data/walkthroughSections/ch12to13';
+import { getProgressItemLabel } from '../src/lib/labels';
 import { canPlanRole, PARTY_PLANNING_POINTS, ROLES } from '../src/data/characterBuilds';
 import { paradigmName } from '../src/data/paradigmNames';
+import { ENEMY_INTEL } from '../src/data/datalog';
+import { CIETH_MISSIONS } from '../src/data/missions';
+import { ACCESSORY_CHAINS, WEAPON_FAMILIES } from '../src/data/treasureHunter';
 import { SECTIONS_CH01_TO_03 } from '../src/data/walkthroughSections/ch01to03';
+import { SECTIONS_CH07_TO_09 } from '../src/data/walkthroughSections/ch07to09';
+import {
+  buildAccessoryLookup,
+  enemyAvailabilityCue,
+  formatEnemyTelemetry,
+  getInlineGearInfo,
+  applyMissionResultToChecked,
+  isMissionCleared,
+  missionClearKey,
+  missionFiveStarKey,
+} from '../src/lib/routeContext';
 import { indexRoute, routeBlockId, routeIntelAnchorId } from '../src/lib/walkthroughRoute';
 
 function point(id: string) {
@@ -43,5 +67,201 @@ describe('cutoff recovery links', () => {
     expect(targetsByGate.get(routeBlockId(opening.id, beforeLift))?.get('ch01-cp-01')).toBe('ch01-cp-01');
     expect(targetsByGate.get(routeBlockId(opening.id, beforeLift))?.has('intel-016')).toBe(false);
     expect(targetsByGate.get(routeBlockId(snow.id, beforeBike))?.get('intel-016')).toBe(routeIntelAnchorId(routeBlockId(snow.id, lastRecon), 'intel-016'));
+  });
+});
+
+describe('inline route player context and verified sequence guards', () => {
+  const intelById = new Map(ENEMY_INTEL.map((entry) => [entry.id, entry]));
+  const weaponsById = new Map(WEAPON_FAMILIES.map((weapon) => [weapon.id, weapon]));
+  const accessoriesById = buildAccessoryLookup(ACCESSORY_CHAINS);
+
+  it('formats all four two-round boss HPs accurately and suppresses summon-only spoils and early Libra hints', () => {
+    expect(formatEnemyTelemetry(intelById.get('intel-069')!)).toContain('HP 360 → 990 (2 rounds)');
+    expect(formatEnemyTelemetry(intelById.get('intel-072')!)).toContain('HP 8,000 → 16,200 (2 rounds)');
+    expect(formatEnemyTelemetry(intelById.get('intel-192')!)).toContain('HP 17,940 → 44,850 (2 rounds)');
+    expect(formatEnemyTelemetry(intelById.get('intel-073')!)).toContain('HP 108,000 → 122,400 (2 rounds)');
+    expect(formatEnemyTelemetry(intelById.get('intel-097')!)).not.toContain('Drop');
+
+    const ch1EnforcerCue = enemyAvailabilityCue(intelById.get('intel-001')!, 1);
+    expect(ch1EnforcerCue).toBe('Missable later · returns through Ch. 3');
+    expect(ch1EnforcerCue).not.toMatch(/Libra/i);
+
+    const ch3EnforcerCue = enemyAvailabilityCue(intelById.get('intel-001')!, 3);
+    expect(ch3EnforcerCue).toContain('Last chapter for this entry (Ch. 3)');
+    expect(ch3EnforcerCue).not.toMatch(/Libra/i);
+  });
+
+  it('flags finite/unique gear keep warnings per item without falsely warning on buyable items', () => {
+    expect(getInlineGearInfo('acc-ember-ring', weaponsById, accessoriesById, true)?.keepWarning).toContain('Elemental Rings');
+    expect(getInlineGearInfo('acc-fire-charm', weaponsById, accessoriesById, true)?.keepWarning).toContain('finite Charm');
+    expect(getInlineGearInfo('acc-doctors-code', weaponsById, accessoriesById, true)?.keepWarning).toContain('only 3 copies');
+    expect(getInlineGearInfo('acc-gold-watch', weaponsById, accessoriesById, true)?.keepWarning).toContain('1-of-1 unique');
+    expect(getInlineGearInfo('acc-collector-catalog', weaponsById, accessoriesById, true)?.keepWarning).toBeUndefined();
+    expect(getInlineGearInfo('acc-iron-bangle', weaponsById, accessoriesById, true)?.keepWarning).toBeUndefined();
+    expect(getInlineGearInfo('snow-power-circle', weaponsById, accessoriesById, true)?.upgradeLine).toContain('Scarletite');
+  });
+
+  it('places Ch. 9 Rygdea talk before the forced landing fight and removes early Ch. 3 Libra instructions before Alpha Behemoth', () => {
+    const ch9Start = SECTIONS_CH07_TO_09.find((sec) => sec.id === 'sec-ch09-01-landing-external-crew')!;
+    const rygdeaIdx = ch9Start.narrative.findIndex((b) => b.kind === 'prose' && b.text.includes('Rygdea'));
+    const landingFightIdx = ch9Start.narrative.findIndex((b) => b.kind === 'encounters' && b.zoneLabel.includes('forced landing fight'));
+    expect(rygdeaIdx).toBeGreaterThan(-1);
+    expect(landingFightIdx).toBeGreaterThan(rygdeaIdx);
+
+    const ch3Blocks = SECTIONS_CH01_TO_03.filter((sec) => sec.chapterId === 'ch-03').flatMap((sec) => sec.narrative);
+    const alphaIdx = ch3Blocks.findIndex((b) => b.kind === 'encounters' && b.intelIds.includes('intel-066'));
+    expect(alphaIdx).toBeGreaterThan(0);
+    const earlyLibraCalls = ch3Blocks
+      .slice(0, alphaIdx)
+      .filter((b) => b.kind === 'encounters' && /\b(?:use|cast)\s+(?:Techniques\s*→\s*|a\s+)?Libra\b/i.test(b.scanRule));
+    expect(earlyLibraCalls).toEqual([]);
+  });
+
+  it('keeps verified Mission 23, 25, 26, and 60 strategies free of inverted status/element advice', () => {
+    const byNum = new Map(CIETH_MISSIONS.map((m) => [m.number, m]));
+    expect(byNum.get(23)!.fiveStarTips).toMatch(/immune to Deprotect/i);
+    expect(byNum.get(25)!.fiveStarTips).toMatch(/Immune to Deshell/i);
+    expect(byNum.get(26)!.fiveStarTips).toMatch(/immune to ALL status ailments/i);
+    expect(byNum.get(60)!.fiveStarTips).toMatch(/Weak to Lightning/i);
+    expect(byNum.get(60)!.fiveStarTips).not.toMatch(/spam Firaga\/Blizzaga/i);
+    expect(byNum.get(12)!.fiveStarTips).toMatch(/Font of Namva/i);
+    expect(byNum.get(5)!.secondaryReward).toBe('Bomb Core ×5');
+    expect(byNum.get(18)!.fiveStarTips).toMatch(/Focus Ambling Bellows first/i);
+    expect(byNum.get(20)!.unlockCondition).toMatch(/if stone is dormant, clear M18 first/i);
+    expect(byNum.get(62)!.unlockCondition).toMatch(/Faultwarrens M44/i);
+  });
+
+  it('tracks first-clear separately from 5-star and preserves Cleared when demoting legacy 5-star saves', () => {
+    const legacySave: Record<string, true> = { [missionFiveStarKey(1)]: true };
+    expect(isMissionCleared(1, (id) => Boolean(legacySave[id]))).toBe(true);
+
+    // Demoting 5-star on a legacy save atomically retains mission-clear-01!
+    const demoted = applyMissionResultToChecked(legacySave, 1, 'cleared');
+    expect(demoted).toEqual({ [missionClearKey(1)]: true });
+    expect(isMissionCleared(1, (id) => Boolean(demoted[id]))).toBe(true);
+
+    // Promoting to 5-star sets both keys; clearing to 'none' removes both keys
+    const promoted = applyMissionResultToChecked(demoted, 1, 'five-star');
+    expect(promoted).toEqual({ [missionClearKey(1)]: true, [missionFiveStarKey(1)]: true });
+    expect(applyMissionResultToChecked(promoted, 1, 'none')).toEqual({});
+
+    for (let n = 1; n <= 64; n += 1) {
+      const safeLbl = getProgressItemLabel(missionClearKey(n), true);
+      expect(safeLbl).toContain('(Cleared)');
+      expect(safeLbl).not.toMatch(/Vercingetorix|Attacus|Oerba/i);
+    }
+  });
+
+  it('renders the Pre-Fight Hunt Plan BEFORE the encounter enemies and keeps guidance visible under missablesOnly', () => {
+    const section = SECTIONS_CH10_TO_11.find((s) => s.id === 'sec-ch11-02-archylte-steppe')!;
+    const ch11 = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'ch-11')!;
+    const props = {
+      section,
+      chapterNumber: 11,
+      spoilerSafe: true,
+      hideCompleted: false,
+      missablesOnly: false,
+      bookmarked: false,
+      onBookmark: () => {},
+      spheresById: new Map(TREASURE_SPHERES.map((s) => [s.id, s])),
+      intelById,
+      analectsById: new Map(ANALECTS.map((a) => [a.id, a])),
+      analectsByMission: new Map(ANALECTS.flatMap((a) => (a.linkedMissionNumber ? [[a.linkedMissionNumber, a.id] as const] : []))),
+      weaponsById,
+      accessoriesById,
+      missionsByNumber: new Map(CIETH_MISSIONS.map((m) => [m.number, m])),
+      achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
+      checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
+      bossesById: new Map(ch11.bosses.map((b) => [b.id, b])),
+      targetsByGate: indexRoute([section]).targetsByGate,
+      isChecked: () => false,
+      onTrackerChange: () => {},
+      onTrackerBlur: () => {},
+      onMissionClearChange: () => {},
+      onMissionFiveStarChange: () => {},
+      onJump: () => {},
+      onReference: () => {},
+    };
+
+    const html = renderToStaticMarkup(createElement(WalkthroughSectionCard, props));
+    const planPos = html.indexOf('Hunt Plan · Mission 1: Pond Scum');
+    const enemyPos = html.indexOf('Ectopudding');
+    const clearCtrlPos = html.indexOf('Cleared (unlocks reward)');
+    expect(planPos).toBeGreaterThan(-1);
+    expect(enemyPos).toBeGreaterThan(planPos);
+    expect(clearCtrlPos).toBeGreaterThan(enemyPos);
+
+    const filteredHtml = renderToStaticMarkup(
+      createElement(WalkthroughSectionCard, { ...props, missablesOnly: true }),
+    );
+    expect(filteredHtml).toContain('Hunt Plan · Mission 1: Pond Scum');
+    expect(filteredHtml).toContain('Keep — finite Charm');
+    expect(filteredHtml).not.toContain('Cleared (unlocks reward)');
+  });
+
+  it('places Mission 53 hunt-plan after Mission 30 (not on the Tyrant stone guard) and renders grouped postgame hunt-plans cleanly', () => {
+    const ch11 = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'ch-11')!;
+    const trialsSec = SECTIONS_POSTGAME.find((s) => s.id === 'sec-postgame-04-faultwarrens-titans-trials')!;
+    const postgame = WALKTHROUGH_CHAPTERS.find((c) => c.id === trialsSec.chapterId);
+    const baseProps = {
+      spoilerSafe: true,
+      hideCompleted: false,
+      missablesOnly: false,
+      bookmarked: false,
+      onBookmark: () => {},
+      spheresById: new Map(TREASURE_SPHERES.map((s) => [s.id, s])),
+      intelById,
+      analectsById: new Map(ANALECTS.map((a) => [a.id, a])),
+      analectsByMission: new Map(ANALECTS.flatMap((a) => (a.linkedMissionNumber ? [[a.linkedMissionNumber, a.id] as const] : []))),
+      weaponsById,
+      accessoriesById,
+      missionsByNumber: new Map(CIETH_MISSIONS.map((m) => [m.number, m])),
+      achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
+      isChecked: () => false,
+      onTrackerChange: () => {},
+      onTrackerBlur: () => {},
+      onMissionClearChange: () => {},
+      onMissionFiveStarChange: () => {},
+      onJump: () => {},
+      onReference: () => {},
+    };
+
+    const optSec = SECTIONS_CH10_TO_11.find((s) => s.id === 'sec-ch11-08-optional-endgame-side-regions')!;
+    const optHtml = renderToStaticMarkup(
+      createElement(WalkthroughSectionCard, {
+        ...baseProps,
+        section: optSec,
+        chapterNumber: 11,
+        checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
+        bossesById: new Map(ch11.bosses.map((b) => [b.id, b])),
+        targetsByGate: indexRoute([optSec]).targetsByGate,
+      }),
+    );
+    const m30PlanPos = optHtml.indexOf('Hunt Plan · Mission 30');
+    const guardPos = optHtml.indexOf('stone guard');
+    const m30ResultPos = optHtml.indexOf('>Mission 30:');
+    const m53PlanPos = optHtml.indexOf('Hunt Plan · Mission 53');
+    const m53MarkPos = optHtml.indexOf('Zirnitra');
+    expect(m30PlanPos).toBeGreaterThan(-1);
+    expect(guardPos).toBeGreaterThan(m30PlanPos);
+    expect(m30ResultPos).toBeGreaterThan(guardPos);
+    expect(m53PlanPos).toBeGreaterThan(m30ResultPos);
+    expect(m53MarkPos).toBeGreaterThan(m53PlanPos);
+
+    const trialsHtml = renderToStaticMarkup(
+      createElement(WalkthroughSectionCard, {
+        ...baseProps,
+        section: trialsSec,
+        chapterNumber: 14,
+        checkpointsById: new Map((postgame?.checkpoints ?? []).map((cp) => [cp.id, cp])),
+        bossesById: new Map((postgame?.bosses ?? []).map((b) => [b.id, b])),
+        targetsByGate: indexRoute([trialsSec]).targetsByGate,
+      }),
+    );
+    const groupPos = trialsHtml.indexOf('Hunt Plans · Missions 37, 40, 44, 50');
+    const m37ResultPos = trialsHtml.indexOf('>Mission 37:');
+    expect(groupPos).toBeGreaterThan(-1);
+    expect(trialsHtml).toContain('<details');
+    expect(m37ResultPos).toBeGreaterThan(groupPos);
   });
 });

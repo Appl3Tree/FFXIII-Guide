@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,6 +12,10 @@ import {
 import type { User } from 'firebase/auth';
 import type { FirebaseServices } from '../lib/firebase';
 import { firebaseEnabled, GUIDE_SLUG } from '../lib/firebaseConfig';
+import {
+  applyMissionResultToChecked,
+  type MissionResultState,
+} from '../lib/routeContext';
 import {
   createDefaultState,
   getLocalStorageKey,
@@ -49,6 +54,7 @@ interface GuideProgressContextValue {
   isChecked: (id: string) => boolean;
   toggleChecked: (id: string) => void;
   setCheckedMany: (ids: string[], value: boolean) => void;
+  setMissionResult: (missionNumber: number, result: MissionResultState) => void;
   setNote: (key: string, text: string) => void;
   updatePreferences: (patch: Partial<GuidePreferences>) => void;
   toggleScope: (scope: ScopeTag) => void;
@@ -263,8 +269,8 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Apply light/dark root class cleanly
-  useEffect(() => {
+  // Apply light/dark root class synchronously before paint
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (state.preferences.theme === 'dark') {
       root.classList.add('dark');
@@ -407,6 +413,16 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
           }
         }
         return { ...prev, checked: nextChecked };
+      });
+    },
+    [applyUserMutation],
+  );
+
+  const setMissionResult = useCallback(
+    (missionNumber: number, result: MissionResultState) => {
+      applyUserMutation((prev) => {
+        const nextChecked = applyMissionResultToChecked(prev.checked, missionNumber, result);
+        return nextChecked === prev.checked ? prev : { ...prev, checked: nextChecked };
       });
     },
     [applyUserMutation],
@@ -595,6 +611,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       isChecked,
       toggleChecked,
       setCheckedMany,
+      setMissionResult,
       setNote,
       updatePreferences,
       toggleScope,
@@ -619,6 +636,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       isChecked,
       toggleChecked,
       setCheckedMany,
+      setMissionResult,
       setNote,
       updatePreferences,
       toggleScope,

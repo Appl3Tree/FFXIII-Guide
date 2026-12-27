@@ -131,6 +131,11 @@ export type WalkthroughBlock =
       deck?: ParadigmSetup[];
     }
   | {
+      /** Authored Pre-Fight Cie'th Stone Hunt Plan placed at the stone/decision BEFORE accepting or fighting */
+      kind: 'hunt-plan';
+      missionNumbers: readonly number[];
+    }
+  | {
       /** Inline Zone Encounter & Enemy Intel strip placed BEFORE the player fights the zone's enemies */
       kind: 'encounters';
       zoneLabel: string;

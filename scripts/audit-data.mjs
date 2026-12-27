@@ -216,8 +216,23 @@ for (const [chId, chSections] of sectionsByChapter.entries()) {
   let chapterGateCount = 0;
 
   for (const sec of sorted) {
+    const plannedMissionsInSection = new Set();
+    const resolvedMissionsInSection = new Set();
     for (const block of sec.narrative) {
-      if (block.kind === 'pickup') {
+      if (block.kind === 'hunt-plan') {
+        if (!block.missionNumbers?.length) {
+          errors.push(`Section ${sec.id} hunt-plan has no missionNumbers`);
+        }
+        for (const num of block.missionNumbers ?? []) {
+          if (!missionNumbers.has(num)) {
+            errors.push(`Section ${sec.id} hunt-plan references invalid mission number: ${num}`);
+          } else if (plannedMissionsInSection.has(num)) {
+            errors.push(`Section ${sec.id} has duplicate hunt-plan for Mission ${num}`);
+          } else {
+            plannedMissionsInSection.add(num);
+          }
+        }
+      } else if (block.kind === 'pickup') {
         for (const id of block.sphereIds) {
           if (!validSphereIds.has(id)) {
             errors.push(`Section ${sec.id} pickup references unknown sphereId: ${id}`);
@@ -273,6 +288,10 @@ for (const [chId, chSections] of sectionsByChapter.entries()) {
         }
         for (const num of block.linkedMissionNumbers ?? []) {
           if (!missionNumbers.has(num)) errors.push(`Section ${sec.id} milestone references invalid mission number: ${num}`);
+          if (!plannedMissionsInSection.has(num)) {
+            errors.push(`Section ${sec.id} milestone for Mission ${num} has no earlier hunt-plan block in the same section`);
+          }
+          resolvedMissionsInSection.add(num);
           inlineMissions.add(num);
           const analectId = analectIdByMission.get(num);
           if (analectId) inlineAnalectIds.add(analectId);
@@ -313,6 +332,11 @@ for (const [chId, chSections] of sectionsByChapter.entries()) {
         for (const id of block.requiredCheckpointIds ?? []) {
           if (!seenCheckpointsBeforeGate.has(id)) errors.push(`${sec.id} gate "${block.title}" asks for milestone ${id} before it can be checked`);
         }
+      }
+    }
+    for (const num of plannedMissionsInSection) {
+      if (!resolvedMissionsInSection.has(num)) {
+        errors.push(`Section ${sec.id} hunt-plan for Mission ${num} has no later milestone result in the same section`);
       }
     }
   }

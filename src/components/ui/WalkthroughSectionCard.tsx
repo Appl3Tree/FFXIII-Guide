@@ -2,11 +2,19 @@ import { Bookmark, ChevronDown, MapPin, ShieldAlert, Swords } from 'lucide-react
 import { useState, type ReactNode } from 'react';
 import { ACHIEVEMENT_NAMES } from '../../data/achievementNames';
 import { ALL_MISSION_IDS } from '../../data/progressIds';
+import {
+  enemyAvailabilityCue,
+  formatEnemyTelemetry,
+  getInlineGearInfo,
+  isMissionCleared,
+  type AccessoryLookup,
+} from '../../lib/routeContext';
 import { redactSpoilers } from '../../lib/spoiler';
 import { intelIdsAt, routeBlockId, routeIntelAnchorId } from '../../lib/walkthroughRoute';
 import type {
-  AnalectEntry, BossEncounter, EnemyIntelEntry, TreasureSphereEntry, WalkthroughAreaSection,
-  WalkthroughBlock, WalkthroughCheckpoint, WalkthroughReference,
+  AchievementEntry, AnalectEntry, BossEncounter, CiethMission, EnemyIntelEntry,
+  TreasureSphereEntry, WalkthroughAreaSection, WalkthroughBlock, WalkthroughCheckpoint,
+  WalkthroughReference, WeaponFamily,
 } from '../../types/guide';
 import { CrystalCheckbox } from './CrystalCheckbox';
 import { ParadigmDeck } from './ParadigmDeck';
@@ -14,6 +22,7 @@ import { SpoilerText } from './SpoilerText';
 
 interface WalkthroughSectionCardProps {
   section: WalkthroughAreaSection;
+  chapterNumber?: number;
   spoilerSafe: boolean;
   hideCompleted: boolean;
   missablesOnly: boolean;
@@ -24,12 +33,18 @@ interface WalkthroughSectionCardProps {
   intelById: ReadonlyMap<string, EnemyIntelEntry>;
   analectsById: ReadonlyMap<string, AnalectEntry>;
   analectsByMission: ReadonlyMap<number, string>;
+  weaponsById: ReadonlyMap<string, WeaponFamily>;
+  accessoriesById: ReadonlyMap<string, AccessoryLookup>;
+  missionsByNumber: ReadonlyMap<number, CiethMission>;
+  achievementsById: ReadonlyMap<string, AchievementEntry>;
   checkpointsById: ReadonlyMap<string, WalkthroughCheckpoint>;
   bossesById: ReadonlyMap<string, BossEncounter>;
   targetsByGate: ReadonlyMap<string, ReadonlyMap<string, string>>;
   isChecked: (id: string) => boolean;
   onTrackerChange: (id: string, anchorId: string, gearKey?: string) => void;
   onTrackerBlur: (anchorId: string) => void;
+  onMissionClearChange: (missionNumber: number, anchorId: string, nextCleared: boolean) => void;
+  onMissionFiveStarChange: (missionNumber: number, anchorId: string, nextFiveStar: boolean) => void;
   onJump: (id: string, cutoffAnchor?: string) => void;
   onReference: (reference: WalkthroughReference, fromId: string) => void;
 }
@@ -107,9 +122,10 @@ function enemyLabel(enemy: EnemyIntelEntry, spoilerSafe: boolean) {
 }
 
 export function WalkthroughSectionCard({
-  section, spoilerSafe, hideCompleted, missablesOnly, revealedTracker, bookmarked, onBookmark,
-  spheresById, intelById, analectsById, analectsByMission, checkpointsById, bossesById, targetsByGate,
-  isChecked, onTrackerChange, onTrackerBlur, onJump, onReference,
+  section, chapterNumber, spoilerSafe, hideCompleted, missablesOnly, revealedTracker, bookmarked, onBookmark,
+  spheresById, intelById, analectsById, analectsByMission, weaponsById, accessoriesById,
+  missionsByNumber, achievementsById, checkpointsById, bossesById, targetsByGate,
+  isChecked, onTrackerChange, onTrackerBlur, onMissionClearChange, onMissionFiveStarChange, onJump, onReference,
 }: WalkthroughSectionCardProps) {
   const clean = (text: string) => redactSpoilers(text, spoilerSafe);
   const filtered = (id: string, missable: boolean) => (hideCompleted && isChecked(id)) || (missablesOnly && !missable);
@@ -126,13 +142,31 @@ export function WalkthroughSectionCard({
       const rowAnchor = routeIntelAnchorId(anchor, id);
       const note = block.kind === 'encounters' ? block.notes?.[id] : undefined;
       const label = enemyLabel(enemy, spoilerSafe);
-      if (!visible(id, enemy.missable, rowAnchor)) return note ? <li key={id} className="text-slate-700 dark:text-slate-200"><strong>{label}:</strong> {clean(note)}</li> : null;
+      const telemetry = formatEnemyTelemetry(enemy);
+      const availability = enemyAvailabilityCue(enemy, chapterNumber);
+      const hiddenByComplete = hideCompleted && isChecked(id) && rowAnchor !== revealedTracker;
+      if (!visible(id, enemy.missable, rowAnchor)) {
+        if (hiddenByComplete && !note) return null;
+        return (
+          <li key={id} id={rowAnchor} data-route-filtered="true" className="route-anchor rounded-md border border-cyan-500/15 bg-white/35 px-3 py-2 text-xs text-slate-700 dark:bg-slate-950/35 dark:text-slate-200">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <strong className="text-sm text-slate-900 dark:text-slate-100">{label}</strong>
+              <span className="font-mono text-[11px] text-slate-600 dark:text-cyan-200/80">{telemetry}</span>
+            </div>
+            {note && <p className="mt-1 text-sm">{clean(note)}</p>}
+            {availability && <p className="mt-0.5 font-medium text-amber-900 dark:text-amber-200">{availability}</p>}
+          </li>
+        );
+      }
       const actual = enemyLabel(enemy, false);
       return (
         <TrackRow key={id} anchorId={rowAnchor} inputId={`chk-${rowAnchor}`} label={label} action="Confirm Enemy Intel tick"
           shownLabel={label === actual ? undefined : <SpoilerText safe={label} real={actual} spoilerSafe={spoilerSafe} />}
           checked={isChecked(id)} filtered={filtered(id, enemy.missable)} missable={enemy.missable}
-          description={note && clean(note)} onChange={() => onTrackerChange(id, rowAnchor)} onLeave={() => onTrackerBlur(rowAnchor)} />
+          description={note && clean(note)} onChange={() => onTrackerChange(id, rowAnchor)} onLeave={() => onTrackerBlur(rowAnchor)}>
+          <p className="font-mono text-[11px] text-slate-600 dark:text-cyan-200/85">{telemetry}</p>
+          {availability && <p className="text-xs font-medium text-amber-900 dark:text-amber-200">{availability}</p>}
+        </TrackRow>
       );
     });
   }
@@ -155,16 +189,40 @@ export function WalkthroughSectionCard({
                 const gear = item.gearReference;
                 const gearKey = gear && !item.conditionalReward ? (gear.startsWith('acc-') ? gear : `wpn-t1-${gear}`) : undefined;
                 const name = clean(item.item);
+                const mapLabel = clean(item.map);
                 const direction = clean(block.note && block.sphereIds.length === 1 ? block.note : item.notes);
-                if (!visible(id, item.missable)) return <li key={id} className="text-slate-700 dark:text-slate-200"><strong>{name}:</strong> {direction}</li>;
+                const gearInfo = getInlineGearInfo(gear, weaponsById, accessoriesById, spoilerSafe);
+                if (!visible(id, item.missable)) {
+                  return (
+                    <li key={id} id={id} data-route-filtered="true" className="route-anchor space-y-0.5 rounded-md border border-cyan-500/15 bg-white/35 px-3 py-2 text-slate-700 dark:bg-slate-950/35 dark:text-slate-200">
+                      <p><strong>{name}</strong> <span className="text-xs text-slate-600 dark:text-slate-400">({mapLabel})</span>: {direction}</p>
+                      {gearInfo && <p className="text-xs text-slate-600 dark:text-slate-300">{gearInfo.summary}{gearInfo.upgradeLine ? ` · ${gearInfo.upgradeLine}` : ''}</p>}
+                      {gearInfo?.keepWarning && <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">{gearInfo.keepWarning}</p>}
+                    </li>
+                  );
+                }
                 return (
-                  <TrackRow key={id} anchorId={id} inputId={`chk-${id}`} label={`${name} · ${clean(item.map)}`} shownLabel={name}
+                  <TrackRow key={id} anchorId={id} inputId={`chk-${id}`} label={`${name} · ${mapLabel}`}
+                    shownLabel={<>{name} <span className="font-normal text-xs text-slate-600 dark:text-slate-400">· {mapLabel}</span></>}
                     action={gearKey ? 'Collect sphere and record gear' : 'Collect sphere'}
                     checked={isChecked(id)} missable={item.missable} filtered={filtered(id, item.missable)}
                     description={direction}
                     onChange={() => onTrackerChange(id, id, gearKey)} onLeave={() => onTrackerBlur(id)}>
-                    {gearKey && <p className="text-xs text-cyan-800 dark:text-cyan-200">Checking this sphere also records the gear in Treasure Hunter.</p>}
-                    {gear && reference({ kind: 'treasure', id: gear }, id, 'Upgrade path', name)}
+                    {gearInfo && (
+                      <div className="space-y-0.5 text-xs">
+                        <p className="text-slate-700 dark:text-slate-300">{gearInfo.summary}</p>
+                        {gearInfo.upgradeLine && <p className="font-mono text-[11px] text-slate-600 dark:text-cyan-200/85">{gearInfo.upgradeLine}</p>}
+                        {gearInfo.keepWarning && (
+                          <p className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-semibold text-amber-950 dark:text-amber-200">
+                            {gearInfo.keepWarning}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                      {gearKey && <p className="text-xs text-cyan-800 dark:text-cyan-200">Also records gear in Treasure Hunter.</p>}
+                      {gear && reference({ kind: 'treasure', id: gear }, id, 'Upgrade path', name)}
+                    </div>
                   </TrackRow>
                 );
               })}
@@ -187,6 +245,73 @@ export function WalkthroughSectionCard({
             {block.deck?.length ? <ParadigmDeck deck={block.deck} partyOrder={block.partyOrder} spoilerSafe={spoilerSafe} /> : null}
           </section>
         );
+      case 'hunt-plan': {
+        const hunts = block.missionNumbers
+          .map((num) => missionsByNumber.get(num))
+          .filter((entry): entry is CiethMission => Boolean(entry));
+        if (hunts.length === 0) return null;
+        if (hunts.length === 1) {
+          const hunt = hunts[0]!;
+          return (
+            <section className="space-y-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.07] px-3.5 py-3 text-xs text-slate-800 dark:text-slate-200">
+              <h4 className="text-sm font-bold text-cyan-950 dark:text-cyan-100">
+                Hunt Plan · Mission {hunt.number}: {clean(hunt.title)} (Rank {hunt.rank})
+                {hunt.isWaystone ? ' · Waystone' : ''}
+                {hunt.titansTier ? ` · Trial ${hunt.titansTier}` : ''}
+              </h4>
+              <p>
+                <strong>Stone:</strong> {clean(hunt.stoneLocation)} ·{' '}
+                <strong>Unlock:</strong> {clean(hunt.unlockCondition)}
+              </p>
+              <p>
+                <strong>Mark:</strong>{' '}
+                <SpoilerText
+                  safe={hunt.targetName.safe}
+                  real={hunt.targetName.real}
+                  isSpoiler={hunt.targetName.isSpoiler}
+                  spoilerSafe={spoilerSafe}
+                />{' '}
+                ({clean(hunt.targetLocation)}) · <strong>1st clear:</strong> {clean(hunt.firstReward)}
+              </p>
+              <p><strong>Pre-fight strategy:</strong> {clean(hunt.fiveStarTips)}</p>
+            </section>
+          );
+        }
+        return (
+          <section className="space-y-2 rounded-lg border border-cyan-500/35 bg-cyan-500/[0.07] px-3.5 py-3 text-xs text-slate-800 dark:text-slate-200">
+            <h4 className="text-sm font-bold text-cyan-950 dark:text-cyan-100">
+              Hunt Plans · Missions {hunts.map((h) => h.number).join(', ')}
+            </h4>
+            <div className="divide-y divide-cyan-500/20">
+              {hunts.map((hunt) => (
+                <details key={hunt.id} className="py-1.5 first:pt-0 last:pb-0">
+                  <summary className="cursor-pointer font-semibold text-slate-900 dark:text-cyan-50">
+                    M{String(hunt.number).padStart(2, '0')}: {clean(hunt.title)} (Rank {hunt.rank}
+                    {hunt.isWaystone ? ' · Waystone' : ''}
+                    {hunt.titansTier ? ` · Trial ${hunt.titansTier}` : ''}) —{' '}
+                    <span className="font-normal text-slate-700 dark:text-slate-300">
+                      {clean(hunt.stoneLocation)} → {clean(hunt.targetLocation)} · 1st: {clean(hunt.firstReward)}
+                    </span>
+                  </summary>
+                  <div className="mt-1.5 space-y-1 pl-3">
+                    <p>
+                      <strong>Unlock:</strong> {clean(hunt.unlockCondition)} ·{' '}
+                      <strong>Mark:</strong>{' '}
+                      <SpoilerText
+                        safe={hunt.targetName.safe}
+                        real={hunt.targetName.real}
+                        isSpoiler={hunt.targetName.isSpoiler}
+                        spoilerSafe={spoilerSafe}
+                      />
+                    </p>
+                    <p><strong>Pre-fight strategy:</strong> {clean(hunt.fiveStarTips)}</p>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        );
+      }
       case 'encounters': {
         const enemies = renderIntel(block, anchor);
         return (
@@ -238,32 +363,141 @@ export function WalkthroughSectionCard({
             {cp.spoilerDetail && <SpoilerText safe="Story detail" real={cp.spoilerDetail} spoilerSafe={spoilerSafe} />}
           </TrackRow>;
         });
-        function award(ref: WalkthroughReference, id: string, label: string, action: string) {
+        function award(
+          ref: WalkthroughReference,
+          id: string,
+          label: string,
+          action: string,
+          body?: ReactNode,
+          keepVisibleWhenMissablesOnly = false,
+        ) {
           const row = `${anchor}-${id}`;
-          if (!visible(id, false, row)) return null;
           const detail = ref.kind === 'mission' ? 'Mission details' : ref.kind === 'analect' ? 'Open in Datalog' : ref.kind === 'treasure' ? 'Open in Treasure Hunter' : 'Award requirements';
+          if (!visible(id, false, row)) {
+            if (keepVisibleWhenMissablesOnly && missablesOnly && !(hideCompleted && isChecked(id))) {
+              return (
+                <li key={id} id={row} data-route-filtered="true" className="route-anchor space-y-1 rounded-md border border-cyan-500/15 bg-white/35 px-3 py-2 text-xs text-slate-700 dark:bg-slate-950/35 dark:text-slate-200">
+                  <strong className="text-sm text-slate-900 dark:text-slate-100">{label}</strong>
+                  {body}
+                  <div>{reference(ref, row, detail, label)}</div>
+                </li>
+              );
+            }
+            return null;
+          }
           return <TrackRow key={id} anchorId={row} inputId={`chk-${row}`} label={label} action={action}
             checked={isChecked(id)} filtered={filtered(id, false)}
             onChange={() => onTrackerChange(id, row)} onLeave={() => onTrackerBlur(row)}>
+            {body}
             {reference(ref, row, detail, label)}
           </TrackRow>;
         }
         for (const number of missions) {
           const id = ALL_MISSION_IDS[number - 1]!;
-          milestones.push(award({ kind: 'mission', number }, id, `Mission ${number} · 5★ now or on replay`, 'Confirm five-star result'));
+          const mission = missionsByNumber.get(number);
+          const row = `${anchor}-${id}`;
+          const title = mission
+            ? `Mission ${number}: ${clean(mission.title)} (Rank ${mission.rank})`
+            : `Mission ${number}`;
+          const fiveStarred = isChecked(id);
+          const cleared = isMissionCleared(number, isChecked);
+          const showControls = visible(id, false, row);
+          const hideRow = hideCompleted && fiveStarred && row !== revealedTracker;
+          if (!hideRow) {
+            milestones.push(
+              <li
+                key={id}
+                id={row}
+                data-route-filtered={(!showControls) || undefined}
+                onBlur={!showControls ? undefined : filtered(id, false) ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) onTrackerBlur(row); } : undefined}
+                className="route-anchor space-y-2 rounded-md border border-cyan-500/20 bg-white/35 px-3 py-2.5 dark:bg-slate-950/35"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <strong className={fiveStarred ? 'text-slate-600 line-through dark:text-slate-300' : ''}>
+                    {title}
+                  </strong>
+                  <span className="font-mono text-[11px] text-slate-600 dark:text-cyan-200/80">
+                    {fiveStarred ? '5★ complete' : cleared ? 'Cleared · replay for 5★' : 'Not cleared'}
+                  </span>
+                </div>
+                {mission && (
+                  <p className="text-xs text-slate-700 dark:text-slate-300">
+                    <strong>1st clear:</strong> {clean(mission.firstReward)} ·{' '}
+                    <strong>Repeat:</strong> {clean(mission.secondaryReward)}
+                    {mission.isWaystone ? ' · Waystone' : ''}
+                    {mission.titansTier ? ` · Trial ${mission.titansTier}` : ''}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {showControls && (
+                    <>
+                      <div className="inline-flex items-center gap-1">
+                        <CrystalCheckbox
+                          id={`chk-${row}-clear`}
+                          checked={cleared}
+                          onChange={() => onMissionClearChange(number, row, !cleared)}
+                          ariaLabel={`Mark ${title} cleared (any rating)`}
+                          accent="cyan"
+                        />
+                        <label htmlFor={`chk-${row}-clear`} className="cursor-pointer text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          Cleared (unlocks reward)
+                        </label>
+                      </div>
+                      <div className="inline-flex items-center gap-1">
+                        <CrystalCheckbox
+                          id={`chk-${row}`}
+                          checked={fiveStarred}
+                          onChange={() => onMissionFiveStarChange(number, row, !fiveStarred)}
+                          ariaLabel={`Confirm five-star result: ${title}`}
+                          accent="emerald"
+                        />
+                        <label htmlFor={`chk-${row}`} className="cursor-pointer text-xs font-semibold text-emerald-900 dark:text-emerald-200">
+                          5★ (L’Cie Paragon)
+                        </label>
+                      </div>
+                    </>
+                  )}
+                  {reference({ kind: 'mission', number }, row, 'Mission details', title)}
+                </div>
+              </li>,
+            );
+          }
           const analect = analectsByMission.get(number);
           if (analect) analects.add(analect);
         }
         for (const id of trophies) {
-          milestones.push(award({ kind: 'achievement', id }, id, clean(ACHIEVEMENT_NAMES[id]!), 'Confirm trophy or achievement earned'));
+          const ach = achievementsById.get(id);
+          const title = ach ? `${clean(ach.name)} (${ach.grade})` : clean(ACHIEVEMENT_NAMES[id]!);
+          const achBody = ach ? (
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {clean(ach.conditionSafe)}
+            </p>
+          ) : undefined;
+          milestones.push(award({ kind: 'achievement', id }, id, title, 'Confirm trophy or achievement earned', achBody));
         }
         for (const id of analects) {
           const entry = analectsById.get(id)!;
-          milestones.push(award({ kind: 'analect', id }, id, `Analect ${entry.numeral}`, 'Confirm Analect in the Datalog'));
+          const analectBody = (
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              {clean(entry.acquisition)}
+            </p>
+          );
+          milestones.push(award({ kind: 'analect', id }, id, `Analect ${entry.numeral} — ${clean(entry.title)}`, 'Confirm Analect in the Datalog', analectBody));
         }
         for (const { id, name } of block.treasureRewards ?? []) {
           gear.delete(id);
-          milestones.push(award({ kind: 'treasure', id }, id, clean(name), 'Confirm item obtained or inspection done'));
+          const rewardGear = getInlineGearInfo(id, weaponsById, accessoriesById, spoilerSafe);
+          const rewardBody = rewardGear ? (
+            <div className="space-y-0.5 text-xs">
+              <p className="text-slate-700 dark:text-slate-300">{rewardGear.summary}{rewardGear.upgradeLine ? ` · ${rewardGear.upgradeLine}` : ''}</p>
+              {rewardGear.keepWarning && (
+                <p className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 font-semibold text-amber-950 dark:text-amber-200">
+                  {rewardGear.keepWarning}
+                </p>
+              )}
+            </div>
+          ) : undefined;
+          milestones.push(award({ kind: 'treasure', id }, id, clean(name), 'Confirm item obtained or inspection done', rewardBody, Boolean(rewardGear?.keepWarning)));
         }
         const hasRows = milestones.some(Boolean);
         if (!hasRows && gear.size === 0) return null;
@@ -311,7 +545,7 @@ export function WalkthroughSectionCard({
     }
   }
 
-  const beats = <div className="max-w-[76ch] space-y-3 text-sm leading-relaxed text-slate-900 dark:text-slate-100 sm:text-[15px]">
+  const beats = <div className="max-w-[82ch] space-y-3 text-sm leading-relaxed text-slate-900 dark:text-slate-100 sm:text-[15px]">
     {section.narrative.map((block, index) => {
       const anchor = routeBlockId(section.id, index);
       const beat = renderBeat(block, anchor);
@@ -320,7 +554,7 @@ export function WalkthroughSectionCard({
   </div>;
 
   return (
-    <article id={section.id} className="route-anchor max-w-[78ch] border-t border-cyan-500/30 pb-5 pt-3 sm:pb-6 sm:pt-4">
+    <article id={section.id} className="route-anchor max-w-[82ch] border-t border-cyan-500/30 pb-5 pt-3 focus:outline-none sm:pb-6 sm:pt-4">
       <header className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-800 dark:text-cyan-200">

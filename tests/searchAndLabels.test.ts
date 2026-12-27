@@ -75,6 +75,13 @@ describe('FFXIII dataset integrity, search ranking, and spoiler-safe labels', ()
     expect(summary.achievementsDone).toBe(1);
     expect(summary.achievementsTotal).toBe(36);
     expect(summary.overallDone).toBe(3);
+
+    const clearOnlySummary = getProgressSummary({
+      'mission-clear-01': true,
+      'mission-clear-64': true,
+    });
+    expect(clearOnlySummary.missionsDone).toBe(0);
+    expect(clearOnlySummary.overallDone).toBe(0);
   });
 
   it('never produces doubled chapter prefixes when redacting spoiler location names', () => {

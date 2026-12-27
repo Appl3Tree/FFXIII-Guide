@@ -5,15 +5,22 @@ import { START_HERE_CARDS } from '../../data/startHere';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
 import { loadChapterSections } from '../../data/walkthroughSections/loader';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
+import {
+  buildAccessoryLookup,
+  type AccessoryLookup,
+} from '../../lib/routeContext';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import { bookmarkChapterId, indexRoute, intelIdsAt } from '../../lib/walkthroughRoute';
 import type {
+  AchievementEntry,
   AnalectEntry,
+  CiethMission,
   EnemyIntelEntry,
   TreasureSphereEntry,
   WalkthroughAreaSection,
   WalkthroughChapter,
   WalkthroughReference,
+  WeaponFamily,
 } from '../../types/guide';
 import { ScratchpadBox } from '../ui/ScratchpadBox';
 import { SpoilerText } from '../ui/SpoilerText';
@@ -42,24 +49,43 @@ interface RouteCatalog {
   intelById: Map<string, EnemyIntelEntry>;
   analectsById: Map<string, AnalectEntry>;
   analectsByMission: Map<number, string>;
+  weaponsById: Map<string, WeaponFamily>;
+  accessoriesById: Map<string, AccessoryLookup>;
+  missionsByNumber: Map<number, CiethMission>;
+  achievementsById: Map<string, AchievementEntry>;
 }
 
 let catalog: Promise<RouteCatalog> | undefined;
 function loadCatalog(): Promise<RouteCatalog> {
-  return catalog ??= Promise.all([import('../../data/treasureSpheres'), import('../../data/datalog')])
-    .then(([{ TREASURE_SPHERES }, { ANALECTS, ENEMY_INTEL }]) => ({
-      spheresById: new Map(TREASURE_SPHERES.map((sphere) => [sphere.id, sphere])),
-      intelById: new Map(ENEMY_INTEL.map((enemy) => [enemy.id, enemy])),
-      analectsById: new Map(ANALECTS.map((entry) => [entry.id, entry])),
-      analectsByMission: new Map(ANALECTS.flatMap((entry) => entry.linkedMissionNumber ? [[entry.linkedMissionNumber, entry.id] as const] : [])),
-    }));
+  return catalog ??= Promise.all([
+    import('../../data/treasureSpheres'),
+    import('../../data/datalog'),
+    import('../../data/treasureHunter'),
+    import('../../data/missions'),
+    import('../../data/achievements'),
+  ]).then(([
+    { TREASURE_SPHERES },
+    { ANALECTS, ENEMY_INTEL },
+    { WEAPON_FAMILIES, ACCESSORY_CHAINS },
+    { CIETH_MISSIONS },
+    { ACHIEVEMENTS },
+  ]) => ({
+    spheresById: new Map(TREASURE_SPHERES.map((sphere) => [sphere.id, sphere])),
+    intelById: new Map(ENEMY_INTEL.map((enemy) => [enemy.id, enemy])),
+    analectsById: new Map(ANALECTS.map((entry) => [entry.id, entry])),
+    analectsByMission: new Map(ANALECTS.flatMap((entry) => entry.linkedMissionNumber ? [[entry.linkedMissionNumber, entry.id] as const] : [])),
+    weaponsById: new Map(WEAPON_FAMILIES.map((weapon) => [weapon.id, weapon])),
+    accessoriesById: buildAccessoryLookup(ACCESSORY_CHAINS),
+    missionsByNumber: new Map(CIETH_MISSIONS.map((mission) => [mission.number, mission])),
+    achievementsById: new Map(ACHIEVEMENTS.map((entry) => [entry.id, entry])),
+  }));
 }
 const chapterTitle = (chapter: WalkthroughChapter, safe: boolean) => safe && chapter.isTitleSpoiler ? chapter.safeTitle : chapter.realTitle;
 const areaTitle = (section: WalkthroughAreaSection, safe: boolean) => safe && section.safeTitle ? section.safeTitle : redactSpoilers(section.title, safe);
 const TEXT_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-cyan-500/30 px-3 text-sm font-semibold text-cyan-900 hover:bg-cyan-500/10 dark:text-cyan-100';
 
 export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missablesOnly, setMissablesOnly }: WalkthroughViewProps) {
-  const { state, isChecked, toggleChecked, setCheckedMany, setNote, updatePreferences } = useGuideProgress();
+  const { state, isChecked, toggleChecked, setCheckedMany, setMissionResult, setNote, updatePreferences } = useGuideProgress();
   const { spoilerSafe, activeChapterId, hideCompleted, bookmarkedSectionId } = state.preferences;
   const [loaded, setLoaded] = useState<{
     chapterId: string;
@@ -205,6 +231,16 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
     setRevealedTracker((currentId) => currentId === anchorId ? undefined : currentId);
   }
 
+  function changeMissionClear(missionNumber: number, anchorId: string, nextCleared: boolean) {
+    if (hideCompleted && nextCleared) setRevealedTracker(anchorId);
+    setMissionResult(missionNumber, nextCleared ? 'cleared' : 'none');
+  }
+
+  function changeMissionFiveStar(missionNumber: number, anchorId: string, nextFiveStar: boolean) {
+    if (hideCompleted && nextFiveStar) setRevealedTracker(anchorId);
+    setMissionResult(missionNumber, nextFiveStar ? 'five-star' : 'cleared');
+  }
+
   return (
     <div className="walkthrough-route grid min-w-0 items-start gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-7">
       <aside ref={routeIndexRef} className="route-index sticky z-20 min-w-0 lg:z-auto" aria-label="Walkthrough navigation" onKeyDown={(event) => {
@@ -254,7 +290,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
       </aside>
 
       <div className="min-w-0 space-y-4">
-        <section ref={headerRef} className="route-anchor space-y-2.5">
+        <section ref={headerRef} className="route-anchor max-w-[82ch] space-y-2.5 focus:outline-none">
           <div className="space-y-1">
             <p className="font-mono text-xs font-semibold text-cyan-800 dark:text-cyan-200">
               {isPrimer ? 'Playthrough setup' : chapter ? `Chapter ${chapter.chapterNumber} of 13` : 'Clear save'}
@@ -267,18 +303,74 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
             <button type="button" className={TEXT_BUTTON} onClick={() => land('ch-01')}>Begin Chapter 1 <ChevronRight size={16} aria-hidden="true" /></button>
           ) : (
             <>
-              <p className="text-sm text-slate-700 dark:text-slate-300">
-                {chapter ? (chapter.revisitable === 'never' ? 'One-way chapter. Check each cutoff in the route before moving on.' : redactSpoilers(chapter.revisitNote, spoilerSafe))
-                  : 'Load your clear save, then follow the route for optional missions, equipment, and the remaining trophies.'}
-              </p>
+              <div className="crystal-panel max-w-[82ch] space-y-2.5 rounded-xl p-3.5 text-sm sm:p-4">
+                <p className="leading-relaxed text-slate-800 dark:text-slate-200">
+                  {chapter
+                    ? redactSpoilers(chapter.overview, spoilerSafe)
+                    : 'Load your Clear Game save (Stage 10 opens at the Narthex), then follow Phases 1–6 in order for Growth Egg, Waystones & Palings, Titan’s Trials, the Cie’th Stone Circle, farming, Treasure Hunter, and Superstar.'}
+                </p>
+                <div className="grid gap-1.5 border-t border-cyan-500/20 pt-2 text-xs text-slate-700 dark:text-slate-300 sm:grid-cols-2">
+                  {chapter && (
+                    <p>
+                      <strong className="text-slate-900 dark:text-cyan-100">Party:</strong>{' '}
+                      {chapter.leadPartyReal ? (
+                        <SpoilerText safe={chapter.leadPartySafe} real={chapter.leadPartyReal} spoilerSafe={spoilerSafe} />
+                      ) : (
+                        redactSpoilers(chapter.leadPartySafe, spoilerSafe)
+                      )}
+                    </p>
+                  )}
+                  <p>
+                    <strong className="text-slate-900 dark:text-cyan-100">Crystarium:</strong>{' '}
+                    {chapter ? redactSpoilers(chapter.crystariumCap, spoilerSafe) : 'Stage 10 (all 6 roles open)'}
+                  </p>
+                  <p className="sm:col-span-2">
+                    <strong className="text-slate-900 dark:text-cyan-100">Revisit rule:</strong>{' '}
+                    {chapter
+                      ? (chapter.revisitable === 'never' ? 'One-way chapter — clear every cutoff before moving on.' : redactSpoilers(chapter.revisitNote, spoilerSafe))
+                      : 'All Gran Pulse areas, missions, and the Narthex finale replay stay open; watch the Circle 7/7 Steppe evolution decision in Phase 5.'}
+                  </p>
+                </div>
+                {current && total > 0 && (
+                  <div className="space-y-1 border-t border-cyan-500/20 pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-slate-700 dark:text-slate-300">
+                      <span>
+                        <strong>{progress}%</strong> route checks · {spheresDone}/{sphereIds.length} spheres · {intelDone}/{route?.intelIds.size ?? 0} Intel · {checkpointsDone}/{chapter?.checkpoints.length ?? 0} milestones
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-cyan-950/15 dark:bg-cyan-950/70" aria-hidden="true">
+                      <div className="h-full rounded-full bg-cyan-600 transition-all dark:bg-cyan-400" style={{ width: `${progress}%` }} />
+                    </div>
+                  </div>
+                )}
+                {chapter && chapter.ponrBanners.length > 0 && (
+                  <details className="border-t border-amber-500/25 pt-2 text-xs">
+                    <summary className="w-fit cursor-pointer font-semibold text-amber-900 dark:text-amber-200">
+                      Chapter {chapter.chapterNumber} cutoffs at a glance ({chapter.ponrBanners.length})
+                    </summary>
+                    <div className="mt-2 space-y-2">
+                      {chapter.ponrBanners.map((banner) => (
+                        <div key={banner.id} className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-2.5 text-slate-900 dark:text-slate-100">
+                          <p className="font-semibold text-amber-950 dark:text-amber-200">{redactSpoilers(banner.title, spoilerSafe)}</p>
+                          <p className="mt-0.5 text-slate-700 dark:text-slate-300"><strong>Trigger:</strong> {redactSpoilers(banner.when, spoilerSafe)} — {redactSpoilers(banner.consequence, spoilerSafe)}</p>
+                          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-800 dark:text-slate-200">
+                            {banner.checklistBeforeProceeding.map((line) => (
+                              <li key={line}>{redactSpoilers(line, spoilerSafe)}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {bookmarkChapter && <button type="button" className={TEXT_BUTTON} onClick={() => land(bookmarkChapter, bookmarkedSectionId)}><Bookmark size={15} aria-hidden="true" /> Resume saved area</button>}
                 {incompleteArea && <button type="button" className={TEXT_BUTTON} onClick={() => jumpHere(incompleteArea)}><ArrowDownRight size={16} aria-hidden="true" /> First area with unchecked items</button>}
               </div>
               <details className="text-sm">
-                <summary className="w-fit cursor-pointer font-semibold text-cyan-900 dark:text-cyan-100">Progress, filters &amp; notes{(missablesOnly || hideCompleted) && <span className="ml-2 text-xs">· {missablesOnly && hideCompleted ? 'Unchecked missables' : missablesOnly ? 'Missables only' : 'Hide checked'}</span>}</summary>
-                <div className="mt-2 max-w-[76ch] space-y-3 rounded-lg border border-cyan-500/25 p-3">
-                  {current && total > 0 && <p>{progress}% of route pickups, milestones and Intel, including optional areas · {spheresDone}/{sphereIds.length} spheres · {checkpointsDone}/{chapter?.checkpoints.length ?? 0} milestones · {intelDone}/{route?.intelIds.size} Intel</p>}
+                <summary className="w-fit cursor-pointer font-semibold text-cyan-900 dark:text-cyan-100">Filters &amp; chapter notes{(missablesOnly || hideCompleted) && <span className="ml-2 text-xs">· {missablesOnly && hideCompleted ? 'Unchecked missables' : missablesOnly ? 'Missables only' : 'Hide checked'}</span>}</summary>
+                <div className="mt-2 max-w-[82ch] space-y-3 rounded-lg border border-cyan-500/25 p-3">
                   <div className="flex flex-wrap gap-x-4 gap-y-2">
                     <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" checked={hideCompleted} onChange={(event) => { setRevealedTracker(undefined); updatePreferences({ hideCompleted: event.target.checked }); }} className="size-4 accent-cyan-700" /> Hide checked items</label>
                     <label className="flex min-h-8 cursor-pointer items-center gap-2"><input type="checkbox" checked={missablesOnly} onChange={(event) => { setRevealedTracker(undefined); setMissablesOnly(event.target.checked); }} className="size-4 accent-cyan-700" /> Missable checkboxes only</label>
@@ -299,13 +391,16 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
           </article>)}
         </div> : current && route ? <div className="space-y-2">
           {current.sections.map((section) => <WalkthroughSectionCard key={section.id} section={section}
+            chapterNumber={chapter?.chapterNumber}
             spoilerSafe={spoilerSafe} hideCompleted={hideCompleted} missablesOnly={missablesOnly}
             revealedTracker={(jumpRequest ?? landing)?.anchorId ?? revealedTracker}
             bookmarked={section.id === bookmarkedSectionId}
             onBookmark={() => updatePreferences({ bookmarkedSectionId: section.id === bookmarkedSectionId ? undefined : section.id })}
             {...current.lookup} targetsByGate={route.targetsByGate}
             checkpointsById={checkpointsById} bossesById={bossesById}
-            isChecked={isChecked} onTrackerChange={changeTracker} onTrackerBlur={releaseTracker} onJump={jumpHere} onReference={onReference} />)}
+            isChecked={isChecked} onTrackerChange={changeTracker} onTrackerBlur={releaseTracker}
+            onMissionClearChange={changeMissionClear} onMissionFiveStarChange={changeMissionFiveStar}
+            onJump={jumpHere} onReference={onReference} />)}
         </div> : loadFailed === activeChapterId ? (
           <div role="alert" className="space-y-2 rounded-xl border border-rose-500/40 p-4">
             <p>Could not load this chapter. Your saved progress is unchanged.</p>

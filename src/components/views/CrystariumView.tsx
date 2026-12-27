@@ -83,7 +83,7 @@ function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; pl
               }}>
                 {ROSTER.map((member) => <option key={member} value={member} className={OPTION} disabled={member !== id && members.includes(member)}>{CHARACTER_BUILDS[member].name}</option>)}
               </select></SelectWrap> : <p className="font-semibold">{profile.name} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">(fixed)</span></p>}
-              {chosen && <label className="block text-sm font-medium">
+              {chosen && <label className="block text-sm font-medium text-slate-900 dark:text-slate-100">
                 {slotLabel} role
                 <SelectWrap className="mt-1"><select className={SELECT} value={chosen} aria-label={`${slotLabel} role`}
                   onChange={(event) => {
@@ -140,10 +140,10 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
   }
 
   return (
-    <div className="space-y-6 text-sm">
+    <div className="space-y-6 text-sm text-slate-900 dark:text-slate-100">
       <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-2xl font-bold"><Users size={20} aria-hidden="true" /> Party and roles</h2>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-slate-950 dark:text-cyan-50"><Users size={20} aria-hidden="true" /> Party and roles</h2>
           <p className="mt-1 max-w-[76ch] text-slate-700 dark:text-slate-300">Choose where you are in the story. Try one shift with that party’s unlocked roles. Use the walkthrough’s deck at the encounter if you want a ready-to-enter setup.</p>
         </div>
         <label className="block max-w-xl font-semibold">Story point
@@ -161,7 +161,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="crystal-panel space-y-3 rounded-xl p-4 sm:p-5">
-        <h2 className="font-display text-2xl font-bold">What to learn and equip</h2>
+        <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-cyan-50">What to learn and equip</h2>
         <label className="block max-w-xs font-semibold">Character
           <SelectWrap className="mt-1">
             <select className={SELECT} value={characterId} onChange={(event) => updatePlan({ ...plan, characterId: event.target.value as CharacterId })}>
@@ -191,7 +191,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="crystal-panel rounded-xl p-4 sm:p-5">
-        <h2 className="mb-2 font-display text-2xl font-bold">Crystarium unlocks</h2>
+        <h2 className="mb-2 font-display text-2xl font-bold text-slate-950 dark:text-cyan-50">Crystarium unlocks</h2>
         <ol className="divide-y divide-cyan-500/25">
           {CRYSTARIUM_STAGES.map((stage) => <li key={stage.id} id={stage.id} className="route-anchor space-y-1 py-2">
             <h3 className="font-semibold">Stage {stage.stage} · {stage.safeUnlockPoint}</h3>
@@ -202,7 +202,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="crystal-panel rounded-xl p-4 sm:p-5">
-        <h2 className="mb-2 font-display text-2xl font-bold">What each role does</h2>
+        <h2 className="mb-2 font-display text-2xl font-bold text-slate-950 dark:text-cyan-50">What each role does</h2>
         <div className="divide-y divide-cyan-500/25">
           {ROLE_BONUSES.map((role) => <details key={role.role} className="space-y-2 py-2">
             <summary className="min-h-8 cursor-pointer py-1 font-semibold">{role.name} ({role.role})</summary>
@@ -218,7 +218,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-bold">Battle reference</h2>
+        <h2 className="font-display text-2xl font-bold text-slate-950 dark:text-cyan-50">Battle reference</h2>
         {MECHANICS_HIGHLIGHTS.map((mechanic) => <article key={mechanic.id} id={mechanic.id} className="route-anchor crystal-panel min-w-0 space-y-2 rounded-xl p-4 sm:p-5">
           <h3 className="font-display text-xl font-bold">{clean(mechanic.title)}</h3>
           <p>{clean(mechanic.summary)}</p>

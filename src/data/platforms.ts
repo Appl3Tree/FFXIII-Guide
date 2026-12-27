@@ -115,15 +115,15 @@ export const FARMING_ROUTES: FarmingStep[] = [
     recommendedCatalog:
       'Collector Catalog for Platinum Ingots (do NOT stack Connoisseur Catalog on Easy Mode; on Normal Mode, rare rolls evaluate BEFORE common rolls).',
     strategyNotes:
-      'Finishing all seven Circle missions (56–62) permanently replaces nearly every Steppe Adamantoise/Adamantortoise with Long Gui and Shaolong Gui (leaving only one roaming Adamantoise in Eastern Tors plus repeatable Mission 63). Bank 3–5 million gil on the easier turtles first.',
+      'Finishing all seven Circle missions (56–62 in any order) permanently replaces nearly every Steppe Adamantoise/Adamantortoise with Long Gui and Shaolong Gui (leaving one roaming Steppe Adamantoise, Eden’s Leviathan Plaza Adamantoise, and repeatable Missions 33 and 63). Bank 3–5 million gil on the easier turtles first.',
   },
   {
     step: 2,
     id: 'farm-step-02-circle-transition',
     title: 'Phase 2: Clear the Cie\'th Stone Circle (Missions 56–62)',
-    safeTarget: 'Complete the 7 Eastern Tors Circle stones when ready for apex drops',
+    safeTarget: 'Complete all 7 Eastern Tors Circle stones when ready for apex drops',
     realTarget:
-      'Complete Missions 56–62 (finalizing Mission 62: Indomitable Will against two Raktavijas)',
+      'Complete all 7 distinct Circle missions (56–62 in any order; Mission 62 against two Raktavijas is commonly saved for last)',
     whenToFarm:
       'Once your primary weapons/accessories are leveled and Gil reserves are comfortable.',
     difficultySetting: 'Normal Mode recommended for Mission rewards and subsequent rare-drop hunts.',

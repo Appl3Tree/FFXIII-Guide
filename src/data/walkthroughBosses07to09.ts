@@ -99,7 +99,7 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
       id: 'boss-ch09-kalavinka-2',
       name: { safe: 'Weather Deck Striker (second fight)', real: 'Kalavinka Striker (second fight)', isSpoiler: false },
       location: 'Starboard Weather Deck',
-      weaknesses: 'Absorbs Lightning. Slow and Curse still help but may take longer to land than in the first fight.',
+      weaknesses: 'Absorbs Lightning and halves Wind and physical damage. Slow and Curse still help but may take longer to land than in the first fight.',
       staggerNotes: 'Still staggers at 300%, but higher chain resistance makes this round slower. Watch for Hellstorm Bolt.',
       recommendedParty: 'Lightning / Hope / Fang (fixed)',
       paradigms: [],

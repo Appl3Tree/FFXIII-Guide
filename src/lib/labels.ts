@@ -94,9 +94,12 @@ function ensureLabelMaps(): void {
   }
 
   for (const m of CIETH_MISSIONS) {
+    const pad = String(m.number).padStart(2, '0');
     const safeTitle = redactSpoilers(m.title, true);
-    safe[m.id] = `Mission ${String(m.number).padStart(2, '0')}: ${safeTitle}`;
-    full[m.id] = `Mission ${String(m.number).padStart(2, '0')}: ${m.title} (${m.targetName.real})`;
+    safe[m.id] = `Mission ${pad} (5★): ${safeTitle}`;
+    full[m.id] = `Mission ${pad} (5★): ${m.title} (${m.targetName.real})`;
+    safe[`mission-clear-${pad}`] = `Mission ${pad} (Cleared): ${safeTitle}`;
+    full[`mission-clear-${pad}`] = `Mission ${pad} (Cleared): ${m.title} (${m.targetName.real})`;
   }
 
   for (const e of ENEMY_INTEL) {
