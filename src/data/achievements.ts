@@ -1,11 +1,12 @@
 import type { AchievementEntry } from '../types/guide';
+import { ACHIEVEMENT_NAMES } from './achievementNames';
 
 const SHARED_PLATFORMS: ('PS3' | 'Xbox' | 'Steam')[] = ['PS3', 'Xbox', 'Steam'];
 
 export const ACHIEVEMENTS: AchievementEntry[] = [
   {
     id: 'ach-instrument-of-fate',
-    name: 'Instrument of Fate',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-fate']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -19,7 +20,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-dissent',
-    name: 'Instrument of Dissent',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-dissent']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -33,7 +34,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-tragedy',
-    name: 'Instrument of Tragedy',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-tragedy']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -47,7 +48,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-flight',
-    name: 'Instrument of Flight',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-flight']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -61,7 +62,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-vengeance',
-    name: 'Instrument of Vengeance',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-vengeance']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -75,7 +76,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-survival',
-    name: 'Instrument of Survival',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-survival']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -89,7 +90,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-rebellion',
-    name: 'Instrument of Rebellion',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-rebellion']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -103,7 +104,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-shame',
-    name: 'Instrument of Shame',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-shame']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -117,7 +118,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-wrath',
-    name: 'Instrument of Wrath',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-wrath']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -131,7 +132,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-truth',
-    name: 'Instrument of Truth',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-truth']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -145,7 +146,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-hope',
-    name: 'Instrument of Hope',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-hope']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -159,7 +160,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-faith',
-    name: 'Instrument of Faith',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-faith']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -173,7 +174,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-instrument-of-change',
-    name: 'Instrument of Change',
+    name: ACHIEVEMENT_NAMES['ach-instrument-of-change']!,
     grade: 'Gold',
     xboxGamerscore: 95,
     platforms: SHARED_PLATFORMS,
@@ -188,7 +189,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-pulsian-pioneer',
-    name: 'Pulsian Pioneer',
+    name: ACHIEVEMENT_NAMES['ach-pulsian-pioneer']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -204,7 +205,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-gysahl-wreath',
-    name: 'Gysahl Wreath',
+    name: ACHIEVEMENT_NAMES['ach-gysahl-wreath']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -219,7 +220,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-kelgers-cup',
-    name: "Kelger's Cup",
+    name: ACHIEVEMENT_NAMES['ach-kelgers-cup']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -233,7 +234,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-xezats-chalice',
-    name: "Xezat's Chalice",
+    name: ACHIEVEMENT_NAMES['ach-xezats-chalice']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -248,7 +249,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-exorcist',
-    name: 'Exorcist',
+    name: ACHIEVEMENT_NAMES['ach-exorcist']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -263,7 +264,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-floraphobe',
-    name: 'Floraphobe',
+    name: ACHIEVEMENT_NAMES['ach-floraphobe']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -278,7 +279,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-natural-selector',
-    name: 'Natural Selector',
+    name: ACHIEVEMENT_NAMES['ach-natural-selector']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -293,7 +294,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-dorganns-trophy',
-    name: "Dorgann's Trophy",
+    name: ACHIEVEMENT_NAMES['ach-dorganns-trophy']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -308,7 +309,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-galufs-grail',
-    name: "Galuf's Grail",
+    name: ACHIEVEMENT_NAMES['ach-galufs-grail']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -323,7 +324,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-lcie-paragon',
-    name: "L'Cie Paragon",
+    name: ACHIEVEMENT_NAMES['ach-lcie-paragon']!,
     grade: 'Gold',
     xboxGamerscore: 80,
     platforms: SHARED_PLATFORMS,
@@ -338,7 +339,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-commandos-seal',
-    name: "Commando's Seal",
+    name: ACHIEVEMENT_NAMES['ach-commandos-seal']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -352,7 +353,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-ravagers-seal',
-    name: "Ravager's Seal",
+    name: ACHIEVEMENT_NAMES['ach-ravagers-seal']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -366,7 +367,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-sentinels-seal',
-    name: "Sentinel's Seal",
+    name: ACHIEVEMENT_NAMES['ach-sentinels-seal']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -380,7 +381,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-saboteurs-seal',
-    name: "Saboteur's Seal",
+    name: ACHIEVEMENT_NAMES['ach-saboteurs-seal']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -394,7 +395,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-synergists-seal',
-    name: "Synergist's Seal",
+    name: ACHIEVEMENT_NAMES['ach-synergists-seal']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -408,7 +409,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-medics-seal',
-    name: "Medic's Seal",
+    name: ACHIEVEMENT_NAMES['ach-medics-seal']!,
     grade: 'Bronze',
     xboxGamerscore: 15,
     platforms: SHARED_PLATFORMS,
@@ -422,7 +423,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-limit-breaker',
-    name: 'Limit Breaker',
+    name: ACHIEVEMENT_NAMES['ach-limit-breaker']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -437,7 +438,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-adamant-will',
-    name: 'Adamant Will',
+    name: ACHIEVEMENT_NAMES['ach-adamant-will']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -452,7 +453,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-masters-seal',
-    name: "Master's Seal",
+    name: ACHIEVEMENT_NAMES['ach-masters-seal']!,
     grade: 'Silver',
     xboxGamerscore: 30,
     platforms: SHARED_PLATFORMS,
@@ -467,7 +468,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-treasure-hunter',
-    name: 'Treasure Hunter',
+    name: ACHIEVEMENT_NAMES['ach-treasure-hunter']!,
     grade: 'Gold',
     xboxGamerscore: 80,
     platforms: SHARED_PLATFORMS,
@@ -485,7 +486,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-loremaster',
-    name: 'Loremaster',
+    name: ACHIEVEMENT_NAMES['ach-loremaster']!,
     grade: 'Gold',
     xboxGamerscore: 80,
     platforms: SHARED_PLATFORMS,
@@ -500,7 +501,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-superstar',
-    name: 'Superstar',
+    name: ACHIEVEMENT_NAMES['ach-superstar']!,
     grade: 'Gold',
     xboxGamerscore: 80,
     platforms: SHARED_PLATFORMS,
@@ -515,7 +516,7 @@ export const ACHIEVEMENTS: AchievementEntry[] = [
   },
   {
     id: 'ach-ultimate-hero',
-    name: 'Ultimate Hero',
+    name: ACHIEVEMENT_NAMES['ach-ultimate-hero']!,
     grade: 'Platinum',
     platforms: ['PS3'],
     category: 'Story',

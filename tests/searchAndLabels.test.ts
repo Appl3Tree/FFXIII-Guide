@@ -51,6 +51,15 @@ describe('FFXIII dataset integrity, search ranking, and spoiler-safe labels', ()
     ).toBe(false);
   });
 
+  it('reaches overall completion on platforms without the PS3 Platinum', () => {
+    const shared = Object.fromEntries(ALL_TRACKABLE_IDS.filter((id) => id !== 'ach-ultimate-hero').map((id) => [id, true as const]));
+    const summary = getProgressSummary(shared);
+    expect(summary.overallPercent).toBe(100);
+    expect(summary.achievementsDone).toBe(35);
+    const withPlatinum = getProgressSummary({ ...shared, 'ach-ultimate-hero': true });
+    expect(withPlatinum.overallPercent).toBe(100);
+    expect(withPlatinum.achievementsDone).toBe(36);
+  });
   it('resolves human-readable labels and computes accurate progress summaries', () => {
     expect(getProgressItemLabel('mission-64', true)).toContain('Mission 64');
     expect(getProgressItemLabel('ach-treasure-hunter', true)).toContain('Treasure Hunter');

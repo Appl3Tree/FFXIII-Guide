@@ -2,6 +2,7 @@ import { ACHIEVEMENTS } from '../data/achievements';
 import { MECHANICS_HIGHLIGHTS } from '../data/crystarium';
 import { ANALECTS, ENEMY_INTEL } from '../data/datalog';
 import { CIETH_MISSIONS } from '../data/missions';
+import { START_HERE_CARDS } from '../data/startHere';
 import {
   ACCESSORY_CHAINS,
   BHAKTI_PARTS,
@@ -21,6 +22,7 @@ import {
 } from '../data/walkthroughSections/ch12to13';
 import type { SearchResultItem } from '../types/guide';
 import { redactSpoilers } from './spoiler';
+import { routeBlockId } from './walkthroughRoute';
 
 function makeItem(
   base: Omit<SearchResultItem, 'titleLower'>,
@@ -35,6 +37,21 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
   const items: SearchResultItem[] = [];
   const clean = (s: string) => redactSpoilers(s, spoilerSafe);
 
+  for (const guide of START_HERE_CARDS) {
+    const title = clean(guide.title);
+    const subtitle = clean(guide.summary);
+    items.push(makeItem({
+      id: guide.id,
+      kind: 'mechanic',
+      title,
+      subtitle,
+      targetView: 'walkthrough',
+      targetChapterId: 'start-here',
+      targetAnchorId: guide.id,
+      keywords: `${title} ${subtitle} ${guide.bullets.map(clean).join(' ')}`.toLowerCase(),
+    }));
+  }
+
   for (const ch of WALKTHROUGH_CHAPTERS) {
     const title = spoilerSafe && ch.isTitleSpoiler ? ch.safeTitle : ch.realTitle;
     items.push(
@@ -45,7 +62,7 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         subtitle: `${ch.crystariumCap} · ${clean(ch.revisitNote)}`,
         targetView: 'walkthrough',
         targetChapterId: ch.id,
-        keywords: `chapter ${ch.chapterNumber} ${ch.safeTitle} ${spoilerSafe ? '' : ch.realTitle} ${ch.regionSummary} ${ch.crystariumCap}`.toLowerCase(),
+        keywords: `chapter ${ch.chapterNumber} ${title} ${clean(ch.regionSummary)} ${clean(ch.crystariumCap)}`.toLowerCase(),
       }),
     );
 
@@ -283,7 +300,23 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         ? clean(firstProse.text).slice(0, 140)
         : clean(sec.party);
     const fullSafeNarrative = sec.narrative
-      .map((b) => {
+      .map((b, position) => {
+        if (b.kind === 'prep' || b.kind === 'gate-check') {
+          const title = clean(b.title);
+          const subtitle = b.kind === 'gate-check' ? clean(b.trigger) : b.partyOrder.map(clean).join(' / ');
+          const id = routeBlockId(sec.id, position);
+          items.push(makeItem({
+            id,
+            kind: b.kind === 'gate-check' && !b.access ? 'missable' : 'mechanic',
+            title,
+            subtitle: `${chLabel} · ${subtitle}`,
+            isMissable: b.kind === 'gate-check' && !b.access,
+            targetView: 'walkthrough',
+            targetChapterId: sec.chapterId,
+            targetAnchorId: id,
+            keywords: `${chLabel} ${title} ${subtitle}`.toLowerCase(),
+          }));
+        }
         if (b.kind === 'prose') {
           return clean(b.text) + (!spoilerSafe && b.spoilerText ? ` ${b.spoilerText}` : '');
         }
@@ -291,7 +324,22 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
           if (b.tone === 'spoiler' && spoilerSafe) return '';
           return `${clean(b.title)} ${clean(b.body)} ${(b.bullets ?? []).map(clean).join(' ')}`;
         }
-        return `${clean(b.title)} ${b.deck.map((d) => `${d.name} ${d.roles.join(' ')}`).join(' ')}`;
+        if (b.kind === 'prep') {
+          return `${clean(b.title)} ${b.partyOrder.map(clean).join(' ')} ${(b.crystarium ?? []).map(clean).join(' ')} ${(b.equipment ?? []).map(clean).join(' ')} ${(b.shop ?? []).map(clean).join(' ')} ${(b.deck ?? []).map((d) => `${clean(d.name)} ${d.roles.join(' ')}`).join(' ')}`;
+        }
+        if (b.kind === 'pickup') {
+          return clean(b.note ?? '');
+        }
+        if (b.kind === 'encounters') {
+          return `${clean(b.zoneLabel)} ${clean(b.scanRule)} ${Object.values(b.notes ?? {}).map(clean).join(' ')}`;
+        }
+        if (b.kind === 'gate-check') {
+          return `${clean(b.title)} ${clean(b.trigger)} ${clean(b.unequipReminder ?? '')}`;
+        }
+        if (b.kind === 'boss') {
+          return (b.preFightCheck ?? []).map(clean).join(' ');
+        }
+        return '';
       })
       .join(' ');
     items.push(
@@ -300,7 +348,7 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         kind: 'chapter',
         title: `${chLabel} · ${title}`,
         subtitle: preview,
-        isMissable: Boolean(sec.cutoffWarning),
+        isMissable: sec.narrative.some((block) => block.kind === 'gate-check' && !block.access || block.kind === 'callout' && block.tone === 'missable'),
         targetView: 'walkthrough',
         targetChapterId: sec.chapterId,
         targetAnchorId: sec.id,

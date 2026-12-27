@@ -1,32 +1,24 @@
-const SPOILER_REPLACEMENTS: readonly [RegExp, string][] = [
-  [/\bBhakti\b/g, 'the Ch. 11 village robot'],
-  [/\bOerba\b/g, 'Ch. 11 Terminus Village'],
-  [/\bVercingetorix\b/g, 'Mission 64 Superboss'],
-  [/\bAttacus, the Soulless\b/g, "Secret Final Trial (Mission 51)"],
-  [/\bAttacus\b/g, 'Mission 51 Secret Mark'],
-  [/\bShaolong Gui\b/g, 'Post-Circle Rare Oretoise'],
-  [/\bLong Gui\b/g, 'Post-Circle Super-Oretoise'],
-  [/\bTiamat Eliminator\b/g, 'Ch. 13 Tesseract Gatekeeper'],
-  [/\bTiamat\b/g, 'Ch. 13 Tesseract Gatekeeper'],
-  [/\bWladislaus\b/g, 'Tesseract Knight Mini-Boss'],
-  [/\bAnima\b/g, 'Ch. 2 Sanctum Core'],
-  [/\bBrynhildr\b/g, "Sazh's Eidolon"],
-  [/\bOrphan[’']s Cradle\b/g, 'Chapter 13 Final Area'],
-  [/\bOrphan\b/g, 'Final Story Boss'],
-  [/\bBarthandelus\b/g, 'Major Story Commander'],
-  [/\bBahamut\b/g, "Fang's Eidolon"],
-  [/\bProudclad\b/g, 'Ch. 12 Armored Frame'],
-  [/\bCid Raines\b/g, 'Ch. 10 Mid-Boss'],
-  [/\bDahaka\b/g, 'Tower Apex Guardian'],
-];
+const SPOILER_REPLACEMENTS: Readonly<Record<string, string>> = {
+  bhakti: 'the Ch. 11 village robot', oerba: 'Ch. 11 Terminus Village',
+  vercingetorix: 'Mission 64 Superboss', 'attacus, the soulless': 'Secret Final Trial (Mission 51)', attacus: 'Mission 51 Secret Mark',
+  'shaolong gui': 'Post-Circle Rare Oretoise', 'long gui': 'Post-Circle Super-Oretoise',
+  'tiamat eliminator': 'Ch. 13 Tesseract Gatekeeper', tiamat: 'Ch. 13 Tesseract Gatekeeper', wladislaus: 'Tesseract Knight Mini-Boss',
+  anima: 'Ch. 2 Sanctum Core', brynhildr: 'Sazh’s Eidolon',
+  "orphan's cradle": 'Chapter 13 Final Area', 'orphan’s cradle': 'Chapter 13 Final Area', orphan: 'Final Story Boss',
+  barthandelus: 'Major Story Commander', bahamut: 'Fang’s Eidolon', proudclad: 'Ch. 12 Armored Frame',
+  'cid raines': 'Ch. 10 Mid-Boss', dahaka: 'Tower Apex Guardian',
+  'shiva sisters': 'Snow’s Eidolon', shiva: 'Snow’s Eidolon', nix: 'Snow’s trial attacker', stiria: 'Snow’s trial healer',
+  odin: 'Lightning’s Eidolon', alexander: 'Hope’s Eidolon', hecatoncheir: 'Vanille’s Eidolon',
+  'garuda interceptor': 'Ch. 3 Winged Mech', 'march of the dreadnought': 'Pulse Armament sequence', dreadnought: 'Ch. 4 Heavy Walker',
+  'aster protoflorian': 'Ch. 5 Bio-Specimen', enki: 'the water twin', enlil: 'the lightning twin',
+  'ushumgal subjugator': 'Pursuit Armature', 'havoc skytank': 'Ch. 7 Assault Airship',
+  edenhall: 'the capital hall',
+};
+const PROTECTED_NAMES = new RegExp(`\\b(?:${Object.keys(SPOILER_REPLACEMENTS).join('|')})\\b`, 'gi');
+const replacementFor = (name: string) => SPOILER_REPLACEMENTS[name.toLowerCase()]!;
 
 export function redactSpoilers(text: string, spoilerSafe: boolean): string {
-  if (!spoilerSafe) return text;
-  let out = text;
-  for (const [pattern, replacement] of SPOILER_REPLACEMENTS) {
-    out = out.replace(pattern, replacement);
-  }
-  return out;
+  return spoilerSafe ? text.replace(PROTECTED_NAMES, replacementFor) : text;
 }
 
 export function prefersReducedMotion(): boolean {

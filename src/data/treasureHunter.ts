@@ -38,13 +38,13 @@ const RAW_WEAPONS: RawWeaponRow[] = [
 
   // Sazh -> Total Eclipses (8)
   ['sazh', 'Sazh', 'Total Eclipses', 'Vega 42s', 'Perovskite', 'Altairs', 'Starting / Up in Arms', 'Balanced physical & magic', 'Balanced'],
-  ['sazh', 'Sazh', 'Total Eclipses', 'Spica Defenders', 'Scarletite', 'Sirius Sidearms', 'Ch. 8 / Plautus’s Workshop', 'Buff Duration +20–40%', 'Positive'],
+  ['sazh', 'Sazh', 'Total Eclipses', 'Spica Defenders', 'Scarletite', 'Sirius Sidearms', 'Ch. 8 / Plautus’s Workshop', 'Augment Maintenance extends offensive buffs such as Haste and En-spells', 'Positive'],
   ['sazh', 'Sazh', 'Total Eclipses', 'Deneb Duellers', 'Perovskite', 'Canopus AMPs', 'Ch. 3 Bresha / Up in Arms', 'High Magic output', 'Magic'],
   ['sazh', 'Sazh', 'Total Eclipses', 'Rigels', 'Uraninite', 'Polaris Specials', 'Ch. 10 / Gilgamesh, Inc.', 'High stats; Stagger Lock', 'Independent'],
   ['sazh', 'Sazh', 'Total Eclipses', 'Aldebarans', 'Cobaltite', 'Sadalmeliks', 'Gilgamesh, Inc. (Unlock via M46)', 'High Magic; Leadenstrike (-ATB speed)', 'Independent'],
   ['sazh', 'Sazh', 'Total Eclipses', 'Pleiades Hi-Powers', 'Perovskite', 'Hyades Magnums', 'Ch. 11 Oerba (Schoolhouse Roof) / Gilgamesh, Inc.', 'Very high Strength; Paper Tiger (-HP)', 'Independent'],
   ['sazh', 'Sazh', 'Total Eclipses', 'Antares Deluxes', 'Uraninite', 'Fomalhaut Elites', 'Ch. 12 / Plautus’s Workshop', 'Chain Bonus Boost', 'Boost'],
-  ['sazh', 'Sazh', 'Total Eclipses', 'Procyons', 'Dark Matter', 'Betelgeuse Customs', 'Ch. 6 Sunleth / Plautus’s Workshop', 'Stagger Maintenance (+duration)', 'Gestalt'],
+  ['sazh', 'Sazh', 'Total Eclipses', 'Procyons', 'Dark Matter', 'Betelgeuse Customs', 'Ch. 6 Sunleth / Plautus’s Workshop', 'Stagger Maintenance extends a stagger that Sazh initiates', 'Gestalt'],
 
   // Snow -> Save the Queen (8)
   ['snow', 'Snow', 'Save the Queen', 'Wild Bear', 'Perovskite', 'Feral Pride', 'Starting / Up in Arms', 'Balanced Strength & Magic', 'Balanced'],
@@ -59,7 +59,7 @@ const RAW_WEAPONS: RawWeaponRow[] = [
   // Hope -> Nue (8)
   ['hope', 'Hope', 'Nue', 'Airwing', 'Uraninite', 'Skycutter', 'Starting / Plautus’s Workshop', 'Critical: Shield', 'Defense'],
   ['hope', 'Hope', 'Nue', 'Hawkeye', 'Perovskite', 'Eagletalon', 'Ch. 5 Gapra / Up in Arms', 'Highest raw Magic (top Hope DPS)', 'Magic'],
-  ['hope', 'Hope', 'Nue', 'Otshirvani', 'Scarletite', 'Urubutsin', 'Ch. 12 / Plautus’s Workshop', 'Siphon Boost (ATB recovery)', 'Boost'],
+  ['hope', 'Hope', 'Nue', 'Otshirvani', 'Scarletite', 'Urubutsin', 'Ch. 12 / Plautus’s Workshop', 'Siphon Boost increases ATB restored by Siphon abilities', 'Boost'],
   ['hope', 'Hope', 'Nue', 'Ninurta', 'Perovskite', 'Jatayu', 'Ch. 4 Vile Peaks / Up in Arms', 'Balanced Strength/Magic', 'Balanced'],
   ['hope', 'Hope', 'Nue', 'Vidofnir', 'Scarletite', 'Hresvelgr', 'Ch. 7 / Plautus’s Workshop', 'Defensive Buff Duration+', 'Defense'],
   ['hope', 'Hope', 'Nue', 'Simurgh', 'Uraninite', 'Tezcatlipoca', 'Ch. 11 Taejin’s Tower / Gilgamesh, Inc.', 'High Strength boomerang', 'Physical'],
@@ -72,13 +72,13 @@ const RAW_WEAPONS: RawWeaponRow[] = [
   ['vanille', 'Vanille', 'Nirvana', 'Healer’s Staff', 'Adamantite', 'Physician’s Staff', 'Ch. 8 (Clock Tower) / Plautus’s Workshop', 'Improved Cure (Medic focus)', 'Healing'],
   ['vanille', 'Vanille', 'Nirvana', 'Pearlwing Staff', 'Perovskite', 'Brightwing Staff', 'Ch. 3 Bresha / Up in Arms', 'High Magic Ravager output', 'Magic'],
   ['vanille', 'Vanille', 'Nirvana', 'Rod of Thorns', 'Perovskite', 'Orochi Rod', 'Ch. 11 Archylte Steppe / Up in Arms', 'High Magic; no weapon passive', 'Magic Defense'],
-  ['vanille', 'Vanille', 'Nirvana', 'Mistilteinn', 'Scarletite', 'Erinye’s Cane', 'Ch. 12 / Plautus’s Workshop', 'Raise: Ally KO Power Surge (Dismantles T3★ → 3 Traps!)', 'Gestalt'],
-  ['vanille', 'Vanille', 'Nirvana', 'Belladonna Wand', 'Uraninite', 'Malboro Wand', 'Ch. 6 Sunleth / Plautus’s Workshop', 'Improved Debuffing (best Death/Poison wand!)', 'Negative'],
+  ['vanille', 'Vanille', 'Nirvana', 'Mistilteinn', 'Scarletite', 'Erinye’s Cane', 'Ch. 12 / Plautus’s Workshop', 'Ally KO: Power Surge (maxed Tier 3 yields 3 Trapezohedrons when dismantled)', 'Gestalt'],
+  ['vanille', 'Vanille', 'Nirvana', 'Belladonna Wand', 'Uraninite', 'Malboro Wand', 'Ch. 6 Sunleth / Plautus’s Workshop', 'Improved Debuffing (does not directly boost Death’s instant KO)', 'Negative'],
   ['vanille', 'Vanille', 'Nirvana', 'Heavenly Axis', 'Uraninite', 'Abraxas', 'Ch. 11 Oerba (Village Proper) / Gilgamesh, Inc.', 'High stats; Stagger Lock', 'Independent'],
 
   // Fang -> Kain's Lance (8)
   ['fang', 'Fang', 'Kain’s Lance', 'Bladed Lance', 'Perovskite', 'Glaive', 'Starting / Up in Arms', 'Balanced Strength & Magic', 'Balanced'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Dragoon Lance', 'Uraninite', 'Dragonhorn', 'Gilgamesh, Inc. (Unlock via M46) / Optional M46 battle drop', 'Highest raw Strength; Stifled Magic (cannot cast spells)', 'Independent'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Dragoon Lance', 'Uraninite', 'Dragonhorn', 'Gilgamesh, Inc. (unlock via Mission 46)', 'Highest raw Strength; Stifled Magic reduces magical damage', 'Independent'],
   ['fang', 'Fang', 'Kain’s Lance', 'Partisan', 'Perovskite', 'Rhomphaia', 'Ch. 11 Vallis Media / Up in Arms', 'High Magic focus', 'Magic'],
   ['fang', 'Fang', 'Kain’s Lance', 'Shamanic Spear', 'Uraninite', 'Heretic’s Halberd', 'Ch. 13 Tesseracts / Gilgamesh, Inc.', 'High Magic; Dismantles T3★ → 3 Traps!', 'Magic'],
   ['fang', 'Fang', 'Kain’s Lance', 'Punisher', 'Scarletite', 'Banescissor Spear', 'Ch. 12 / Plautus’s Workshop', 'Stagger: TP Charge', 'Gestalt'],
@@ -237,7 +237,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
       mkTier('Growth Egg', 'UNIQUE (1 only) — Mission 55 first clear (2× CP!)'),
       mkTier('Genji Glove', 'FINITE (3 max): Missions 51, 62, 63 (breaks 99,999 damage cap)'),
 
-      mkTier('Entite Ring', '15th Chocobo Dig / Sanctum Labs (120,000 gil)', 'Uraninite'),
+      mkTier('Entite Ring', 'Guaranteed drop from the Chapter 9 Bridge boss / 15th Chocobo Dig / Sanctum Labs (120,000 gil)', 'Uraninite'),
       mkTier('Goddess’s Favor', 'Guaranteed drop from Ch. 11 Oerba Finale Boss (saves Uraninite!) / Upgrade Entite Ring★ (★ dismantles → Ribbon)'),
       mkTier('Ribbon', '20th Chocobo Dig (guaranteed!) / M64 rare / Dismantle Goddess’s Favor★', 'Dark Matter'),
       mkTier('Super Ribbon', 'Upgrade Ribbon★ with Dark Matter'),

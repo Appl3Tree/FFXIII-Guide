@@ -27,6 +27,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch01-03",
+    "gearReference": "acc-iron-bangle",
     "chapterNumber": 1,
     "chapterId": "ch-01",
     "location": "The Hanging Edge",
@@ -60,6 +61,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch01-06",
+    "gearReference": "acc-iron-bangle",
     "chapterNumber": 1,
     "chapterId": "ch-01",
     "location": "The Hanging Edge",
@@ -71,6 +73,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch01-07",
+    "gearReference": "snow-power-circle",
     "chapterNumber": 1,
     "chapterId": "ch-01",
     "location": "The Hanging Edge",
@@ -115,6 +118,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch02-03",
+    "gearReference": "acc-iron-bangle",
     "chapterNumber": 2,
     "chapterId": "ch-02",
     "location": "The Pulse Vestige",
@@ -148,6 +152,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch02-06",
+    "gearReference": "lightning-gladius",
     "chapterNumber": 2,
     "chapterId": "ch-02",
     "location": "The Pulse Vestige",
@@ -192,6 +197,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch02-10",
+    "gearReference": "acc-power-wristband",
     "chapterNumber": 2,
     "chapterId": "ch-02",
     "location": "The Pulse Vestige",
@@ -214,6 +220,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch03-01",
+    "gearReference": "vanille-pearlwing-staff",
     "chapterNumber": 3,
     "chapterId": "ch-03",
     "location": "Lake Bresha",
@@ -258,6 +265,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch03-05",
+    "gearReference": "acc-silver-bangle",
     "chapterNumber": 3,
     "chapterId": "ch-03",
     "location": "Lake Bresha",
@@ -302,6 +310,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch03-09",
+    "gearReference": "acc-magicians-mark",
     "chapterNumber": 3,
     "chapterId": "ch-03",
     "location": "Lake Bresha",
@@ -335,6 +344,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch03-12",
+    "gearReference": "sazh-deneb-duellers",
     "chapterNumber": 3,
     "chapterId": "ch-03",
     "location": "Lake Bresha",
@@ -478,6 +488,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch03-25",
+    "gearReference": "acc-spark-ring",
     "chapterNumber": 3,
     "chapterId": "ch-03",
     "location": "Lake Bresha",
@@ -555,6 +566,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-02",
+    "gearReference": "acc-black-belt",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -566,6 +578,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-03",
+    "gearReference": "hope-ninurta",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -588,6 +601,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-05",
+    "gearReference": "acc-metal-armband",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -604,12 +618,13 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Vile Peaks",
     "map": "Devastated Dreams",
     "item": "Librascope",
-    "notes": "Inside the right Pulsework Champion alcove after the second save point",
+    "notes": "Inside the open doorway on the right after the second Save Station",
     "missable": true,
     "cutoffTrigger": "Before switching parties / exiting current Vile Peaks segment"
   },
   {
     "id": "sph-ch04-07",
+    "gearReference": "acc-ember-ring",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -654,6 +669,8 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-11",
+    "gearReference": "acc-spark-ring",
+    "conditionalReward": true,
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -676,12 +693,13 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-13",
+    "gearReference": "acc-spark-ring",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
     "map": "Scavenger's Trail",
     "item": "Spark Ring",
-    "notes": "On a bridge over the main path, guarded by an Uhlan and a Corps Regular",
+    "notes": "On the upper path over the main trail, after the Tracker and Uhlan encounter",
     "missable": true,
     "cutoffTrigger": "Before switching parties / exiting current Vile Peaks segment"
   },
@@ -709,6 +727,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-16",
+    "gearReference": "acc-auric-amulet",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -720,6 +739,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch04-17",
+    "gearReference": "acc-ember-ring",
     "chapterNumber": 4,
     "chapterId": "ch-04",
     "location": "The Vile Peaks",
@@ -797,6 +817,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch05-02",
+    "gearReference": "hope-hawkeye",
     "chapterNumber": 5,
     "chapterId": "ch-05",
     "location": "The Gapra Whitewood",
@@ -819,6 +840,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch05-04",
+    "gearReference": "acc-star-pendant",
     "chapterNumber": 5,
     "chapterId": "ch-05",
     "location": "The Gapra Whitewood",
@@ -830,6 +852,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch05-05",
+    "gearReference": "lightning-edged-carbine",
     "chapterNumber": 5,
     "chapterId": "ch-05",
     "location": "The Gapra Whitewood",
@@ -863,6 +886,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch05-08",
+    "gearReference": "acc-watchmans-amulet",
     "chapterNumber": 5,
     "chapterId": "ch-05",
     "location": "The Gapra Whitewood",
@@ -896,6 +920,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch06-02",
+    "gearReference": "vanille-belladonna-wand",
     "chapterNumber": 6,
     "chapterId": "ch-06",
     "location": "The Sunleth Waterscape",
@@ -907,6 +932,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch06-03",
+    "gearReference": "sazh-procyons",
     "chapterNumber": 6,
     "chapterId": "ch-06",
     "location": "The Sunleth Waterscape",
@@ -918,6 +944,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch06-04",
+    "gearReference": "acc-doctors-code",
     "chapterNumber": 6,
     "chapterId": "ch-06",
     "location": "The Sunleth Waterscape",
@@ -962,6 +989,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch06-08",
+    "gearReference": "acc-metal-armband",
     "chapterNumber": 6,
     "chapterId": "ch-06",
     "location": "The Sunleth Waterscape",
@@ -973,6 +1001,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch06-09",
+    "gearReference": "acc-aqua-ring",
     "chapterNumber": 6,
     "chapterId": "ch-06",
     "location": "The Sunleth Waterscape",
@@ -1050,6 +1079,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-07",
+    "gearReference": "acc-aqua-ring",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1061,6 +1091,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-08",
+    "gearReference": "acc-warding-talisman",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1083,6 +1114,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-10",
+    "gearReference": "snow-paladin",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1127,6 +1159,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-14",
+    "gearReference": "acc-guardian-amulet",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1138,6 +1171,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-15",
+    "gearReference": "acc-shamans-mark",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1149,6 +1183,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-16",
+    "gearReference": "hope-vidofnir",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1204,6 +1239,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-21",
+    "gearReference": "fang-gae-bolg",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1215,6 +1251,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-22",
+    "gearReference": "lightning-axis-blade",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1226,6 +1263,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-23",
+    "gearReference": "acc-tungsten-bangle",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1237,6 +1275,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-24",
+    "gearReference": "acc-black-belt",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1270,6 +1309,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch07-27",
+    "gearReference": "acc-brawlers-wristband",
     "chapterNumber": 7,
     "chapterId": "ch-07",
     "location": "Palumpolum",
@@ -1292,6 +1332,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch08-02",
+    "gearReference": "acc-star-pendant",
     "chapterNumber": 8,
     "chapterId": "ch-08",
     "location": "Nautilus",
@@ -1303,6 +1344,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch08-03",
+    "gearReference": "sazh-spica-defenders",
     "chapterNumber": 8,
     "chapterId": "ch-08",
     "location": "Nautilus",
@@ -1314,6 +1356,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch08-04",
+    "gearReference": "acc-guardian-amulet",
     "chapterNumber": 8,
     "chapterId": "ch-08",
     "location": "Nautilus",
@@ -1325,6 +1368,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch08-05",
+    "gearReference": "vanille-healers-staff",
     "chapterNumber": 8,
     "chapterId": "ch-08",
     "location": "Nautilus",
@@ -1343,7 +1387,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "4 Digital Circuits",
     "notes": "On the right side of the scaffolding above the deck",
     "missable": true,
-    "cutoffTrigger": "Before walking past the final Bridge Access save station into Ch. 9 boss"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-02",
@@ -1352,9 +1396,9 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Palamecia",
     "map": "External Berths",
     "item": "Millerite",
-    "notes": "At the end of the platform right of the entrance, guarded by Deckdrones",
+    "notes": "Turn back immediately on entering External Berths. The sphere is beyond the two Deckdrones.",
     "missable": true,
-    "cutoffTrigger": "Before Sazh/Vanille finish Primary Engine Bay"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-03",
@@ -1365,7 +1409,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "3 Incentive Chips",
     "notes": "On a platform right of the main path, guarded by a PSICOM Dragoon",
     "missable": true,
-    "cutoffTrigger": "Before Sazh/Vanille finish Primary Engine Bay"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-04",
@@ -1374,12 +1418,13 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Palamecia",
     "map": "External Berths",
     "item": "4 Silicone Oils",
-    "notes": "On the left side of the high ledge (verified ×4 across GameFAQs #80345 & Jegged; Gamer Corner CSV misprints ×3).",
+    "notes": "On the left as you climb onto the second high dock.",
     "missable": true,
-    "cutoffTrigger": "Before Sazh/Vanille finish Primary Engine Bay"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-05",
+    "gearReference": "lightning-lifesaber",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1387,10 +1432,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Lifesaber",
     "notes": "In the corner of the right path in the main hallway",
     "missable": true,
-    "cutoffTrigger": "Before exiting Crew Corridors (control switches to Sazh/Vanille)"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft (you can return from the entrance)"
   },
   {
     "id": "sph-ch09-06",
+    "gearReference": "acc-ember-ring",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1398,10 +1444,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Ember Ring",
     "notes": "In the corner of the upward-tilting hallway",
     "missable": true,
-    "cutoffTrigger": "Before exiting Crew Corridors (control switches to Sazh/Vanille)"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft (you can return from the entrance)"
   },
   {
     "id": "sph-ch09-07",
+    "gearReference": "fang-pandoran-spear",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1409,10 +1456,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Pandoran Spear",
     "notes": "In plain sight on the right side of the final hallway",
     "missable": true,
-    "cutoffTrigger": "Before exiting Crew Corridors (control switches to Sazh/Vanille)"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft (you can return from the entrance)"
   },
   {
     "id": "sph-ch09-08",
+    "gearReference": "acc-royal-armlet",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1435,6 +1483,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch09-10",
+    "gearReference": "acc-white-cape",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1451,9 +1500,9 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Palamecia",
     "map": "Rotary Shaft",
     "item": "Rhodochrosite",
-    "notes": "On the center ring, towards the entrance of the area",
+    "notes": "On the innermost ring, on the entrance side.",
     "missable": true,
-    "cutoffTrigger": "Before Sazh/Vanille finish Primary Engine Bay"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-12",
@@ -1462,20 +1511,21 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Palamecia",
     "map": "Rotary Shaft",
     "item": "Perfect Conductor",
-    "notes": "On the center ring, towards the exit of the area",
+    "notes": "On the innermost ring, facing the exit marker.",
     "missable": true,
-    "cutoffTrigger": "Before Sazh/Vanille finish Primary Engine Bay"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-13",
+    "gearReference": "acc-pain-dampener",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
     "map": "Rotary Shaft",
     "item": "Pain Dampener",
-    "notes": "On the far left side of the area",
+    "notes": "At the end of the outer-ring branch opposite the White Cape.",
     "missable": true,
-    "cutoffTrigger": "Before Sazh/Vanille finish Primary Engine Bay"
+    "cutoffTrigger": "Before Lightning’s trio leaves Rotary Shaft"
   },
   {
     "id": "sph-ch09-14",
@@ -1501,6 +1551,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch09-16",
+    "gearReference": "acc-whistlewind-scarf",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1539,12 +1590,13 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Palamecia",
     "map": "Starboard Weather Deck",
     "item": "300 Gil",
-    "notes": "In the last lower area (ride the tilting mechanism to get down)",
+    "notes": "Run down the lowered thruster ramp to the far end, then run back up the ramp.",
     "missable": true,
     "cutoffTrigger": "Before Kalavinka Striker on Starboard Weather Deck"
   },
   {
     "id": "sph-ch09-20",
+    "gearReference": "acc-spark-ring",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1567,6 +1619,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch09-22",
+    "gearReference": "acc-pain-dampener",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1578,6 +1631,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch09-23",
+    "gearReference": "acc-rune-bracelet",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1589,6 +1643,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch09-24",
+    "gearReference": "snow-umbra",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1611,6 +1666,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch09-26",
+    "gearReference": "acc-gold-bangle",
     "chapterNumber": 9,
     "chapterId": "ch-09",
     "location": "The Palamecia",
@@ -1644,6 +1700,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch10-01",
+    "gearReference": "acc-heros-amulet",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1651,7 +1708,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Hero's Amulet",
     "notes": "On the right side of the right middle platform, guarded by Pulsework Knights",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-02",
@@ -1662,18 +1719,19 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "8 Bomb Shells",
     "notes": "On the left middle platform, guarded by Circuitrons",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-03",
+    "gearReference": "acc-saints-amulet",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
     "map": "Lower Traverse",
     "item": "Saint's Amulet",
-    "notes": "At the end of the right side path leading backwards",
+    "notes": "At the end of the far-left rear track from the Lower Traverse station",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-04",
@@ -1682,12 +1740,13 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Fifth Ark",
     "map": "Lower Traverse",
     "item": "10 Medicinal Oils",
-    "notes": "On opposite side of wall in right side path leading forwards, guarded by Noctilucales",
+    "notes": "Take the forward-left tunnel, then climb the lit wreckage at its far end into the blocked right-hand tunnel",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-05",
+    "gearReference": "acc-rainbow-anklet",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1695,7 +1754,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Rainbow Anklet",
     "notes": "Down the path opposite from the save point",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-06",
@@ -1706,10 +1765,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "600 Gil",
     "notes": "In plain sight on the central path, guarded by a Skata'ne and a Stikini",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-07",
+    "gearReference": "sazh-rigels",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1717,10 +1777,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Rigels",
     "notes": "In the far right corner of the Berserker room",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-08",
+    "gearReference": "acc-auric-amulet",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1728,10 +1789,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Auric Amulet",
     "notes": "In the near right side area in the first large room, guarded by Imps",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-09",
+    "gearReference": "hope-alicanto",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1739,7 +1801,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Alicanto",
     "notes": "In plain sight on the main path after the second curved hall",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-10",
@@ -1750,10 +1812,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "7 Gargantuan Claws",
     "notes": "On the second upper platform, guarded by Noctilucales and a Greater Behemoth",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-11",
+    "gearReference": "acc-metal-armband",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1761,7 +1824,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Metal Armband",
     "notes": "In the far right side area of the second large room, guarded by Imps",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-12",
@@ -1772,10 +1835,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Ethersol",
     "notes": "Right of the second save point",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-13",
+    "gearReference": "snow-feymark",
     "chapterNumber": 10,
     "chapterId": "ch-10",
     "location": "The Fifth Ark",
@@ -1783,7 +1847,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Feymark",
     "notes": "In the right-side alcove after the two octagonal rooms",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-14",
@@ -1794,7 +1858,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "3 Electrodes",
     "notes": "In the third octagonal room, guarded by a Berserker",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch10-15",
@@ -1805,10 +1869,11 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "2 Otherworldly Bones",
     "notes": "In the left side path from the main path",
     "missable": true,
-    "cutoffTrigger": "Before opening the Apse door to Bahamut (blue walkway after Bahamut ends Ch. 10)"
+    "cutoffTrigger": "Before entering the Vaults from Substratal Conflux; the door closes behind you."
   },
   {
     "id": "sph-ch11-01",
+    "gearReference": "fang-partisan",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Vallis Media",
@@ -1820,6 +1885,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-02",
+    "gearReference": "vanille-rod-of-thorns",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -1831,6 +1897,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-03",
+    "gearReference": "acc-lightning-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -1842,6 +1909,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-04",
+    "gearReference": "acc-wind-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -1853,6 +1921,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-05",
+    "gearReference": "acc-zephyr-ring",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -1864,6 +1933,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-06",
+    "gearReference": "acc-rune-bracelet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Vallis Media",
@@ -1897,6 +1967,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-09",
+    "gearReference": "acc-rune-bracelet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Yaschas Massif",
@@ -1930,6 +2001,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-12",
+    "gearReference": "acc-watchmans-amulet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Yaschas Massif",
@@ -1952,6 +2024,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-14",
+    "gearReference": "acc-glass-orb",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Yaschas Massif",
@@ -1963,6 +2036,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-15",
+    "gearReference": "acc-mythril-bangle",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Yaschas Massif",
@@ -1996,6 +2070,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-18",
+    "gearReference": "acc-whistlewind-scarf",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Yaschas Massif",
@@ -2040,6 +2115,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-22",
+    "gearReference": "acc-platinum-bangle",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2095,6 +2171,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-27",
+    "gearReference": "acc-fire-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2106,6 +2183,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-28",
+    "gearReference": "acc-ice-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2139,6 +2217,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-31",
+    "gearReference": "acc-water-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2194,6 +2273,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-36",
+    "gearReference": "acc-clay-ring",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2216,6 +2296,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-38",
+    "gearReference": "acc-speed-sash",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2227,6 +2308,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-39",
+    "gearReference": "acc-earth-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2249,6 +2331,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-41",
+    "gearReference": "lightning-hauteclaire",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Mah'habara",
@@ -2260,6 +2343,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-42",
+    "gearReference": "acc-platinum-bangle",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Mah'habara",
@@ -2304,6 +2388,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-46",
+    "gearReference": "acc-saints-amulet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Mah'habara",
@@ -2315,6 +2400,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-47",
+    "gearReference": "acc-ice-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Mah'habara",
@@ -2392,6 +2478,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-54",
+    "gearReference": "acc-riptide-ring",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Sulyya Springs",
@@ -2403,6 +2490,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-55",
+    "gearReference": "acc-aquabane-brooch",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Sulyya Springs",
@@ -2447,6 +2535,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-59",
+    "gearReference": "acc-water-charm",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Sulyya Springs",
@@ -2502,6 +2591,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-64",
+    "gearReference": "acc-sparkbane-brooch",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2535,6 +2625,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-67",
+    "gearReference": "hope-simurgh",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2546,6 +2637,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-68",
+    "gearReference": "acc-metal-armband",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2557,6 +2649,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-69",
+    "gearReference": "acc-glass-orb",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2579,6 +2672,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-71",
+    "gearReference": "acc-gale-ring",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2590,6 +2684,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-72",
+    "gearReference": "acc-rainbow-anklet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2612,6 +2707,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-74",
+    "gearReference": "snow-unsetting-sun",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2645,6 +2741,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-77",
+    "gearReference": "acc-clay-ring",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2678,6 +2775,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-80",
+    "gearReference": "acc-collector-catalog",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Taejin's Tower",
@@ -2700,6 +2798,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-82",
+    "gearReference": "vanille-heavenly-axis",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Oerba",
@@ -2733,6 +2832,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-85",
+    "gearReference": "sazh-pleiades-hi-powers",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Oerba",
@@ -2744,6 +2844,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-86",
+    "gearReference": "acc-flamebane-brooch",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Oerba",
@@ -2755,6 +2856,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-87",
+    "gearReference": "fang-taming-pole",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Oerba",
@@ -2788,6 +2890,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-90",
+    "gearReference": "acc-platinum-bangle",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2810,6 +2913,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-92",
+    "gearReference": "acc-rainbow-anklet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Mah'habara",
@@ -2821,6 +2925,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-93",
+    "gearReference": "acc-metal-armband",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "Mah'habara",
@@ -2887,6 +2992,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-99",
+    "gearReference": "acc-collector-catalog",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2909,6 +3015,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-101",
+    "gearReference": "acc-witchs-bracelet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Archylte Steppe",
@@ -2942,6 +3049,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-104",
+    "gearReference": "acc-zealots-amulet",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Faultwarrens",
@@ -2964,6 +3072,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch11-106",
+    "gearReference": "acc-warding-talisman",
     "chapterNumber": 11,
     "chapterId": "ch-11",
     "location": "The Faultwarrens",
@@ -2997,6 +3106,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch12-01",
+    "gearReference": "lightning-lionheart",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
@@ -3019,36 +3129,39 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch12-03",
+    "gearReference": "snow-rebel-heart",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
     "map": "Expressway",
     "item": "Rebel Heart",
     "notes": "In plain sight on the right side of the main path",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-04",
+    "gearReference": "hope-otshirvani",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
     "map": "Expressway",
     "item": "Otshirvani",
     "notes": "In plain sight on the right side of the main path, guarded by a Proto-behemoth",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-05",
+    "gearReference": "fang-punisher",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
     "map": "Ramuh Interchange",
     "item": "Punisher",
     "notes": "In plain sight on the right side of the main path",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-06",
@@ -3058,8 +3171,8 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "map": "Ramuh Interchange",
     "item": "15,000 Gil",
     "notes": "On an offshoot road on the lower level",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-07",
@@ -3069,19 +3182,20 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "map": "Ramuh Interchange",
     "item": "5 Perfect Conductors",
     "notes": "On the overhanging bridge",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-08",
+    "gearReference": "acc-blaze-ring",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
     "map": "Siren Park",
     "item": "2 Blaze Rings (1 Sphere)",
     "notes": "Single sphere containing Blaze Ring ×2 on the right-hand branch into the lower-level park.",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-09",
@@ -3091,8 +3205,8 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "map": "Siren Park",
     "item": "Librascope",
     "notes": "In the looping turn off to the side",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-10",
@@ -3102,22 +3216,24 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "map": "Siren Park",
     "item": "6 Particle Accelerators",
     "notes": "In the upper-level park",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-11",
+    "gearReference": "acc-champions-badge",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
     "map": "Siren Park",
     "item": "Champion's Badge",
     "notes": "On the middle level of the second circle",
-    "missable": true,
-    "cutoffTrigger": "First-pass safe cutoff: collect before entering Leviathan Plaza (Eden warp returns at least to Leviathan Plaza)"
+    "missable": false,
+    "cutoffTrigger": "Collect on the first pass to avoid backtracking; reachable from Chapter 13’s Eden portal."
   },
   {
     "id": "sph-ch12-12",
+    "gearReference": "sazh-antares-deluxes",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
@@ -3136,7 +3252,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "Plush Chocobo",
     "notes": "Right side of breakable glass before Edenhall entrance. Kill the Plaza Adamantoise FIRST to safely loot BOTH glass spheres.",
     "missable": true,
-    "cutoffTrigger": "Defeat the Leviathan Plaza Adamantoise FIRST before approaching the breakable glass floor"
+    "cutoffTrigger": "Do not step on the glass or open either sphere until the Plaza Adamantoise is defeated. Bypass on the outer walkways if you need to return later."
   },
   {
     "id": "sph-ch12-14",
@@ -3147,7 +3263,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "6 Particle Accelerators",
     "notes": "Left side of breakable glass before Edenhall entrance. Kill the Plaza Adamantoise FIRST to safely loot BOTH glass spheres.",
     "missable": true,
-    "cutoffTrigger": "Defeat the Leviathan Plaza Adamantoise FIRST before approaching the breakable glass floor"
+    "cutoffTrigger": "Do not step on the glass or open either sphere until the Plaza Adamantoise is defeated. Bypass on the outer walkways if you need to return later."
   },
   {
     "id": "sph-ch12-15",
@@ -3173,6 +3289,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch12-17",
+    "gearReference": "vanille-mistilteinn",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
@@ -3184,6 +3301,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch12-18",
+    "gearReference": "acc-power-glove",
     "chapterNumber": 12,
     "chapterId": "ch-12",
     "location": "Eden",
@@ -3228,6 +3346,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch13-03",
+    "gearReference": "acc-cherubs-crown",
     "chapterNumber": 13,
     "chapterId": "ch-13",
     "location": "Orphan's Cradle",
@@ -3327,6 +3446,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch13-12",
+    "gearReference": "acc-gale-ring",
     "chapterNumber": 13,
     "chapterId": "ch-13",
     "location": "Orphan's Cradle",
@@ -3338,6 +3458,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch13-13",
+    "gearReference": "fang-shamanic-spear",
     "chapterNumber": 13,
     "chapterId": "ch-13",
     "location": "Orphan's Cradle",
@@ -3349,6 +3470,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch13-14",
+    "gearReference": "acc-tetradic-crown",
     "chapterNumber": 13,
     "chapterId": "ch-13",
     "location": "Orphan's Cradle",
@@ -3393,6 +3515,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch13-18",
+    "gearReference": "acc-weirding-glyph",
     "chapterNumber": 13,
     "chapterId": "ch-13",
     "location": "Orphan's Cradle",
@@ -3404,6 +3527,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   },
   {
     "id": "sph-ch13-19",
+    "gearReference": "acc-adamant-bangle",
     "chapterNumber": 13,
     "chapterId": "ch-13",
     "location": "Orphan's Cradle",
@@ -3444,7 +3568,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "3,000 Gil",
     "notes": "Section 6: On the ramps leading up",
     "missable": true,
-    "cutoffTrigger": "Before taking the post-Tiamat Eliminator warp to Narthex"
+    "cutoffTrigger": "Before examining the Tiamat statue on the final Tesseracts platform."
   },
   {
     "id": "sph-ch13-23",
@@ -3455,7 +3579,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "item": "5,000 Gil",
     "notes": "Section 6: On the ramps leading up",
     "missable": true,
-    "cutoffTrigger": "Before taking the post-Tiamat Eliminator warp to Narthex"
+    "cutoffTrigger": "Before examining the Tiamat statue on the final Tesseracts platform."
   },
   {
     "id": "sph-ch13-24",

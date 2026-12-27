@@ -2,1007 +2,1207 @@ import type { WalkthroughAreaSection } from '../../types/guide';
 
 export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
   {
-    "id": "sec-ch04-01-wrack-and-ruin",
-    "chapterId": "ch-04",
-    "order": 1,
-    "title": "Wrack and Ruin",
-    "safeTitle": "The Scraplands — Broken Ridge",
-    "party": "Lightning and Hope",
-    "cutoffWarning": "Before advancing to the story marker beyond the wide ridge, take the right-hand detour from the Save Station for the Librascope; this chapter's route cannot be revisited.",
-    "narrative": [
+    id: 'sec-ch04-01-wrack-and-ruin',
+    chapterId: 'ch-04',
+    order: 1,
+    title: 'Dismal Dunescape & Wrack and Ruin',
+    safeTitle: 'The Scraplands — Broken Ridge',
+    party: 'Lightning / Sazh / Vanille, then Sazh / Vanille, then Lightning / Hope',
+    cutoffWarning: 'In Wrack and Ruin, loot the ledge to the right of the Save Station before walking to the marked cliff edge.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Chapter 4 opens with Lightning, Sazh, and Vanille fighting three Pantherons in Dismal Dunescape, shifts briefly to Sazh and Vanille, then hands control to Lightning and Hope in Wrack and Ruin. At the first Save Station, spend Lightning's stored CP toward Commando and take Hope's Synergist path far enough to learn Shell; then favor Ravager. Take the narrow path immediately right of the station, defeat the lone Thexteron, and open the alcove sphere before returning to the main trail."
+        kind: 'prep',
+        title: 'Dismal Dunescape — straight into battle',
+        partyOrder: ['Lightning', 'Sazh', 'Vanille'],
+        deck: [
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], isDefault: true, usage: 'Use the opening formation and focus one Pantheron at a time. There is no walk-up to this fight.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Follow the broken ledges upward, using the glowing jump points. Watchdrone groups are slow enough to approach from behind; a preemptive strike makes their first encounter much safer. Pulsework Soldiers have high durability but move slowly, so ambush them whenever possible and build chain with Ravager attacks before Lightning preserves it with Commando hits."
+        kind: 'encounters',
+        zoneLabel: 'Dismal Dunescape — opening Pantherons',
+        intelIds: ['intel-053'],
+        scanRule: 'If Pantheron is still missing its white Datalog tick, use Techniques → Libra before the pack falls. There is one more mixed pack on the ridge.',
       },
       {
-        "kind": "prose",
-        "text": "At the broad ridge, approach the marked edge only after the detour is complete. The route advances through a scene and changes parties, so use the Save Station now. Libra every new enemy at least once while it is available; the nearby enemies are all time-limited Enemy Intel entries."
+        kind: 'prep',
+        title: 'Dismal Dunescape — short walk with Sazh in the lead',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: ['There is no fight on this short walk. You can leave CP unspent until you get control of this pair again.'],
       },
       {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Scan every new machine and predator",
-        "body": "Use Libra on Pantheron, Thexteron, Watchdrone, and Pulsework Soldier during these early paths. Pulsework Soldiers are particularly safe scans when approached from behind."
+        kind: 'gate-check',
+        title: 'Leave the opening wreck site',
+        trigger: 'Walk down the metal bridge from Sazh’s starting spot. The scene ends this short pass and puts you back in control on a different ridge; there are no spheres on this walk.',
+        requiredSphereIds: [],
       },
       {
-        "kind": "paradigms",
-        "title": "Lightning / Hope travel deck",
-        "note": "Keep a healing option ready even in ordinary fights.",
-        "deck": [
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "COM",
-              "RAV"
-            ],
-            "usage": "Default damage and chain maintenance against single durable targets."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Raise chain quickly after a preemptive strike or during a safe opening."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "COM",
-              "MED"
-            ],
-            "usage": "Stabilize after heavy damage, then return to offense."
-          }
-        ]
-      }
+        kind: 'prep',
+        title: 'Wrack and Ruin — Lightning leads again (Stage 2)',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: [
+          'Crystarium → Lightning → Commando for HP and Strength; take Sparkstrike on Ravager for lightning-weak enemies. Launch and Lightning’s Medic are not open yet.',
+          'Crystarium → Hope → Synergist: Protect is already available; add Shell. Then build Ravager for the trail.',
+        ],
+        deck: [
+          { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Start with Lightning’s attacks to hold the chain in place.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'After a Commando hit, or just after an ambush, push the chain up. Use Sparkstrike once learned.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Switch early if either character takes a string of hits.' },
+        ],
+      },
+      { kind: 'prose', text: 'Save up the hill. Vault the low wreckage immediately to the right of the Save Station; do not just follow the story marker.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Wrack and Ruin — right-hand alcove',
+        intelIds: ['intel-054'],
+        scanRule: 'Scan the lone Thexteron before beating it. More follow on the main trail if its entry is still incomplete.',
+        notes: { 'intel-054': 'Ice and Lightning work well. Anchor the chain in Slash & Burn, then shift to Dualcasting.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-01'], note: 'Open the sphere beyond the lone Thexteron, then hop back down to the main trail.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Wrack and Ruin — trail beyond the station',
+        intelIds: ['intel-053', 'intel-054'],
+        scanRule: 'The Thexteron here has two Pantherons with it. Finish Pantheron’s Intel here if needed; there are no later Pantherons.',
+      },
+      { kind: 'prose', text: 'Use the blue jump points to cross the circular wreckage.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Wrack and Ruin — circular wreckage',
+        intelIds: ['intel-034', 'intel-054'],
+        scanRule: 'Scan a Watchdrone in the first pack of three, or in the next group with a Thexteron. An ambush helps; check the entry after the fights.',
+        notes: { 'intel-034': 'Approach from behind when the drones turn. Thin them early so their attacks do not pile up.' },
+      },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Wrack and Ruin — lone Pulsework Soldier',
+        intelIds: ['intel-174'],
+        scanRule: 'Libra while it is alone if the entry is new. You will see more Soldiers on the upcoming route.',
+        notes: { 'intel-174': 'Ambush from behind; the armor opens on stagger. Without an ambush, land Commando hits before switching to Dualcasting.' },
+      },
+      {
+        kind: 'gate-check',
+        title: 'Leave Wrack and Ruin',
+        trigger: 'Touch the story marker at the cliff edge in the wide clearing. The scene ends this pass through Wrack and Ruin, including the Librascope alcove and the last Pantheron pack.',
+        requiredSphereIds: ['sph-ch04-01'],
+        requiredIntelIds: ['intel-053'],
+        unequipReminder: 'If Sazh or Vanille needs an accessory currently on Lightning or Hope, return it to inventory before the scene.',
+      },
     ],
-    "sphereIds": [
-      "sph-ch04-01"
-    ],
-    "intelIds": [
-      "intel-053",
-      "intel-054",
-      "intel-034",
-      "intel-174"
-    ]
   },
   {
-    "id": "sec-ch04-02-another-mans-treasure",
-    "chapterId": "ch-04",
-    "order": 2,
-    "title": "Another Man's Treasure & Munitions Necropolis",
-    "safeTitle": "The Scraplands — Contested Wreckage",
-    "party": "Sazh and Vanille, then Hope joins",
-    "cutoffWarning": "Collect both save-alcove spheres in Munitions Necropolis before crossing the ruined bridge and continuing into the next map; all chapter treasure is permanently missable.",
-    "narrative": [
+    id: 'sec-ch04-02-another-mans-treasure',
+    chapterId: 'ch-04',
+    order: 2,
+    title: "Another Man's Treasure & Munitions Necropolis",
+    safeTitle: 'The Scraplands — Contested Wreckage',
+    party: 'Sazh / Vanille, then Sazh / Vanille / Hope',
+    cutoffWarning: 'Open both spheres by the Munitions Necropolis Save Station before following the bridge route. Give up any borrowed accessories on Hope before the reunion just past the next Save Station.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Back with Sazh and Vanille in Another Man's Treasure, neither character has Commando yet. Save before entering the pipe and build around Tide Turner (SYN/SAB) while opposing sides fight each other, Undermine (RAV/SAB) until a debuff stabilizes the chain, Dualcasting (RAV/RAV) to push stagger, and Yin & Yang (RAV/MED) to heal. In the first skirmishes, remove Pulsework Soldiers first; in the crowded fight with two Thexterons, three Watchdrones, and a Soldier, remove the Thexterons before the Soldier so their concentrated damage never reaches you together."
+        kind: 'prep',
+        title: 'Another Man’s Treasure — win chains without a Commando',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: [
+          'Crystarium → Vanille → Saboteur: Deshell is available on unlock; spend CP on Deprotect. Put spare CP into Ravager (Fire for another element) or Medic HP if she is fragile.',
+          'Crystarium → Sazh → Synergist: use Faith for this magic-heavy pair. Buy Bravery before fighting alongside Lightning again; then develop Ravager. Neither party member can use Commando yet.',
+        ],
+        deck: [
+          { name: 'Tide Turner', roles: ['SYN', 'SAB'], isDefault: true, usage: 'In three-way fights, cast Faith while the two enemy sides are busy with each other.' },
+          { name: 'Undermine', roles: ['RAV', 'SAB'], usage: 'Target the foe you want Vanille to debuff. A landed debuff helps the chain last.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Shift once a debuff sticks, or when an ambush gives you a quick stagger. Do not stay in Saboteur once it stops casting.' },
+          { name: 'Yin & Yang', roles: ['RAV', 'MED'], usage: 'Heal when the remaining side turns on you. Use a Potion if Vanille cannot keep up.' },
+        ],
+      },
+      { kind: 'prose', text: 'Save before entering the metal pipe. When you find enemies already fighting each other, approach while they are occupied.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Another Man’s Treasure — first clearing',
+        intelIds: ['intel-034', 'intel-174'],
+        scanRule: 'Catch up on Watchdrone or Pulsework Soldier now if needed. The formation before the Black Belt is the final Watchdrone chance.',
+        notes: { 'intel-174': 'Take down the Soldiers before the drones in this formation.' },
+      },
+      { kind: 'prose', text: 'Use the machine in the clearing to open the path. In the next skirmish, take down the Pulsework Soldier before its two Thexteron opponents.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Another Man’s Treasure — Black Belt clearing',
+        intelIds: ['intel-054', 'intel-034', 'intel-174'],
+        scanRule: 'Last Watchdrones: scan in this fight before all three are gone. If you left the entry incomplete, verify it now rather than waiting for the pipe exit.',
+        notes: { 'intel-054': 'Remove both Thexterons before the Soldier so five enemies do not turn on your pair. Then clean up the drones.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-02'], note: 'The Black Belt is on the path out of the clearing. It reduces physical damage; Sazh is a good first wearer if he needs it.' },
+      { kind: 'prose', text: 'Follow the tunnel and operate the panel at the far end.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Another Man’s Treasure — beyond the pipe panel',
+        intelIds: ['intel-054', 'intel-174'],
+        scanRule: 'Use Libra on Thexteron here if still needed; its next chapter has more. Pulsework Soldiers continue in this chapter.',
+        notes: { 'intel-174': 'Two Soldiers face three Thexterons. Start with a Soldier, then reassess which side is about to overwhelm you.' },
+      },
+      { kind: 'prose', text: 'Approach Hope after the fight. He joins in the scene; Sazh stays in the lead.' },
+      {
+        kind: 'prep',
+        title: 'Hope joins — add a second Ravager',
+        partyOrder: ['Sazh', 'Vanille', 'Hope'],
+        crystarium: ['Crystarium → Hope → Ravager: spend the banked CP here; Aero is available in Stage 2. If you skipped Shell earlier, get it in Synergist while Hope is available.'],
+        deck: [
+          { name: 'Smart Bomb', roles: ['RAV', 'SAB', 'RAV'], isDefault: true, usage: 'Direct both Ravagers at one target while Vanille sets its debuffs.' },
+          { name: 'Tri-disaster', roles: ['RAV', 'RAV', 'RAV'], usage: 'Shift once the debuff sticks or an ambush gives you a fast stagger.' },
+          { name: 'Variety', roles: ['RAV', 'SAB', 'MED'], usage: 'Let Hope heal while Vanille works on a tough target.' },
+          { name: 'Perpetual Magic', roles: ['RAV', 'MED', 'MED'], usage: 'Use both healers if concentrated hits put Sazh in danger.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Activate the machine in the clearing, clear the next groups, and take the Black Belt on the main path. At the end of the tube, use the pipe console to open the route; Hope joins after the next group beyond the console. Climb the rubble, defeat the Pulsework Soldier at its crest, and take the Ninurta from the sphere on the right side of the climb."
+        kind: 'encounters',
+        zoneLabel: 'Another Man’s Treasure — top of the rubble climb',
+        intelIds: ['intel-174'],
+        scanRule: 'Take any missing Pulsework Soldier Intel in this lone fight. Rush from behind before it turns.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-03'], note: 'Take Ninurta on the right at the top. You can keep Airwing equipped; retain the weapon for the collection.' },
+      { kind: 'prose', text: 'Save up ahead. Pass the door where another Soldier emerges and watch the mini-map for red dots on the cliffs.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Another Man’s Treasure — first Incubus ambush',
+        intelIds: ['intel-102'],
+        scanRule: 'Scan an Incubus as soon as they drop in; more fights follow. Step forward to bring them down, then circle behind for a possible ambush.',
+        notes: { 'intel-102': 'Deshell sets up your Ravagers’ Lightning and Water damage. Heal early if the pair focuses Sazh.' },
       },
       {
-        "kind": "prose",
-        "text": "In Munitions Necropolis, scan Incubus and then Succubus. Succubus is the priority whenever it appears because its buffs make its allies much more dangerous. At the Save Station alcove, take both upper-ledge spheres before dropping down; then clear the bridge fights and save again before the party changes."
+        kind: 'encounters',
+        zoneLabel: 'Munitions Necropolis — junk heaps to the save alcove',
+        intelIds: ['intel-102', 'intel-174'],
+        scanRule: 'Use these repeat fights to finish either entry. Take out Incubus before Pulsework Soldier when they appear together.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-05', 'sph-ch04-04'], note: 'After the second mixed group, take the left trail up to the Save Station ledge. Metal Armband is nearer the station; Phoenix Down is farther along the same ledge.' },
+      { kind: 'prose', text: 'Drop back to the lower trail and cross the ruined bridge.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Munitions Necropolis — first Succubus beyond the bridge',
+        intelIds: ['intel-103', 'intel-102'],
+        scanRule: 'Scan Succubus before taking it out first. If it drops before the entry fills, the next mixed group and Devastated Dreams offer more chances.',
+        notes: { 'intel-103': 'Its support and dance can turn the fight against you. Kill it before the Incubi.' },
       },
       {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Three-way battle discipline",
-        "body": "Do not treat every three-way encounter identically. Let the sides hurt one another while Sazh buffs and Vanille lands Deprotect or Deshell; then eliminate the enemy whose survival creates the most incoming pressure.",
-        "bullets": [
-          "Ordinary mixed groups: remove Pulsework Soldiers first.",
-          "Thexteron-heavy group: remove Thexterons first, then the Soldier.",
-          "Succubus groups: kill Succubus before it can strengthen the party you are fighting."
-        ]
+        kind: 'encounters',
+        zoneLabel: 'Munitions Necropolis — final two fights',
+        intelIds: ['intel-103', 'intel-102', 'intel-174'],
+        scanRule: 'In the trio, scan Succubus first if needed, then defeat it before Incubus and the Soldier. The pair of Soldiers after the trio leads to the next station.',
       },
+      { kind: 'prose', text: 'Save at the next station, just inside Devastated Dreams. Adjust Hope’s accessories while he is still in the party.' },
       {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Two-person team spending",
-        "body": "Vanille begins with useful Saboteur debuffs, so invest primarily in Ravager for damage. Take Sazh through Synergist for Bravery, then build Ravager; when Hope rejoins, develop his Ravager route and add a three-person chain setup."
-      }
+        kind: 'gate-check',
+        title: 'Hope leaves the active team',
+        trigger: 'Walk past the first Devastated Dreams Save Station to trigger the reunion. Hope is replaced for the heavy-walker leg; pick up the earlier spheres before leaving the route behind.',
+        requiredSphereIds: ['sph-ch04-02', 'sph-ch04-03', 'sph-ch04-04', 'sph-ch04-05'],
+        requiredIntelIds: ['intel-034'],
+        unequipReminder: 'Move any borrowed HP or Magic accessory off Hope now if you want it on Sazh or Vanille for the next leg.',
+      },
     ],
-    "sphereIds": [
-      "sph-ch04-02",
-      "sph-ch04-03",
-      "sph-ch04-04",
-      "sph-ch04-05"
-    ],
-    "intelIds": [
-      "intel-102",
-      "intel-103"
-    ]
   },
   {
-    "id": "sec-ch04-03-devastated-dreams-dreadnought",
-    "chapterId": "ch-04",
-    "order": 3,
-    "title": "Devastated Dreams",
-    "safeTitle": "The Scraplands — Heavy Walker Route",
-    "party": "Sazh / Lightning / Vanille",
-    "cutoffWarning": "Use the Save Station immediately before the open platform only after taking the right-hand Ember Ring fork and finalizing Paradigms; stepping into the platform starts the Chapter 4 heavy-walker battle.",
-    "narrative": [
+    id: 'sec-ch04-03-devastated-dreams-dreadnought',
+    chapterId: 'ch-04',
+    order: 3,
+    title: 'Devastated Dreams',
+    safeTitle: 'The Scraplands — Heavy Walker Route',
+    party: 'Sazh / Lightning / Vanille',
+    cutoffWarning: 'Take the right-fork Ember Ring and set the boss deck before walking onto the open platform past the third Save Station.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Lightning replaces Hope at the first Save Station with accumulated CP, while Sazh remains party leader (Sazh / Lightning / Vanille). Restore Lightning as the physical anchor by prioritizing Commando, then use Relentless Assault as the normal battle opener. Cross the expanded bridge, clear the daemon ambushes, and inspect the right-side Pulsework Champion alcove after the second Save Station for a Librascope."
+        kind: 'prep',
+        title: 'Lightning rejoins — Sazh is still the leader',
+        partyOrder: ['Sazh', 'Lightning', 'Vanille'],
+        crystarium: ['Crystarium → Lightning → Commando with her stored CP; on Ravager, Aquastrike is also available at Stage 2. Vanille is your only Medic here.'],
+        deck: [
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], isDefault: true, usage: 'Lightning stabilizes the chain while Sazh and Vanille raise it.' },
+          { name: 'Smart Bomb', roles: ['RAV', 'RAV', 'SAB'], usage: 'Use against enemies that survive a round; shift away after Deprotect or Deshell lands.' },
+          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Recover while Lightning keeps the chain alive.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "At the fork after the next ambush, ignore the thin left path and follow Lightning right. Defeat the two Pulsework Soldiers and Succubus, killing Succubus first, then take the guarded Ember Ring and equip it on Sazh for the upcoming round-two fire attacks. Save at the next station and enter the open area only when Vanille's Saboteur and a healing Paradigm are ready."
+        kind: 'encounters',
+        zoneLabel: 'Devastated Dreams — bridge controls',
+        intelIds: ['intel-174', 'intel-102', 'intel-103'],
+        scanRule: 'Two Soldiers emerge first. The next cliffside ambushes are daemon pairs and trios; use Libra before killing any incomplete target, with Succubus first.',
+        notes: { 'intel-103': 'Use Lightning and Water against the daemons. Clear the trio guarding the bridge console before using it.' },
+      },
+      { kind: 'prose', text: 'Use the console to extend the bridge, then cross and save at the middle landing. Watch for the group dropping onto the next platform.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Devastated Dreams — platform past the second Save Station',
+        intelIds: ['intel-103', 'intel-102'],
+        scanRule: 'Check both daemon entries in this fight before you take out the two Succubi.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-06'], note: 'After the ambush, look inside the open doorway on the right of the platform.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Devastated Dreams — next cliff ambush',
+        intelIds: ['intel-102'],
+        scanRule: 'This pair is the last Incubus formation. If the entry is still incomplete, use a Librascope if you cannot finish it with Libra and kills.',
+      },
+      { kind: 'prose', text: 'At the following fork, take the broader right trail instead of the thin left path.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Devastated Dreams — right-fork ring guard',
+        intelIds: ['intel-103', 'intel-174'],
+        scanRule: 'Last Succubus: scan before killing it, then take out both Soldiers. Scrap Processing has more Pulsework Soldiers, not Succubi.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-07'], note: 'Take the ring beyond the guards and keep it. These rings are not sold in shops.' },
+      { kind: 'milestone', checkpointIds: ['ch04-cp-01'] },
+      {
+        kind: 'prep',
+        title: 'Third Save Station — prepare for both rounds at Stage 2',
+        partyOrder: ['Sazh', 'Lightning', 'Vanille'],
+        crystarium: ['Check that Sazh has Bravery in Synergist and Vanille has Deprotect in Saboteur. Sazh’s Commando and Lightning’s Medic only open after both rounds.'],
+        equipment: ['Equip that Ember Ring on Sazh now for round two’s fire damage. There is no equipment menu between the rounds. Save before entering the platform.'],
+        deck: [
+          { name: 'Smart Bomb', roles: ['RAV', 'RAV', 'SAB'], isDefault: true, usage: 'Start round one by getting Deprotect and Deshell on the boss. Return here after Steam Clean.' },
+          { name: 'Bully', roles: ['SYN', 'COM', 'SAB'], usage: 'Use in round two to put Bravery on Lightning and Faith on the casters while Vanille debuffs.' },
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Anchor the chain and deal damage once debuffs land; use for stagger damage.' },
+          { name: 'Tri-disaster', roles: ['RAV', 'RAV', 'RAV'], usage: 'Push into stagger in a safe window after Lightning has anchored the chain.' },
+          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Heal early, especially in round two. Use a Potion if more than one ally needs immediate recovery.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "The Dreadnought has two consecutive rounds with Sazh / Lightning / Vanille. Apply Deprotect and Deshell (and reapply them immediately after Steam Clean wipes debuffs), build chain, and stagger it. Round two restores your party but brings far more HP and stronger fire attacks — equip the Ember Ring on Sazh, refresh buffs and debuffs, heal proactively in Diversity, and repeat the stagger cycle."
+        kind: 'gate-check',
+        title: 'Enter the heavy-walker arena',
+        trigger: 'Walk onto the open platform just past the third Save Station. It starts two fights in a row, after which you leave the Devastated Dreams wreckage behind.',
+        requiredSphereIds: ['sph-ch04-06', 'sph-ch04-07'],
+        requiredIntelIds: ['intel-102', 'intel-103'],
       },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Ember Ring #1",
-        "body": "Take the Ember Ring on the right fork before the pre-boss Save Station and equip it on Sazh for round two. Ember Rings are finite and this is a permanently missable copy."
+        kind: 'boss',
+        bossId: 'boss-ch04-dreadnought',
+        intelIds: ['intel-192'],
+        preFightCheck: [
+          'Same party in both rounds. Steam Clean removes a debuff; put it back so the walker spends turns cleaning instead of attacking. Stagger before trying to race its armor.',
+          'The round-two scene restores HP, but the new round starts without your setup: buff and debuff again. Keep Sazh out of danger from Flamethrowers and Wrecking Ball with Diversity.',
+          'Both rounds share one Intel row. Use Libra early if it will help your allies; round-two victory completes the entry.',
+        ],
       },
+      { kind: 'milestone', checkpointIds: ['ch04-cp-02'] },
       {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Omni-kit and Lenora's Garage",
-        "body": "After the second Dreadnought round, the Omni-kit unlocks weapon and accessory upgrading and Lenora's Garage becomes available at Save Stations for basic electronic components. Do not sell limited accessories or rare components merely to fund early upgrades; the current chapter does not require grinding equipment."
+        kind: 'prep',
+        title: 'After round two — Stage 3 and equipment upgrades',
+        partyOrder: ['Sazh', 'Lightning', 'Vanille'],
+        crystarium: [
+          'Lightning now has Medic and Cure. Her Commando tree can now reach Launch, but you can defer it until the Whitewood; Hope’s Protect/Shell matter more for the next trial.',
+          'Sazh now has Commando with Attack and Ruin. Keep enough of his CP to advance toward Blitz when he takes the lead again. The two new roles were not available during the walker battle.',
+        ],
+        shop: ['Omni-kit enables Upgrade at Save Stations, and the Lenora’s Garage pass adds a shop for mechanical components. You do not need to upgrade anything here; keep finite rings and save your components for gear you intend to keep using.'],
       },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Crystarium Stage 3 & new roles open after round two",
-        "body": "Stage 3, Sazh's Commando role, and Lightning's Medic role unlock only after defeating round two. Spend the immediate CP on core damage, HP, and role levels rather than scattering it across every branch."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Dreadnought deck",
-        "note": "Role order is Sazh / Lightning / Vanille (Sazh stays leader).",
-        "deck": [
-          {
-            "name": "Smart Bomb",
-            "roles": [
-              "RAV",
-              "RAV",
-              "SAB"
-            ],
-            "usage": "Push chain while Vanille applies or reapplies debuffs after Steam Clean."
-          },
-          {
-            "name": "Bully",
-            "roles": [
-              "SYN",
-              "COM",
-              "SAB"
-            ],
-            "usage": "Establish Sazh's buffs while Lightning holds chain and Vanille debuffs."
-          },
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "RAV",
-              "COM",
-              "RAV"
-            ],
-            "usage": "Maintain chain and deal sustained damage after debuffs land."
-          },
-          {
-            "name": "Tri-disaster",
-            "roles": [
-              "RAV",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Push a nearly full chain gauge into stagger."
-          },
-          {
-            "name": "Diversity",
-            "roles": [
-              "RAV",
-              "COM",
-              "MED"
-            ],
-            "usage": "Recover safely from Wrecking Ball or heavy fire damage while keeping chain alive."
-          }
-        ]
-      }
+      { kind: 'prose', text: 'Leave by the uphill metal tunnel and stop at the Mounds of Naught Save Station before walking farther.' },
     ],
-    "sphereIds": [
-      "sph-ch04-06",
-      "sph-ch04-07"
-    ],
-    "intelIds": [
-      "intel-192"
-    ],
-    "checkpointIds": [
-      "ch04-cp-01",
-      "ch04-cp-02"
-    ],
-    "bossIds": [
-      "boss-ch04-dreadnought"
-    ]
   },
   {
-    "id": "sec-ch04-04-scavengers-trail",
-    "chapterId": "ch-04",
-    "order": 4,
-    "title": "Mounds of Naught & Scavenger's Trail",
-    "safeTitle": "The Scraplands — Walker Gauntlet",
-    "party": "Lightning and Hope",
-    "cutoffWarning": "Save before dropping to the two Trackers that begin the walker gauntlet — there is no replay from the exit. After the final climb toward the Gestalt trial, this entire route and its Enemy Intel are gone.",
-    "narrative": [
+    id: 'sec-ch04-04-scavengers-trail',
+    chapterId: 'ch-04',
+    order: 4,
+    title: 'Mounds of Naught & Scavenger’s Trail',
+    safeTitle: 'The Scraplands — Walker Gauntlet',
+    party: 'Sazh / Lightning / Vanille, then Lightning / Hope (Hope pilots the walker)',
+    cutoffWarning: 'Keep a separate save before dropping to the two Trackers. On the far side of the walker route, let a Tracker deploy the Targeting Beacon before killing it.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "After the party split, scan the Corps Gunner ambush and save in Mounds of Naught. On Scavenger's Trail, take the first left fork for three Fiber-optic Cables, return to the main route, then take the looping side path at the next split for a Librascope. Libra Corps Regulars, Gunners, Uhlans, and the PSICOM personnel now; Uhlans are especially dangerous but are weak to thunder and water."
+        kind: 'prep',
+        title: 'Mounds of Naught — hand off gear before the ambush',
+        partyOrder: ['Sazh', 'Lightning', 'Vanille'],
+        equipment: ['Free any shared Bangle, Magician’s Mark or Doctor’s Code you want off Sazh or Vanille. The scene leads straight into a fight with Lightning and Hope; you can adjust their deck when that fight is over.'],
       },
       {
-        "kind": "prose",
-        "text": "Save before dropping down to the two Trackers that trigger Hope's Pulse Armament sequence (there is no replay once you reach the exit). Aim for all 43 kills: trampling stragglers counts toward the item prize, bunch packs before sweeping, use fences to refill Sweep charges, and save 1 charge for the final bridge pack."
+        kind: 'encounters',
+        zoneLabel: 'Mounds of Naught — scripted ambush just ahead',
+        intelIds: ['intel-030', 'intel-002'],
+        scanRule: 'Lightning leads Hope when this battle loads. Scan a Corps Gunner before thinning the pack, then scan the Tracker if it is still unchecked.',
+        notes: { 'intel-030': 'Take out the four Gunners before the Tracker. Shift to a healing paradigm or use a Potion if they concentrate on one ally.' },
       },
       {
-        "kind": "prose",
-        "text": "Open both exit spheres (left = item, right = Gil), verify the item sphere before deciding whether to reload, then take the two Electrolytic Capacitors ahead. After the post-walker Save Station and Ranger group, take the right ramp to the Uhlan and PSICOM Tracker: keep both alive until the Tracker uses Flag Strike Point, then immediately use a Librascope, kill the Tracker so it cannot deploy a replacement, destroy the Targeting Beacon to stop Guided Missiles, and grab the upper Spark Ring. After the next Ranger/Gunner group, climb the right-hand crates for a Phoenix Down; the following left fork with 1 Uhlan and 2 Trackers is your last backup Beacon fight before Odin."
+        kind: 'gate-check',
+        title: 'The party splits at the Mounds of Naught',
+        trigger: 'Walk a few steps past the Save Station toward the overlooking path. The scene ends this team’s pass and launches the ambush with Lightning and Hope.',
+        requiredSphereIds: [],
+        requiredCheckpointIds: ['ch04-cp-02'],
+        unequipReminder: 'Finish any accessory transfer off the outgoing pair before walking past the station.',
       },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Pulse Armament exit spheres",
-        "body": "Open both exit spheres yourself (left = item, right = Gil) and verify the contents before saving over your pre-drop file.",
-        "bullets": [
-          "Aim for all 43/43 kills as the safe target (bover_87); Spark Ring tier is cited at 35+ total kills by Gamer Corner, Jegged, and Lost_Nemo10. Trampling counts toward the item prize.",
-          "40+ Sweeping Blow kills earns 999 Gil in the right sphere (separate optional target)."
-        ]
+        kind: 'prep',
+        title: 'Scavenger’s Trail — after the ambush',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: ['Crystarium → Hope → Synergist: make sure he knows Shell. On Lightning, Water and Sparkstrike or Aquastrike on Ravager help against the machines ahead.'],
+        equipment: ['Use a spare HP Bangle or Black Belt if soldiers are wearing you down. Reserve a Librascope for the Tracker’s summoned target.'],
+        deck: [
+          { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Keep the chain alive and pick off soldiers.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'After a Commando round, use Lightning and Water to stagger an Uhlan.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Recover without losing all chain progress.' },
+          { name: 'Symbiosis', roles: ['MED', 'SYN'], usage: 'Protect and heal while waiting for the Beacon. Do not attack its escorts before it spawns.' },
+        ],
+      },
+      { kind: 'prose', text: 'Save on entering Scavenger’s Trail. The opening patrol is just beyond the station.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — entry patrol and left recess',
+        intelIds: ['intel-030', 'intel-026'],
+        scanRule: 'Use Libra on a Corps Regular in the patrol with the Gunner or the two-Regular fight on the left. Both are weak to Fire and Ice.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-08'], note: 'At the first split, take the left recess and beat the two Corps Regulars. Open the sphere behind them.' },
+      { kind: 'prose', text: 'Rejoin the main trail and pass the next three-soldier patrol. At the next split, take the longer loop around the rock, using the blue jumps to reach the sphere.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-09'], note: 'Keep this Librascope for the Beacon on the far side of the walker route.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — Uhlan near the loop',
+        intelIds: ['intel-040'],
+        scanRule: 'Scan the lone Uhlan before going on to the station. Later pairs are busier but can finish the row.',
+        notes: { 'intel-040': 'Build chain with Attack, then Water, Thunder, or the matching strikes. Switch to healing early if it lines up a hard hit.' },
+      },
+      { kind: 'prose', text: 'At the Save Station overlooking the drop, make a separate save. The next fight immediately leads into the walker run.' },
+      {
+        kind: 'callout',
+        tone: 'tactics',
+        title: 'Pulse Armament — plan the run before dropping',
+        body: 'Aim to clear all 43 soldiers for the limited Spark Ring. Walking over stragglers counts toward the item prize; 40 Sweeping Blow kills is a separate, optional target for 999 Gil.',
+        bullets: [
+          'At the start, wait for the group to bunch up around the stationary walker, then sweep. Clear the next group before moving on.',
+          'Smash fences to refill Sweeping Blow charges (up to three). After the drop, let soldiers bunch up on the right, use at most two sweeps there, and save a charge for the last pack on the bridge.',
+          'Walk over any survivors if your priority is the ring. No replay is offered at the exit; check the left prize before overwriting the pre-drop save.',
+        ],
       },
       {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "PERMANENTLY MISSABLE: Targeting Beacon",
-        "body": "The Chapter 4 Targeting Beacon is a distinct 975-HP Enemy Intel entry (Chapter 12's Beacon is a separate Intel row). On the right ramp Uhlan/Tracker fight — or the backup 1 Uhlan + 2 Trackers left fork after the Phoenix Down crates — keep both alive until the Tracker uses Flag Strike Point, pop a Librascope, kill the Tracker to stop replacements, then destroy the Beacon to stop Guided Missiles."
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — two Trackers at the drop',
+        intelIds: ['intel-002'],
+        scanRule: 'Scan a Tracker if needed. These two are not paired with an Uhlan; do not wait here for the Beacon.',
       },
       {
-        "kind": "paradigms",
-        "title": "Lightning / Hope field deck",
-        "note": "Equip Spark Rings before the upcoming trial, not merely for the Uhlans.",
-        "deck": [
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "COM",
-              "RAV"
-            ],
-            "usage": "Default against soldiers and Uhlans."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Accelerate stagger after both are stable."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "COM",
-              "MED"
-            ],
-            "usage": "Recover from Guided Missiles and keep a chain alive."
-          }
-        ]
-      }
+        kind: 'gate-check',
+        title: 'Start the one-run walker route',
+        trigger: 'Jump down to the two PSICOM Trackers and win. The fight starts the walker sequence automatically, leaving the pre-drop stretch behind; reloading the separate save is how you try for a different prize.',
+        requiredSphereIds: ['sph-ch04-08', 'sph-ch04-09'],
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'As Lightning again, open the LEFT reward sphere. Only check this prize if you received the Spark Ring. The ring tier is reported at 35 total kills; 43 is the safe target. If you get materials instead and want this copy, reload the pre-drop save now.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-10'], note: 'Open the RIGHT reward sphere for Gil. 0–24 Sweeping Blow kills gives 100 Gil, 25–39 gives 300 Gil, and 40+ gives 999 Gil.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-12'], note: 'Take the sphere in the tunnel on the main path, then save in a separate slot beyond it if keeping the pre-drop file.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — patrol after the walker',
+        intelIds: ['intel-009', 'intel-026'],
+        scanRule: 'Scan PSICOM Ranger before defeating it. This is the last confirmed Corps Regular pack, so finish that entry here if needed.',
+        notes: { 'intel-009': 'After scanning, target the Ranger first so it cannot keep buffing the Regulars.' },
+      },
+      { kind: 'prose', text: 'At the next split take the right ramp up toward the bridge. Read the scan order before touching the patrol.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — upper bridge Beacon opportunity',
+        intelIds: ['intel-002', 'intel-040', 'intel-006'],
+        scanRule: 'Do not attack yet. Start in Symbiosis or shift to it immediately. Keep the human Tracker and the Uhlan alive until the Tracker uses Flag Strike Point; only then use Items → Librascope.',
+        notes: {
+          'intel-002': 'Kill the Tracker after the scan so it cannot replace the Beacon.',
+          'intel-006': 'Scan the spawned 975-HP target before killing it; one Libra is not reliable. Then destroy it to stop Guided Missiles and finish the Uhlan. The later chapter’s Beacon is a separate entry.',
+        },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-13'], note: 'Open the sphere behind the Uhlan on the upper bridge. Keep this ring for the upcoming trial even if you already won one from the walker.' },
+      { kind: 'prose', text: 'Use the blue jump to rejoin the lower trail.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — patrol before the crate detour',
+        intelIds: ['intel-030', 'intel-009'],
+        scanRule: 'Scan any remaining Gunner or Ranger Intel while they are both in this patrol. Remove the Ranger first, then the three Gunners.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-14'], note: 'After the patrol, climb the crates at the right-hand fork for Phoenix Down. Return to the lower trail afterward.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — left fork, last Beacon formation',
+        intelIds: ['intel-002', 'intel-040', 'intel-006'],
+        scanRule: 'If the 975-HP Beacon lacks its white tick, take the left fork and fight the Uhlan and two Trackers. Keep a Tracker and the Uhlan alive through Flag Strike Point; use Librascope only after the Beacon appears.',
+        notes: {
+          'intel-002': 'This is the last Tracker fight. Once the Beacon is scanned, take out both Trackers before destroying the device.',
+          'intel-006': 'If no Librascope remains, use Libra twice if you can and destroy the Beacon itself before the fight ends. Verify its white tick; reload the earlier save if the last chance is gone and the entry is incomplete.',
+        },
+      },
+      { kind: 'milestone', checkpointIds: ['ch04-cp-03'] },
+      { kind: 'prose', text: 'When the paths rejoin, climb to the last Save Station and stop there. Look over the trial setup before stepping onto the bridge.' },
     ],
-    "sphereIds": [
-      "sph-ch04-08",
-      "sph-ch04-09",
-      "sph-ch04-10",
-      "sph-ch04-11",
-      "sph-ch04-12",
-      "sph-ch04-13",
-      "sph-ch04-14"
-    ],
-    "intelIds": [
-      "intel-026",
-      "intel-030",
-      "intel-002",
-      "intel-040",
-      "intel-009",
-      "intel-006"
-    ],
-    "checkpointIds": [
-      "ch04-cp-03"
-    ]
   },
   {
-    "id": "sec-ch04-05-odin-gestalt-trial",
-    "chapterId": "ch-04",
-    "order": 5,
-    "title": "Odin Gestalt Trial",
-    "safeTitle": "Lightning's Gestalt Trial",
-    "party": "Lightning and Hope",
-    "cutoffWarning": "The bridge begins the trial. Save first, equip both characters with Spark Rings, and finish the Targeting Beacon scan before proceeding.",
-    "narrative": [
+    id: 'sec-ch04-05-odin-gestalt-trial',
+    chapterId: 'ch-04',
+    order: 5,
+    title: 'Odin Gestalt Trial',
+    safeTitle: 'Lightning’s Gestalt Trial',
+    party: 'Lightning / Hope',
+    cutoffWarning: 'Save and equip your resistance gear before stepping onto the bridge. Finish the Beacon scan on the trail behind you before the trial.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "At the final Save Station, equip Spark Rings on Lightning and Hope. Set Symbiosis as the opening Paradigm: Lightning begins as Medic while Hope provides Protect and Shell. This encounter is won by filling the Gestalt Gauge before Doom expires, not by reducing the opponent's HP."
+        kind: 'prep',
+        title: 'Last Save Station — setup for the Gestalt trial',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: ['Lightning has Cure through her new Medic role. Ensure Hope has Protect and Shell under Crystarium → Hope → Synergist.'],
+        equipment: ['Give each character a Spark Ring if you have two. With only one, protect Hope and give Lightning an HP Bangle or Black Belt. Keep Potions for a recovery turn when both are hurt.'],
+        deck: [
+          { name: 'Symbiosis', roles: ['MED', 'SYN'], isDefault: true, usage: 'Let Hope put up Protect and Shell. Wait for damage to land, then Cure the wounded character with Lightning.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Build chain while Ullr’s Shield is up. Shift before the next attack string if you are not healthy.' },
+          { name: 'Double Dose', roles: ['MED', 'MED'], usage: 'Switch if a combo outpaces one healer; two Cures are safer than racing the timer at low HP.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Bridge the gap between offense and healing once buffs are up.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Heal actual damage rather than queueing Cure too early. The gauge rises rapidly when the wounded are healed, while chain bonus also helps. When the foe adopts a defensive shield after its second Thundara, use the quiet interval for Dualcasting; switch back to a healing Paradigm just before the attacks resume. Once the Gestalt Gauge fills, press the on-screen Gestalt command manually (it does not trigger automatically)."
+        kind: 'gate-check',
+        title: 'Step onto the trial bridge',
+        trigger: 'Cross onto the narrow bridge past the last Save Station. This starts the trial; sweep the trail first. After the trial you can get back to the station, but the next scripted fight ends this visit.',
+        requiredSphereIds: ['sph-ch04-10', 'sph-ch04-11', 'sph-ch04-12', 'sph-ch04-13', 'sph-ch04-14'],
+        requiredIntelIds: ['intel-026', 'intel-002', 'intel-006'],
       },
       {
-        "kind": "prose",
-        "text": "After winning, return to the Save Station, restore ordinary accessories, and save. If following the summon tutorial in the next fight, open Techniques → Summon (3 TP), let Odin fight until SP is nearly empty, enter Gestalt Mode, and use its finishing command before the Gestalt timer expires; the following Uhlans may still need ordinary cleanup."
+        kind: 'boss',
+        bossId: 'boss-ch04-odin',
+        intelIds: ['intel-232'],
+        preFightCheck: [
+          'Win by filling the Gestalt Gauge before Doom expires, not by doing HP damage. Use Libra if you want the conditions in battle; the victory itself completes the entry.',
+          'Stay in Symbiosis through the opening barrage. Restore actual missing HP with Lightning, and use a Potion for an emergency. Switch to Dualcasting when the foe uses Ullr’s Shield, then back to healing before its attacks resume.',
+          'The instant the gauge fills, press the on-screen Gestalt command. The trial does not end automatically.',
+        ],
+      },
+      { kind: 'prose', text: 'Winning adds a fourth ATB segment for Lightning and unlocks Summon. Go back to the Save Station before following the path beyond the bridge.', spoilerText: 'Lightning receives the Odin Eidolith.' },
+      {
+        kind: 'prep',
+        title: 'After the trial — prepare for the summon lesson and hand off gear',
+        partyOrder: ['Lightning', 'Hope'],
+        equipment: ['Remove the Spark Rings now so you can use them with a later pair. Equip HP or physical defense for the next group; keep any accessory that Sazh or Vanille needs in inventory.'],
+        deck: [
+          { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Use this instead of leaving the trial’s starting paradigm active.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Raise the Uhlans’ chain, or build the summon’s gauge if you use it.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Clean up and heal if the summon leaves anything alive.' },
+        ],
       },
       {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Trial rhythm",
-        "body": "Survival is the offense. Protect and Shell first, heal through the opening barrage, build chain only while the shield is up, and press the on-screen Gestalt command the instant the gauge fills."
+        kind: 'encounters',
+        zoneLabel: 'Scavenger’s Trail — summon lesson',
+        intelIds: ['intel-040', 'intel-009'],
+        scanRule: 'Two Uhlans and three PSICOM Rangers are the final chance for these rows. If either entry is incomplete, scan before summoning or sweeping the group.',
+        notes: { 'intel-040': 'Optional: Techniques → Summon costs 3 TP. Build chain alongside the summon, enter Gestalt before its SP empties, and use the on-screen finisher before the Gestalt count runs out.' },
       },
       {
-        "kind": "paradigms",
-        "title": "Odin trial deck",
-        "note": "Role order is Lightning / Hope.",
-        "deck": [
-          {
-            "name": "Symbiosis",
-            "roles": [
-              "MED",
-              "SYN"
-            ],
-            "usage": "Opening stance: Heal and establish Protect/Shell."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "COM",
-              "MED"
-            ],
-            "usage": "Heal under pressure while Lightning keeps the chain from collapsing."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Build gauge during the defensive-shield window."
-          },
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "COM",
-              "RAV"
-            ],
-            "usage": "Use only when both characters are healthy and protected."
-          }
-        ]
-      }
+        kind: 'gate-check',
+        title: 'Finish the last fight on Scavenger’s Trail',
+        trigger: 'Follow the path past the trial bridge to start the summon tutorial battle. Winning switches control away from Lightning and Hope and ends access to any remaining trail treasure or earlier formations.',
+        requiredSphereIds: ['sph-ch04-10', 'sph-ch04-11', 'sph-ch04-12', 'sph-ch04-13', 'sph-ch04-14'],
+        requiredIntelIds: ['intel-002', 'intel-006', 'intel-026', 'intel-232'],
+        unequipReminder: 'Remove anything you want to pass to the next pair before triggering the fight. Uhlan and Ranger Intel can still be finished inside it.',
+      },
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-232"
-    ],
-    "bossIds": [
-      "boss-ch04-odin"
-    ]
   },
   {
-    "id": "sec-ch04-06-scrap-processing",
-    "chapterId": "ch-04",
-    "order": 6,
-    "title": "Scrap Processing",
-    "safeTitle": "The Scraplands — Processing Reactor",
-    "party": "Sazh and Vanille",
-    "cutoffWarning": "Do not walk toward the open sky at the end of the exit tunnel until you have collected the 300 Gil sphere and all reactor backtracking treasure; this ends Chapter 4.",
-    "narrative": [
+    id: 'sec-ch04-06-scrap-processing',
+    chapterId: 'ch-04',
+    order: 6,
+    title: 'Scrap Processing & Bodhum',
+    safeTitle: 'The Scraplands — Processing Reactor',
+    party: 'Sazh / Vanille, then Snow in the interlude',
+    cutoffWarning: 'Restore reactor power, backtrack for both powered-platform spheres, then open the Gil sphere before walking toward daylight at the tunnel exit.',
+    narrative: [
+      { kind: 'pickup', sphereIds: ['sph-ch04-15'], note: 'As soon as Sazh takes over, turn around and climb back up the entry stairs for Phoenix Down. Then return to your starting point.' },
       {
-        "kind": "prose",
-        "text": "Back in control of Sazh and Vanille, immediately backtrack up the entry stairs for a Phoenix Down, then develop Sazh's Commando path and Vanille's Ravager or Saboteur path. Bombs should always be the first target: their Self-Destruct damage scales with remaining HP, so use a preemptive strike and kill them before they can heal or explode."
+        kind: 'prep',
+        title: 'Scrap Processing — Sazh can finally use Commando',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: [
+          'Crystarium → Sazh → Commando: Attack and Ruin are ready; take the path toward Blitz when you have the CP. Use Attack until then.',
+          'Crystarium → Vanille → Ravager for damage; fill in Medic HP if needed. Deprotect and Deshell are enough for this segment; Poison is not available until Stage 4.',
+        ],
+        equipment: ['Put an Ember Ring or HP Bangle on Sazh before the Bombs. If using Doctor’s Code to strengthen Potions, it goes on the leader.'],
+        deck: [
+          { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Go right into damage against Bombs. Vanille can use Water against them.' },
+          { name: 'Undermine', roles: ['RAV', 'SAB'], usage: 'Use once Bombs are gone to debuff a Pulsework Soldier.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Build chain once a Soldier has taken a Commando hit or a debuff.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Heal as soon as an explosion or heavy hit puts either character in danger.' },
+        ],
       },
+      { kind: 'prose', text: 'Head down the stairs from the starting point to the Save Station.' },
       {
-        "kind": "prose",
-        "text": "Activate the bridge machine, circle right for the Auric Amulet, and continue through the narrow pass. Scan Gremlins, take the guarded Ember Ring, and reach the reactor. From the center Save Station, go right first for the hidden Phoenix Down, activate that control panel, then complete the outer circuit to activate all four panels and reveal Fortisol behind the central Save Station."
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — first lone Bomb, then a pair',
+        intelIds: ['intel-189'],
+        scanRule: 'Scan the lone Bomb at battle start, then kill it before Self-Destruct. Finish the entry across these fights or use a Librascope; do not rely on explosions to log it.',
+        notes: { 'intel-189': 'Their attacks restore their HP. Focus one at a time; a Bomb with less HP does less Self-Destruct damage.' },
       },
+      { kind: 'prose', text: 'Use the machine at the end of the platform to extend the narrow bridge. The dead panels along this stretch will work after you restore power farther on.' },
       {
-        "kind": "prose",
-        "text": "Backtrack after restoring power. At the earlier two-Bomb/Pulsework Soldier group, use the newly powered elevator on the right. On the raised platform, activate its panel, descend, take the left branch and activate its panel for the lower Vibrant Ooze platform; then return, take the right branch, activate the right branch's stair control panel, and defeat the three-Bomb group for Iron Shells. Ride down, clear the opened reactor door, take 300 Gil in the exit tunnel, then walk toward the sky to trigger the mandatory Snow/Bodhum interlude (speak to the bartender, then go to Serah on the pier)."
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — bridge and Auric Amulet platform',
+        intelIds: ['intel-189', 'intel-174'],
+        scanRule: 'A Soldier escorts one Bomb, then the next Soldier escorts two. If you need either entry, scan early and dispatch Bombs first.',
+        notes: { 'intel-174': 'Let its back turn before rushing in. That makes it much easier to kill the Bombs before the Soldier.' },
       },
+      { kind: 'pickup', sphereIds: ['sph-ch04-16'], note: 'Use the short side bridge to the ledge to the right of the two-Bomb group.' },
+      { kind: 'prose', text: 'Use the next Save Station and follow the narrow pass.' },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Reactor backtrack is mandatory for 100%",
-        "body": "The Fortisol is only the start. Restoring the reactor powers the elevator and stair controls (including the right branch's stair control panel) needed for the lower Vibrant Ooze sphere and upper Iron Shell sphere. Finish this loop before the final exit."
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — Gremlins in the pass',
+        intelIds: ['intel-094'],
+        scanRule: 'Scan the first Gremlin pack before it goes down. More appear at the reactor and in Chapter 6 if needed.',
+        notes: { 'intel-094': 'Fire, Lightning and Wind clear them quickly. The next three Gremlins are the sphere guard.' },
       },
+      { kind: 'pickup', sphereIds: ['sph-ch04-17'], note: 'Open the sphere after the second Gremlin pack. Retain this second Ember Ring for fire resistance or the upgrade chain.' },
       {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Bomb priority",
-        "body": "Approach Bomb packs from behind when their Pulsework escort turns away. In the final three-Bomb formation, a Deceptisol is a reasonable safety tool if repeated Self-Destructs overwhelm the two-person party."
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — reactor entrance',
+        intelIds: ['intel-174', 'intel-094'],
+        scanRule: 'The reactor approach has a Soldier and two Gremlins. Take any missing scan before cleaning up the Gremlins and staggering the Soldier.',
       },
+      { kind: 'prose', text: 'Locate the center Save Station. Head back a few steps and take the low path to the right as you face the reactor, before climbing up to a panel.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-18'], note: 'Take the Phoenix Down tucked behind the rocks on this low path.' },
       {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "Leaving through the exit tunnel leads into the mandatory Snow/Bodhum interlude (speak to the bartender, then meet Serah on the pier), concluding Chapter 4 and unlocking the next story achievement."
-      }
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — four reactor panels',
+        intelIds: ['intel-189', 'intel-174'],
+        scanRule: 'If you still need Bomb or Soldier Intel, use the single-Bomb escorts on the right or far-left panel.',
+        notes: { 'intel-189': 'Climb to the near-right panel (Bomb and Soldier). Then clear the far-right panel (two Soldiers), the far-left (Bomb and Soldier), and near-left (two Bombs), activating each panel after clearing its guards.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-19'], note: 'When all four panels are active, take the newly exposed Fortisol behind and to the right of the central Save Station.' },
+      { kind: 'prose', text: 'Do not take the open reactor exit yet. Backtrack through the Gremlin pass past its station to the platform by the Auric Amulet. Defeat the respawned two Bombs and Soldier, then activate the powered elevator panel to the right.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — powered elevator landing',
+        intelIds: ['intel-174', 'intel-094'],
+        scanRule: 'Two Soldiers and three Gremlins guard the raised platform. Try to ambush them when dismounting; finish any Gremlin Intel before clearing the fight.',
+      },
+      { kind: 'prose', text: 'Use the panel on the landing to lower the stairs. Descend, take the left branch and use its panel to open the lower platform.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — lower platform',
+        intelIds: ['intel-174'],
+        scanRule: 'Three Soldiers are guarding the lower sphere. If you need Intel, scan before finishing the fight; if you ambush, exploit the opening to remove one Soldier quickly.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-21'], note: 'Look in the open doorway behind the three Soldiers for six Vibrant Oozes.' },
+      { kind: 'prose', text: 'Go back up to the split and take the right branch. Clear the Bomb and Soldier, then use the stair control on this branch to reach the long upper platform.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — upper platform',
+        intelIds: ['intel-189', 'intel-174'],
+        scanRule: 'Three Bombs with a Soldier. If you still need the entry, scan a Bomb at the start, but do not delay attacks long enough for multiple explosions.',
+        notes: { 'intel-189': 'Consider a Deceptisol before touching the group if you cannot approach it from behind. Burst down the Bombs before turning to the Soldier.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-20'], note: 'Take the Iron Shells from the sphere at the dead end beyond the three Bombs.' },
+      { kind: 'prose', text: 'Return to the elevator controls, ride down, and head back to the central reactor Save Station. Take the now-open central route beyond it.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Scrap Processing — open reactor door',
+        intelIds: ['intel-189', 'intel-174'],
+        scanRule: 'This is the last Bomb and Pulsework Soldier formation. Scan any incomplete type before finishing the two Bombs and two Soldiers, then verify the Datalog ticks.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch04-22'], note: 'Collect 300 Gil from the sphere in the exit tunnel before moving toward daylight.' },
+      { kind: 'milestone', checkpointIds: ['ch04-cp-04'] },
+      {
+        kind: 'gate-check',
+        title: 'Leave Scrap Processing',
+        trigger: 'Walk toward the open sky at the end of the exit tunnel. This starts the interlude and permanently closes Scrap Processing, including the elevator detours and the last Bomb and Soldier encounters.',
+        requiredSphereIds: ['sph-ch04-15', 'sph-ch04-16', 'sph-ch04-17', 'sph-ch04-18', 'sph-ch04-19', 'sph-ch04-20', 'sph-ch04-21', 'sph-ch04-22'],
+        requiredIntelIds: ['intel-189', 'intel-174'],
+        unequipReminder: 'Put the best HP Bangle and any shared Magic gear back in inventory for Hope and Lightning.',
+      },
+      { kind: 'prep', title: 'Bodhum — Snow’s interlude', partyOrder: ['Snow'] },
+      { kind: 'prose', text: 'Follow the marker to the bar and speak to the bartender. Turn around and walk to the end of the pier to finish the interlude. There are no fights or spheres here.' },
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-instrument-of-vengeance'] },
     ],
-    "sphereIds": [
-      "sph-ch04-15",
-      "sph-ch04-16",
-      "sph-ch04-17",
-      "sph-ch04-18",
-      "sph-ch04-19",
-      "sph-ch04-20",
-      "sph-ch04-21",
-      "sph-ch04-22"
-    ],
-    "intelIds": [
-      "intel-094",
-      "intel-189"
-    ],
-    "checkpointIds": [
-      "ch04-cp-04"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-vengeance"
-    ]
   },
   {
-    "id": "sec-ch05-01-entry-research-corridor",
-    "chapterId": "ch-05",
-    "order": 1,
-    "title": "Ecological Research, Canopy Wardwalks & Research Corridor",
-    "safeTitle": "The Research Wilds — Entry Route",
-    "party": "Hope / Lightning",
-    "cutoffWarning": "Before taking the Bulkhead elevator, kill the Alpha Behemoth and Thexterons guarding the door only after completing the Canopy and Research Corridor detours; this chapter cannot be revisited.",
-    "narrative": [
+    id: 'sec-ch05-01-entry-research-corridor',
+    chapterId: 'ch-05',
+    order: 1,
+    title: 'Ecological Research, Canopy Wardwalks & Research Corridor',
+    safeTitle: 'The Research Wilds — Entry Route',
+    party: 'Hope / Lightning',
+    cutoffWarning: 'Take the Canopy Wardwalks and Research Corridor detours on the way in. The last Frag Leeches, Vespids, Thexterons and Alpha Behemoths are before the lift to Site D.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Hope leads through this entire stretch and into Site D/Site K (Hope / Lightning). Learn Launch in Lightning's Stage 3 Commando tree before relying on it — do not spend all CP chasing Lightning's Medic accessory node first if short on CP. Keep War & Peace ready and clear Poison promptly when Silver Lobos appear ahead."
+        kind: 'prep',
+        title: 'Ecological Research — Hope leads at Stage 3',
+        partyOrder: ['Hope', 'Lightning'],
+        crystarium: [
+          'Crystarium → Hope → Ravager: Thunder then Fira (260 CP for the two Stage 3 nodes), for the packed enemies ahead. In Synergist, work toward Barfire and the Accessory branch after Protect/Shell.',
+          'Crystarium → Lightning → Commando: reach Launch before relying on it against Behemoths. Blitz is already available. If CP is short, return for the second Accessory node in Medic later rather than postponing Launch.',
+        ],
+        equipment: ['Give Hope the best spare HP Bangle; losing the leader ends the battle. Gladius helps Lightning’s physical damage, but do not buy a new weapon just for this stretch.'],
+        deck: [
+          { name: 'Slash & Burn', roles: ['RAV', 'COM'], isDefault: true, usage: 'Aim Hope’s Fira at a central enemy in a pack so Lightning can follow with Blitz.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push stagger once Lightning’s first hits have secured the chain.' },
+          { name: 'War & Peace', roles: ['MED', 'COM'], usage: 'Heal before Hope falls low enough for a single volley to KO him.' },
+          { name: 'Supersoldier', roles: ['SYN', 'COM'], usage: 'Select Protect, Shell or learned Barfire yourself against harder enemies.' },
+          { name: 'Double Dose', roles: ['MED', 'MED'], usage: 'Recover when both need healing; do not wait until Hope is already being juggled.' },
+        ],
+      },
+      { kind: 'prose', text: 'Save at the entrance, then follow the walkway toward the first lift.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Ecological Research — leeches and two Thexteron patrols',
+        intelIds: ['intel-060', 'intel-054'],
+        scanRule: 'Use Libra on a Frag Leech before the first four die. Thexteron joins the next pack and comes in a pair before the lift; finish its earlier entry here if needed.',
+      },
+      { kind: 'prose', text: 'After the scene at the end of the walk, operate the lift into Canopy Wardwalks and use the Save Station up top.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Canopy Wardwalks — first Vespid after the leech and Thexteron groups',
+        intelIds: ['intel-058', 'intel-060', 'intel-054'],
+        scanRule: 'Scan the Vespid in the pack with two leeches. Another accompanies two Thexterons before the fork.',
+        notes: { 'intel-058': 'Flurry of Fire can concentrate several hits on Hope. Use Barfire if learned or heal early; thin the leeches, then focus the Vespid.' },
+      },
+      { kind: 'prose', text: 'Past the last four leeches, take the branch toward the patrolling Alpha Behemoth. The sphere is across a gap in the walkway: go around the loop to reach the other side rather than trying to cross the barrier.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Canopy Wardwalks — Antidote detour',
+        intelIds: ['intel-066'],
+        scanRule: 'If the Lake Bresha entry is incomplete, scan the Alpha Behemoth here, or in the next corridor. Wait for its back before engaging.',
+        notes: { 'intel-066': 'Ambush for a quick stagger and return to Slash & Burn so Lightning can Launch it if learned. Without an ambush, build chain and heal rather than racing its Heave.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-01'], note: 'Open the sphere behind the Behemoth on the far side of the barrier. Keep the three Antidotes for the next set of pens.' },
+      { kind: 'prose', text: 'Return to the junction and follow the marker. After the scene, take the next elevator and save in Research Corridor.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Research Corridor — six Frag Leeches, then Alpha Behemoth',
+        intelIds: ['intel-060', 'intel-066'],
+        scanRule: 'The six leeches are the last Frag Leech formation. Use Libra before using Fira and Blitz on the rows. For the next Behemoth, approach from behind.',
+      },
+      { kind: 'prose', text: 'At the next junction take the raised ledge on the right rather than continuing along the lower walkway.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Research Corridor — Hawkeye ledge',
+        intelIds: ['intel-058'],
+        scanRule: 'Two Vespids guard the sphere. Finish their Intel here if possible; the first Bulkhead group is the last backup.',
+        notes: { 'intel-058': 'Use Barfire on Hope if you bought the node, and heal before the next Flurry of Fire.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-02'], note: 'After both Vespids fall, equip Hawkeye on Hope for its higher Magic, then rejoin the walkway.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Bulkhead Fal’Cie — first formation past the corridor',
+        intelIds: ['intel-054', 'intel-058'],
+        scanRule: 'After the pair of Thexterons, scan the Vespid with two more Thexterons if it is not complete. No Vespids appear beyond this formation.',
       },
       {
-        "kind": "prose",
-        "text": "Clear the Frag Leeches, Thexterons, and Vespids while scanning each new type. At the Canopy fork, take the Alpha Behemoth branch, defeat it, and loop behind it to claim Antidotes. Alpha Behemoths are safest when preempted: build chain, stagger, and let Lightning's Launch (once learned) prevent retaliation."
+        kind: 'encounters',
+        zoneLabel: 'Bulkhead Fal’Cie — guarded door',
+        intelIds: ['intel-066', 'intel-054'],
+        scanRule: 'This is the last Alpha Behemoth and Thexteron formation. Scan the types you need before removing the two Thexterons, then finish the Behemoth.',
+        notes: { 'intel-066': 'An ambush is difficult here. If it enters Extermination Mode, keep Hope out of one-hit range and push stagger only when you have time to recover.' },
       },
+      { kind: 'prose', text: 'Take the four Antidotes from the battle rewards. Go through the blue bulkhead door after the scene and stop at the Save Station.' },
       {
-        "kind": "prose",
-        "text": "In Research Corridor, ambush the six Frag Leeches, then approach the Alpha Behemoth from behind. At the Vespid ledge, kill both Vespids and take Hawkeye immediately; its Magic emphasis suits Hope. Continue through Bulkhead Fal'Cie, remove the Thexterons before the Alpha Behemoth at the final door, save, and take the elevator."
+        kind: 'prep',
+        title: 'Bulkhead lift — get ready for Poison and packed pens',
+        partyOrder: ['Hope', 'Lightning'],
+        crystarium: ['Before taking the lift, get Hope’s Fira and Lightning’s Launch if not yet learned. If there is spare CP, Fire in Lightning’s Ravager tree will help on the fire-weak packs ahead.'],
+        equipment: ['Keep the free Antidotes ready; Hope has no Esuna at Stage 3. If his second slot is open, add a Black Belt or HP Bangle for the opening pens.'],
       },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Learn Launch before chasing accessory slots",
-        "body": "Learn Launch in Lightning's Stage 3 Commando tree before relying on aerial juggle tactics. Once core combat nodes are secured, Lightning's second accessory slot lies on Medic and Hope's on Synergist."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Hawkeye is the Chapter 5 weapon pickup",
-        "body": "The Vespid-guarded right ledge contains Hawkeye for Hope. There is no Magician's Mark treasure in Chapter 5; do not waste time searching for one."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Whitewood entry deck",
-        "note": "Role order is Hope / Lightning while Hope leads.",
-        "deck": [
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "RAV",
-              "COM"
-            ],
-            "usage": "Standard movement and Behemoth follow-through."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Push enemies into stagger quickly."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "MED",
-              "COM"
-            ],
-            "usage": "Clear damage after a dangerous Heave or Vespid fire volley."
-          }
-        ]
-      }
+      { kind: 'prose', text: 'Confirm the two sphere detours and four Intel entries from this stretch, then take the lift down to Bioweapon Research Site D.' },
     ],
-    "sphereIds": [
-      "sph-ch05-01",
-      "sph-ch05-02"
-    ],
-    "intelIds": [
-      "intel-060",
-      "intel-054",
-      "intel-058",
-      "intel-066"
-    ]
   },
   {
-    "id": "sec-ch05-02-field-trial-range",
-    "chapterId": "ch-05",
-    "order": 2,
-    "title": "Bioweapon Research & Field Trial Ranges",
-    "safeTitle": "The Research Wilds — Field Trials",
-    "party": "Hope / Lightning, then Lightning / Hope",
-    "cutoffWarning": "Before climbing the exit leaf toward Bioweapons Maintenance, clear every open pen and pass the exit leaf to collect the left-hand Watchman's Amulet; the route behind cannot be revisited.",
-    "narrative": [
+    id: 'sec-ch05-02-field-trial-range',
+    chapterId: 'ch-05',
+    order: 2,
+    title: 'Bioweapon Research, Field Trial Ranges & Environmental Regulation',
+    safeTitle: 'The Research Wilds — Field Trials',
+    party: 'Hope / Lightning through Site K, then Lightning / Hope',
+    cutoffWarning: 'In Environmental Regulation, pass the purple exit leaf and loot the left pen before returning to the leaf and taking the lift.',
+    narrative: [
+      { kind: 'prose', text: 'Hope still leads in Site D. Defeat the enemies near each active fence to open it. The first two Silver Lobo battles on the path open the first fence.' },
       {
-        "kind": "prose",
-        "text": "Hope still leads through Bioweapon Research Site D and the mandatory 10-Crawler fight in Site K (Hope / Lightning). Each pen opens only after its creatures are defeated. Scan Silver Lobo and Crawler, clear Poison promptly in Silver Lobo packs (repeated Envenomate on a poisoned Hope is lethal), collect the six Antidotes from the right side of the first large pen, and stagger/Launch the forced Feral Behemoth. Use Hope's Fira + Lightning's Blitz on the clustered 10 Crawlers in Site K; Lightning retakes the lead in the scene immediately after, just before Field Trial Range S (Lightning / Hope from here on)."
+        kind: 'encounters',
+        zoneLabel: 'Site D — first Silver Lobos',
+        intelIds: ['intel-081'],
+        scanRule: 'Scan the first lone Lobo. If the entry is incomplete, use later packs rather than spending all your TP on one enemy.',
+        notes: { 'intel-081': 'Use an Antidote immediately if Hope is poisoned. Lobos repeatedly use Envenomate on poisoned targets. Fire works well once Lightning holds the chain.' },
+      },
+      { kind: 'prose', text: 'Drop into the next pen. Clear the trio and then the pair of Lobos. Look up the far wall on the right side of this large enclosure for a group of Crawlers.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Site D — right-side Crawler ledge',
+        intelIds: ['intel-115'],
+        scanRule: 'Scan a Crawler before wiping the four out. Aim Fira and Blitz into the cluster; they are weak to Fire.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-03'], note: 'Open the sphere at the right-side Crawler ledge for six Antidotes before taking the passage at the fence.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Site D — laser fence and next enclosure',
+        intelIds: ['intel-115', 'intel-081'],
+        scanRule: 'Four more Crawlers must fall to lower the fence; the pen beyond has three and a Silver Lobo. Top up missing Intel, clear the Crawlers with area attacks, then focus on the Lobo.',
       },
       {
-        "kind": "prose",
-        "text": "At Field Trial Range S, clear the right-hand Silver Lobo enclosure for the Star Pendant and equip it if Poison is causing trouble. In Field Trial Range N, scan Barbed Specter, take the Edged Carbine from the left ledge, and kill the Feral Behemoth blocking the barrier. It drops the Magical Moments retail pass; this shop sells buff accessories."
+        kind: 'encounters',
+        zoneLabel: 'Site D — forced Feral Behemoth',
+        intelIds: ['intel-150'],
+        scanRule: 'Entering the next cage starts this fight. Scan the Behemoth before you finish it. You have more chances in the field trials.',
+        notes: { 'intel-150': 'Start Slash & Burn, then Dualcasting with Water when safe. Heal before Heave can KO Hope. On stagger go back to Slash & Burn to let Lightning Launch it.' },
+      },
+      { kind: 'prose', text: 'Use the overhanging leaves to reach Site K. Do not turn your deck around yet: Hope still leads the next fight.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Site K — ten Crawlers',
+        intelIds: ['intel-115'],
+        scanRule: 'Scan a Crawler here if still needed, but prioritize getting an ambush by approaching a straggler from behind.',
+        notes: { 'intel-115': 'With Hope leading, manually aim Fira at the center of the pack (Crawler E). Lightning can use Blitz on the clustered enemies. If they focus Hope, use a Potion or Double Dose immediately.' },
+      },
+      { kind: 'prose', text: 'After the Crawlers, walk ahead to the scene that changes the leader. Drop down the plant on the other side and save at Field Trial Range S.' },
+      {
+        kind: 'prep',
+        title: 'Field Trial Range S — Lightning takes the lead',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: ['Check Lightning’s Launch under Commando and Hope’s Fira and Water under Ravager. If you are up to date and need durability, work toward Hope’s second Accessory slot in Synergist.'],
+        deck: [
+          { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Choose Blitz yourself for packs and Attack for a single target. Launch is automatic against eligible staggered enemies.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Build chain after a Lightning hit; Aquastrike is good against Feral Behemoth.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Switch early against repeated Heave or Poison pressure.' },
+          { name: 'Supersoldier', roles: ['COM', 'SYN'], usage: 'Give Hope time to put up Protect before a durable enemy wears you down.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "In Environmental Regulation, squeeze through the left barrier gap to ambush the imprisoned Feral Behemoth and claim 1,500 Gil. Continue past the three Barbed Specters into the right-hand pen that locks behind you with a Feral Behemoth and Crawlers: clear the Crawlers with Fira + Blitz, stagger the Behemoth, and open the single Fragrant Oil sphere (8 Fragrant Oils). Then pass the exit leaf and enter the pen on the left (Feral Behemoth + Barbed Specter) for the Watchman's Amulet before returning to the leaf and taking the lift."
+        kind: 'encounters',
+        zoneLabel: 'Field Trial Range S — right-hand pen',
+        intelIds: ['intel-081'],
+        scanRule: 'After saving, take the far right pen and defeat the two Silver Lobos. Scan before finishing them if the entry is still incomplete.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-04'], note: 'Open the sphere when the fence drops. Use the pendant on Lightning if Poison is a problem; it reduces the chance, but is not immunity.' },
+      { kind: 'prose', text: 'Return to the center path for the next two Lobos; the left pen has no sphere. Climb the purple leaf at the end of the middle path into Field Trial Range N.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Field Trial Range N — mixed pack and left ledge',
+        intelIds: ['intel-081', 'intel-115', 'intel-109'],
+        scanRule: 'Clear the clustered Crawlers in the mixed Lobo pack. Farther along, scan the lone Barbed Specter on the left before taking its sphere.',
+        notes: { 'intel-109': 'Weak to Fire. Reuse Antidotes if it poisons you while there is still a lot of fight left.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-05'], note: 'Take the Edged Carbine from the left ledge. Keep it for a Magic build; a Strength weapon is more useful for Blitz right now.' },
+      { kind: 'milestone', checkpointIds: ['ch05-cp-01'] },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Field Trial Range N — exit barrier',
+        intelIds: ['intel-109', 'intel-115', 'intel-150'],
+        scanRule: 'Clear Barbed Specter with two Crawlers, then the Feral Behemoth at the fence. Get behind the Behemoth if possible; finish these Intel rows here or in the next area.',
       },
       {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Magical Moments opens",
-        "body": "The Feral Behemoth at Field Trial Range N unlocks Magical Moments. It offers buff-oriented accessories; save your Gil unless a specific resistance accessory improves the next boss."
+        kind: 'prep',
+        title: 'Magical Moments opens',
+        partyOrder: ['Lightning', 'Hope'],
+        shop: ['The fence guard drops the Magical Moments pass. Shop access is automatic; you do not need any of its buff accessories to clear the next area.'],
       },
+      { kind: 'prose', text: 'Pass the opened barrier, descend the leaf, and save in Environmental Regulation.' },
       {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Feral Behemoth and enclosure fights",
-        "body": "For a Behemoth with Crawlers, use Blitz and Hope's Fira to thin the pack, then stagger and Launch the Behemoth. Use War & Peace early instead of waiting for consecutive Heaves to put the leader in danger."
+        kind: 'encounters',
+        zoneLabel: 'Environmental Regulation — gap in the left barrier',
+        intelIds: ['intel-150'],
+        scanRule: 'Slip around the near edge of the barrier to enter the pen on the left. Ambush the trapped Behemoth and scan it if needed.',
       },
+      { kind: 'pickup', sphereIds: ['sph-ch05-06'], note: 'When the barrier drops, take the 1,500 Gil behind the Behemoth.' },
+      { kind: 'prose', text: 'Work past the Crawlers on the right, then the Crawlers with a Specter. In the next open space, clear the three Specters before turning toward the right-hand pen.' },
       {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Field Trial scans",
-        "body": "Libra Silver Lobo, Crawler, Feral Behemoth, and Barbed Specter on their first safe appearance. Every one is missable after the chapter."
-      }
+        kind: 'encounters',
+        zoneLabel: 'Environmental Regulation — locking right-hand pen',
+        intelIds: ['intel-150', 'intel-115'],
+        scanRule: 'The barrier rises behind you as you enter and reopens when you win. This is the last Crawler formation; scan any missing Intel before the area attacks.',
+        notes: { 'intel-115': 'Use Blitz and Hope’s Fira on the five Crawlers first, then stagger the Feral Behemoth and Launch. If the opener is causing repeated losses, use a Deceptisol before entering.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-07'], note: 'The sphere behind the pen’s guards contains all eight Fragrant Oils.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Environmental Regulation — three-way fight around the bend',
+        intelIds: ['intel-081', 'intel-150'],
+        scanRule: 'The Lobos and Behemoth are already fighting. Finish any remaining Lobo Intel before clearing the pack with area attacks, then focus the Behemoth.',
+      },
+      { kind: 'prose', text: 'When the map marker points you up the large purple leaf, pass it for now. Continue at ground level to the pen on the left.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Environmental Regulation — pen past the exit leaf',
+        intelIds: ['intel-109', 'intel-150'],
+        scanRule: 'Last Barbed Specter and Feral Behemoth. Scan either incomplete type before taking out the Specter first, then stagger and Launch the Behemoth.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch05-08'], note: 'Take Watchman’s Amulet from the left pen. The purple leaf back on the main path is your way onward.' },
+      { kind: 'prose', text: 'Return to the purple leaf, climb it, then follow the upper walk to the lift into Bioweapons Maintenance. Check the pen pickups before you leave the area.' },
     ],
-    "sphereIds": [
-      "sph-ch05-03",
-      "sph-ch05-04",
-      "sph-ch05-05",
-      "sph-ch05-06",
-      "sph-ch05-07",
-      "sph-ch05-08"
-    ],
-    "intelIds": [
-      "intel-081",
-      "intel-115",
-      "intel-150",
-      "intel-109"
-    ],
-    "checkpointIds": [
-      "ch05-cp-01"
-    ]
   },
   {
-    "id": "sec-ch05-03-bioweapons-maintenance",
-    "chapterId": "ch-05",
-    "order": 3,
-    "title": "Bioweapons Maintenance",
-    "safeTitle": "The Research Wilds — Maintenance Corridor",
-    "party": "Lightning and Hope",
-    "cutoffWarning": "The far-wall elevator device starts the Chapter 5 boss. Before activating it, verify Corps Watchman, Corps Marksman, and Milvus Velocycle are all scanned, take the Ethersol beside the final Save Station, and finalize the boss deck.",
-    "narrative": [
+    id: 'sec-ch05-03-bioweapons-maintenance',
+    chapterId: 'ch-05',
+    order: 3,
+    title: 'Bioweapons Maintenance',
+    safeTitle: 'The Research Wilds — Maintenance Corridor',
+    party: 'Lightning / Hope',
+    cutoffWarning: 'Scan Corps Watchman in the patrols before the Ethersol. The last formation has Marksmen and a Milvus Velocycle but no Watchman.',
+    narrative: [
+      { kind: 'prose', text: 'Use the Save Station when you arrive, then face the nearby group of four Lobos.' },
       {
-        "kind": "prose",
-        "text": "At the first Save Station, turn around only if needed to clear the four Silver Lobos, then move toward the maintenance door switches. The first Corps patrol contains two Corps Watchmen and a Corps Marksman: scan Corps Watchman in this earlier patrol (before the Ethersol and final Save Station) along with Corps Marksman, then eliminate the Marksman first. The next encounter introduces the Milvus Velocycle; scan it before concentrating damage."
+        kind: 'encounters',
+        zoneLabel: 'Bioweapons Maintenance — Silver Lobos at the entrance',
+        intelIds: ['intel-081'],
+        scanRule: 'The final Silver Lobo pack. Finish the entry here if you missed it in the pens. Clear Poison quickly and use War & Peace before the pack brings the leader low.',
+      },
+      { kind: 'prose', text: 'After the scene, follow the walkway to the first Corps patrol.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Bioweapons Maintenance — first Corps patrol',
+        intelIds: ['intel-027', 'intel-031'],
+        scanRule: 'Scan both types in the group of two Watchmen and a Marksman. A Librascope covers both in one use; otherwise use Libra on each and check after the fight.',
+        notes: { 'intel-031': 'Defeat the Marksman first so it cannot buff the Watchmen. Both types are weak to Ice.' },
       },
       {
-        "kind": "prose",
-        "text": "Advance through the opened doors, handling the next Watchmen-and-Marksman group in the same order. Take the Ethersol in plain sight near the last Save Station. The final mandatory battle is a Milvus Velocycle with two Corps Marksmen — it can finish those two entries, NOT Corps Watchman — so verify all three entries in the Datalog before activating the boss lift."
+        kind: 'encounters',
+        zoneLabel: 'Bioweapons Maintenance — lone Milvus Velocycle',
+        intelIds: ['intel-044'],
+        scanRule: 'Libra the cycle while it is alone. If it starts charging Triple Beam, push the chain to stagger and interrupt it rather than trying to damage through the armor.',
       },
       {
-        "kind": "prose",
-        "text": "Equip elemental resistance accessories if available, spend unused CP, and set Supersoldier as the opening stance. Keep Symbiosis for dangerous spikes, War & Peace for recovery, and Dualcasting for chain building. When ready, activate the far-wall device and ride the elevator."
+        kind: 'encounters',
+        zoneLabel: 'Bioweapons Maintenance — second Corps patrol',
+        intelIds: ['intel-027', 'intel-031'],
+        scanRule: 'Last Watchman formation: three Watchmen and a Marksman. Check the Watchman entry now; use a Librascope if needed before all three die. Do not wait for the final fight.',
       },
+      { kind: 'pickup', sphereIds: ['sph-ch05-09'], note: 'Open the Ethersol sphere on the walkway before the final Save Station and use the station.' },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Last call: Watchman, Marksman & Milvus Velocycle",
-        "body": "Scan Corps Watchman in the earlier patrols before the Ethersol and final Save Station, and finish Corps Marksman and Milvus Velocycle by the final mandatory fight. Verify all three entries before riding the boss lift."
+        kind: 'encounters',
+        zoneLabel: 'Bioweapons Maintenance — last escort formation',
+        intelIds: ['intel-031', 'intel-044'],
+        scanRule: 'Two Corps Marksmen and a Milvus Velocycle. This is the last formation for both; use Libra as needed, or a Librascope before any target falls if both entries remain incomplete.',
+        notes: { 'intel-044': 'Remove the Marksmen and use Dualcasting to interrupt Triple Beam if the cycle starts charging. Heal early if the formation is overwhelming.' },
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Marksman priority",
-        "body": "Corps Watchmen are sturdier, but Marksmen attack from the rear. Scan both types on sight, remove the Marksman first, then clean up the Watchmen."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Boss approach deck",
-        "note": "Role order is Lightning / Hope.",
-        "deck": [
-          {
-            "name": "Supersoldier",
-            "roles": [
-              "COM",
-              "SYN"
-            ],
-            "usage": "Open the next encounter with Protect and Shell while Lightning applies pressure."
-          },
-          {
-            "name": "Symbiosis",
-            "roles": [
-              "MED",
-              "SYN"
-            ],
-            "usage": "Emergency healing while Hope refreshes buffs."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "COM",
-              "MED"
-            ],
-            "usage": "Safe recovery without abandoning chain entirely."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Force staggers once the enemy's active weakness is known."
-          }
-        ]
-      }
+      { kind: 'milestone', checkpointIds: ['ch05-cp-02'] },
+      { kind: 'prose', text: 'Stop before operating the device on the far wall. Check Watchman, Marksman, and Milvus Velocycle in the Datalog. If Watchman is still incomplete, look back to the patrols before the Ethersol, not this last group.' },
     ],
-    "sphereIds": [
-      "sph-ch05-09"
-    ],
-    "intelIds": [
-      "intel-027",
-      "intel-031",
-      "intel-044"
-    ],
-    "checkpointIds": [
-      "ch05-cp-02"
-    ]
   },
   {
-    "id": "sec-ch05-04-upper-arena-aster",
-    "chapterId": "ch-05",
-    "order": 4,
-    "title": "Upper Arena — Aster Protoflorian",
-    "safeTitle": "Chapter 5 Bio-Specimen",
-    "party": "Lightning and Hope",
-    "cutoffWarning": "Activating the elevator leaves Bioweapons Maintenance behind. After victory, follow the exit walkway only when ready to finish Chapter 5.",
-    "narrative": [
+    id: 'sec-ch05-04-upper-arena-aster',
+    chapterId: 'ch-05',
+    order: 4,
+    title: 'Upper Arena — Aster Protoflorian',
+    safeTitle: 'Chapter 5 Bio-Specimen',
+    party: 'Lightning / Hope',
+    cutoffWarning: 'The device on the far wall starts the boss elevator and closes the maintenance route. Set the boss deck and finish your sweep before operating it.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Open in Supersoldier and Libra the boss immediately while Hope applies Protect and Shell. Aster halves all elements initially, and shifting briefly to Symbiosis stabilizes HP if opening pressure spikes."
+        kind: 'prep',
+        title: 'Before the wall device — finish the Stage 3 setup',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: [
+          'Crystarium → Lightning → Commando: get Launch if you still need it. If you have spare CP, the Medic Accessory node adds a slot in every role.',
+          'Crystarium → Hope → Synergist: Protect and Shell first; Barfire or Barfrost only if learned and relevant. Veil, Barthunder and Barwater are not available here.',
+        ],
+        equipment: ['HP and physical defense help regardless of its current element. An Ember or Spark Ring only helps against the matching elemental phase; do not replace all your general protection with one element. Keep Potions ready.'],
+        deck: [
+          { name: 'Supersoldier', roles: ['COM', 'SYN'], isDefault: true, usage: 'Open with Libra and Ruin or Attack while Hope puts up Protect and Shell. Return when buffs expire.' },
+          { name: 'Slash & Burn', roles: ['COM', 'RAV'], usage: 'Use to anchor chain, then shift back for damage and Launch at stagger.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push stagger using safe elements. Cancel attacks when the named absorbed element changes.' },
+          { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Recover when Efflorescence hits or is about to catch you at low HP.' },
+          { name: 'Symbiosis', roles: ['MED', 'SYN'], usage: 'Manually Cure while Hope gets his buffs up if the opening is rough.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "When Exoproofing Fire, Ice, Lightning, or Water appears, Aster absorbs that element and becomes weak to its opposite. Cancel queued absorbed attacks immediately, switch to non-elemental Ruin/Attack or the exposed opposite weakness, alternate Slash & Burn and Dualcasting to stagger, and keep War & Peace ready for Efflorescence."
+        kind: 'gate-check',
+        title: 'Take the maintenance boss elevator',
+        trigger: 'Activate the device on the far wall after the last Velocycle patrol. The lift immediately starts the boss sequence and permanently leaves the Whitewood’s earlier paths and scans behind.',
+        requiredSphereIds: ['sph-ch05-01', 'sph-ch05-02', 'sph-ch05-03', 'sph-ch05-04', 'sph-ch05-05', 'sph-ch05-06', 'sph-ch05-07', 'sph-ch05-08', 'sph-ch05-09'],
+        requiredIntelIds: ['intel-060', 'intel-054', 'intel-058', 'intel-066', 'intel-081', 'intel-115', 'intel-150', 'intel-109', 'intel-027', 'intel-031', 'intel-044'],
       },
       {
-        "kind": "prose",
-        "text": "During stagger, use Lightning's Launch (if learned) to deny actions while exploiting the exposed weakness. Expect a long fight with multiple staggers rather than a reckless burst. Victory awards a Tungsten Bangle, opens Crystarium Stage 4, and unlocks Creature Comforts; after the battle, remember to free Lightning and Hope's resistance gear at Maintenance Exit and save before walking out."
+        kind: 'boss',
+        bossId: 'boss-ch05-aster',
+        intelIds: ['intel-074'],
+        preFightCheck: [
+          'Libra early to help Hope choose spells, or use a Librascope for full information in the fight. Victory fills the entry; the aim of an early scan is to make the fight easier.',
+          'At first it halves the elements. Exoproofing then names the element that HEALS it; cancel any queued attacks of that element. Exploit the opposite: Fire ↔ Ice, Lightning ↔ Water. Lightning has no Ice spell at Stage 3; let Hope supply Blizzard and use Lightning’s Ruin or Attack if needed.',
+          'Alternate Slash & Burn and Dualcasting. Shift to War & Peace for HP spikes from Efflorescence; when it staggers, use Lightning’s Commando attacks with Launch learned to keep it in the air.',
+        ],
       },
+      { kind: 'milestone', checkpointIds: ['ch05-cp-03'] },
       {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Creature Comforts opens",
-        "body": "The victory unlocks Creature Comforts, a shop for organic upgrade components. Preserve rare loot and use this new source later when a planned upgrade needs organic materials."
+        kind: 'prep',
+        title: 'Maintenance Exit — Stage 4 and gear handoff',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: ['Victory opens Stage 4. You can spend spare CP on Lightning’s Commando HP/damage or Hope’s Ravager spells, or leave it banked until they return.'],
+        equipment: ['Keep the Tungsten Bangle from the boss and return any Spark Rings, HP accessories and Doctor’s Code to inventory for the incoming pair. Leave weapons equipped.'],
+        shop: ['Creature Comforts is now available at Save Stations. It sells organic components for raising the EXP multiplier before you add mechanical components; no purchase is needed to proceed.'],
       },
+      { kind: 'prose', text: 'Save at Maintenance Exit after sorting the accessories.' },
       {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Crystarium Stage 4",
-        "body": "Stage 4 opens after the fight. Prioritize Lightning's core Commando/Ravager gains and Hope's Ravager, Medic, and Synergist improvements for the next two-person chapters."
+        kind: 'gate-check',
+        title: 'Leave Maintenance Exit',
+        trigger: 'Follow the uphill exit walkway until the final scene. The chapter ends and Lightning and Hope leave the active party.',
+        requiredSphereIds: [],
+        requiredCheckpointIds: ['ch05-cp-03'],
+        unequipReminder: 'Do not leave the gear you want for the next pair equipped on Lightning or Hope.',
       },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "Leaving the Whitewood after the boss completes Chapter 5 and unlocks the next story achievement."
-      }
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-instrument-of-survival'] },
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-074"
-    ],
-    "checkpointIds": [
-      "ch05-cp-03"
-    ],
-    "bossIds": [
-      "boss-ch05-aster"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-survival"
-    ]
   },
   {
-    "id": "sec-ch06-01-sun-dappled-trail",
-    "chapterId": "ch-06",
-    "order": 1,
-    "title": "The Old Growth & Sun-dappled Trail",
-    "safeTitle": "Sunlit Waters — Forest Trail",
-    "party": "Vanille / Sazh",
-    "cutoffWarning": "Before proceeding from the fork after the Gremlin group, take its left branch for Doctor's Code; the Sunleth route is permanently missable once the chapter ends.",
-    "narrative": [
+    id: 'sec-ch06-01-sun-dappled-trail',
+    chapterId: 'ch-06',
+    order: 1,
+    title: 'The Old Growth & Sun-dappled Trail',
+    safeTitle: 'Sunlit Waters — Forest Trail',
+    party: 'Vanille / Sazh',
+    cutoffWarning: 'After the three Gremlins on the main trail, take the left spur behind five more Gremlins for Doctor’s Code before following the story route.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "At the opening Save Station, develop Sazh's Synergist path to his second accessory slot, then Commando; favor Vanille's Ravager while retaining Saboteur utility. Libra Flandragora and Hedge Frog. At the first fork in The Old Growth, turn left, defeat two Flandragoras, take eight Mysterious Fluids, and return to the main route."
+        kind: 'prep',
+        title: 'The Old Growth — Vanille leads at Stage 4',
+        partyOrder: ['Vanille', 'Sazh'],
+        crystarium: [
+          'Crystarium → Vanille → Ravager: learn Fire if you skipped it, then work toward Fira for the clustered flans. Take Poison in Saboteur and Esuna, then Cura, in Medic as CP allows; get them before Rain-spotted Vale.',
+          'Crystarium → Sazh → Synergist: take Enthunder, Enwater, and the Accessory branch for a second slot. If you skipped Blitz, it is on his Commando tree; otherwise spend spare CP on Strength and HP. Haste and defensive buffs are not available to him here.',
+        ],
+        equipment: ['Give Vanille the spare Tungsten Bangle or your best HP accessory if she is fragile. Sazh can combine two accessories once his node is open; Vanille has only one slot until the next stage.'],
+        deck: [
+          { name: 'Undermine', roles: ['SAB', 'RAV'], isDefault: true, usage: 'Good default for the opening flans: manually cast Deshell before switching to spells. Also useful in the first ambush against an armored beast.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Cast Fire/Fira against flans; use this after Deshell or an ambush for quick stagger.' },
+          { name: 'Slash & Burn', roles: ['RAV', 'COM'], usage: 'Use on frogs and Gremlins, or to anchor chain on tougher enemies. Switch away if Sazh is using physical attacks against flans.' },
+          { name: 'War & Peace', roles: ['MED', 'COM'], usage: 'Cure before a hard hit. Use Esuna against dangerous Deprotect once you learn it.' },
+        ],
+      },
+      { kind: 'prose', text: 'Save at the entrance. The first fights are just past the station.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'The Old Growth — first Flandragoras',
+        intelIds: ['intel-144'],
+        scanRule: 'Libra early so Sazh can read their affinities. Flandragoras appear often here; check the tick after a few kills instead of assuming the first cast finished it.',
+        notes: { 'intel-144': 'Physical attacks do nothing. Start with Deshell in Undermine, then shift to Dualcasting and use Fire or Fira. If you surprised them while they were emerging, go straight to magic.' },
       },
       {
-        "kind": "prose",
-        "text": "At Sun-dappled Trail, take the Belladonna Wand lying on the main route near the Save Station. Continue over the jump and clear the Gremlin pack. In the broad Flandragora field, circle to the right side of the circular area for Sazh's Procyons, then continue until the next split."
+        kind: 'encounters',
+        zoneLabel: 'The Old Growth — first Hedge Frogs',
+        intelIds: ['intel-090'],
+        scanRule: 'Scan a Hedge Frog before clearing the group. There are more on the main trail after the left fork, and in rain later.',
+        notes: { 'intel-090': 'Fire, Lightning and Wind are effective; do not spend full turns debuffing these small enemies.' },
       },
       {
-        "kind": "prose",
-        "text": "Take the left fork at that split, defeat the five Gremlins, and collect Doctor's Code. Return to the main path and continue through the scenes toward the more dangerous forest. Belladonna Wand is not strongest for immediate Ravager damage, but retain it: its Improved Debuffing property makes it Vanille's best long-term debuffing weapon."
+        kind: 'encounters',
+        zoneLabel: 'The Old Growth — first left fork',
+        intelIds: ['intel-144'],
+        scanRule: 'Two flans rise as you turn left off the main trail. Touch them before they fully emerge for a possible preemptive strike; follow up with Fire.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch06-01'], note: 'Take the eight Mysterious Fluids at the end of the left fork. Return to the main route.' },
+      { kind: 'prose', text: 'Continue past the frogs and flans on the main trail. Jump the gap and clear the pair of Flandragoras on the last stretch before the next Save Station.' },
+      { kind: 'pickup', sphereIds: ['sph-ch06-02'], note: 'Look on the left just before the next Save Station. Keep the wand for Improved Debuffing; use it when you want Vanille to land defense debuffs more reliably.' },
+      { kind: 'prose', text: 'Use the Sun-dappled Trail Save Station and follow the blue jumps across the platforms.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Sun-dappled Trail — five Gremlins after the jump',
+        intelIds: ['intel-094'],
+        scanRule: 'Same Gremlin as Scrap Processing. Scan it here if not complete before you clear the pack with spells.',
       },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Doctor's Code and Belladonna Wand",
-        "body": "Doctor's Code is a rare accessory and the left-fork copy is permanently missable. Keep Belladonna Wand even if Vanille's current combat role makes another weapon preferable."
+        kind: 'encounters',
+        zoneLabel: 'Sun-dappled Trail — circular flan clearing',
+        intelIds: ['intel-144'],
+        scanRule: 'Follow the right edge around the central rock to the three flans near the sphere. This is a good place for Fira and any extra Flandragora Intel.',
       },
+      { kind: 'pickup', sphereIds: ['sph-ch06-03'], note: 'Take the Procyons at the right-hand edge of the clearing, behind the group of three flans. No upgrade is required.' },
       {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Sazh's second accessory slot",
-        "body": "Sazh can reach a second accessory node through Synergist. This lets him combine the coming elemental rings for the chapter boss; Vanille still has one slot at this point."
+        kind: 'encounters',
+        zoneLabel: 'Sun-dappled Trail — left spur beyond the trio',
+        intelIds: ['intel-094'],
+        scanRule: 'Pass the three Gremlins on the main path, then take the left spur and beat the five guarding the sphere. Fira is useful against the clustered pack.',
       },
-      {
-        "kind": "paradigms",
-        "title": "Sunleth opening deck",
-        "note": "Role order is Vanille / Sazh (Vanille leads throughout Chapter 6).",
-        "deck": [
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "RAV",
-              "COM"
-            ],
-            "usage": "Fast default against the light early groups."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Speed through Flandragora and Gremlin packs."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "MED",
-              "COM"
-            ],
-            "usage": "Keep ready for the tougher route immediately ahead."
-          },
-          {
-            "name": "Undermine",
-            "roles": [
-              "SAB",
-              "RAV"
-            ],
-            "usage": "Strip Scalebeast's shell on turn one and apply Poison plus defense debuffs."
-          }
-        ]
-      }
+      { kind: 'pickup', sphereIds: ['sph-ch06-04'], note: 'Keep Doctor’s Code. It strengthens Potions when the leader wears it, and this is one of only a few copies.' },
+      { kind: 'milestone', checkpointIds: ['ch06-cp-01'] },
+      { kind: 'prose', text: 'Return to the fork and take the main path around the bend. After the scenes, stop at the next Save Station before descending.' },
     ],
-    "sphereIds": [
-      "sph-ch06-01",
-      "sph-ch06-02",
-      "sph-ch06-03",
-      "sph-ch06-04"
-    ],
-    "intelIds": [
-      "intel-144",
-      "intel-090",
-      "intel-094"
-    ],
-    "checkpointIds": [
-      "ch06-cp-01"
-    ]
   },
   {
-    "id": "sec-ch06-02-lake-shayra-forest-walkways",
-    "chapterId": "ch-06",
-    "order": 2,
-    "title": "A Shimmering Sky & Lake Shayra",
-    "safeTitle": "Sunlit Waters — Forest Walkways",
-    "party": "Vanille / Sazh",
-    "cutoffWarning": "Before crossing Lake Shayra to the Save Station that precedes the weather-control route, scan Scalebeast and collect every left-side treasure in A Shimmering Sky (a backup Scalebeast also appears on the Rain-spotted Vale rain route).",
-    "narrative": [
+    id: 'sec-ch06-02-lake-shayra-forest-walkways',
+    chapterId: 'ch-06',
+    order: 2,
+    title: 'A Shimmering Sky & Lake Shayra',
+    safeTitle: 'Sunlit Waters — Forest Walkways',
+    party: 'Vanille / Sazh',
+    cutoffWarning: 'Follow the left-side descent for the Iron Shells and Librascope. There is a backup Scalebeast on the rain route, but its scan is easier to get in an isolated fight here.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Save on entering A Shimmering Sky, then confront the first Scalebeast from behind. Libra it before committing: a preemptive strike puts Scalebeast near stagger (not staggered), so let Sazh's first hit trigger stagger and strip the shell, then have Vanille apply Poison, Deprotect, and Deshell. Without a preemptive, heal as necessary while building chain rather than trying to race its heavy damage."
+        kind: 'prep',
+        title: 'A Shimmering Sky — prepare for the shelled beasts',
+        partyOrder: ['Vanille', 'Sazh'],
+        equipment: ['Shocking Breath hits hard. Put a Spark Ring or the best available HP Bangle on Vanille; a low-HP leader can die before a single Cure.'],
+        deck: [
+          { name: 'Undermine', roles: ['SAB', 'RAV'], isDefault: true, usage: 'In an ambush, let Sazh land the first damaging hit to stagger, then manually debuff the exposed beast.' },
+          { name: 'Slash & Burn', roles: ['RAV', 'COM'], usage: 'Use Commando hits to hold the chain without an ambush, and to deal damage during stagger.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'After an anchoring hit, push stagger; use Fire, Lightning or Water once the shell breaks.' },
+          { name: 'War & Peace', roles: ['MED', 'COM'], usage: 'Top off Vanille before the breath and return to offense when safe.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Stay on the left descent. Defeat the Scalebeast guarding 15 Iron Shells, take the Librascope farther down, and claim ten Scaled Wings beside the next Gremlin group. Scan Gremlin if it was missed earlier. The linear path then leads to Lake Shayra; cross the small islands, follow Sazh after the scenes, and use the shore-side Save Station."
+        kind: 'encounters',
+        zoneLabel: 'A Shimmering Sky — first Scalebeast below the station',
+        intelIds: ['intel-112'],
+        scanRule: 'Scan an isolated Scalebeast here or at the sphere guard. Use a Librascope if you plan to fight only one and want to guarantee full Intel before leaving.',
+        notes: { 'intel-112': 'Approach its back. The ambush puts it near stagger, not in stagger. Let Sazh’s Ravager hit break the shell, then apply Poison, Deprotect and Deshell. Without an ambush, hold the chain in Slash & Burn and use Dualcasting to push into stagger; do not spend whole turns trying to debuff the intact shell.' },
       },
       {
-        "kind": "prose",
-        "text": "Scalebeast is the first real durability check of the chapter. Open in Undermine (SAB/RAV) so Sazh's first Ravager hit triggers stagger and strips the shell while Vanille applies Poison and defense debuffs; then swap to Slash & Burn or Dualcasting to finish the exposed target. Use War & Peace only to recover from its strongest breaths (a backup Scalebeast also appears on the Rain-spotted Vale rain route)."
+        kind: 'encounters',
+        zoneLabel: 'A Shimmering Sky — left descent and shell guard',
+        intelIds: ['intel-112'],
+        scanRule: 'Take the left descent and stagger the Scalebeast guarding the sphere. You can pass the other beasts once their Intel is complete.',
+        notes: { 'intel-112': 'If the shell grows back, stagger it again. Heal before Shocking Breath when the beast backs up to charge.' },
       },
+      { kind: 'pickup', sphereIds: ['sph-ch06-05'], note: 'Open the sphere beyond the left-side Scalebeast.' },
+      { kind: 'pickup', sphereIds: ['sph-ch06-06'], note: 'Stay on the left descent and take the Librascope off the lower trail. Save it for one of the weather-exclusive packs if you need to finish their entries.' },
       {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Sunleth's limited Enemy Intel",
-        "body": "Scalebeast, Flandragora, Hedge Frog, Gremlin, Garchimacera, Mud Frog, and Wyvern must be scanned before the chapter ends. The next area adds weather-dependent encounters, so treat every new enemy as a mandatory Libra target."
+        kind: 'encounters',
+        zoneLabel: 'A Shimmering Sky — Gremlins on the lower route',
+        intelIds: ['intel-094'],
+        scanRule: 'There is a four-Gremlin pack, then three by the sphere. Use these to finish Gremlin if it was missed earlier.',
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Scalebeast stagger loop",
-        "body": "A stagger strips the shell and greatly improves Vanille's debuff reliability. Poison and defense reductions first, then push damage while it is vulnerable; expect two staggers if it is not preempted."
-      }
+      { kind: 'pickup', sphereIds: ['sph-ch06-07'], note: 'The three-Gremlin group guards the Scaled Wings. Grab them before the last group of six at water level.' },
+      { kind: 'prose', text: 'Pass the last Gremlins, then jump across the little islands toward the waterfall at Lake Shayra.' },
+      { kind: 'prep', title: 'Lake Shayra — short walk with Vanille alone', partyOrder: ['Vanille'] },
+      { kind: 'prose', text: 'After the scene, follow the shore path to Sazh at the marker; there is no fight or sphere on the solo walk. After the next scene, Sazh is back in the party. Save before approaching the first weather orb.' },
     ],
-    "sphereIds": [
-      "sph-ch06-05",
-      "sph-ch06-06",
-      "sph-ch06-07"
-    ],
-    "intelIds": [
-      "intel-112"
-    ]
   },
   {
-    "id": "sec-ch06-03-rain-spotted-vale",
-    "chapterId": "ch-06",
-    "order": 3,
-    "title": "Rain-spotted Vale",
-    "safeTitle": "Sunlit Waters — Weathered Vale",
-    "party": "Vanille / Sazh",
-    "cutoffWarning": "Before climbing to the final Save Station, use Climate Control Orbs to encounter both weather-exclusive enemy sets and take the Aqua Ring on the second left fork; this is the final opportunity for all Sunleth-exclusive Intel.",
-    "narrative": [
+    id: 'sec-ch06-03-rain-spotted-vale',
+    chapterId: 'ch-06',
+    order: 3,
+    title: 'Rain-spotted Vale',
+    safeTitle: 'Sunlit Waters — Weathered Vale',
+    party: 'Vanille / Sazh',
+    cutoffWarning: 'Scan the rain-only Mud Frog and the sun-only Wyvern, and take Aqua Ring on the second fork’s left branch before the final boss approach.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Leave the first Climate Control Orb on rain and fight the Mud Frog group (a backup Scalebeast also appears on the rain route if missed earlier). Libra Mud Frog and defeat it before its Courtship Dance can call additional Hedge Frogs. At the next orb, change to sun, take the first right fork, defeat the Flandragoras, and take the Metal Armband; leave the weather sunny to meet and scan the Wyvern ahead."
+        kind: 'prep',
+        title: 'Lake Shayra Save Station — get ready for both weather states',
+        partyOrder: ['Vanille', 'Sazh'],
+        crystarium: ['Crystarium → Vanille → Medic: get Esuna before the Wyvern’s Deprotect. Take Poison on Saboteur and Fira on Ravager if you have not already.'],
+        equipment: ['Keep a Librascope for a weather fight whose entry you cannot complete by scans and kills. Put Belladonna Wand on Vanille if you want more reliable Deprotect and Deshell.'],
+        deck: [
+          { name: 'Slash & Burn', roles: ['RAV', 'COM'], isDefault: true, usage: 'Start against frogs and Gremlin-sized enemies; use Dualcasting instead of physical hits on flans.' },
+          { name: 'Undermine', roles: ['SAB', 'RAV'], usage: 'Start against flans or an ambushed Scalebeast; let the shell break before casting against it.' },
+          { name: 'Tide Turner', roles: ['SAB', 'SYN'], usage: 'Open against a Wyvern to debuff it and let Sazh boost damage.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push stagger once a Commando hit or debuff has held the chain in place.' },
+          { name: 'War & Peace', roles: ['MED', 'COM'], usage: 'Heal and use Esuna if Wyvern’s Spit leaves Vanille with Deprotect.' },
+        ],
+      },
+      { kind: 'prose', text: 'The opening scene sets the weather to rain. Leave it there at the first orb. Interacting with any Climate Control Orb toggles the weather for the Vale, not the terrain or spheres.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — opening stretch in rain',
+        intelIds: ['intel-091', 'intel-090'],
+        scanRule: 'Scan Mud Frog in the first rain pack. Use a Librascope if you intend to switch to sun for the rest of the Vale and need both rows; otherwise check the ticks after the fight.',
+        notes: { 'intel-091': 'Target the Mud Frog before Courtship Dance adds more Hedge Frogs. If you accidentally changed to sun, toggle back to rain now to get this pack.' },
+      },
+      { kind: 'prose', text: 'At the next orb, choose sun and take the right-hand side of the first loop. If you missed Scalebeast earlier, you can leave it raining for a backup fight on this branch instead.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — first right fork',
+        intelIds: ['intel-144', 'intel-091', 'intel-090', 'intel-112', 'intel-094'],
+        scanRule: 'SUN: the path has Flandragoras. RAIN: the fork has frog packs and a Scalebeast with Gremlins. Scan any incomplete weather-specific entry before clearing that formation.',
+        notes: { 'intel-112': 'In rain, clear the low-HP Gremlins before concentrating on the beast. Stagger to crack the shell, then debuff and kill it.' },
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch06-08'], note: 'Open the Metal Armband sphere on the right side of the loop. The armband is there in either weather and reduces the chance of Deprotect.' },
+      { kind: 'prose', text: 'At the orb after the paths meet, make sure the weather is sunny. Keep it sunny to meet the lone Wyvern on the narrow path ahead.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — lone Wyvern in sun',
+        intelIds: ['intel-119'],
+        scanRule: 'Scan the lone Wyvern on opening. Check whether you need more than one Libra or use a Librascope; there are more Wyverns ahead in sun if this entry is not complete.',
+        notes: { 'intel-119': 'Open Tide Turner with Poison and defense debuffs. If Spit puts Deprotect on Vanille, shift to War & Peace and use Esuna before Bite. Stagger with Fire/Wind in Dualcasting after a chain-stabilizing hit.' },
       },
       {
-        "kind": "prose",
-        "text": "Against Wyvern, begin in Tide Turner (SAB/SYN): Sazh buffs while Vanille uses Libra and applies Poison, Deprotect, and Deshell. Heal with War & Peace, then alternate Slash & Burn and Dualcasting until stagger. At the next fork take the **second left branch**, defeat the three Flandragoras, and collect the Aqua Ring."
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — near the second split in sun',
+        intelIds: ['intel-119', 'intel-095'],
+        scanRule: 'If a Wyvern and Garchimacera approach together before the fork, scan the Garchimacera before clearing it. You can take the easier small pack beyond the ring instead.',
+      },
+      { kind: 'prose', text: 'Through the arch, take the left branch at the second split. Stay in sun for the easier guard; if it is raining, use the nearby orb to change it before engaging.' },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — Aqua Ring guard',
+        intelIds: ['intel-144', 'intel-112', 'intel-094'],
+        scanRule: 'SUN: three Flandragoras guard the ring. RAIN: a Scalebeast and Gremlins guard the same sphere. Use this rain fight only if you need that backup scan or want the fight.',
+      },
+      { kind: 'pickup', sphereIds: ['sph-ch06-09'], note: 'Aqua Ring is behind the guards on the second fork’s left branch. Keep this scarce ring for water resistance and the Aqua → Riptide → Nereid upgrade chain; do not sell it.' },
+      { kind: 'milestone', checkpointIds: ['ch06-cp-02'] },
+      {
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — Gremlin-sized enemies after the ring',
+        intelIds: ['intel-095', 'intel-094'],
+        scanRule: 'Do not mistake a Garchimacera for a Gremlin. Scan the new type in the mixed group after the ring on the sunny route. Rain also has mixed groups later.',
+        notes: { 'intel-095': 'Kill the Garchimacera first after scanning; Fira makes it more dangerous than a Gremlin.' },
       },
       {
-        "kind": "prose",
-        "text": "Before the final climb, meet and scan Garchimacera among the Gremlins (it appears in either weather); it hits harder than its smaller cousins, so kill it first. Confirm all six Sunleth-exclusive encounters before climbing: Scalebeast, Flandragora, Hedge Frog, Mud Frog (rain), Wyvern (sun), and Garchimacera."
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — large beast at the merged trail',
+        intelIds: ['intel-095', 'intel-119', 'intel-112'],
+        scanRule: 'SUN: Wyvern with Garchimaceras. RAIN: Scalebeast with Garchimacera support. If you have all three entries, you do not need to fight both versions; pass while it looks away if you can.',
+        notes: { 'intel-095': 'If engaged, dispatch the smaller casters first, then fight the large enemy alone. Keep Vanille healthy before using an offensive shift.' },
       },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Toggle BOTH weather states",
-        "body": "Rain is required for Mud Frog (and offers a backup Scalebeast); sun is required for Wyvern; Garchimacera appears before the final climb in either weather. Scan all six Sunleth-exclusive enemies before ascending."
+        kind: 'encounters',
+        zoneLabel: 'Rain-spotted Vale — final packs before the climb',
+        intelIds: ['intel-144', 'intel-091', 'intel-090', 'intel-094', 'intel-095'],
+        scanRule: 'SUN makes the final flan fights and the group of three Garchimaceras. RAIN offers a late Mud Frog pack and a mixed Gremlin/Garchimacera group. Use the orb before these packs to finish the entries you need.',
       },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Aqua Ring on the second left fork",
-        "body": "In sunny weather, the Aqua Ring sits behind three Flandragoras on the second left fork. It is one of only two Aqua Rings in the game and is ideal preparation for the next fight."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Weather-route deck",
-        "note": "Role order is Vanille / Sazh.",
-        "deck": [
-          {
-            "name": "Tide Turner",
-            "roles": [
-              "SAB",
-              "SYN"
-            ],
-            "usage": "Vanille debuffs while Sazh applies Bravery, Faith, and En-spells."
-          },
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "RAV",
-              "COM"
-            ],
-            "usage": "Preserve chain while dealing steady damage."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Force stagger once defenses and debuffs are in place."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "MED",
-              "COM"
-            ],
-            "usage": "Recover from Wyvern damage or a dangerous mixed formation."
-          }
-        ]
-      }
+      { kind: 'prose', text: 'Before climbing out of the Vale, check the white ticks for Flandragora, Hedge Frog, Scalebeast, Mud Frog, Wyvern and Garchimacera, plus Gremlin if not already logged. Use the nearby orbs or go back for any formation you skipped; the two spheres do not depend on leaving a particular weather active.' },
+      { kind: 'milestone', checkpointIds: ['ch06-cp-03'] },
+      { kind: 'prose', text: 'Climb to the Save Station at Hemmed in Stone, but do not continue around the bend yet.' },
     ],
-    "sphereIds": [
-      "sph-ch06-08",
-      "sph-ch06-09"
-    ],
-    "intelIds": [
-      "intel-091",
-      "intel-119",
-      "intel-095"
-    ],
-    "checkpointIds": [
-      "ch06-cp-02",
-      "ch06-cp-03"
-    ]
   },
   {
-    "id": "sec-ch06-04-hemmed-in-stone",
-    "chapterId": "ch-06",
-    "order": 4,
-    "title": "Hemmed in Stone",
-    "safeTitle": "Chapter 6 Twin Beasts",
-    "party": "Vanille / Sazh",
-    "cutoffWarning": "The path beyond the twin-beast battle ends Chapter 6. Save at the preceding station, equip lightning and water resistance, and confirm all Sunleth Intel before starting.",
-    "narrative": [
+    id: 'sec-ch06-04-hemmed-in-stone',
+    chapterId: 'ch-06',
+    order: 4,
+    title: 'Hemmed in Stone',
+    safeTitle: 'Chapter 6 Twin Beasts',
+    party: 'Vanille / Sazh',
+    cutoffWarning: 'Finish Sunleth’s field Intel and both weather-route spheres before advancing past the last Save Station into the twin-beast fight.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "At the Save Station, unlock Vanille's Poison if not already learned, equip Vanille with a Spark Ring, and give Sazh both Spark Ring and Aqua Ring if he has two accessory slots. Start in Tide Turner (SAB/SYN) so Sazh establishes Bravery, Faith, and Enwater/Enthunder while Vanille uses a Librascope (or scans both) and applies Poison. Their elements oppose one another, so focus one target at a time."
+        kind: 'prep',
+        title: 'Last Save Station — protect the leader and plan both targets',
+        partyOrder: ['Vanille', 'Sazh'],
+        crystarium: [
+          'Crystarium → Vanille → Saboteur: get Poison if you skipped it. In Medic, get Cura and Esuna if possible. Water and learned Thunder in Ravager let you target either weakness yourself.',
+          'Crystarium → Sazh → Synergist: get Bravery, Faith, Enwater and Enthunder; the Accessory node is in the same tree. Sazh cannot cast Haste or defensive buffs at this stage.',
+        ],
+        equipment: [
+          'Put a Spark Ring on Vanille. Give Sazh Aqua Ring and a Spark Ring if he has two slots; if not, Aqua Ring still helps. A Tungsten Bangle can cover an empty resistance slot.',
+          'If you prefer immediate party-wide Potion healing, Vanille can wear Doctor’s Code instead of her ring. Equip Belladonna Wand to help land defense debuffs. Save before walking ahead.',
+        ],
+        deck: [
+          { name: 'Tide Turner', roles: ['SAB', 'SYN'], isDefault: true, usage: 'Start with manual Poison, Deprotect and Deshell while Sazh buffs. Reapply after Bellow or a target switch.' },
+          { name: 'Slash & Burn', roles: ['RAV', 'COM'], usage: 'Anchor the target’s chain and deal damage once the matching En-spell is up.' },
+          { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Raise chain to stagger. Use this if Sazh’s weapon still has the wrong element after a target switch.' },
+          { name: 'War & Peace', roles: ['MED', 'COM'], usage: 'Recover from heavy damage; manually select Cura when both are hurt and close enough. Clear Deprotect with Esuna if it puts you at risk from Trample.' },
+          { name: 'Symbiosis', roles: ['MED', 'SYN'], usage: 'Heal while Sazh refreshes his buffs or changes the element on his weapon.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Focus Enlil first with Water attacks because it has lower HP. After Poison lands, add Deprotect and Deshell to Enlil, use Slash & Burn and Dualcasting to stagger it, and shift to War & Peace before sustained pressure becomes fatal. Bellow removes the caster's debuffs and grants buffs, so return to Tide Turner to refresh your setup rather than trying to out-damage the empowered target."
+        kind: 'gate-check',
+        title: 'Enter the twin-beast fight',
+        trigger: 'Walk past the last Save Station and follow the marked path into the gorge. The scene starts the fight; after victory you head to the docks, not back through the forest and weather encounters.',
+        requiredSphereIds: ['sph-ch06-01', 'sph-ch06-02', 'sph-ch06-03', 'sph-ch06-04', 'sph-ch06-05', 'sph-ch06-06', 'sph-ch06-07', 'sph-ch06-08', 'sph-ch06-09'],
+        requiredIntelIds: ['intel-144', 'intel-090', 'intel-112', 'intel-091', 'intel-119', 'intel-095', 'intel-094'],
       },
       {
-        "kind": "prose",
-        "text": "After Enlil falls, reapply Sazh's buffs (including Enthunder) and Vanille's debuffs to Enki, then burn Enki down with Lightning attacks. Both bosses drop their rings at 100%: Enki gives Riptide Ring and Enlil gives Fulmen Ring. The win unlocks Crystarium Stage 5; save after the encounter and follow the route forward to complete the chapter."
+        kind: 'boss',
+        bossId: 'boss-ch06-enki-enlil',
+        intelIds: ['intel-123', 'intel-124'],
+        preFightCheck: [
+          'A Librascope reveals both affinities at once. If you do not use one, scan each as needed to direct Sazh’s spells; both entries fill on victory.',
+          'Focus the water-weak twin (70,200 HP) first. Manually use Poison and the defense debuffs on that same target; Auto-hinder can change targets. Use Water and let Sazh cast Enwater if learned. Focusing one target prevents both from using their stronger attacks at once.',
+          'Bellow removes debuffs and adds buffs. Heal early, keep focus on the same twin, and reapply Poison and defense debuffs. Be ready for the remaining twin’s stronger Trample after the first falls.',
+          'The second twin is weak to Lightning and nullifies Water. Shift back to Tide Turner or Symbiosis so Sazh can replace Enwater with Enthunder. While he still has the wrong element, use Dualcasting and Vanille’s Thunder if learned, or non-opposing spells, instead of relying on his weapon hits.',
+        ],
+      },
+      { kind: 'milestone', checkpointIds: ['ch06-cp-04'], treasureRewards: [{ id: 'acc-fulmen-ring', name: "Fulmen Ring" }, { id: 'acc-riptide-ring', name: "Riptide Ring" }] },
+      {
+        kind: 'prep',
+        title: 'Victory — keep both rings and free shared gear',
+        partyOrder: ['Vanille', 'Sazh'],
+        crystarium: ['Stage 5 opens. You can leave CP banked here; when Vanille next fights, she can get Imperil and a second accessory slot in Saboteur. Sazh’s Haste still waits for Stage 6.'],
+        equipment: ['Victory gives both Fulmen Ring and Riptide Ring. Keep the drops and your Spark and Aqua Rings; the base rings cannot be bought. Unequip shared HP, physical-defense and resistance accessories for the next group.'],
       },
       {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Enki and Enlil: controlled one-target kill",
-        "body": "Poison is exceptionally strong because both targets accept it readily. Keep one enemy as the focused target, remain ready for Bellow and Trample, and never leave both near low HP while both are buffed."
+        kind: 'gate-check',
+        title: 'Exit at Seabus Docks',
+        trigger: 'Follow the path out of the gorge and walk to the dock marker. This ends the chapter and control switches away from Vanille and Sazh.',
+        requiredSphereIds: [],
+        requiredCheckpointIds: ['ch06-cp-04'],
+        unequipReminder: 'Free the shared gear before heading to the dock marker. There are no fights or spheres between the boss and the exit.',
       },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Guaranteed twin drops",
-        "body": "Enki always drops Riptide Ring and Enlil always drops Fulmen Ring. These are the enhanced water- and lightning-resistance rings, and both are earned in a single required victory."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Crystarium Stage 5",
-        "body": "Stage 5 opens after the twins. Spend the new CP before the next difficult chapter, concentrating on Sazh's damage/support development and Vanille's Ravager, Medic, and Saboteur fundamentals."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "Proceeding from Hemmed in Stone to the docks completes Chapter 6 and awards the next story achievement."
-      }
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-instrument-of-rebellion'] },
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-123",
-      "intel-124"
-    ],
-    "checkpointIds": [
-      "ch06-cp-04"
-    ],
-    "bossIds": [
-      "boss-ch06-enki-enlil"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-rebellion"
-    ]
-  }
+  },
 ];

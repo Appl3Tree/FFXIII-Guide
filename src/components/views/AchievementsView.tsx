@@ -111,13 +111,14 @@ export function AchievementsView({
       </section>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {visible.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No trophies or achievements match these filters.</p>}
         {visible.map((ach) => {
           const done = isChecked(ach.id);
           return (
             <article
               key={ach.id}
               id={ach.id}
-              className={`crystal-panel flex scroll-mt-44 items-start gap-2.5 rounded-2xl p-4 sm:scroll-mt-32 ${
+              className={`crystal-panel route-anchor flex items-start gap-2.5 rounded-2xl p-4 ${
                 done
                   ? 'border-emerald-500/35 bg-emerald-500/5'
                   : ach.isMissable

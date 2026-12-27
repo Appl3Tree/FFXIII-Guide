@@ -31,6 +31,8 @@ export interface TreasureSphereEntry {
   map: string;
   item: string;
   notes: string;
+  gearReference?: string;
+  conditionalReward?: boolean;
   missable: boolean;
   cutoffTrigger: string;
 }
@@ -80,6 +82,7 @@ export interface ParadigmSetup {
   name: string;
   roles: RoleCode[];
   usage: string;
+  isDefault?: boolean;
 }
 
 export interface BossEncounter {
@@ -89,6 +92,7 @@ export interface BossEncounter {
   weaknesses: string;
   staggerNotes: string;
   recommendedParty: string;
+  partyOrder?: string[];
   paradigms: ParadigmSetup[];
   strategy: string[];
   spoilerNotes?: string;
@@ -111,17 +115,69 @@ export type WalkthroughBlock =
       spoilerText?: string;
     }
   | {
+      /** Inline Treasure Sphere pickup(s) placed at the exact spot the player reaches them */
+      kind: 'pickup';
+      sphereIds: string[];
+      note?: string;
+    }
+  | {
+      /** Inline Party, Role, Crystarium Stage, Equipment Handoff, Shop & Paradigm Deck prep card */
+      kind: 'prep';
+      title: string;
+      partyOrder: string[];
+      crystarium?: string[];
+      equipment?: string[];
+      shop?: string[];
+      deck?: ParadigmSetup[];
+    }
+  | {
+      /** Inline Zone Encounter & Enemy Intel strip placed BEFORE the player fights the zone's enemies */
+      kind: 'encounters';
+      zoneLabel: string;
+      scanRule: string;
+      intelIds: string[];
+      notes?: Record<string, string>;
+    }
+  | {
+      /** Inline Boss / Trial card placed at the exact moment the fight occurs */
+      kind: 'boss';
+      bossId: string;
+      intelIds?: string[];
+      preFightCheck?: string[];
+    }
+  | {
+      /** Inline Story Milestone / Achievement / Cross-View Jump placed at the exact completion beat */
+      kind: 'milestone';
+      checkpointIds: string[];
+      linkedMissionNumbers?: number[];
+      treasureRewards?: { id: string; name: string }[];
+      linkedAchievementIds?: string[];
+      linkedAnalectIds?: string[];
+    }
+  | {
+      /** Live Point-of-No-Return Gate Check placed directly BEFORE a cutoff lift/door/party switch */
+      kind: 'gate-check';
+      title: string;
+      trigger: string;
+      access?: 'temporary' | 'changed';
+      requiredSphereIds: string[];
+      requiredIntelIds?: string[];
+      requiredCheckpointIds?: string[];
+      unequipReminder?: string;
+    }
+  | {
+      kind: 'route-link';
+      sectionId: string;
+      anchorId?: string;
+      label: string;
+    }
+  | {
       kind: 'callout';
       tone: WalkthroughCalloutTone;
       title: string;
       body: string;
       bullets?: string[];
-    }
-  | {
-      kind: 'paradigms';
-      title: string;
-      note?: string;
-      deck: ParadigmSetup[];
+      fold?: boolean;
     };
 
 export interface WalkthroughAreaSection {
@@ -133,14 +189,15 @@ export interface WalkthroughAreaSection {
   party: string;
   partyReal?: string;
   cutoffWarning?: string;
+  optional?: boolean;
   narrative: WalkthroughBlock[];
-  sphereIds: string[];
-  intelIds: string[];
-  checkpointIds?: string[];
-  bossIds?: string[];
-  linkedMissionNumbers?: number[];
-  linkedAchievementIds?: string[];
 }
+
+export type WalkthroughReference =
+  | { kind: 'mission'; number: number }
+  | { kind: 'treasure'; id: string }
+  | { kind: 'achievement'; id: string }
+  | { kind: 'analect'; id: string };
 
 export interface WalkthroughCheckpoint {
   id: string;
@@ -277,6 +334,7 @@ export interface GuidePreferences {
   spoilerSafe: boolean;
   theme: 'dark' | 'light';
   activeChapterId: string;
+  bookmarkedSectionId?: string;
   hideCompleted: boolean;
   activeScopes: ScopeTag[];
 }

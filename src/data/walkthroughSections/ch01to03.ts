@@ -1,949 +1,394 @@
-import type { WalkthroughAreaSection } from '../../types/guide';
+import type { WalkthroughAreaSection, WalkthroughBlock } from '../../types/guide';
+import { SPHERE_IDS_BY_CHAPTER } from '../progressIds';
+
+const walk = (text: string): WalkthroughBlock => ({ kind: 'prose', text });
+const pickup = (id: string, note?: string): WalkthroughBlock =>
+  ({ kind: 'pickup', sphereIds: [id], note });
+const fight = (zoneLabel: string, scanRule: string, ...intelIds: string[]): WalkthroughBlock =>
+  ({ kind: 'encounters', zoneLabel, scanRule, intelIds });
+const milestone = (...checkpointIds: string[]): WalkthroughBlock => ({ kind: 'milestone', checkpointIds });
+const gate = (
+  title: string,
+  trigger: string,
+  requiredSphereIds: string[],
+  requiredIntelIds?: string[],
+): WalkthroughBlock => ({ kind: 'gate-check', title, trigger, requiredSphereIds, requiredIntelIds });
 
 export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
   {
-    "id": "sec-ch01-01-viaduct-13e-11e",
-    "chapterId": "ch-01",
-    "order": 1,
-    "title": "Aerorail Trussway 13-E → 11-E",
-    "party": "Lightning / Sazh",
-    "cutoffWarning": "Before the story switches away from Lightning and Sazh on 11-E, this entire viaduct route seals permanently. Finish all four spheres and defeat the PSICOM Aerial Recon on 12-E before riding the lift.",
-    "narrative": [
+    id: 'sec-ch01-01-viaduct-13e-11e',
+    chapterId: 'ch-01',
+    order: 1,
+    title: 'Aerorail Trussway 13-E → Skybridge 369',
+    party: 'Lightning / Sazh',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "The opening battle on 13-E is a two-part tutorial against Manasvin Warmech separated by a mid-fight cutscene: a 360-HP opening round followed immediately by a 990-HP round that adds Wave Cannon (both rounds share one Enemy Intel row that completes on victory). Queue two Attacks per full bar against the lone mech, continue attacking after the mid-fight scene, and use a party-wide Potion if Wave Cannon leaves HP low."
+        kind: 'boss', bossId: 'boss-ch01-manasvin', intelIds: ['intel-069'],
+        preFightCheck: ['The game opens in battle. You control Lightning; Sazh follows your target. You do not have Paradigms, Crystarium, or Libra yet.'],
       },
+      milestone('ch01-cp-02'),
+      walk('When you can move, save at the station ahead. Keep that save in a separate slot until you have finished the trussway. The station also opens Unicorn Mart. You get Potions along the route; there is no need to spend starting Gil.'),
+      fight('13-E: first patrols', 'Use Attack on the two Wardens. Step onto the blue circle to vault the debris, then clear the Warden and Enforcer groups. Victories build Intel; neither entry needs its full checkmark yet.', 'intel-008', 'intel-001'),
+      pickup('sph-ch01-01', 'Open it before following Sazh into the next scene.'),
+      fight('12-E: first fight beyond the scene', 'Take down the Warden and two Pantherons. Focus one target to build its chain; use Blitz only when you can hit more than one enemy.', 'intel-053', 'intel-008'),
+      pickup('sph-ch01-02', 'After that fight, take the stairs up on the right and return to the rail.'),
+      walk('Save beside the stack of crates. The next fight starts when you cross the crates.'),
+      fight('12-E: over the crates', 'Defeat the Aerial Recon here. You need this kill and the Recons on Snow’s 3-N route for the white Datalog checkmark. Do not wait for this one fight to fill the entry.', 'intel-016', 'intel-001'),
+      pickup('sph-ch01-03', 'After the Recon fight, climb the stairs on the left. Equip this on Lightning; if the leader is KO’d, the battle ends.'),
+      walk('Weave through the crates until the scene shows the lower rail. Drop down to the new walkway and check behind your landing spot before following the marker.'),
+      pickup('sph-ch01-04'),
+      walk('Finish the item tutorial. The blast blocks the way ahead; turn back when Sazh calls. Clear the Warden and three Pantherons, then follow Sazh up to the station and save.'),
+      milestone('ch01-cp-01'),
       {
-        "kind": "prose",
-        "text": "When control returns, check your starting inventory, read the Datalog if desired, and save at the station ahead. Defeat the two PSICOM Wardens, use the glowing blue circle to vault the debris, and stay on the main route through the next Warden and Enforcer groups. Open the plainly visible Potion sphere before the conversation triggers."
+        kind: 'gate-check', title: 'Before using the 11-E lift',
+        trigger: 'Activating the control panel takes you up to Skybridge 369. Finish the four trussway pickups and the 12-E Recon encounter before leaving. The Recon’s full Intel check comes later on 3-N.',
+        requiredSphereIds: ['sph-ch01-01', 'sph-ch01-02', 'sph-ch01-03', 'sph-ch01-04'],
+        requiredCheckpointIds: ['ch01-cp-01'],
       },
-      {
-        "kind": "prose",
-        "text": "In 12-E, clear the Warden with two Pantherons, then climb the right-hand stairs for 2 Potions. Return to the rail, save before the stacked crates, and defeat the PSICOM Enforcer with the flying Aerial Recon. Immediately climb the opposite, left-side stairs for the Iron Bangle; equip it on Lightning, whose KO ends the battle."
-      },
-      {
-        "kind": "prose",
-        "text": "Continue through the crates, watch the scene below, and descend to the lower route. Before advancing, turn into the niche behind the beginning of 11-E for 50 Gil. After the item tutorial and the forced backtrack, beat the Warden plus Pantherons, save on the raised platform, then activate its control panel to ride the 11-E lift to Skybridge No. 369 and stagger the PSICOM Marauder before cleaning up its two Enforcers."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "One-way viaduct sweep",
-        "body": "Every sphere in this segment becomes unavailable at the party switch. Keep a recovery save on the viaduct if needed.",
-        "bullets": [
-          "13-E main path: Potion.",
-          "12-E right platform: 2 Potions; left platform: Iron Bangle.",
-          "11-E lower-route niche: 50 Gil.",
-          "Defeat the PSICOM Aerial Recon on 12-E (and all Recons in Snow's 3-N fight later) so its white Intel tick completes before Chapter 1 ends."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Pre-Libra Intel",
-        "body": "Without Libra, Enemy Intel fills from defeating required counts — stalling for enemy turns does not build Intel. Opening Manasvin Warmech and PSICOM Marauder both complete automatically on victory.",
-        "bullets": [
-          "Defeat the PSICOM Aerial Recon on 12-E now, then defeat all Recons in Snow's 3-N battle later to finish its Chapter 1-only entry.",
-          "PSICOM Marauder appears on Skybridge No. 369 after the 11-E lift with two Enforcers; stagger the Marauder first, then clean up the Enforcers."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Marauder and Warmech",
-        "body": "Against the opening Warmech, queue two Attacks per full bar, keep attacking after the mid-fight cutscene, and use a party-wide Potion if Wave Cannon leaves HP low. On Skybridge No. 369, stagger the PSICOM Marauder first before cleaning up its two Enforcers."
-      }
+      walk('Use the lift. At the top, moving forward on the bridge starts the next battle.'),
+      fight('Skybridge 369: chain and stagger tutorial', 'Focus both attackers on the Marauder so its low stagger threshold breaks quickly. Save Blitz for clustered enemies, then finish the two Enforcers. Victory fills the Marauder row automatically and awards a Credit Chip.', 'intel-021', 'intel-001'),
     ],
-    "sphereIds": [
-      "sph-ch01-01",
-      "sph-ch01-02",
-      "sph-ch01-03",
-      "sph-ch01-04"
-    ],
-    "intelIds": [
-      "intel-001",
-      "intel-008",
-      "intel-016",
-      "intel-021",
-      "intel-053",
-      "intel-069"
-    ],
-    "checkpointIds": [
-      "ch01-cp-01",
-      "ch01-cp-02"
-    ],
-    "bossIds": [
-      "boss-ch01-manasvin"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-fate"
-    ]
   },
   {
-    "id": "sec-ch01-02-trussway-5w-6w",
-    "chapterId": "ch-01",
-    "order": 2,
-    "title": "Aerorail Trussway 5-W → 6-W",
-    "party": "Snow with temporary allies",
-    "cutoffWarning": "The 5-W and 6-W route cannot be revisited after the next party change. Collect the 50 Gil and Iron Bangle before moving the story on.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "As Snow, turn completely around before taking a step: the sphere behind the starting point contains 50 Gil. Save at the station ahead, then enter 6-W for the scene. Snow’s two temporary companions act on their own and may use items, so concentrate on keeping enemy groups under pressure."
-      },
-      {
-        "kind": "prose",
-        "text": "Push forward through the Warden and Pantheron formation, then the Enforcer-led group, then the final Enforcer/Warden pack. After the civilian scene, control returns on the same map. Turn left immediately to collect the Iron Bangle, then equip it on Snow or save it for Hope (Gadot and Lebreau cannot equip accessories)."
-      },
-      {
-        "kind": "prose",
-        "text": "Save on the right side of the trussway. Continue through the next Enforcer/Warden group and the narrow passage containing Pantherons and Wardens; the larger foe beyond is Beta Behemoth, whose Intel completes on victory. Its swings are slow, and the temporary allies are generous with Potions, so attack steadily rather than trying to conserve resources."
-      },
-      {
-        "kind": "prose",
-        "text": "After Beta Behemoth, control briefly returns to Lightning and Sazh for a mandatory Myrmidon battle before shifting back to Snow on 3-N. Chain the Myrmidon to stagger, use a Potion manually if necessary, and defeat it — defeating this Chapter 1 unit plus both Chapter 2 Ambulatory units completes Myrmidon's Intel."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Snow route pickups",
-        "body": "Both spheres are physical one-time treasures.",
-        "bullets": [
-          "Turn around at 5-W start for 50 Gil.",
-          "After the 6-W civilian scene, take the sphere on the left for an Iron Bangle.",
-          "Keep the Iron Bangle; early accessories contribute to the eventual Treasure Hunter collection."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Final early Behemoth and Myrmidon checks",
-        "body": "Beta Behemoth is Chapter 1-only, while Myrmidon’s final availability is Chapter 2. Make sure both entries have appeared in the Datalog before later story transitions."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Beta Behemoth",
-        "body": "Use Snow's normal attacks or Auto-battle. Do not panic if its claw attacks hurt: its recovery is slow, and the supporting allies automatically cover yellow HP with Potions."
-      }
+    id: 'sec-ch01-02-trussway-5w-6w',
+    chapterId: 'ch-01',
+    order: 2,
+    title: 'Aerorail Trussway 5-W → 6-W',
+    party: 'Snow with temporary allies, then Lightning / Sazh',
+    narrative: [
+      pickup('sph-ch01-05', 'As soon as you control Snow, turn around rather than walking toward the marker.'),
+      walk('Save on 5-W. Continue into 6-W, where Gadot and Lebreau join as guests. They attack and use items automatically; you cannot change their equipment.'),
+      fight('6-W: across the barricade', 'Open with Hand Grenade if the enemies cluster; use Attack for single targets. Clear the Warden/Pantheron group, then the two groups with Enforcers, and approach the civilians.', 'intel-008', 'intel-053', 'intel-001'),
+      pickup('sph-ch01-06', 'Turn left immediately when control returns after the civilian scene. Keep the spare Bangle available for a lower-HP leader, or equip it on Snow if you need help now.'),
+      walk('Follow the marker back along 6-W to the Save Station on the right. Save before the last patrols. Clear the Enforcer/Warden pack and the Pantherons in the narrow passage.'),
+      gate('Before the 6-W Behemoth', 'Walking beyond the last patrol starts the fight that ends this visit. Open the two spheres now. Save here rather than at the end of the chapter if you want a recovery point.', ['sph-ch01-05', 'sph-ch01-06']),
+      fight('6-W: Beta Behemoth', 'Use regular Attacks with Snow. The guests can heal with Potions; use one yourself if Snow is in danger. The Behemoth’s Intel fills on victory and there is no later encounter.', 'intel-065'),
+      fight('After the scene: Lightning and Sazh', 'The forced Myrmidon battle follows the Behemoth. Attack after it hops back so Lightning does not whiff. Use a Potion manually if needed. This victory plus both Ambulatory Myrmidons in Chapter 2 fills the row.', 'intel-036'),
     ],
-    "sphereIds": [
-      "sph-ch01-05",
-      "sph-ch01-06"
-    ],
-    "intelIds": [
-      "intel-036",
-      "intel-065"
-    ],
-    "checkpointIds": [
-      "ch01-cp-03"
-    ]
   },
   {
-    "id": "sec-ch01-03-trussway-3n",
-    "chapterId": "ch-01",
-    "order": 3,
-    "title": "Aerorail Trussway 3-N",
-    "party": "Snow with temporary ally",
-    "cutoffWarning": "Snow's departure from 3-N permanently locks this route. Take both spheres before following the final vehicles.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "After the scene, walk straight ahead on the main path and open the Power Circle sphere. Equip it on Snow immediately: the physical Strength increase matters more than the accompanying Magic reduction at this point."
-      },
-      {
-        "kind": "prose",
-        "text": "Save at the nearby station, then continue into the Pantheron and PSICOM Aerial Recon formation. The ally support is thinner here, so use a Potion if Snow or the companion is being focused. Defeat every Aerial Recon in this battle and verify its white Intel tick in the Datalog before Snow leaves 3-N."
-      },
-      {
-        "kind": "prose",
-        "text": "Follow the S-shaped sequence of elevated platforms. Take the left stairs/catwalk as the route bends, then look into the right-hand nook after descending on the far side for 100 Gil. Return to the main path, clear the final soldiers, and approach the vehicles only after the nook is empty."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Two-sphere final sweep",
-        "body": "The Power Circle is in plain sight, but the 100 Gil is easy to walk past.",
-        "bullets": [
-          "Power Circle: straight ahead as Snow gains control.",
-          "100 Gil: right-hand niche midway through the S-shaped platforms, after the left stairs/catwalk.",
-          "Do not sell the Power Circle; it is a unique early weapon."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Snow's last push",
-        "body": "Use Hand Grenade only when enemies cluster; otherwise normal attacks are more reliable. Potions affect the group and cost no ATB time, so use one promptly when the leader is threatened."
-      }
+    id: 'sec-ch01-03-trussway-3n',
+    chapterId: 'ch-01',
+    order: 3,
+    title: 'Aerorail Trussway 3-N',
+    party: 'Snow with Gadot',
+    narrative: [
+      pickup('sph-ch01-07', 'Straight ahead when you regain control. Equip it on Snow for its Strength boost; keep his old weapon as well.'),
+      walk('Save at the station. Gadot is your only guest now; supply your own Potions if Snow needs them.'),
+      fight('3-N: three flying scouts', 'Defeat all three Aerial Recons with the two Pantherons. Aim Hand Grenade at the middle Recon when they group up. This is the last Recon fight; check the white Datalog tick after winning.', 'intel-016', 'intel-053'),
+      walk('Follow the S-shaped raised walkway. Take the left stairs beside the crates, descend on the far side, and check the small recess on Snow’s right.'),
+      pickup('sph-ch01-08'),
+      walk('Clear the last Warden and two Enforcers, but stop at the vehicle prompt.'),
+      milestone('ch01-cp-03'),
+      gate('Before examining Snow’s bike', 'This is the last chance to collect from 3-N and confirm the Recon tick. If the tick is missing because you skipped the 12-E Recon, use the earlier Lightning save; the next party cannot return here.', ['sph-ch01-07', 'sph-ch01-08'], ['intel-016']),
+      walk('Examine the bike to finish Snow’s segment.'),
     ],
-    "sphereIds": [
-      "sph-ch01-07",
-      "sph-ch01-08"
-    ],
-    "intelIds": [
-      "intel-016"
-    ]
   },
   {
-    "id": "sec-ch01-04-skybridge-103",
-    "chapterId": "ch-01",
-    "order": 4,
-    "title": "Skybridge No. 103",
-    "party": "Hope / Vanille",
-    "cutoffWarning": "Examining the hover vehicle ends Chapter 1 and permanently closes every Hanging Edge route.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "Control shifts to Hope and Vanille near the final hover vehicles. There are no remaining field spheres behind this starting point, so listen to the optional dialogue if wanted, then save before committing."
-      },
-      {
-        "kind": "prose",
-        "text": "Walk to the end of the path and examine the hover vehicle. This is the final irreversible interaction of the chapter; use it only after confirming the 13-E through 11-E, 5-W through 6-W, and 3-N treasure sweeps are complete."
-      },
-      {
-        "kind": "prose",
-        "text": "The vehicle sequence joins the routes and ends the chapter. The next area opens a new shop network after its first battle, but it does not restore access to anything left behind here."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter transition",
-        "body": "Completing the hover-vehicle finale unlocks Instrument of Dissent. Note that this scene is already past every Hanging Edge battle and sphere — recovery saves must be kept in the earlier viaduct and Snow segments."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Segment wrap-up",
-        "body": "Before committing, verify you kept earlier saves if anything was missed: all eight Hanging Edge spheres and Chapter 1-only PSICOM Aerial Recon, Beta Behemoth, and Manasvin Warmech Intel are already sealed once Hope and Vanille reach the hover vehicle."
-      }
+    id: 'sec-ch01-04-skybridge-103',
+    chapterId: 'ch-01',
+    order: 4,
+    title: 'Skybridge No. 103',
+    party: 'Hope / Vanille',
+    narrative: [
+      walk('When control passes to Hope, the rail routes are already closed. There are no more spheres or battles on this bridge. Equip a spare Iron Bangle on Hope if one is free, then walk to the hover vehicle and examine it to enter Chapter 2.'),
+      milestone('ch01-cp-04'),
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "checkpointIds": [
-      "ch01-cp-04"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-dissent"
-    ]
   },
   {
-    "id": "sec-ch02-01-sacrarium-first-pass",
-    "chapterId": "ch-02",
-    "order": 1,
-    "title": "Sacrarium — First Pass",
-    "party": "Vanille / Hope",
-    "cutoffWarning": "Collect the 30 Gil, 4 Potions, and Iron Bangle now; if anything is missed, your only remaining chance to backtrack is during Vanille and Hope's return pass before the Oblatorium event.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "After the opening scene, defeat the lone Pantheron to receive B&W Outfitters. Turn back toward the crashed hovercraft and take the 30 Gil sphere behind the starting area, then return uphill to the Save Station. B&W Outfitters now appears at Save Stations, but do not spend Gil on Iron Bangles: the route supplies enough."
-      },
-      {
-        "kind": "prose",
-        "text": "At the raised level, take the left branch rather than the marker route. Sneak up behind the three Zwerg Scandroids for a preemptive strike, then open their sphere for 4 Potions. Descend toward the marker stairs, defeat the second Scandroid group by the crashed vehicle, and take the Iron Bangle on the opposite side from the original start."
-      },
-      {
-        "kind": "prose",
-        "text": "Use the blue circle to cross the rubble and clear the final Pantherons before the story switches to Snow in House of Stairs."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "B&W Outfitters unlock",
-        "body": "The first Pantheron battle awards the retail-network pass. It currently offers Iron Bangles, while Unicorn Mart offers Potions and Phoenix Downs. Preserve Gil and use the free Bangles instead."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Sacrarium pass-1 spheres",
-        "body": "Grab all three spheres on the way through.",
-        "bullets": [
-          "Behind the crash: 30 Gil.",
-          "Left raised platform behind three Zwerg Scandroids: 4 Potions.",
-          "Lower area opposite the start: Iron Bangle."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Zwerg Scandroid kill count",
-        "body": "Zwerg Scandroid is permanently unavailable after Chapter 2. Defeat at least 7 Zwerg Scandroids across your Chapter 2 packs (approaching from behind gives reliable preemptive strikes) to complete its Intel row."
-      }
+    id: 'sec-ch02-01-sacrarium-first-pass',
+    chapterId: 'ch-02',
+    order: 1,
+    title: 'Sacrarium — first pass',
+    party: 'Vanille / Hope',
+    narrative: [
+      fight('After the crash', 'Vanille leads. Win the lone Pantheron fight to open B&W Outfitters at Save Stations. There is still no Libra or Crystarium.', 'intel-053'),
+      pickup('sph-ch02-01', 'Turn back to the crashed vehicle as soon as you can move. Check beside the wreck, then return uphill to save.'),
+      walk('B&W Outfitters sells Iron Bangles, but you can use your free ones. Climb past the station, take the left side of the raised area, and leave the stairs down for after this detour.'),
+      fight('Raised platform and lower wreck', 'Take the Scandroid packs from behind for a preemptive strike. Defeat the packs on both visits and confirm the white Intel tick before the Sacrarium return closes.', 'intel-056'),
+      pickup('sph-ch02-02', 'On the raised platform after the left group.'),
+      walk('Go down the stairs and defeat the Scandroids beside the second crash site.'),
+      pickup('sph-ch02-03', 'Past the second pack. If Vanille lacks a Bangle, equip it on her; otherwise cover Hope’s low HP.'),
+      walk('Use the blue circle at the wreck, fight the last Pantherons, and move forward to switch parties. The next Sacrarium pass is your backup for these three spheres.'),
     ],
-    "sphereIds": [
-      "sph-ch02-01",
-      "sph-ch02-02",
-      "sph-ch02-03"
-    ],
-    "intelIds": [
-      "intel-053",
-      "intel-056"
-    ]
   },
   {
-    "id": "sec-ch02-02-house-of-stairs-first-pass",
-    "chapterId": "ch-02",
-    "order": 2,
-    "title": "House of Stairs — First Pass",
-    "party": "Snow",
-    "cutoffWarning": "Operating the first mechanism shifts the layout and switches to Lightning and Sazh; grab the 2 Potions behind Snow before activating it.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "On Snow's first visit, save, turn around, and climb back up the stairs behind the starting point for 2 Potions. Return to the main route, defeat the Pantheron pair, and activate the green-lit mechanism at the map marker to rearrange the structure."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "First House of Stairs treasure",
-        "body": "Take the 2-Potion sphere behind Snow's starting position before operating the mechanism; the rearranged second pass has its own separate sphere and does not restore this one."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Solo Snow",
-        "body": "Snow has no healer here. Use Potions early rather than waiting for critical HP, and favor straightforward attacks against the Pantherons."
-      }
+    id: 'sec-ch02-02-house-of-stairs-first-pass',
+    chapterId: 'ch-02',
+    order: 2,
+    title: 'House of Stairs — first pass',
+    party: 'Snow (solo)',
+    narrative: [
+      walk('Save when control switches to Snow. There is no guest to heal him in this visit.'),
+      pickup('sph-ch02-04', 'Turn around and climb the stairs behind Snow before doing anything with the mechanism.'),
+      walk('Go down the main stairs and defeat the Pantheron pair with regular attacks. Use a Potion if necessary.'),
+      gate('Before the first green control', 'Operating the green-lit mechanism switches to Lightning and changes the layout. The return visit has a different sphere, not a second chance at this one.', ['sph-ch02-04']),
+      walk('Examine the device at the end of the platform.'),
     ],
-    "sphereIds": [
-      "sph-ch02-04"
-    ],
-    "intelIds": []
   },
   {
-    "id": "sec-ch02-03-ambulatory-first-pass",
-    "chapterId": "ch-02",
-    "order": 3,
-    "title": "Ambulatory — First Pass",
-    "party": "Lightning / Sazh",
-    "cutoffWarning": "Collect Phoenix Down and Gladius now; if missed, you can still backtrack for them during Ambulatory II before riding the Nave lift.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "Ignore the prompt to consume a Deceptisol; this route does not justify spending a scarce shroud. Save, defeat the Pantherons charging down the first stairs, and avoid overusing Blitz against mobile targets unless they have gathered together."
-      },
-      {
-        "kind": "prose",
-        "text": "At the first open area, take the left side. Defeat the Zwerg Scandroids and claim the Phoenix Down; also clear the opposite Scandroid group for spoils and to keep building toward the 7-kill Zwerg Scandroid Intel requirement. The Myrmidon blocking the next stairs is tougher, so chain it and use a Potion if Lightning is pressured."
-      },
-      {
-        "kind": "prose",
-        "text": "In the second open area, clear the Pantheron with two Zwerg Scandroids and take the Gladius from the corner. Equip it to Lightning at once for the Strength increase. Continue to the Myrmidon/Pantheron pair, remove the Pantheron first, then defeat the second Myrmidon before the scene switches back to Snow."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Phoenix Down and Gladius",
-        "body": "The Phoenix Down is on the first open area's left side. Gladius is in the second open area after the Pantheron plus two Zwerg Scandroids; keep Gladius for Treasure Hunter."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Last chapter for Myrmidon and Zwerg Scandroid",
-        "body": "Defeating the Chapter 1 Myrmidon plus both Ambulatory Myrmidons completes Myrmidon's Intel row. Defeating at least 7 Zwerg Scandroids across Chapter 2 packs completes Zwerg Scandroid."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Use early command execution",
-        "body": "When only one more hit is needed for a kill or stagger, execute the filled portion of the ATB gauge early rather than waiting for every segment."
-      }
+    id: 'sec-ch02-03-ambulatory-first-pass',
+    chapterId: 'ch-02',
+    order: 3,
+    title: 'Ambulatory — first pass',
+    party: 'Lightning / Sazh',
+    narrative: [
+      walk('Save near the entry. You can read the Shroud tutorial without consuming one. Clear the charging Pantherons with Attacks; use Blitz only when their jumps leave them clustered.'),
+      fight('First open landing: two Scandroid packs', 'Take the group on the left for the sphere. Take the right group too if you still need kills for the white tick. A preemptive strike starts the enemies close to stagger and fills your ATB.', 'intel-056'),
+      pickup('sph-ch02-05', 'Behind the left group.'),
+      fight('Stairway guard', 'Defeat the first Myrmidon on the stairs. If it retreats between attacks, wait for it to settle before issuing a full bar.', 'intel-036'),
+      walk('Climb to the second open area. Clear the Pantheron and two Scandroids in front of the corner sphere.'),
+      pickup('sph-ch02-06', 'Equip it on Lightning for more physical damage and keep her starting sword.'),
+      fight('Upper stairs: second Myrmidon', 'Remove the Pantheron first, then focus on the Myrmidon. Check for the white tick after this fight if you also defeated the Chapter 1 unit.', 'intel-036'),
+      walk('Continue to the last stairs for the party switch. If a sphere is missing, you can still get it on Ambulatory’s second pass before boarding the Nave lift.'),
     ],
-    "sphereIds": [
-      "sph-ch02-05",
-      "sph-ch02-06"
-    ],
-    "intelIds": [
-      "intel-036",
-      "intel-056"
-    ]
   },
   {
-    "id": "sec-ch02-04-house-of-stairs-second-pass",
-    "chapterId": "ch-02",
-    "order": 4,
-    "title": "House of Stairs — Second Pass",
-    "party": "Snow",
-    "cutoffWarning": "Jumping onto the lowered lift ends Snow's House of Stairs segment permanently. Take the second 2-Potion sphere before operating the mechanism.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "When control returns to Snow, the layout has shifted. The fork directly behind him holds a second 2-Potion sphere on the central route; take it before heading toward the marker. Defeat the Pantheron with two Zwerg Scandroids in the middle (approaching from behind for a preemptive strike) and activate the second mechanism."
-      },
-      {
-        "kind": "prose",
-        "text": "The device lowers the elevator. Walk to the end of the newly opened route and use the blue-circle jump onto the lift to transition back to Vanille and Hope in Sacrarium."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Second House of Stairs sphere",
-        "body": "Grab the 2-Potion sphere behind Snow before riding the lift; this branch cannot be revisited once Snow jumps aboard."
-      }
+    id: 'sec-ch02-04-house-of-stairs-second-pass',
+    chapterId: 'ch-02',
+    order: 4,
+    title: 'House of Stairs — second pass',
+    party: 'Snow (solo)',
+    narrative: [
+      pickup('sph-ch02-07', 'Turn around again. Take the central route at the fork behind Snow; this is a new sphere.'),
+      fight('Middle platform', 'Defeat the Pantheron and two Scandroids before using the control.', 'intel-056', 'intel-053'),
+      walk('Use the second green control to lower the elevator. Walk to the end of the path and stop short of the blue jump circle.'),
+      gate('Before jumping onto the lowered elevator', 'The jump ends Snow’s House of Stairs route. Check the second Potions sphere before boarding.', ['sph-ch02-07']),
+      walk('Step onto the blue circle to jump onto the lift.'),
     ],
-    "sphereIds": [
-      "sph-ch02-07"
-    ],
-    "intelIds": []
   },
   {
-    "id": "sec-ch02-05-sacrarium-oblatorium",
-    "chapterId": "ch-02",
-    "order": 5,
-    "title": "Sacrarium Return & Oblatorium",
-    "party": "Vanille / Hope, then Snow / Vanille / Hope",
-    "cutoffWarning": "Triggering the central-platform Oblatorium event permanently seals Sacrarium and Oblatorium. Backtrack for any missed pass-1 spheres and open both Fortisol and 100 Gil first.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "Back with Vanille and Hope in Sacrarium, backtrack first if you missed any pass-1 sphere (30 Gil, 4 Potions, or Iron Bangle). Defeat the two Zwerg Scandroids ahead, climb the stairs, and turn away from the marker onto the central platform. Clear the four Scandroids protecting the Fortisol; leave that shroud unused for now."
-      },
-      {
-        "kind": "prose",
-        "text": "Follow the marker into Oblatorium. Save on the right, defeat the Pantherons beside the route, and take the 100 Gil sphere before triggering the central-platform event. In the ensuing Ghoul battle, Snow takes the lead; defeat the Ghouls to record their first appearance (Ghoul remains available through Chapter 3)."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Last chance for Sacrarium & Oblatorium",
-        "body": "Confirm all five Sacrarium/Oblatorium spheres (30 Gil, 4 Potions, Iron Bangle, Fortisol, and 100 Gil) and the 7-kill Zwerg Scandroid Intel tick before starting the Oblatorium event."
-      }
+    id: 'sec-ch02-05-sacrarium-oblatorium',
+    chapterId: 'ch-02',
+    order: 5,
+    title: 'Sacrarium return & Oblatorium',
+    party: 'Vanille / Hope, then Snow leads the scripted fight',
+    narrative: [
+      walk('If you missed a first-pass Sacrarium sphere, turn around and cross the rubble now. When ready, head toward the marker and beat the two Scandroids at the foot of the stairs.'),
+      fight('Sacrarium: central platform', 'From the top of the stairs, turn away from the marker hall onto the platform. These four Scandroids are a good last check for the white tick. Clear them before leaving Sacrarium.', 'intel-056'),
+      pickup('sph-ch02-08', 'Take the Fortisol behind the four Scandroids. Save it for a later fight.'),
+      walk('Take the marker hall into Oblatorium. Save on the right, then defeat the Pantherons beside the main path.'),
+      pickup('sph-ch02-09'),
+      fight('Oblatorium: center platform', 'Snow takes the lead for the scripted Ghoul fight. Focus one at a time. Ghouls also appear on the next Ambulatory pass and in Chapter 3.', 'intel-194'),
+      gate('Before stepping onto the Oblatorium platform', 'The scene and Ghoul fight end this visit. This is the last chance for the Sacrarium and Oblatorium spheres. If Scandroid Intel is still incomplete, use the packs on the central platform while you can backtrack.', ['sph-ch02-01', 'sph-ch02-02', 'sph-ch02-03', 'sph-ch02-08', 'sph-ch02-09'], ['intel-056']),
+      walk('Step onto the platform, clear the fight, and watch the scene to resume with Lightning.'),
     ],
-    "sphereIds": [
-      "sph-ch02-08",
-      "sph-ch02-09"
-    ],
-    "intelIds": [
-      "intel-194"
-    ]
   },
   {
-    "id": "sec-ch02-06-ambulatory-second-pass",
-    "chapterId": "ch-02",
-    "order": 6,
-    "title": "Ambulatory — Second Pass and Nave",
-    "party": "Lightning / Sazh",
-    "cutoffWarning": "Riding the moving platform out of the Nave seals Ambulatory and the Nave permanently. Collect the Power Wristband (and backtrack for any missed pass-1 Phoenix Down or Gladius) before stepping onto the lift.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "Back with Lightning and Sazh, turn into the dead-end branch immediately to the left. Ambush the two Ghouls if their movement permits, defeat them, and open the Power Wristband sphere. Equip it on either physical attacker (Lightning is the usual choice). If you missed Phoenix Down or Gladius during Ambulatory I, backtrack now before advancing."
-      },
-      {
-        "kind": "prose",
-        "text": "Return to the rising main path and clear each Ghoul formation. The larger Ghast near the upper level is more durable but needs no special answer beyond keeping pressure on it. Save at the station before entering the Nave."
-      },
-      {
-        "kind": "prose",
-        "text": "The Nave is a narrow Cie'th gauntlet. Hug the side of the corridor, wait until a Ghoul looks away, and rush in for preemptive strikes where possible. Use a Potion during the final pair of Ghasts if HP drops low (HP restores automatically after battle), then ride the moving platform forward to Anima's Throne — Wights first appear after this lift, not before."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Power Wristband branch",
-        "body": "The branch is at the very start of the second Ambulatory visit on the left. It ends at two Ghouls and the Power Wristband sphere; it is not on the main story line."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Cie'th roster",
-        "body": "Ghoul, Ghast, and Wight all disappear after Chapter 3. This pass introduces Ghast alongside Ghoul; Wights do not appear until after the Nave lift on Anima's Throne."
-      }
+    id: 'sec-ch02-06-ambulatory-second-pass',
+    chapterId: 'ch-02',
+    order: 6,
+    title: 'Ambulatory return & Nave',
+    party: 'Lightning / Sazh',
+    narrative: [
+      walk('Backtrack for the Phoenix Down or Gladius now if either is missing. Ahead, take the short left dead end before following the main path uphill.'),
+      fight('Left dead end', 'Clear both Ghouls for the sphere. Approach from the side when they look away.', 'intel-194'),
+      pickup('sph-ch02-10', 'Equip it on Lightning for damage if her HP is comfortable. Otherwise keep the Bangle on the leader.'),
+      fight('Upper Ambulatory and Nave', 'Clear the Ghouls, the larger Ghast uphill, and the two Ghasts at the far end of the Nave. Use a Potion during the fight if necessary; HP restores after battle. The flying Wight is not here yet.', 'intel-194', 'intel-195'),
+      walk('Use the station on the approach to the Nave. After the last Ghast pair, stop before the end platform; stepping on it starts the lift automatically.'),
+      gate('Before stepping onto the Nave lift', 'Backtrack for either first-pass sphere and the Power Wristband before boarding. This is the last chance to finish the Ambulatory Myrmidon fights. Wight will be available up ahead.', ['sph-ch02-05', 'sph-ch02-06', 'sph-ch02-10'], ['intel-036']),
+      walk('Step onto the lift to reach the upper ruins.'),
     ],
-    "sphereIds": [
-      "sph-ch02-10"
-    ],
-    "intelIds": [
-      "intel-195"
-    ]
   },
   {
-    "id": "sec-ch02-07-animas-throne",
-    "chapterId": "ch-02",
-    "order": 7,
-    "title": "Anima's Throne",
-    "safeTitle": "Inner Sanctum",
-    "party": "Lightning / Snow / Sazh",
-    "partyReal": "Lightning / Snow / Sazh",
-    "cutoffWarning": "Walking beyond the top Save Station into the boss encounter ends all Chapter 2 exploration. Take the 5 Potions and ensure every Chapter 2 Intel entry is recorded first.",
-    "narrative": [
+    id: 'sec-ch02-07-animas-throne',
+    chapterId: 'ch-02',
+    order: 7,
+    title: 'Anima’s Throne',
+    safeTitle: 'Inner Sanctum',
+    party: 'Lightning / Snow / Sazh',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "After the elevator scenes, the fixed battle HUD order is Lightning / Snow / Sazh. Review accessories before moving on: distribute Iron Bangles and the Power Wristband. Fight the Ghouls and newly encountered flying Wights on the ascent rather than skipping them, then reach the top platform."
+        kind: 'prep', title: 'When the three-person party forms',
+        partyOrder: ['Lightning', 'Snow', 'Sazh'],
+        equipment: ['Keep HP on Lightning; give an available Power Wristband to a physical attacker. Potions are your healing; you still cannot set roles.'],
       },
+      fight('Sanctum ascent', 'This is your first Wight encounter, alongside Ghouls. Keep attacking through missed hits against the flying enemy. Chapter 3 has more Wights and lets you use Libra.', 'intel-200', 'intel-194'),
+      pickup('sph-ch02-11', 'At the upper platform, cross to the side opposite the Save Station. Open the sphere, then save.'),
+      milestone('ch02-cp-01'),
+      gate('Before taking the hallway beyond the top Save Station', 'The approach starts the boss battle and ends exploration. Verify the sphere across the station. Earlier party routes are already closed; use a prior save if one of those is missing.', ['sph-ch02-11']),
       {
-        "kind": "prose",
-        "text": "The Save Station is on one side of the upper platform; cross directly to the opposite side for the sphere containing 5 Potions. Save after opening it. This is the final opportunity to prepare, because the next hallway begins the chapter boss sequence."
+        kind: 'boss', bossId: 'boss-ch02-anima', intelIds: ['intel-218', 'intel-219', 'intel-220'],
+        preFightCheck: ['Before you finish the core, destroy both Manipulators at least once each. Victory on the core alone does not fill the two arm entries.'],
       },
-      {
-        "kind": "prose",
-        "text": "In the boss battle, kill both 300-HP Manipulators (Right Manipulator and Left Manipulator) before attacking the core — each kill completes its own Intel row. While both arms are down, the core enters Initiating Regeneration, opening a safe damage window (not a stagger window). Switch back to the arms whenever they regenerate, especially after the core drops below half HP."
-      },
-      {
-        "kind": "prose",
-        "text": "Use Potions during the fight whenever party HP drops low, then finish the exposed core (Anima's own Intel row completes on victory). The guaranteed reward is Doctor's Code. Keep it permanently: on the party leader it improves restorative-item healing and it is a finite accessory required for a complete equipment collection."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Three separate boss rows",
-        "body": "The core, Right Manipulator, and Left Manipulator are three different Enemy Intel entries. Kill each 300-HP arm at least once before ending the encounter (Anima's own row completes on victory)."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Doctor's Code",
-        "body": "Doctor's Code is awarded by the battle. Never sell or dismantle it. Keep it equipped on the leader during the early chapters if frequent Potion use is needed."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "The scenes after the sanctum encounter conclude Chapter 2 and unlock Instrument of Tragedy at the Chapter 3 transition."
-      }
+      walk('After winning, keep the Doctor’s Code. Equip it on the leader if you plan to heal with Potions in the next chapter; use an HP Bangle instead if you are being knocked out by a single burst.'),
+      milestone('ch02-cp-02', 'ch02-cp-03'),
     ],
-    "sphereIds": [
-      "sph-ch02-11"
-    ],
-    "intelIds": [
-      "intel-200",
-      "intel-218",
-      "intel-219",
-      "intel-220"
-    ],
-    "checkpointIds": [
-      "ch02-cp-01",
-      "ch02-cp-02",
-      "ch02-cp-03"
-    ],
-    "bossIds": [
-      "boss-ch02-anima"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-tragedy"
-    ]
   },
   {
-    "id": "sec-ch03-01-waters-stilled",
-    "chapterId": "ch-03",
-    "order": 1,
-    "title": "The Waters Stilled",
-    "party": "Lightning / Snow / Vanille",
-    "cutoffWarning": "The route remains linear and becomes unavailable after the chapter. Clear both opening forks before progressing beyond the PSICOM Warden tutorial.",
-    "narrative": [
+    id: 'sec-ch03-01-waters-stilled',
+    chapterId: 'ch-03',
+    order: 1,
+    title: 'The Waters Stilled',
+    party: 'Lightning / Snow / Vanille',
+    narrative: [
+      fight('Opening Paradigm tutorial', 'The game starts the battle for you. Follow the tutorial shift to Relentless Assault and finish the Ghasts one at a time.', 'intel-195'),
+      walk('Move a few steps forward for the Crystarium tutorial. You can spend CP and edit Paradigms after it.'),
       {
-        "kind": "prose",
-        "text": "The opening Ghast battle introduces Paradigms. Leave Relentless Assault active to finish it, then accept the Crystarium tutorial a few steps ahead. Spend Stage 1 CP in the characters' primary roles first: Lightning's Commando/Ravager routes, Snow's Commando/Sentinel routes, and Vanille's Ravager/Medic routes."
+        kind: 'prep', title: 'Set up the first party before the fork',
+        partyOrder: ['Lightning', 'Snow', 'Vanille'],
+        crystarium: [
+          'Stage 1: put Lightning’s first CP into Commando for damage and Ravager for elemental choices later. Vanille is your Medic; keep her healing role available. Snow can cover Sentinel while she heals.',
+          'Do not look for Lightning’s Medic or Vanille’s Saboteur yet. Change to the healing deck before Lightning becomes critical, not after.',
+        ],
+        deck: [
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Open here; hit the same target to sustain and build chain.', isDefault: true },
+          { name: 'Solidarity', roles: ['COM', 'SEN', 'MED'], usage: 'Shift when a pack focuses Lightning or a heavy hit is coming. Resume offense after recovering.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "At the first fork, take the left path first, defeat the Ghouls and Ghasts, and open the Pearlwing Staff sphere at the end. Equip it to Vanille: its Magic increase is ideal for her Ravager and Medic work. Return to the fork, save, and follow the other branch."
-      },
-      {
-        "kind": "prose",
-        "text": "Clear the next formation and take 7 Chipped Fangs from the right-side platform. Use the blue-circle rubble climb, then check the small right-hand alcove before approaching the scene for 200 Gil. After the PSICOM Warden command-execution tutorial, continue toward the next zone."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Stage 1 priorities",
-        "body": "Buy useful abilities and stat nodes in active roles instead of scattering CP into every branch. Lightning should retain both offensive roles, Vanille needs Medic access, and Snow should have enough Sentinel development to protect the leader when a heavy attack is telegraphed."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Opening Lake Bresha deck",
-        "note": "Role order is Lightning / Snow / Vanille.",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Default chain building and stagger pressure."
-          },
-          {
-            "name": "Solidarity",
-            "roles": [
-              "COM",
-              "SEN",
-              "MED"
-            ],
-            "usage": "Use when a strong multi-target attack is imminent or the leader needs recovery."
-          }
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Begin the Libra habit",
-        "body": "Libra becomes available in this chapter. Use it on every newly encountered enemy family when it is introduced; identified weaknesses guide ally AI and build a complete Enemy Intel entry faster."
-      }
+      milestone('ch03-cp-01'),
+      fight('Left fork: the branch without the station', 'Clear the Ghouls and Ghasts. From this chapter on, use Techniques → Libra while an enemy is alive to reveal weaknesses. For a full entry, check the white tick in the Datalog, not just the presence of a name.', 'intel-194', 'intel-195'),
+      pickup('sph-ch03-01', 'The left fork ends at this sphere. Equip the staff on Vanille for Magic, then return and follow the branch with the Save Station.'),
+      walk('Save and clear the next formation on the main route. Check the little platform to the right after it.'),
+      pickup('sph-ch03-02'),
+      walk('Climb the rubble using the blue circles. At the top, enter the small nook on the right before walking up to Snow.'),
+      pickup('sph-ch03-03', 'If you are already in the command tutorial, come back for this sphere right afterward.'),
+      fight('The manual-command tutorial', 'Four Wardens appear on the approach. Practice executing the filled part of your ATB early when a target needs one more hit.', 'intel-008'),
     ],
-    "sphereIds": [
-      "sph-ch03-01",
-      "sph-ch03-02",
-      "sph-ch03-03"
-    ],
-    "intelIds": [
-      "intel-194",
-      "intel-195"
-    ],
-    "checkpointIds": [
-      "ch03-cp-01"
-    ]
   },
   {
-    "id": "sec-ch03-02-amid-timebound-waves",
-    "chapterId": "ch-03",
-    "order": 2,
-    "title": "Amid Timebound Waves",
-    "party": "Lightning / Snow / Vanille",
-    "cutoffWarning": "All side alcoves and both branches are permanent one-time pickups. Clear them before following the uphill exit.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "You have entered this area when the first formation contains three Wights and two Ghasts. Scan the Wight with Libra before defeating the formation, then take 5 Cie'th Tears from their platform. At the next fork, clear the Breshan Bass on the left branch for the Silver Bangle, then return to the main route and save."
-      },
-      {
-        "kind": "prose",
-        "text": "Breshan Bass are dangerous when they swarm one character, particularly Lightning. Start their fights from behind when possible and shift to Solidarity if her HP falls quickly. After the party banter area, defeat the Pantheron pack and take the Phoenix Down from the left recess and 50 Gil from the right rise."
-      },
-      {
-        "kind": "prose",
-        "text": "Cross the narrow center of the route and check the left-side shadows after the next Pantherons for 8 Strange Fluids. Continue to the two PSICOM Enforcers and PSICOM Warden. Their left-side sphere contains Magician's Mark; equip it on Vanille for the immediate Magic improvement."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Full fork order",
-        "body": "Take the first left fork for Silver Bangle, then collect the later left Phoenix Down, right 50 Gil, left shadowed Strange Fluids, and left Magician's Mark behind the PSICOM soldiers."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "New lakebed enemies",
-        "body": "Libra Wight, Breshan Bass, and the returning PSICOM units. Wight's final opportunity is Chapter 3, while the Chapter 3 Enforcer and Warden opportunities are also permanent."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Handling Bass swarms",
-        "note": "Switch preemptively rather than waiting for the leader to be nearly down.",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Use after a preemptive strike or while enemies are controlled."
-          },
-          {
-            "name": "Solidarity",
-            "roles": [
-              "COM",
-              "SEN",
-              "MED"
-            ],
-            "usage": "Stabilize when several Bass concentrate on Lightning."
-          }
-        ]
-      }
+    id: 'sec-ch03-02-amid-timebound-waves',
+    chapterId: 'ch-03',
+    order: 2,
+    title: 'Amid Timebound Waves',
+    party: 'Lightning / Snow / Vanille',
+    narrative: [
+      fight('Broken bridge: three Wights and two Ghasts', 'Use Libra on Wight while one is still alive. Clear the bridge group, then inspect its platform.', 'intel-200', 'intel-195'),
+      pickup('sph-ch03-04'),
+      fight('First fork: Bass on both sides', 'Take the left branch for the treasure. Approach the group from behind, then use Solidarity if the Bass swarm Lightning.', 'intel-089'),
+      pickup('sph-ch03-05', 'Move the Silver Bangle onto Lightning now. It will help in the next boss fight.'),
+      walk('Return to the main branch and save. Continue past the group conversation and defeat the Pantherons. Check both sides of the path before moving on.'),
+      pickup('sph-ch03-06', 'In the left recess after the Pantheron pack.'),
+      pickup('sph-ch03-07', 'On the rise on the opposite side, before the path narrows.'),
+      walk('Cross the narrow center and clear the next Pantherons. Look into the dark spot to the left.'),
+      pickup('sph-ch03-08'),
+      fight('Next landing: two Enforcers and a Warden', 'Finish these two Datalog entries before leaving Lake Bresha. Use a Libra for any incomplete type in the fight; an entry can need more than one cast or victory.', 'intel-001', 'intel-008'),
+      pickup('sph-ch03-09', 'Behind those soldiers on the left. Use it on Vanille if you want stronger spell damage; keep Lightning’s HP gear in place.'),
+      walk('Follow the incline to the next station.'),
     ],
-    "sphereIds": [
-      "sph-ch03-04",
-      "sph-ch03-05",
-      "sph-ch03-06",
-      "sph-ch03-07",
-      "sph-ch03-08",
-      "sph-ch03-09"
-    ],
-    "intelIds": [
-      "intel-001",
-      "intel-008",
-      "intel-053",
-      "intel-089",
-      "intel-200"
-    ]
   },
   {
-    "id": "sec-ch03-03-frozen-crystal-pillars-upper-walkways",
-    "chapterId": "ch-03",
-    "order": 3,
-    "title": "Frozen Crystal Pillars and Upper Walkways",
-    "party": "Lightning / Snow / Vanille, then Lightning / Vanille / Sazh",
-    "cutoffWarning": "The Encased in Crystal, Frozen Falls, Mirrored Morass, and Gates of Antiquity branches do not reopen. Search every tube, ledge, and side room before climbing onward.",
-    "narrative": [
+    id: 'sec-ch03-03-frozen-crystal-pillars-upper-walkways',
+    chapterId: 'ch-03',
+    order: 3,
+    title: 'A Silent Maelstrom & Encased in Crystal',
+    party: 'Lightning / Snow / Vanille, then Lightning / Vanille / Sazh',
+    narrative: [
+      walk('Stop at the Save Station on the right of A Silent Maelstrom. Moving beyond it starts the rematch while Snow is still in the party.'),
       {
-        "kind": "prose",
-        "text": "At A Silent Maelstrom, save and equip the Silver Bangle on Lightning before the 32,400-HP Manasvin Warmech rematch — your party is still Lightning / Snow / Vanille. Shift to Solidarity to absorb Wave Cannon and Crystal Rain with Snow guarding and Vanille healing, heal up, then return to Relentless Assault. Snow leaves after this rematch, changing the party to Lightning / Vanille / Sazh; take the right fork in Encased in Crystal for 6 Strange Fluids."
+        kind: 'boss', bossId: 'boss-ch03-warmech', intelIds: ['intel-070'],
+        preFightCheck: ['Equip Silver Bangle on Lightning. Confirm Solidarity is in the deck. Avoid leaving a second valuable accessory on Snow unless you need it here: he leaves immediately after the battle.'],
       },
       {
-        "kind": "prose",
-        "text": "Drop to the Pantherons, cross the left tube first, and collect Deneb Duellers plus 240 Gil at its dead end in Encased in Crystal. Climb back, take the right tube, clear the Breshan Bass and Bloodfang Bass, then turn right and back to the third tube beneath the blue circle for 6 Enigmatic Fluids. Examine the frozen machine to open the bridge, then take the upper-right Pantheron branch for 7 Wicked Fangs."
+        kind: 'prep', title: 'Rebuild the deck after Snow leaves',
+        partyOrder: ['Lightning', 'Vanille', 'Sazh'],
+        crystarium: ['Spend Sazh’s stored CP in Ravager; see how far you can get toward Aero now, then finish it by the A City No Longer Save Station. Sazh has no Commando or Synergist yet.'],
+        deck: [
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Lightning holds the chain while the two Ravagers push it.', isDefault: true },
+          { name: 'Diversity', roles: ['COM', 'MED', 'RAV'], usage: 'Vanille heals without giving up all chain progress. Shift back when the leader is safe.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "During the Alpha Behemoth tutorial fight, use Libra on the Behemoth immediately (fire and water are its weaknesses); once it falls, turn back to the right ledge behind the fight for a Librascope. Continue through the new Trackers and Watchdrones, scan both, and take 2 Digital Circuits from the right fork before leaving the crystal paths."
-      },
-      {
-        "kind": "prose",
-        "text": "At Frozen Falls, take the right ascent for 2 Paraffin Oils, then collect 50 Gil where both climbs meet. At the top, turn right before the Watchdrone/Ciconia Velocycle fight for 3 Insulated Cabling. Save after the Velocycle, collect 30 Gil and 6 Begrimed Claws through Mirrored Morass, then enter Gates of Antiquity."
-      },
-      {
-        "kind": "prose",
-        "text": "In Gates of Antiquity, take 600 Gil from the room right of the entrance. Ambush the patrolling Alpha Behemoth from behind if possible, then use the narrow diagonal path on the right side of the stairs for 2 Digital Circuits. Scan Watchdrone, Ranger, and the other new soldiers before using the left ramp to reach Forgotten Commons."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Warmech, Alpha Behemoth, and Velocycle",
-        "body": "For Warmech, defend before Crystal Rain and heal immediately after. For Alpha Behemoth, Libra makes allies use fire and water; finish it before its charged Heave sequence becomes dangerous. The Ciconia Velocycle hits hard, so do not enter its fight with damaged HP bars."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Major scan sweep",
-        "body": "Use Libra on Manasvin Warmech, Alpha Behemoth, Bloodfang Bass, Breshan Bass, PSICOM Tracker, Watchdrone, Ciconia Velocycle, and PSICOM Ranger. These are all finite early entries."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Lightning / Vanille / Sazh deck",
-        "note": "Role order after Snow departs is Lightning / Vanille / Sazh; Sazh presently contributes as Ravager.",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Build chain and stagger quickly after Libra exposes weaknesses."
-          },
-          {
-            "name": "Diversity",
-            "roles": [
-              "COM",
-              "MED",
-              "RAV"
-            ],
-            "usage": "Keep the chain moving while Vanille restores the party."
-          }
-        ]
-      }
+      fight('Encased in Crystal: first right fork', 'Take the group of Breshan Bass before dropping off the ledge. Heal with Diversity instead of trying to recreate the old Sentinel deck.', 'intel-089'),
+      pickup('sph-ch03-10', 'Behind the Bass, before dropping to the Pantherons.'),
+      walk('Drop to the Pantherons and clear them. At the two narrow tubes on the map, follow the left one down and across first. It ends at a platform with two separate spheres.'),
+      pickup('sph-ch03-11'),
+      pickup('sph-ch03-12', 'Put these on Sazh; the Magic boost suits his only role right now.'),
+      walk('Climb back up the same tube and cross the right-hand one.'),
+      fight('Right tube and lower pipe', 'Use Libra on Bloodfang Bass before clearing the mixed pack. Once the group is down, turn right and take the blue drop circle. Cross the lower pipe, defeat another mixed Bass group, and take its sphere.', 'intel-088', 'intel-089'),
+      pickup('sph-ch03-13'),
+      walk('Return up the pipe. At the machine embedded in ice, examine it to open the bridge. Clear the Pantherons on the upper right branch before crossing.'),
+      pickup('sph-ch03-14'),
+      walk('Cross the bridge, clear the Bass, and save at the next station. The next open patch triggers a tutorial fight.'),
+      fight('Alpha Behemoth: Techniques tutorial', 'Use Techniques → Libra on the behemoth. Fire and Water exploit its weaknesses. Keep Vanille healing when Heave is coming, then resume offense; there is another one in the next ruins.', 'intel-066'),
+      pickup('sph-ch03-15', 'After winning, turn back a few steps to the side ledge on the right of the approach instead of continuing along the trail.'),
+      fight('Beyond the scene: Trackers, then Watchdrones', 'Use Libra early on each new group. Watchdrones are weak to Lightning and Water.', 'intel-002', 'intel-034'),
+      pickup('sph-ch03-16', 'Check the right fork after the drones, before crossing the bridge out of this map.'),
     ],
-    "sphereIds": [
-      "sph-ch03-10",
-      "sph-ch03-11",
-      "sph-ch03-12",
-      "sph-ch03-13",
-      "sph-ch03-14",
-      "sph-ch03-15",
-      "sph-ch03-16",
-      "sph-ch03-17",
-      "sph-ch03-18",
-      "sph-ch03-19",
-      "sph-ch03-20",
-      "sph-ch03-21",
-      "sph-ch03-22",
-      "sph-ch03-23"
-    ],
-    "intelIds": [
-      "intel-002",
-      "intel-034",
-      "intel-042",
-      "intel-066",
-      "intel-070",
-      "intel-088",
-      "intel-089",
-      "intel-009"
-    ]
   },
   {
-    "id": "sec-ch03-04-forgotten-commons",
-    "chapterId": "ch-03",
-    "order": 4,
-    "title": "Forgotten Commons",
-    "party": "Lightning / Vanille / Sazh",
-    "cutoffWarning": "The Spark Ring is permanently lost after Lake Bresha. Do not leave the central circular ruins without opening both Forgotten Commons spheres.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "At the first blue-circle junction, turn right, descend the stairs, then turn right again into the dead end for 7 Begrimed Claws. Return to the central circle and approach the Ranger/Crusader group; scan Crusader with Libra before ending the fight."
-      },
-      {
-        "kind": "prose",
-        "text": "Clear the next Ranger-and-Crusader patrol, then search the far side of the circular room rather than following the obvious exit. The Spark Ring sphere is against the back corner. It protects against lightning damage but is more important as a finite elemental-ring chain piece."
-      },
-      {
-        "kind": "prose",
-        "text": "After both spheres, take the stairs opposite the Spark Ring, moving past the waiting party members into A City No Longer. Do not shortcut this route later: the long route contains the next set of unique treasures and Enemy Intel."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Spark Ring — keep forever",
-        "body": "This is an essential limited accessory for a 100% equipment file. It is not a vendor purchase. Keep it for eventual upgrades rather than selling, dismantling, or using it as upgrade material."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Crusader",
-        "body": "Crusader is a Chapter 3-only Intel entry. Libra it at the first encounter, then remove the accompanying Rangers before concentrating on the sturdy central unit."
-      }
+    id: 'sec-ch03-falls-to-gates',
+    chapterId: 'ch-03',
+    order: 4,
+    title: 'Frozen Falls → Gates of Antiquity',
+    party: 'Lightning / Vanille / Sazh',
+    narrative: [
+      fight('Far side of the bridge', 'Clear the two Trackers and the Ranger. Target the Ranger early; scan it if the entry is new.', 'intel-002', 'intel-009'),
+      walk('Use the blue circles on the cliff. At the fork, stay beside the machinery on the right, not the left climb.'),
+      pickup('sph-ch03-17'),
+      pickup('sph-ch03-18', 'At the point where the routes rejoin.'),
+      pickup('sph-ch03-19', 'At the top, go right onto the side platform before engaging the machine pair.'),
+      fight('Top of the Falls: Velocycle and drone', 'This is your only Ciconia Velocycle fight. Use a Librascope early if you want a guaranteed checkmark. Remove the drone, heal when needed, and concentrate chain on the Velocycle.', 'intel-042', 'intel-034'),
+      walk('Save beyond the Velocycle and follow the trail into Mirrored Morass. Clear three Watchdrones.'),
+      pickup('sph-ch03-20', 'Behind those drones on the main trail.'),
+      pickup('sph-ch03-21', 'Further along the trail, in the side recess to the right.'),
+      walk('Enter Gates of Antiquity. Save on the approach and look in the room on the right at the top of the stairs.'),
+      pickup('sph-ch03-22'),
+      fight('Gates of Antiquity: patrolling Behemoth', 'Let the behemoth pass, then approach from behind. If you skipped its scan in the tutorial, use Libra here.', 'intel-066'),
+      pickup('sph-ch03-23', 'Follow the narrow diagonal branch to the right of the staircase.'),
+      walk('Clear the central patrol of Watchdrones and a Ranger, then take the broken ramp across the room to Forgotten Commons.'),
     ],
-    "sphereIds": [
-      "sph-ch03-24",
-      "sph-ch03-25"
-    ],
-    "intelIds": [
-      "intel-037"
-    ],
-    "checkpointIds": [
-      "ch03-cp-02"
-    ]
   },
   {
-    "id": "sec-ch03-05-echoes-of-the-past",
-    "chapterId": "ch-03",
-    "order": 5,
-    "title": "Echoes of the Past",
-    "party": "Lightning / Vanille / Sazh",
-    "cutoffWarning": "Climbing the final stairs beyond the Echoes of the Past Save Station starts Garuda Interceptor and permanently seals Lake Bresha. Loot both final spheres and complete the long route first.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "In A City No Longer, take the 3-Potion sphere from the left alcove, save, and learn Sazh's Aero in his Ravager Crystarium if possible. Ignore Vanille's suggested wall shortcut: take the longer route for the treasure and battles. Defeat Pantherons, then remove the Wardens before focusing the new PSICOM Executioner and scan it with Libra."
-      },
-      {
-        "kind": "prose",
-        "text": "Continue through the Tracker/Ranger groups to the Millerite sphere on the outer path. In the large open room, take the upper-right stairs before entering the center, clear the Tracker and Ranger, and take Ferroelectric Film. Use the blue circle behind it to drop down, defeat the waiting soldiers and Executioner, then enter Echoes of the Past."
-      },
-      {
-        "kind": "prose",
-        "text": "At the final Save Station, take the Phoenix Down to the right and 2 Librascopes to the left before saving. These are the last field spheres of the chapter. Climb only after your Crystarium spending, equipment, and all Lake Bresha pickups are complete."
-      },
-      {
-        "kind": "prose",
-        "text": "Libra Garuda Interceptor at once: it is weak to Wind, so Sazh's Aero materially improves the fight. In phase one, keep chaining in Relentless Assault and heal before its heavy lightning blast. In phase two, Barrier heavily reduces damage until a stagger; force the stagger quickly, heal before Hellstorm Bolt, and unload while Barrier is down."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Up in Arms unlock",
-        "body": "The phase-two victory awards the Up in Arms retail-network pass, opening a basic weapon shop at Save Stations. It also awards a Silver Bangle."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Stage 2 & new roles open after round two",
-        "body": "Garuda's second-round victory unlocks Crystarium Stage 2, Sazh's Synergist role, and Vanille's Saboteur role. Spend the newly available CP after the battle sequence."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Garuda Interceptor deck",
-        "note": "Role order is Lightning / Vanille / Sazh. Arrive at each predictable area attack with enough HP to survive it.",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Rapidly stagger Garuda and remove phase-two Barrier."
-          },
-          {
-            "name": "Diversity",
-            "roles": [
-              "COM",
-              "MED",
-              "RAV"
-            ],
-            "usage": "Recover after lightning damage while preserving offensive momentum."
-          }
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Final Lake Bresha exit check",
-        "body": "Finish your entire Lake Bresha sweep before climbing the Echoes of the Past stairs — Snow's upcoming trial cannot recover any earlier pickups or encounters. Verify Pearlwing Staff, Deneb Duellers, Magician's Mark, Spark Ring, the Alpha Behemoth Librascope, and both Echoes spheres."
-      }
+    id: 'sec-ch03-04-forgotten-commons',
+    chapterId: 'ch-03',
+    order: 5,
+    title: 'Forgotten Commons',
+    party: 'Lightning / Vanille / Sazh',
+    narrative: [
+      pickup('sph-ch03-24', 'At the first blue-circle junction, take the stairs on the right, then take the right dead end. Return to the circle once it is open.'),
+      fight('Central circle: two Crusader formations', 'Use Libra on Crusader while it is alive. Clear its Rangers first, then stagger the Crusader. Finish the white tick before you leave; these two fights are the only opportunities.', 'intel-037', 'intel-009'),
+      pickup('sph-ch03-25', 'At the back corner after the second Crusader. Keep it even if you do not use it: it is a base for the higher Lightning-resistance rings.'),
+      milestone('ch03-cp-02'),
+      walk('Take the stairs opposite the ring sphere, past the waiting party members.'),
     ],
-    "sphereIds": [
-      "sph-ch03-26",
-      "sph-ch03-27",
-      "sph-ch03-28",
-      "sph-ch03-29",
-      "sph-ch03-30"
-    ],
-    "intelIds": [
-      "intel-022",
-      "intel-072"
-    ],
-    "checkpointIds": [
-      "ch03-cp-03"
-    ],
-    "bossIds": [
-      "boss-ch03-garuda"
-    ]
   },
   {
-    "id": "sec-ch03-06-silent-maelstrom",
-    "chapterId": "ch-03",
-    "order": 6,
-    "title": "A Silent Maelstrom",
-    "party": "Snow",
-    "cutoffWarning": "This sequence resolves Chapter 3; Lake Bresha is already sealed once you climb to Garuda, so Snow's trial cannot recover earlier spheres or encounters.",
-    "narrative": [
+    id: 'sec-ch03-05-echoes-of-the-past',
+    chapterId: 'ch-03',
+    order: 6,
+    title: 'A City No Longer & Echoes of the Past',
+    party: 'Lightning / Vanille / Sazh',
+    narrative: [
+      pickup('sph-ch03-26', 'In the alcove on the way up to the A City No Longer station.'),
       {
-        "kind": "prose",
-        "text": "After Garuda, control switches to Snow for a scripted PSICOM soldier encounter — the story advances win or lose. The following encounter is a Gestalt trial, not an ordinary HP race."
+        kind: 'prep', title: 'At the A City No Longer station',
+        partyOrder: ['Lightning', 'Vanille', 'Sazh'],
+        crystarium: ['Open Crystarium → Sazh → Ravager and learn Aero now if you have the CP. The upcoming winged boss is weak to Wind. No new role is available before that battle.'],
+        equipment: ['Use the Deneb Duellers for Sazh’s casting and keep the Silver Bangle on Lightning if her HP is tight.'],
       },
+      walk('Ignore the wall shortcut Vanille points out. Take the long hall and defeat the Pantherons; it leads to the encounters and spheres you need.'),
+      fight('Long hall: PSICOM Executioner', 'Scan the Executioner and defeat the Wardens first. A second Executioner appears after the upper walkway. Both are Chapter 3-only.', 'intel-022', 'intel-008'),
+      walk('Continue around past the Tracker and Ranger patrol. The next sphere is along the outside wall.'),
+      pickup('sph-ch03-27', 'A catalyst for later upgrades; keep it for now.'),
+      walk('Fight the mixed soldiers and Pantherons, then the small Pantheron pack as the shortcut rejoins. At the large room, take the right-hand stairs before crossing the floor.'),
+      pickup('sph-ch03-28', 'Take it past the Tracker and Ranger on the upper walkway. Use the blue circle behind the sphere to drop to the second Executioner and its escorts.'),
+      fight('Floor below the upper walkway', 'Use your last chance to complete the Executioner entry before taking the stairs out. Scan before the target dies.', 'intel-022', 'intel-002', 'intel-009'),
+      walk('Enter Echoes of the Past and climb to the final Save Station. Check both sides of the landing before starting the upper flight.'),
+      pickup('sph-ch03-29'),
+      pickup('sph-ch03-30'),
+      milestone('ch03-cp-03'),
+      gate('Before the staircase above the Save Station', 'Climbing starts the winged mech battle. The following solo sequence cannot recover Lake Bresha pickups or these field encounters. Backtrack now for anything on this list, or use an earlier save if a one-off fight is already over.', SPHERE_IDS_BY_CHAPTER['ch-03']!, ['intel-001', 'intel-008', 'intel-022', 'intel-037', 'intel-042', 'intel-070', 'intel-088', 'intel-089', 'intel-194', 'intel-195', 'intel-200']),
       {
-        "kind": "prose",
-        "text": "Against the Shiva Sisters, do not attempt to defeat them by reducing HP. The objective is to fill the Gestalt Gauge before Snow's Doom timer expires. Shift Snow to Sentinel and manually queue Steelguard against Nix's attacks rather than relying on Auto-battle, which may waste turns on Provoke."
+        kind: 'boss', bossId: 'boss-ch03-garuda', intelIds: ['intel-072'],
+        preFightCheck: ['The fight has two rounds with the same team. Use Libra to reveal Wind weakness for your allies if needed. The second victory completes the Enemy Intel entry; save your Librascopes.'],
       },
-      {
-        "kind": "prose",
-        "text": "Hold Steelguard through Nix's physical strings, especially Pirouette, to fill the gauge rapidly; Stiria supplies occasional healing. Press the Gestalt command the instant the gauge is full to claim the Shiva Eidolith and Snow's 4th ATB segment."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Snow's Gestalt trial",
-        "body": "Steelguard is the key action. Nix's attacks feed the Gestalt Gauge while Snow guards; losing all HP is still a Game Over, so stay defensive and press Gestalt as soon as the gauge fills."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Two final Chapter 3-only entries",
-        "body": "Nix and Stiria are distinct Enemy Intel rows. Let the battle begin normally and ensure both appear in the Datalog before ending the Gestalt trial."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter 3 completion",
-        "body": "Clearing the trial awards the Shiva Eidolith and Snow's 4th ATB segment (Stage 2 already unlocked after Garuda), concludes Chapter 3, and unlocks Instrument of Flight."
-      }
+      walk('The second victory awards the Silver Bangle and Up in Arms shop pass. Stage 2 opens now, including Synergist for Sazh and Saboteur for Vanille. You will get to spend for those roles when they are back under your control.'),
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-233",
-      "intel-234"
+  },
+  {
+    id: 'sec-ch03-06-silent-maelstrom',
+    chapterId: 'ch-03',
+    order: 7,
+    title: 'A Silent Maelstrom — Snow’s trial',
+    party: 'Snow (solo)',
+    narrative: [
+      fight('Solo soldier ambush', 'This scripted Ranger and Tracker fight advances the story win or lose. You can use Potions to fight it out; you cannot return to the earlier party route.', 'intel-009', 'intel-002'),
+      {
+        kind: 'boss', bossId: 'boss-ch03-shiva', intelIds: ['intel-233', 'intel-234'],
+        preFightCheck: ['Both Intel entries fill on victory. Save your Librascopes and focus on the Gestalt Gauge instead of damage.'],
+      },
+      walk('The trial grants the Eidolith and Snow’s fourth ATB segment. The chapter ends after the scenes.'),
+      milestone('ch03-cp-04'),
     ],
-    "checkpointIds": [
-      "ch03-cp-04"
-    ],
-    "bossIds": [
-      "boss-ch03-shiva"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-flight"
-    ]
-  }
+  },
 ];

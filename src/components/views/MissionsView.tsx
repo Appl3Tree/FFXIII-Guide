@@ -206,6 +206,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
 
       {/* Mission Cards */}
       <div className="grid gap-3">
+        {filteredMissions.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No missions match these filters.</p>}
         {filteredMissions.map((m) => {
           const done = isChecked(m.id);
           const isPaling = (PALING_MISSION_NUMBERS as readonly number[]).includes(m.number);
@@ -218,7 +219,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
             <article
               key={m.id}
               id={`mission-card-${m.number}`}
-              className={`crystal-panel scroll-mt-44 rounded-2xl p-4 transition sm:scroll-mt-32 ${
+              className={`crystal-panel route-anchor rounded-2xl p-4 transition ${
                 done
                   ? 'border-emerald-500/35 bg-emerald-500/8'
                   : isExpanded

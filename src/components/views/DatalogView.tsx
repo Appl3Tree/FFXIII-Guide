@@ -418,7 +418,7 @@ export function DatalogView({
                   <li
                     key={entry.id}
                     id={entry.id}
-                    className={`flex scroll-mt-52 items-start gap-2.5 rounded-xl border p-3 transition sm:scroll-mt-40 lg:scroll-mt-32 ${
+                    className={`route-anchor flex items-start gap-2.5 rounded-xl border p-3 transition ${
                       done
                         ? 'border-emerald-500/30 bg-emerald-500/8 opacity-85'
                         : entry.missable
@@ -530,7 +530,7 @@ export function DatalogView({
                 <li
                   key={an.id}
                   id={an.id}
-                  className={`flex scroll-mt-52 items-start gap-2.5 rounded-xl border p-3 transition sm:scroll-mt-40 lg:scroll-mt-32 ${
+                  className={`route-anchor flex items-start gap-2.5 rounded-xl border p-3 transition ${
                     done
                       ? 'border-emerald-500/35 bg-emerald-500/8 opacity-85'
                       : 'border-violet-500/25 bg-white/55 dark:bg-slate-950/50'

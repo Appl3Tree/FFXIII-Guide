@@ -47,12 +47,10 @@ const WEAPON_HAYSTACK = new Map(
   ]),
 );
 
-const CHAIN_HAYSTACK = new Map(
-  ACCESSORY_CHAINS.map((c) => [
-    c.id,
-    `${c.category} ${c.tiers.map((t) => `${t.name} ${t.source}`).join(' ')} ${c.trapWarning ?? ''}`.toLowerCase(),
-  ]),
-);
+const CHAIN_HAYSTACK = new Map(ACCESSORY_CHAINS.map((chain) => {
+  const text = `${chain.category} ${chain.tiers.map((tier) => `${tier.name} ${tier.source}`).join(' ')} ${chain.trapWarning ?? ''}`;
+  return [chain.id, { safe: redactSpoilers(text, true).toLowerCase(), full: text.toLowerCase() }];
+}));
 
 export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunterViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany } = useGuideProgress();
@@ -103,10 +101,10 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
     const q = query.trim().toLowerCase();
     return ACCESSORY_CHAINS.filter((chain) => {
       if (trapFilter !== 'all' && chain.trapSeverity !== trapFilter) return false;
-      if (q && !(CHAIN_HAYSTACK.get(chain.id) ?? '').includes(q)) return false;
+      if (q && !CHAIN_HAYSTACK.get(chain.id)![spoilerSafe ? 'safe' : 'full'].includes(q)) return false;
       return true;
     });
-  }, [trapFilter, query]);
+  }, [trapFilter, query, spoilerSafe]);
 
   const subTabs = [
     { id: 'accessories' as const, label: `Accessories (${heldAccessories}/119)`, icon: ShieldAlert },
@@ -248,6 +246,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           </div>
 
           <div className="grid gap-4">
+            {filteredChains.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No accessories match these filters.</p>}
             {filteredChains.map((chain) => {
               const tierIds = chain.tiers.map((t) => t.id);
               const doneCount = tierIds.filter((id) => isChecked(id)).length;
@@ -296,7 +295,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                         <div
                           key={tier.id}
                           id={tier.id}
-                          className={`flex scroll-mt-44 items-start gap-2 rounded-xl border p-2.5 sm:scroll-mt-32 ${
+                          className={`route-anchor flex items-start gap-2 rounded-xl border p-2.5 ${
                             done
                               ? 'border-emerald-500/35 bg-emerald-500/8'
                               : 'border-cyan-500/20 bg-white/55 dark:bg-slate-950/50'
@@ -367,7 +366,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                   <div
                     key={u.id}
                     id={u.id}
-                    className={`flex scroll-mt-44 items-center gap-2 rounded-xl border p-2.5 sm:scroll-mt-32 ${
+                    className={`route-anchor flex items-center gap-2 rounded-xl border p-2.5 ${
                       done
                         ? 'border-emerald-500/40 bg-emerald-500/10'
                         : 'border-amber-500/35 bg-amber-500/8'
@@ -413,6 +412,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {filteredWeapons.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No weapons match these filters.</p>}
             {filteredWeapons.map((w) => {
               const t1Id = `wpn-t1-${w.id}`;
               const t2Id = `wpn-t2-${w.id}`;
@@ -422,7 +422,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 <div
                   key={w.id}
                   id={w.id}
-                  className="crystal-panel scroll-mt-44 space-y-2.5 rounded-2xl p-4 sm:scroll-mt-32"
+                  className="crystal-panel route-anchor space-y-2.5 rounded-2xl p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-bold uppercase text-cyan-800 dark:text-cyan-300">
@@ -523,7 +523,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 </thead>
                 <tbody className="divide-y divide-cyan-500/15">
                   {CATALYSTS.map((cat) => (
-                    <tr key={cat.id} id={cat.id} className="scroll-mt-44 sm:scroll-mt-32">
+                    <tr key={cat.id} id={cat.id} className="route-anchor">
                       <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-cyan-100">
                         {cat.name}
                       </td>
@@ -561,7 +561,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                   <li
                     key={part.id}
                     id={part.id}
-                    className={`flex scroll-mt-44 items-start gap-2 rounded-xl border p-3 sm:scroll-mt-32 ${
+                    className={`route-anchor flex items-start gap-2 rounded-xl border p-3 ${
                       done
                         ? 'border-emerald-500/35 bg-emerald-500/10'
                         : 'border-cyan-500/20 bg-white/55 dark:bg-slate-950/50'

@@ -53,27 +53,12 @@ const checks = [
   { query: '4 Silicone Oils', expectMatch: /4 Silicone Oils/i, index: safeIndex },
 ];
 
-// Verify spoiler-safe index leaks zero late-game boss/location/robot names
-const safeJoined = JSON.stringify(safeIndex);
-for (const forbidden of [
-  'Barthandelus',
-  'Orphan',
-  'Cid Raines',
-  'Long Gui',
-  'Shaolong Gui',
-  'Oerba',
-  'Bhakti',
-  'Tiamat',
-  'Wladislaus',
-  'Attacus',
-  'Vercingetorix',
-  'Proudclad',
-  'Anima',
-  'Brynhildr',
-]) {
-  if (safeJoined.includes(forbidden)) {
-    errors.push(`Spoiler-safe search index leaked "${forbidden}"`);
-  }
+// Check human-readable fields, including the words that can make a safe result appear.
+// Stable internal IDs are not player-facing labels or indexed keywords.
+const protectedNames = /\b(?:Barthandelus|Orphan|Cid Raines|Long Gui|Shaolong Gui|Oerba|Bhakti|Tiamat|Wladislaus|Attacus|Vercingetorix|Proudclad|Anima|Brynhildr|Dahaka|Odin|Hecatoncheir|Bahamut|Alexander|Shiva|Nix|Stiria|Dreadnought|Garuda Interceptor|Aster Protoflorian|Ushumgal Subjugator|Enki|Enlil|Havoc Skytank|Edenhall)\b/i;
+for (const { id, title, subtitle, keywords } of safeIndex) {
+  const leaked = protectedNames.exec(`${title} ${subtitle} ${keywords}`)?.[0];
+  if (leaked) errors.push(`Spoiler-safe search result ${id} leaked "${leaked}"`);
 }
 
 for (const c of checks) {

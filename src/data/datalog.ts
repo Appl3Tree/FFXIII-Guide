@@ -329,7 +329,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 1: The Hanging Edge"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 1-only (12-E and Snow’s 3-N). Pre-Libra chapter — fight thoroughly and confirm Datalog tick before leaving Ch. 1."
+    "cutoffNote": "Defeat the 12-E Recon and all three Recons in Snow’s 3-N fight. Confirm the white tick before examining Snow’s bike. By the time Hope leads, both routes have closed."
   },
   {
     "id": "intel-017",
@@ -429,7 +429,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 1: The Hanging Edge"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 1 cutoff (pre-Libra chapter — fight until Datalog fills; confirm tick before exiting)."
+    "cutoffNote": "Chapter 1 only. Victory automatically completes the Enemy Intel entry."
   },
   {
     "id": "intel-022",
@@ -509,7 +509,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 Tesseracts before the post-Tiamat warp into Narthex (multiple Tesseracts encounters exist)."
+    "cutoffNote": "Multiple encounters in Chapter 13; the last opportunity is before examining the final Tesseracts statue, not the later Narthex portal."
   },
   {
     "id": "intel-026",
@@ -917,7 +917,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 lower Tesseracts before leaving the early platforms."
+    "cutoffNote": "Scan on the early platforms or on the last Tesseracts 5 patrol before examining the Wladislaus statue."
   },
   {
     "id": "intel-046",
@@ -957,7 +957,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 Tesseracts Section 1 before leaving the early platforms."
+    "cutoffNote": "Scan on the early platforms or on the last Tesseracts 5 patrol before examining the Wladislaus statue."
   },
   {
     "id": "intel-048",
@@ -1045,7 +1045,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "category": "Militarized Units",
     "subcategory": "Armatures",
     "name": "Portside Turret",
-    "hp": "12,600",
+    "hp": "10,710",
     "staggerPoint": "—",
     "commonDrop": "None",
     "rareDrop": "None",
@@ -1327,7 +1327,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 1: The Hanging Edge"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 1 cutoff (pre-Libra chapter — fight until Datalog fills; confirm tick before exiting)."
+    "cutoffNote": "Chapter 1 only. Victory automatically completes the Enemy Intel entry."
   },
   {
     "id": "intel-066",
@@ -1431,7 +1431,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 3 story boss in Lake Bresha (separate Datalog row from Ch. 1). Scan with Libra."
+    "cutoffNote": "The Lake Bresha rematch is a separate entry from Chapter 1. Victory completes its Intel."
   },
   {
     "id": "intel-071",
@@ -1451,7 +1451,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 12: Eden"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 12 (Eden). Scan with Libra before advancing."
+    "cutoffNote": "Chapter 12 opening fight in Odin’s Gestalt Mode (Libra unavailable). Victory automatically completes its Intel."
   },
   {
     "id": "intel-072",
@@ -1594,7 +1594,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 13 Tesseracts finale boss (guaranteed Imperial Armlet drop). Scan before defeating."
+    "cutoffNote": "Final statue fight in the Tesseracts. Victory completes its Intel and awards Imperial Armlet."
   },
   {
     "id": "intel-079",
@@ -1602,7 +1602,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "category": "Militarized Units",
     "subcategory": "Annihilators",
     "name": "The Proudclad",
-    "variantLabel": "1st Fight (Expressway)",
+    "variantLabel": "1st Fight (Ramuh Interchange)",
     "spoilerSafeName": "Ch. 12 Armored Frame",
     "hp": "1,530,000",
     "staggerPoint": "150.0%",
@@ -1613,10 +1613,10 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       12
     ],
     "locations": [
-      "Ch. 12: Eden — Expressway"
+      "Ch. 12: Eden — Ramuh Interchange"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 12 boss #1 in Expressway. Scan with Libra before finishing."
+    "cutoffNote": "First armored-frame battle at Ramuh Interchange. Victory completes this entry; the Edenhall battle is a separate row."
   },
   {
     "id": "intel-080",
@@ -1638,7 +1638,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 12: Eden — Edenhall"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 12 boss #2 in Edenhall (separate row). Scan with Libra before finishing."
+    "cutoffNote": "Second armored-frame battle in Edenhall. Victory completes this separate entry."
   },
   {
     "id": "intel-081",
@@ -2561,7 +2561,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 Tesseracts Section 4 before the post-battle transfer."
+    "cutoffNote": "Scan during the Tesseracts 4 duo fight or its optional rematch in Tesseracts 6 before the final statue."
   },
   {
     "id": "intel-126",
@@ -2581,7 +2581,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 Tesseracts Section 4 before the post-battle transfer."
+    "cutoffNote": "Scan during the Tesseracts 4 duo fight or its optional rematch in Tesseracts 6 before the final statue."
   },
   {
     "id": "intel-127",
@@ -2618,10 +2618,12 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "rareDrop": "None",
     "firstChapter": 11,
     "chapters": [
-      11
+      11,
+      12
     ],
     "locations": [
-      "Ch. 11: The Archylte Steppe / Eden (Leviathan Plaza)"
+      "Ch. 11: The Archylte Steppe",
+      "Ch. 12: Eden - Leviathan Plaza"
     ],
     "missable": false,
     "cutoffNote": "Permanent postgame access in Eden (Leviathan Plaza) and Archylte Steppe."
@@ -2639,10 +2641,12 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "rareDrop": "None",
     "firstChapter": 11,
     "chapters": [
-      11
+      11,
+      12
     ],
     "locations": [
-      "Ch. 11: The Archylte Steppe / Eden (Leviathan Plaza)"
+      "Ch. 11: The Archylte Steppe",
+      "Ch. 12: Eden - Leviathan Plaza"
     ],
     "missable": false,
     "cutoffNote": "Permanent postgame access in Eden (Leviathan Plaza) and Archylte Steppe."
@@ -3325,7 +3329,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 Tesseracts Section 3 before the fal’Cie platform rearrangement."
+    "cutoffNote": "Defeat Dagonite on the early platforms or finish its Intel in Tesseracts 5 before examining the Wladislaus statue."
   },
   {
     "id": "intel-163",
@@ -3787,12 +3791,14 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "rareDrop": "Amplifier",
     "firstChapter": 11,
     "chapters": [
-      11
+      11,
+      12
     ],
     "locations": [
       "Ch. 11: Mah'habara",
       "Ch. 11: Taejin's Tower",
-      "Ch. 11: The Faultwarrens"
+      "Ch. 11: The Faultwarrens",
+      "Ch. 12: Eden — Siren Park or Edenhall"
     ],
     "missable": false,
     "cutoffNote": "Accessible in postgame (Gran Pulse, repeatable Cie’th Missions, or Chapter 13 return portals)."
@@ -3803,17 +3809,19 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "category": "Pulse Automata",
     "subcategory": "Centaurions",
     "name": "Centaurion Blade",
-    "variantLabel": "Tyrant (Ch. 11 / M49)",
+    "variantLabel": "Tyrant (Ch. 11–12 / M49)",
     "hp": "202,400",
     "staggerPoint": "130.0%",
     "commonDrop": "None",
     "rareDrop": "None",
     "firstChapter": 11,
     "chapters": [
-      11
+      11,
+      12
     ],
     "locations": [
-      "Ch. 11: Mah'habara / Taejin's Tower / Faultwarrens (M49)"
+      "Ch. 11: Mah'habara / Taejin's Tower / Faultwarrens (M49)",
+      "Ch. 12: Eden — Siren Park or Edenhall"
     ],
     "missable": false,
     "cutoffNote": "Recoverable in postgame via repeatable Mission 49 (Tyrant) in Faultwarrens."
@@ -3857,7 +3865,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle — The Tesseracts"
     ],
     "missable": true,
-    "cutoffNote": "PERMANENT MISSABLE: Let Immortal cast Forge Blade in The Tesseracts and scan its Centaurion Blade BEFORE the Wladislaus / Narthex transition."
+    "cutoffNote": "Leave Immortal alive until it uses Forge Blade, then finish the Blade’s Intel before ending the battle. The opportunity ends before examining the Wladislaus statue in Tesseracts 5."
   },
   {
     "id": "intel-189",
@@ -4060,12 +4068,12 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "rareDrop": "Tear of Woe",
     "firstChapter": 11,
     "chapters": [
-      11
+      11,
+      12
     ],
     "locations": [
-      "Ch. 11: Oerba",
-      "Ch. 11: Taejin's Tower",
-      "Ch. 11: Yaschas Massif"
+      "Ch. 11: Yaschas Massif / Taejin's Tower / Oerba",
+      "Ch. 12: Eden - Siren Park"
     ],
     "missable": false,
     "cutoffNote": "Accessible in postgame (Gran Pulse, repeatable Cie’th Missions, or Chapter 13 return portals)."
@@ -4166,12 +4174,12 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "rareDrop": "Tear of Woe",
     "firstChapter": 11,
     "chapters": [
-      11
+      11,
+      12
     ],
     "locations": [
-      "Ch. 11: Oerba",
-      "Ch. 11: Taejin's Tower",
-      "Ch. 11: Yaschas Massif"
+      "Ch. 11: Yaschas Massif / Taejin's Tower / Oerba",
+      "Ch. 12: Eden - Grand Prix Circuit and Ramuh Interchange"
     ],
     "missable": false,
     "cutoffNote": "Accessible in postgame (Gran Pulse, repeatable Cie’th Missions, or Chapter 13 return portals)."
@@ -4441,7 +4449,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 13: Orphan's Cradle"
     ],
     "missable": true,
-    "cutoffNote": "Complete in Chapter 13 Tesseracts before the post-Tiamat warp into Narthex (multiple Tesseracts encounters exist)."
+    "cutoffNote": "Multiple encounters in Chapter 13; the last opportunity is before examining the final Tesseracts statue, not the later Narthex portal."
   },
   {
     "id": "intel-217",

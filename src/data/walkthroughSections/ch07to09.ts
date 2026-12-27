@@ -1,1120 +1,1189 @@
-import type { WalkthroughAreaSection } from '../../types/guide';
+import type { ParadigmSetup, WalkthroughAreaSection, WalkthroughBlock } from '../../types/guide';
+
+const walk = (text: string): WalkthroughBlock => ({ kind: 'prose', text });
+const pickup = (id: string, note?: string): WalkthroughBlock =>
+  ({ kind: 'pickup', sphereIds: [id], note });
+const fight = (
+  zoneLabel: string,
+  scanRule: string,
+  intelIds: string[],
+  notes?: Record<string, string>,
+): WalkthroughBlock => ({ kind: 'encounters', zoneLabel, scanRule, intelIds, notes });
+const milestone = (
+  checkpointIds: string[],
+  opts?: { linkedAchievementIds?: string[]; linkedMissionNumbers?: number[] },
+): WalkthroughBlock => ({ kind: 'milestone', checkpointIds, ...opts });
+const gate = (
+  title: string,
+  trigger: string,
+  requiredSphereIds: string[],
+  opts?: { requiredIntelIds?: string[]; requiredCheckpointIds?: string[]; unequipReminder?: string },
+): WalkthroughBlock => ({ kind: 'gate-check', title, trigger, requiredSphereIds, ...opts });
+
+const SNOW_HOPE_DECK: ParadigmSetup[] = [
+  {
+    name: 'Slash & Burn',
+    roles: ['COM', 'RAV'],
+    usage: 'Default for foot-soldier packs; Snow stabilizes chain timer while Hope casts Thunder/Thundara.',
+    isDefault: true,
+  },
+  {
+    name: 'Building Block',
+    roles: ['SEN', 'SYN'],
+    usage: 'Use before heavy formations. Snow draws fire while Hope applies Protect and any relevant resistance buffs.',
+  },
+  {
+    name: 'Dualcasting',
+    roles: ['RAV', 'RAV'],
+    usage: 'Push to Stagger after Snow lands a round of Commando attacks.',
+  },
+  {
+    name: 'War & Peace',
+    roles: ['COM', 'MED'],
+    usage: 'Heal through sustained pressure without letting the enemy Chain Gauge drain.',
+  },
+  {
+    name: 'Lifeguard',
+    roles: ['SEN', 'MED'],
+    usage: 'Use when Hope is under heavy fire. Have Snow use Provoke, then Steelguard, while Hope heals.',
+  },
+];
+
+const FANG_LIGHTNING_DECK: ParadigmSetup[] = [
+  {
+    name: 'Slash & Burn',
+    roles: ['COM', 'RAV'],
+    usage: 'Start against ordinary packs. Fang holds the chain while Lightning builds it.',
+    isDefault: true,
+  },
+  {
+    name: 'Undermine',
+    roles: ['SAB', 'RAV'],
+    usage: 'Open against Orions and Lodestar Behemoths until Slow visibly sticks on the target.',
+  },
+  {
+    name: 'Double Trouble',
+    roles: ['COM', 'COM'],
+    usage: 'Use against a single staggered target when you no longer need to build chain.',
+  },
+  {
+    name: 'War & Peace',
+    roles: ['COM', 'MED'],
+    usage: 'Keep Fang pressuring the Chain Gauge while Lightning heals.',
+  },
+  {
+    name: 'Lifeguard',
+    roles: ['SEN', 'MED'],
+    usage: 'Use Provoke and Mediguard with Fang during Heave or heavy multi-enemy volleys while Lightning recovers HP.',
+  },
+];
+
+
+const NAUTILUS_DECK: ParadigmSetup[] = [
+  { name: 'Slash & Burn', roles: ['COM', 'RAV'], usage: 'Start against patrols. Blitz clustered enemies; Vanille builds chain on your target.', isDefault: true },
+  { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Heal and clear Poison with Esuna while Sazh keeps the chain from falling.' },
+  { name: 'Tide Turner', roles: ['SYN', 'SAB'], usage: 'Open harder fights with Haste and the matching En-spell while Vanille debuffs.' },
+  { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push a chain Sazh has already stabilized; change back if the gauge starts to empty.' },
+  { name: 'Symbiosis', roles: ['SYN', 'MED'], usage: 'Finish setting up buffs while Vanille heals.' },
+];
+
+const PALAMECIA_TRIO_DECK: ParadigmSetup[] = [
+  { name: 'Relentless Assault', roles: ['RAV', 'RAV', 'COM'], usage: 'Start on most patrols. Focus one target so Fang holds the chain while Lightning and Hope build it.', isDefault: true },
+  { name: 'Diversity', roles: ['RAV', 'MED', 'COM'], usage: 'Switch as damage builds. Hope heals while the other two keep the chain up.' },
+  { name: 'Evened Odds', roles: ['MED', 'SYN', 'SAB'], usage: 'Open on dangerous packs; Hope buffs the team, Fang uses Slow or Dispels enemy buffs, and Lightning heals.' },
+  { name: 'Combat Clinic', roles: ['MED', 'MED', 'SEN'], usage: 'Tank concentrated attacks or heal urgently. Switch back to offense as soon as the team is stable.' },
+];
+
+const CARGO_DECK: ParadigmSetup[] = [
+  { name: 'Slash & Burn', roles: ['COM', 'RAV'], usage: 'Start against regular packs. Blitz clustered targets, then focus a single enemy with Vanille.', isDefault: true },
+  { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Use whenever either character is low; Sazh keeps the chain steady while Vanille heals.' },
+  { name: 'Tide Turner', roles: ['SYN', 'SAB'], usage: 'Buff before a tough fight; Haste and a matching En-spell on Sazh while Vanille debuffs.' },
+  { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push toward Stagger after Sazh has stabilized the chain; go back to Commando before the gauge drains.' },
+];
 
 export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
   {
-    "id": "sec-ch07-01-metrostile-nutriculture",
-    "chapterId": "ch-07",
-    "order": 1,
-    "title": "The Metrostile & Nutriculture Complex",
-    "safeTitle": "Underground Approach",
-    "party": "Lightning / Hope",
-    "cutoffWarning": "The final floating platform and exit Save Station lead into a long party-switch sequence. Before boarding, collect every Metrostile and Nutriculture sphere, including both switch-platform detours, and scan Lucidon.",
-    "narrative": [
+    id: 'sec-ch07-01-metrostile-nutriculture',
+    chapterId: 'ch-07',
+    order: 1,
+    title: 'The Metrostile & Nutriculture Complex',
+    safeTitle: 'Underground Approach',
+    party: 'Lightning / Hope',
+    cutoffWarning:
+      'Open all three Metrostile spheres before dropping into Nutriculture. Before the final platform and street elevator, collect both switch-room pairs and finish Lucidon Intel.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Spend Lightning's CP toward Commando and Ravager, and steer Hope through Ravager and Medic; work toward his Synergist path for Barfire. From the first street, defeat the patrolling Corps Tranquifex instead of trying to sneak around them. Circle behind the vehicle at the U-shaped dead end for 3 Fiber-optic Cables, then enter Hope's drain pipe."
+        kind: 'prep',
+        title: 'Metrostile Entry — Crystarium Stage 5',
+        partyOrder: ['Lightning', 'Hope'],
+        crystarium: [
+          'Menu → Crystarium (Stage 5 cap): prioritize Lightning’s Ravager Thundara and Blizzard. Use her existing Commando for this pair; Medic Role Level 2 will help when she has to heal.',
+          'Steer Hope through Ravager (Thundara, Watera) and Medic (Cura, Esuna), and ensure he has Protect, Shell, and Barfire unlocked in Synergist (Stage 1–3 nodes) for the Rivera Towers boss.',
+        ],
+        equipment: [
+          'Put an HP bangle on Hope for the early bursts. Gladius suits Lightning as Commando; Hawkeye helps Hope’s spells and healing.',
+        ],
+        deck: [
+          {
+            name: 'Slash & Burn',
+            roles: ['COM', 'RAV'],
+            usage: 'Default for Corps patrols; stabilize the chain with Lightning while Hope exploits Lightning weakness.',
+            isDefault: true,
+          },
+          {
+            name: 'Supersoldier',
+            roles: ['COM', 'SYN'],
+            usage: 'Make default before Lucidons so Hope casts Protect and Shell while Lightning builds chain duration.',
+          },
+          {
+            name: 'Dualcasting',
+            roles: ['RAV', 'RAV'],
+            usage: 'Rapidly stagger Falco Velocycle and Lucidon once Lightning has landed a Commando string.',
+          },
+          {
+            name: 'War & Peace',
+            roles: ['COM', 'MED'],
+            usage: 'Recover during Gatling Gun or Photon Burst without losing chain progress.',
+          },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "Take the first pipe branch left for 3 Holy Waters, then emerge and Libra the lone Corps Pacifex. Clear the soldiers ahead, climb the slope, and scan the Falco Velocycle before it can become a permanent Datalog miss. When it winds up Gatling Gun, switch to War & Peace and heal rather than racing it. In the final pipe chamber, turn right into the dark dead end for the Librascope before using the opposite ramp to leave."
-      },
-      {
-        "kind": "prose",
-        "text": "At Nutriculture's first Save Station, activate the lift-call device, ride across, and use the left of the two controls at the top of the stairs. Reboard the lift for the first secret platform: Holy Water ×4 is on its left and a Phoenix Down on its right. Ride the platform back to the stairwell landing, step off, ignore both landing controls, and follow the main catwalk forward on foot toward the two Flanitors."
-      },
-      {
-        "kind": "prose",
-        "text": "Kill Flanitors before any partner because they heal damaged allies. After the circular overlook and the next pair of controls, press the left control and ride to the second secret platform. Defeat the Flanitor and Lucidon there, prioritizing the Flanitor, then take Mobius Coils ×2 and the rare Aqua Ring. Return, press the other control, and ride onward. Scan a Lucidon on the following walkways or in this optional room before the final platform; after the exit there are no more."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Two switch rooms; one rare ring",
-        "body": "Both left-hand controls create treasure detours. The second detour contains the game's second Aqua Ring, a finite Treasure Hunter component; do not leave it behind.",
-        "bullets": [
-          "First platform: Holy Water ×4 and Phoenix Down.",
-          "Second platform: Mobius Coil ×2 and Aqua Ring, guarded by Flanitor + Lucidon.",
-          "After the final Lucidon, clear the three Flanitors and take the Warding Talisman behind them before calling the exit lift."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Scan before the city route closes",
-        "body": "Use Libra on Corps Pacifex, Corps Tranquifex, Falco Velocycle, Flanitor, and Lucidon. Lucidon is Chapter 7-only, so make its scan a hard requirement before the final lift."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Early Chapter 7 priorities",
-        "body": "Lightning is beginning her transition toward Ravager; Hope's immediate value is elemental chain-building and emergency healing. Buy ability routes before minor stat branches.",
-        "bullets": [
-          "Lightning: Commando fundamentals, then Ravager toward stronger elemental spells.",
-          "Hope: Ravager first, Medic next; eventually take Barfire from Synergist.",
-          "Against paired Flanitors, focus one target until the healing cannot outpace your damage."
-        ]
-      }
+      walk('Save at the opening station. Despite the story dialogue about sneaking past patrols, fight the soldiers for CP and Credit Chip drops.'),
+      fight(
+        'The Metrostile: street patrols',
+        'Scan a Corps Tranquifex to reveal its Lightning weakness. Fight the pair, then the three by the truck. Kills add Intel; check the Datalog tick before marking the row complete.',
+        ['intel-032'],
+        {
+          'intel-032': 'Weak to Lightning; group them with Blitz if clustered.',
+        },
+      ),
+      walk('At the back of the street where the three Tranquifex stood, circle behind the parked truck on the right-hand U-shaped dead end before dropping into the drain pipe.'),
+      pickup('sph-ch07-01', 'Behind the truck at the end of the U-shaped side path.'),
+      walk('Return to the blue jump circle on the left and drop into Hope’s drain pipe. Follow the pipe to its first junction and take the left branch before continuing straight.'),
+      pickup('sph-ch07-02', 'At the end of the left branch inside the drain pipe.'),
+      walk('Continue out the far end of the pipe onto the lower street.'),
+      fight(
+        'Metrostile lower street: lone Pacifex',
+        'Scan the lone Corps Pacifex. Then take the gate straight ahead and clear the next squad, Tranquifex first; the side pipe bypasses that squad and guards no sphere.',
+        ['intel-028', 'intel-032'],
+      ),
+      fight(
+        'Overpass stairs: first Falco Velocycle',
+        'Climb the stairs to meet it. Use a Commando string before switching to Dualcasting and manually casting Thunder. Stagger it before Gatling Gun if you can; heal early in War & Peace if you cannot. Scan before the kill, or catch the later ones in Rivera Towers.',
+        ['intel-043'],
+      ),
+      walk('Past the Velocycle, jump into the marked pipe ahead. Where it opens into the dark sewer chamber, turn right into the dead end before climbing the opposite exit ramp.'),
+      pickup('sph-ch07-03', 'In the dark right-hand dead end at the end of the second pipe.'),
+      gate(
+        'Before jumping down into Nutriculture Complex',
+        'Climbing the opposite sewer ramp and jumping down drops into Nutriculture Complex with no return to The Metrostile.',
+        ['sph-ch07-01', 'sph-ch07-02', 'sph-ch07-03'],
+      ),
+      walk('Jump down into Nutriculture Complex. Turn around to use the Save Station (top up Potions at Unicorn Mart if low), walk forward for the brief scene, then activate the device on the right to summon the first floating platform and ride it across.'),
+      walk('At the landing, climb the short stairs to the pair of control consoles. Activate the LEFT console, then step back onto the floating platform you just rode to reach the first secret platform.'),
+      pickup('sph-ch07-04', 'Left sphere on the first secret platform.'),
+      pickup('sph-ch07-05', 'Right sphere on the first secret platform.'),
+      walk('Ride the platform back to the stairwell landing, step off, ignore both landing consoles (reboarding without switching rides backward toward the entrance), and follow the main catwalk forward on foot.'),
+      fight('Nutriculture catwalk: first pair of Flanitors', 'Use Libra early and focus on one at a time, or their Rescue heals will undo your progress.', ['intel-063']),
+      fight('Next walkway: first Lucidon', 'Scan before attacking. Try approaching from behind after it charges and turns away. Otherwise open in Supersoldier for Protect and Shell, then push to Stagger in Dualcasting to break its shell. Top up HP before Photon Burst.', ['intel-061']),
+      walk('At the circular overlook, approach Hope for a short scene. Climb the stairs, clear two more Flanitors, then stop at the second pair of lift consoles.'),
+      walk('Activate the LEFT console first and board the floating platform to reach the second secret platform.'),
+      fight(
+        'Second secret platform: Flanitor + Lucidon guard',
+        'Kill the Flanitor first in Slash & Burn / Supersoldier while Hope sets Protect, then stagger and finish the Lucidon. Use Libra again if Lucidon’s Datalog checkmark is not yet complete.',
+        ['intel-063', 'intel-061'],
+      ),
+      pickup('sph-ch07-06', 'Left sphere on the second secret platform after clearing Flanitor + Lucidon.'),
+      pickup(
+        'sph-ch07-07',
+        'Right sphere on the second secret platform — one of only two field Aqua Rings in the game; never sell it.',
+      ),
+      walk('Ride the floating platform back to the circular switch landing, activate the RIGHT console, and ride the platform onward to the upper walkway.'),
+      fight('Far walkway: last Lucidon', 'Scan again if the row is still incomplete. This is the last Lucidon; use a second Libra or a Librascope if needed rather than assuming a single cast fills the entry.', ['intel-061']),
+      fight('Around the far corner: three Flanitors', 'Continue past the scene. Keep attacks on one Flanitor until it falls, then target the next. Do not spread damage across all three.', ['intel-063']),
+      pickup('sph-ch07-08', 'In the corner immediately past the three Flanitors.'),
+      milestone(['ch07-cp-01']),
+      walk('After the scene, climb the stairs and clear the last pair of Flanitors. Stop at the platform call device.'),
+      gate(
+        'Before taking the last platform to the street elevator',
+        'Use the call device after the last Flanitor pair, ride the platform to the Save Station, then enter the street-level elevator just beyond it. This is the last window to finish Nutriculture’s spheres and Lucidon Intel.',
+        ['sph-ch07-04', 'sph-ch07-05', 'sph-ch07-06', 'sph-ch07-07', 'sph-ch07-08'],
+        {
+          requiredIntelIds: ['intel-061'],
+          requiredCheckpointIds: ['ch07-cp-01'],
+          unequipReminder:
+            'Unequip Lightning’s accessories at the Save Station so Snow can use them in The Agora; leave Hope equipped.',
+        },
+      ),
+      walk('Call and board the platform. At the far side, save before stepping into the street elevator.'),
     ],
-    "sphereIds": [
-      "sph-ch07-01",
-      "sph-ch07-02",
-      "sph-ch07-03",
-      "sph-ch07-04",
-      "sph-ch07-05",
-      "sph-ch07-06",
-      "sph-ch07-07",
-      "sph-ch07-08"
-    ],
-    "intelIds": [
-      "intel-028",
-      "intel-032",
-      "intel-043",
-      "intel-061",
-      "intel-063"
-    ],
-    "checkpointIds": [
-      "ch07-cp-01"
-    ]
   },
   {
-    "id": "sec-ch07-02-agora-pedestrian-terraces",
-    "chapterId": "ch-07",
-    "order": 2,
-    "title": "The Agora & Pedestrian Terraces",
-    "safeTitle": "Rooftop Terraces",
-    "party": "Snow / Hope",
-    "cutoffWarning": "Dropping through the final illuminated opening advances the party sequence. Take the Fortisol, Paladin, and Insulated Cabling before descending.",
-    "narrative": [
+    id: 'sec-ch07-02-agora-pedestrian-terraces',
+    chapterId: 'ch-07',
+    order: 2,
+    title: 'The Agora & Pedestrian Terraces',
+    safeTitle: 'Rooftop Terraces',
+    party: 'Snow (Solo Gestalt), then Snow / Hope',
+    cutoffWarning:
+      'Dropping through the ice opening beyond the sunken-hall Save Station ends this terrace pass and removes the last PSICOM Warlord in the game. Collect Fortisol, Paladin, and 4 Insulated Cabling first.',
+    narrative: [
+      fight(
+        'The Agora: scripted Shiva Gestalt rescue',
+        'Snow starts in Shiva’s Gestalt mode. Use Gestalt attacks on the Orion; Diamond Dust fires when the count runs out. If the Orion survives, finish with attacks or summon Shiva again if you have 3 TP. Libra is not available while mounted.',
+        ['intel-038', 'intel-003', 'intel-010', 'intel-028', 'intel-032'],
+        {
+          'intel-038': 'Weak to Ice and Water; if Gestalt defeats it before you can scan, you can Libra Orion in the Back Alleys next.',
+        },
+      ),
       {
-        "kind": "prose",
-        "text": "Snow begins in a scripted Gestalt fight. Spend his plentiful CP afterward, favoring Commando and Sentinel over Ravager. At the Agora Save Station, set Snow as Sentinel and Hope as Synergist in a defensive opening setup before the larger troop packs; let Hope establish Protect and Shell, then return to offense."
+        kind: 'prep',
+        title: 'Agora Save Station — Snow & Hope Pair Setup',
+        partyOrder: ['Snow', 'Hope'],
+        crystarium: [
+          'Menu → Crystarium → Snow → Sentinel: work toward the second accessory slot. In Commando prioritize Launch and Adrenaline; Water and Aquastrike are useful if you have CP for Ravager. Snow already knows Steelguard; his Mediguard is Stage 6.',
+          'Advance Hope’s Ravager and Synergist nodes as CP allows.',
+        ],
+        equipment: [
+          'Keep Power Circle on Snow for offense, equip physical/HP accessories from Lightning on Snow, and keep Hawkeye + Magician’s Mark / HP protection on Hope.',
+        ],
+        deck: SNOW_HOPE_DECK,
       },
-      {
-        "kind": "prose",
-        "text": "In the terraces, Libra the first PSICOM Scavenger and defeat it before its Corps Pacifex escorts, since it buffs the group. Continue to the blue-lit drop marker but do not descend yet. Defeat the two Pacifex and PSICOM Warlord beyond it, take Fortisol from behind them, then return to the blue circle and drop to the ice."
-      },
-      {
-        "kind": "prose",
-        "text": "On the lower route, remove the Scavenger first again. Take the right-hand rising path to the central platform, eliminate the PSICOM Bombardier before its Tranquifex support, and open the Paladin sphere. Paladin is a defensive weapon for Snow; retain Power Circle if you want faster kills, but collect Paladin for completion."
-      },
-      {
-        "kind": "prose",
-        "text": "Cross the central platform to the next mixed force. Prioritize the PSICOM Predator, then the Tranquifex, leaving the Warlord last. Follow the terrace until another blue drop point appears; descend and turn left immediately in the sunken hall for 4 Insulated Cabling. There are no more battles after this pickup, so unequip Snow and Hope's accessories and use the Save Station ahead before the next viewpoint sequence."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Snow protects the fragile party member",
-        "body": "For Warlords and heavy groups, start defensively: Snow uses Provoke, then Steelguard, while Hope establishes protection. Once buffs are active, switch back to Slash & Burn; do not let a lone Sentinel stall every encounter."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "New soldier entries",
-        "body": "Scan PSICOM Scavenger, Bombardier, Warlord, and Predator here. Scavengers and Bombardiers are the first targets in mixed packs; their support and artillery are more dangerous than the basic foot soldiers."
-      }
+      walk('Save at the Agora station, then climb the stairs toward the ice ramp.'),
+      fight(
+        'Agora stairs: Bombardier and three Tranquifex',
+        'Scan the new Bombardier and take it out first so its rockets do not interrupt Hope.',
+        ['intel-013', 'intel-032'],
+      ),
+      fight(
+        'Upper Pedestrian Terraces: two foot-soldier packs',
+        'Climb the ice ramp from the Agora. Scan the PSICOM specialist in each group and take it out before the Pacifexes. The first specialist is a Scavenger; watch for Curse from the Predator farther on.',
+        ['intel-003', 'intel-010', 'intel-028'],
+      ),
+      walk('When you reach the glowing blue drop circle by the ice slide on the right, DO NOT descend yet. Set Building Block as your default paradigm and continue straight to the end of the upper balcony.'),
+      fight(
+        'Upper balcony dead end: first PSICOM Warlord',
+        'Open in Building Block so Hope sets Protect and Shell, cast Libra on the PSICOM Warlord, then shift to Slash & Burn to clear the two Corps Pacifexes first. Watch for Charging Manadrive (followed by Fira, Blizzara, Thundara); heal or guard if HP is low.',
+        ['intel-023', 'intel-028'],
+        {
+          'intel-023': 'Resists both physical and magical damage. Heal when you see the Manadrive charge.',
+        },
+      ),
+      pickup('sph-ch07-09', 'At the far end of the upper balcony behind the Warlord group.'),
+      walk('Set Slash & Burn back as default, return to the blue circle, and slide down the ice bridge to the lower terrace. Remove the Scavenger before the two Tranquifex at the bottom. At the split, use the rising ramp to the right to reach the raised platform.'),
+      fight(
+        'Raised central platform: Paladin guard',
+        'Eliminate the PSICOM Bombardier before its four Corps Tranquifex escorts; start in Building Block if the opening rocket volleys stack.',
+        ['intel-013', 'intel-032'],
+      ),
+      pickup(
+        'sph-ch07-10',
+        'On the raised central platform; keep Power Circle equipped for faster kills, but retain Paladin for Improved Guard tanking and Treasure Hunter.',
+      ),
+      walk('Switch Building Block back to default and cross to the opposite side of the central platform.'),
+      fight(
+        'Central platform exit: final PSICOM Warlord',
+        'Last PSICOM Warlord in the game—confirm its Datalog checkmark before finishing the fight. Kill the PSICOM Predator first, then the two Corps Tranquifexes, and the Warlord last.',
+        ['intel-023', 'intel-010', 'intel-032'],
+      ),
+      walk('Follow the walkway ahead to the blue jump circle at the broken wall, drop into the sunken utility corridor, and turn left immediately.'),
+      pickup('sph-ch07-11', 'Left dead end inside the sunken utility corridor.'),
+      walk('Walk forward to the Save Station. No more battles occur before the viewpoint switch.'),
+      gate(
+        'Before dropping through the ice beyond the sunken-hall Save Station',
+        'Advancing a few steps past the Save Station and dropping through the ice triggers the cutscene to Fang and Lightning in the Back Alleys.',
+        ['sph-ch07-09', 'sph-ch07-10', 'sph-ch07-11'],
+        {
+          requiredIntelIds: ['intel-023'],
+          unequipReminder:
+            'Optional: unequip scarce accessories only if you want them for Fang and Lightning’s three easy Back Alleys fights; control returns to Snow and Hope right afterward.',
+        },
+      ),
+      walk('Save and step forward to the ice opening to trigger the scene.'),
     ],
-    "sphereIds": [
-      "sph-ch07-09",
-      "sph-ch07-10",
-      "sph-ch07-11"
-    ],
-    "intelIds": [
-      "intel-003",
-      "intel-010",
-      "intel-013",
-      "intel-023",
-      "intel-038"
-    ]
   },
   {
-    "id": "sec-ch07-02b-back-alleys",
-    "chapterId": "ch-07",
-    "order": 3,
-    "title": "Back Alleys",
-    "safeTitle": "Back Alleys",
-    "party": "Fang / Lightning",
-    "partyReal": "Fang / Lightning",
-    "cutoffWarning": "This brief interlude has no treasure spheres and ends after the third encounter. Spend CP and unequip accessories before the exit cutscene returns control to Snow and Hope.",
-    "narrative": [
+    id: 'sec-ch07-02b-back-alleys',
+    chapterId: 'ch-07',
+    order: 3,
+    title: 'Back Alleys',
+    safeTitle: 'Back Alleys',
+    party: 'Fang / Lightning',
+    partyReal: 'Fang / Lightning',
+    cutoffWarning:
+      'This three-battle interlude contains zero Treasure Spheres and ends at the alley exit marker. Unequip borrowed accessories before stepping into the marker so Snow and Hope have them in Western Promenade.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Fang makes her playable debut as party leader alongside Lightning with 2,800 CP and a Save Station immediately available. Put Fang's CP into Commando and Lightning's into Ravager, then equip any spare accessories freed from Snow and Hope."
+        kind: 'prep',
+        title: 'Back Alleys — Fang Joins as Fixed Leader',
+        partyOrder: ['Fang', 'Lightning'],
+        crystarium: [
+          'Fang joins with 2,800 CP as fixed leader (Commando / Sentinel / Saboteur). Invest her CP in Commando through Launch, Smite, and Adrenaline first, then put remaining CP toward her second Accessory slot in Saboteur.',
+          'Transition Lightning toward primary Ravager (Thundara, Blizzard) and Medic Role Level 2, as she will be Fang’s sole healer later in Palumpolum.',
+        ],
+        equipment: [
+          'Keep Bladed Lance on Fang; switch Lightning to Edged Carbine for Magic or keep Gladius for balanced Strength, and equip any freed accessories.',
+        ],
+        deck: FANG_LIGHTNING_DECK,
       },
-      {
-        "kind": "prose",
-        "text": "Proceed through three linear encounters—a Corps squad, a lone Orion, and a second Corps squad—with no treasure spheres along the alley. Unequip Fang and Lightning's accessories before triggering the exit scene so Snow and Hope can reuse them in Western Promenade."
-      }
+      walk('Use the Save Station beside your start, then advance down the linear alley.'),
+      fight('Back Alleys: first Corps patrol', 'Fight the two Pacifexes and two Tranquifex. Scan anything not yet complete.', ['intel-028', 'intel-032']),
+      fight('Farther up the alley: lone Orion', 'Scan Orion if the Gestalt fight ended before you could. Use Undermine until Slow sticks; time Fang’s attacks after Orion hops back.', ['intel-038']),
+      fight('Exit patrol: Predator and three Pacifexes', 'Scan the Predator if needed and take it down first so its Curse does not interrupt your attacks.', ['intel-010', 'intel-028']),
+      gate('Before approaching the Back Alleys exit marker', 'The marker after the third patrol ends this short pass. There are no spheres here; all four enemy types appear again.', [], { unequipReminder: 'Return any accessories you borrowed from Snow or Hope before you walk to the marker.' }),
+      walk('Approach the marker to resume Snow and Hope’s route.'),
     ],
-    "sphereIds": [],
-    "intelIds": []
   },
   {
-    "id": "sec-ch07-03-western-eastern-rivera",
-    "chapterId": "ch-07",
-    "order": 4,
-    "title": "Western Promenade, Eastern Promenade & Rivera Towers",
-    "safeTitle": "Promenade Rooftops",
-    "party": "Snow / Hope",
-    "cutoffWarning": "The Rivera Towers Save Station before the boss is the last chance to collect Shaman's Mark, Vidofnir, Thrust Bearings, Deceptisol, and 2,000 Gil. Defeating the next encounter switches the route.",
-    "narrative": [
+    id: 'sec-ch07-03-western-eastern-rivera',
+    chapterId: 'ch-07',
+    order: 4,
+    title: 'Western Promenade, Eastern Promenade & Rivera Towers',
+    safeTitle: 'Promenade Rooftops',
+    party: 'Snow / Hope',
+    cutoffWarning:
+      'Descending the ramp beyond Rivera Towers’ second Save Station starts the first Ushumgal Subjugator battle and seals Rivera Towers (plus the final Falco Velocycle encounters) permanently.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "When control returns to Snow and Hope, turn around from their Western Promenade start for 4 Holy Waters. After the first soldiers, use the small inner-corner steps to jump onto the raised ledge; follow it around for 2 Incentive Chips, then drop back down. The upper and lower main promenade lanes rejoin, so take either after clearing the troop group."
+        kind: 'prep',
+        title: 'Western Promenade: Snow and Hope again',
+        partyOrder: ['Snow', 'Hope'],
+        equipment: ['Re-equip anything loaned to Fang and Lightning. Keep HP or physical resistance on Hope. Use the same pair deck from the terraces.'],
       },
+      walk('Turn around from the starting Save Station before climbing the stairs.'),
+      pickup('sph-ch07-12', 'Behind Snow’s starting point in Western Promenade.'),
+      walk('Save, then climb the stairs.'),
+      fight('Western Promenade stairs and corner patrols', 'Beat the three Pacifexes, then the Pacifex and Tranquifex in the upper-right corner. Use Libra on either if it is unfinished.', ['intel-028', 'intel-032']),
+      walk('Look along the inner wall opposite the corner patrol. Hop onto the small steps with no blue marker and follow the raised ledge.'),
+      pickup('sph-ch07-13', 'Follow the hidden upper ledge all the way around to its dead end (sells for 5,000 Gil total).'),
+      walk('Drop back down through the ledge gap, defeat the 3 Corps Tranquifex below, and take either the upper or lower parallel promenade lane through 2 Corps Tranquifex + 1 Corps Pacifex into Central Arcade.'),
+      pickup('sph-ch07-14', 'On the left beside the Central Arcade Save Station.'),
+      walk('Save at Central Arcade, defeat the two Corps patrols along the hall (2 Pacifex + 2 Tranquifex, then 2 Pacifex + 1 Tranquifex), and stop before the arch into Eastern Promenade.'),
+      fight(
+        'Eastern Promenade: PSICOM Aerial Sniper ambush',
+        'Go under the arch for the scene and three-sniper ambush. Scan a Sniper before it falls. A solo Sniper and then another pair follow. Use War & Peace early if their fire is concentrated on Hope.',
+        ['intel-017'],
+        {
+          'intel-017': 'High-interrupt MLRS Volley tunnels fragile targets; shift to War & Peace or Lifeguard before Hope drops low.',
+        },
+      ),
+      walk('Round the corner past the sniper packs and save at the Rivera Towers rooftop station. Set Building Block as the default before moving farther.'),
+      fight('Rivera Towers entrance: three-sniper ambush', 'Move forward after saving. Let Hope establish Protect and clear the snipers one at a time. Use War & Peace while the last shots are still coming in if HP drops.', ['intel-017']),
+      walk('Jump down the ledges to the lower gallery and turn all the way around before heading toward the marker.'),
+      pickup('sph-ch07-15', 'Behind your landing spot at the bottom of the first Rivera Towers ledges; strong +50 Magic boost for Hope.'),
+      fight(
+        'Rivera Towers: Velocycle & twin sniper walkways',
+        'Scan an incomplete row on this Velocycle or the two sniper pairs that follow. Open in Building Block for Protect. On Gatling Gun, switch to Lifeguard, have Snow use Provoke and then Steelguard, and stay in it until the volley ends.',
+        ['intel-043', 'intel-017'],
+      ),
+      walk('Past the second pair of snipers, stop at the catwalk split between buildings and check BOTH branches before advancing.'),
+      pickup(
+        'sph-ch07-16',
+        'Follow the narrow catwalk right in front of the screens onto the scaffolding. This extends Hope’s defensive buffs; Hawkeye offers more Magic.',
+      ),
+      pickup('sph-ch07-17', 'Take the opposite ledge behind the sign to the left dead end.'),
+      walk('Backtrack to the main rooftop path and defeat the next Falco Velocycle.'),
+      pickup('sph-ch07-18', 'In the far-right corner of the main platform just past that Velocycle, before climbing the left-side platforms/ladders.'),
+      walk('Climb onto the upper track platform.'),
+      fight('Upper track: Falco Velocycle and a Sniper', 'Defeat the Sniper first; put Snow in Sentinel early so he can Provoke and Steelguard through Gatling Gun.', ['intel-043', 'intel-017']),
+      walk('Before following the upper main track, take the lower L-shaped catwalk branching off to the right.'),
+      pickup('sph-ch07-19', 'At the end of the right-hand L-shaped catwalk.'),
+      fight(
+        'Upper Rivera Towers: final Falco Velocycle encounter',
+        'Return to the main platform, defeat 3 Aerial Snipers, climb the scaffolding, and face 1 Falco Velocycle + 2 Aerial Snipers—the last Falco Velocycle in the game. Start in Building Block so Hope casts Protect on both characters, clear the two Snipers first, tank Gatling Gun in Lifeguard, and confirm Falco Velocycle’s Datalog checkmark after winning.',
+        ['intel-043', 'intel-017'],
+      ),
       {
-        "kind": "prose",
-        "text": "At Central Arcade, take the Guardian Amulet beside the Save Station. Continue through the two ordinary squads, then enter Eastern Promenade and scan the PSICOM Aerial Snipers. Their repeated shots tend to chase Hope: shift to a Medic or Sentinel arrangement early rather than waiting for his HP to collapse."
+        kind: 'prep',
+        title: 'Rivera Towers Pre-Boss Check',
+        partyOrder: ['Snow', 'Hope'],
+        crystarium: [
+          'Spend all accumulated CP on Snow and Hope; confirm Hope knows Barfire (Synergist Stage 3) alongside Protect and Shell.',
+        ],
+        equipment: [
+          'Equip Magician’s Mark + Shaman’s Mark (or HP/Fire protection) on Hope and keep Power Circle on Snow. Leave Hope’s gear equipped—when you next see Hope in Felix Heights, he enters battle immediately.',
+        ],
+        shop: [
+          'Optional: sell Credit/Incentive Chips only (never weapons or elemental rings) if you want Potions or components.',
+        ],
+        deck: [
+          {
+            name: 'Building Block',
+            roles: ['SEN', 'SYN'],
+            usage: 'Set as Default so Snow tanks with Provoke + Steelguard while Hope casts Protect, Shell, and Barfire.',
+            isDefault: true,
+          },
+          {
+            name: 'Slash & Burn',
+            roles: ['COM', 'RAV'],
+            usage: 'Build chain stability with Snow Attack ×4, then exploit Lightning weakness after Stagger.',
+          },
+          {
+            name: 'Dualcasting',
+            roles: ['RAV', 'RAV'],
+            usage: 'Drive Chain Gauge to 150% once stabilized, especially after Overdrive drops Chain Resistance to 70.',
+          },
+          {
+            name: 'War & Peace',
+            roles: ['COM', 'MED'],
+            usage: 'Recover immediately after Tail Hammer while preserving chain timer.',
+          },
+          {
+            name: 'Lifeguard',
+            roles: ['SEN', 'MED'],
+            usage: 'Emergency recovery if Overdrive + Tail Hammer catches Hope below half HP.',
+          },
+        ],
       },
+      gate(
+        'Before descending the ramp to Ushumgal Subjugator (1st Fight)',
+        'Walking down the ramp past the second Rivera Towers Save Station starts the boss fight and closes Rivera Towers permanently.',
+        [
+          'sph-ch07-12',
+          'sph-ch07-13',
+          'sph-ch07-14',
+          'sph-ch07-15',
+          'sph-ch07-16',
+          'sph-ch07-17',
+          'sph-ch07-18',
+          'sph-ch07-19',
+        ],
+        { requiredIntelIds: ['intel-043'] },
+      ),
       {
-        "kind": "prose",
-        "text": "At Rivera Towers, save and make Building Block the default. After the first sniper ambush, drop down and turn completely around for Shaman's Mark. For each Falco Velocycle, watch for Gatling Gun: have Snow Provoke, then Steelguard before the volley. Resume Slash & Burn only after the attack lands."
+        kind: 'boss',
+        bossId: 'boss-ch07-ushumgal-1',
+        intelIds: ['intel-076'],
+        preFightCheck: [
+          'Set Building Block as the default, check Hope knows Barfire, then save and walk down the ramp onto the final platform.',
+          'Use Libra for the Lightning weakness. This fight has a separate entry from the one at Felix Heights. Confirm its Datalog tick after winning.',
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "After the two sniper groups, inspect both directions at the catwalk split. The rightward scaffolding route holds Vidofnir; the opposite ledge behind the sign holds 3 Thrust Bearings. Continue through the next Velocycle, take Deceptisol from the far right corner of the main platform, then use the L-shaped catwalk to the right for 2,000 Gil. Save after the dangerous Velocycle-and-snipers formation, equip fire resistance if available, and approach the final platform."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Aerial Sniper and first subjugator scan",
-        "body": "Libra PSICOM Aerial Sniper before leaving the promenades. At the Rivera finale, Libra Ushumgal Subjugator immediately: this first encounter has its own Enemy Intel row."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Ushumgal Subjugator: protect, chain, heal",
-        "body": "Open in Building Block until Hope applies Protect, Shell, and Barfire. The target is weak to Lightning. Use Slash & Burn to build chain, changing to War & Peace around half HP; return to Building Block when defensive buffs expire. After Overdrive, be ready to let Snow tank Tail Hammer and Napalm.",
-        "bullets": [
-          "Tail Hammer is heavy physical damage; use Sentinel protection if Hope is targeted.",
-          "Napalm is fire-based multi-hit damage; Barfire materially reduces its danger.",
-          "Keep attacking after Overdrive; its lowered chain resistance makes the finish easier."
-        ]
-      }
     ],
-    "sphereIds": [
-      "sph-ch07-12",
-      "sph-ch07-13",
-      "sph-ch07-14",
-      "sph-ch07-15",
-      "sph-ch07-16",
-      "sph-ch07-17",
-      "sph-ch07-18",
-      "sph-ch07-19"
-    ],
-    "intelIds": [
-      "intel-017",
-      "intel-076"
-    ]
   },
   {
-    "id": "sec-ch07-04-lightning-fang-urban-pass",
-    "chapterId": "ch-07",
-    "order": 5,
-    "title": "Western Promenade & Central Arcade",
-    "safeTitle": "Urban Pass",
-    "party": "Fang / Lightning",
-    "partyReal": "Fang / Lightning",
-    "cutoffWarning": "After the final Central Arcade cutscene, this two-person route ends. Backtrack at the start, take Gae Bolg on the lower fork, and take Axis Blade at the far end before advancing.",
-    "narrative": [
+    id: 'sec-ch07-04-lightning-fang-urban-pass',
+    chapterId: 'ch-07',
+    order: 5,
+    title: 'Western Promenade & Central Arcade',
+    safeTitle: 'Urban Pass',
+    party: 'Fang / Lightning',
+    partyReal: 'Fang / Lightning',
+    cutoffWarning:
+      'Rounding the upper Central Arcade corner past Axis Blade ends Fang and Lightning’s promenade pass and removes the last Corps Tranquifex encounter in the game.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Control returns to Fang and Lightning after their Back Alleys interlude. Keep building Fang's Commando path and Lightning's Ravager path—Fang is the stronger long-term Commando while Lightning rapidly builds chain as Ravager. Turn around before climbing the ladder for 15 Bestial Claws, then save on the left."
+        kind: 'prep',
+        title: 'Western Promenade: Fang and Lightning again',
+        partyOrder: ['Fang', 'Lightning'],
+        crystarium: [
+          'Unlock Fang’s second Accessory slot in Saboteur and continue her Commando tree; take Lightning’s Medic Role Level 2 so War & Peace/Lifeguard heals keep pace with upcoming Behemoths.',
+        ],
+        equipment: [
+          'Put Strength gear on Fang and keep Lightning equipped for Magic and healing. If using Doctor’s Code for Potions, give it to Fang, the leader.',
+        ],
+        shop: [
+          'If low on Potions, top up at the Save Station past the ladder. They heal both characters when Lightning cannot stop to cast.',
+        ],
+        deck: FANG_LIGHTNING_DECK,
       },
-      {
-        "kind": "prose",
-        "text": "Clear the Bombardier before its three Tranquifex escorts, then defeat the lone Orion. At the route split, remain on the lower right-hand path, defeat the PSICOM Scavenger before the Orion, and open the Gae Bolg sphere. This is in Western Promenade—not Rivera Towers."
-      },
-      {
-        "kind": "prose",
-        "text": "The Central Arcade Lodestar Behemoth is a major durability check. Scan it, have Fang apply Slow until it sticks, then rotate between Slash & Burn for chain pressure and War & Peace for recovery. When it stands at low HP it resets its chain and gains stronger attacks, so heal before forcing the final stretch."
-      },
-      {
-        "kind": "prose",
-        "text": "Clear the follow-up soldiers and the two Orions, using Fang's Slow if their Sparkstorm damage becomes uncomfortable. At the far end, take Lightning's Axis Blade from the right side of the upper stairs. It trades raw stats for ATB speed; keep it for the collection even if her current weapon serves your build better."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Set the Lightning/Fang roles now",
-        "body": "This is the clean handoff from Lightning as a temporary Commando to Lightning as the party's main Ravager, with Fang taking the Commando role.",
-        "bullets": [
-          "Offense: Fang COM / Lightning RAV.",
-          "Recovery: retain a COM / MED setup.",
-          "Control: Fang SAB long enough for Slow to visibly apply; resisted casts do not count."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Lodestar Behemoth",
-        "body": "Use Libra on the Lodestar Behemoth in Central Arcade. Slow is useful, but do not neglect healing when it rises onto its hind legs and resets its chain."
-      }
+      walk('Before climbing the small ladder ahead of Fang, turn around and follow the narrow starting path backward to its dead end.'),
+      pickup('sph-ch07-20', 'Dead end behind Fang’s starting point before the ladder.'),
+      walk('Climb the ladder to the upper level and save at the Save Station on the left.'),
+      fight(
+        'Western Promenade: lower-branch Gae Bolg route',
+        'Defeat 1 PSICOM Bombardier + 3 Corps Tranquifex (Bombardier first), then a solo Orion up the steps. Where the path splits, stay on the LOWER right-hand path and defeat 1 PSICOM Scavenger + 1 Orion (Scavenger first).',
+        ['intel-013', 'intel-032', 'intel-038', 'intel-003'],
+      ),
+      pickup(
+        'sph-ch07-21',
+        'In plain sight on the lower right-hand branch of Western Promenade (not Rivera Towers); retain Bladed Lance for combat, as Fang does not learn Counter until Stage 7.',
+      ),
+      walk('Climb the stairs toward the Central Arcade gates, where a Lodestar Behemoth blocks the path.'),
+      fight(
+        'Central Arcade entrance: first Lodestar Behemoth',
+        'Scan early; check the tick after winning. Use Undermine until Slow is visible, then Slash & Burn. Heal in War & Peace before Heave. Around half HP the Behemoth stands up, resets its chain and sheds Slow; stabilize the party before attacking again.',
+        ['intel-067'],
+        {
+          'intel-067': 'Use Lifeguard if Heave or the upright attacks are overwhelming the party.',
+        },
+      ),
+      walk('Continue into Central Arcade for a cutscene, then descend the stairs into two final encounters.'),
+      fight(
+        'Central Arcade: final Corps Tranquifex & twin Orions',
+        'First patrol (2 Corps Tranquifex + 1 Corps Pacifex) is the FINAL Corps Tranquifex encounter in the game—confirm its white Datalog checkmark before advancing. Next, open in Undermine against the 2 Orions so Fang applies Slow to both before their Sparkstorm volleys overlap.',
+        ['intel-032', 'intel-028', 'intel-038'],
+      ),
+      walk('Climb the stairs past the two Orions and check the right side at the top before rounding the corner.'),
+      pickup(
+        'sph-ch07-22',
+        'Top right of the upper Central Arcade stairs; grants Attack: ATB Charge (+10% ATB bar per hit) and Boost synthesis at the cost of low base stats.',
+      ),
+      gate(
+        'Before rounding the Central Arcade exit corner to Felix Heights',
+        'Rounding the corner past Axis Blade triggers the cutscene into Felix Heights. Pick up the three spheres and complete Tranquifex Intel before leaving this pass.',
+        ['sph-ch07-20', 'sph-ch07-21', 'sph-ch07-22'],
+        { requiredIntelIds: ['intel-032'] },
+      ),
+      walk('Follow the lower walkway around the corner into Felix Heights.'),
     ],
-    "sphereIds": [
-      "sph-ch07-20",
-      "sph-ch07-21",
-      "sph-ch07-22"
-    ],
-    "intelIds": [
-      "intel-067"
-    ]
   },
   {
-    "id": "sec-ch07-05-felix-heights",
-    "chapterId": "ch-07",
-    "order": 6,
-    "title": "Felix Heights",
-    "safeTitle": "Residential Heights",
-    "party": "Fang / Lightning, then Fang / Lightning / Hope",
-    "partyReal": "Fang / Lightning, then Fang / Lightning / Hope",
-    "cutoffWarning": "The cutscene beyond the second Felix Heights Save Station begins the second Ushumgal encounter. Collect Tungsten Bangle and Black Belt first.",
-    "narrative": [
+    id: 'sec-ch07-05-felix-heights',
+    chapterId: 'ch-07',
+    order: 6,
+    title: 'Felix Heights',
+    safeTitle: 'Residential Heights',
+    party: 'Fang / Lightning, then Fang / Lightning / Hope',
+    partyReal: 'Fang / Lightning, then Fang / Lightning / Hope',
+    cutoffWarning:
+      'Climbing the stairs to the waypoint beyond Felix Heights’ second Save Station triggers the second Ushumgal Subjugator battle and removes the final Corps Pacifex and Lodestar Behemoth encounters.',
+    narrative: [
+      walk('Save at the entrance Save Station, climb the stairs, and go straight into the upper-left corner across from the entrance rather than turning right toward the marker.'),
+      fight(
+        'Upper-left corner: Tungsten Bangle guard',
+        'Defeat the PSICOM Scavenger first, then its three Corps Pacifex escorts.',
+        ['intel-003', 'intel-028'],
+      ),
+      pickup('sph-ch07-23', 'In the upper-left corner behind that squad; equip immediately for +150 base HP.'),
+      fight('Garden plaza patrol', 'Approach the Orion and two PSICOM Predators from behind, if you can. Defeat the Predators first. Orion also appears in Chapter 8.', ['intel-010', 'intel-038']),
+      walk('Where the two stairways descend, take the one on the left into the L-shaped side hall.'),
+      fight(
+        'L-shaped side hall: final Corps Pacifex encounter',
+        'Defeat the 2 Corps Pacifexes guarding the alcove—this is the FINAL Corps Pacifex encounter in the game, so verify its Datalog checkmark.',
+        ['intel-028'],
+      ),
+      pickup('sph-ch07-24', 'Dead end of the L-shaped lower hallway; keep all Black Belts for physical resistance upgrades.'),
+      walk('Round the corner to the second Save Station, save first, then engage the heavy patrol blocking the exit corridor.'),
+      fight(
+        'Exit corridor: final Lodestar Behemoth + PSICOM Bombardier',
+        'Start in Undermine or Lifeguard, eliminate the PSICOM Bombardier first so bazooka blasts cannot interrupt heals, stick Slow on the Lodestar Behemoth, and use Fang’s Sentinel Mediguard if Heave or upright Sunder threatens KO. Confirm Lodestar Behemoth’s Datalog checkmark—this is the last one in the game—then return to the Save Station to save.',
+        ['intel-067', 'intel-013'],
+      ),
       {
-        "kind": "prose",
-        "text": "Save at the entrance and climb toward the first troop group. Instead of heading directly toward the marker, clear the Pacifex and Scavenger in the corner across from the entrance; take the Tungsten Bangle behind them and equip it on the character who most needs HP."
-      },
-      {
-        "kind": "prose",
-        "text": "Defeat the nearby Orion and two PSICOM Predators, then check the left stairs rather than the direct route. The compact L-shaped side hall contains two Pacifex and the Black Belt sphere. Circle back to the Save Station around the corner before the final patrol."
-      },
-      {
-        "kind": "prose",
-        "text": "The Lodestar Behemoth plus Bombardier is the area's dangerous ordinary fight. Kill the Bombardier first, apply Slow to the Behemoth, and move Fang into Sentinel only when its Heave pressure threatens the party. If it rises and resets its chain, stop forcing a Stagger and stabilize with healing."
-      },
-      {
-        "kind": "prose",
-        "text": "The following fight begins with Hope alone; he cannot die while solo (lethal hits leave him at 1 HP), and Fang and Lightning join as soon as Hope drops below 2% HP or chips Ushumgal below 99% HP. Cast Libra once and attack as Ravager—skip Medic heals so you do not stall the transition. Once the three-person team forms, begin in Evened Odds to get Protect and Slow established, then use Relentless Assault for stagger progress. After each recovery from Stagger, anticipate a targeting barrage instead of treating the fight as a simple damage race."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Second Ushumgal Subjugator deck",
-        "note": "Use the fixed three-person party after the solo opening. Keep Fang's Sentinel option ready for Pinpoint Beam.",
-        "deck": [
+        kind: 'prep',
+        title: 'Felix Heights: prepare before the exit stairs',
+        partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: [
+          'Before the stairs, buy Fang’s Commando Launch and Lightning’s Medic Role Level 2 if missing. Fang can use Provoke and Mediguard now; she cannot learn Steelguard until Stage 6.',
+        ],
+        equipment: [
+          'Keep Fang and Lightning’s gear on. Hope enters alone and then Fang takes the lead. Use the game’s presets, or pause → Retry after the trio forms to set the optional deck below. You cannot build a three-slot deck as the field pair.',
+        ],
+        deck: [
           {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Open the full party phase; Fang applies Slow, Lightning heals, Hope establishes Protect and Shell."
+            name: 'Evened Odds',
+            roles: ['SAB', 'MED', 'SYN'],
+            usage: 'Open the 3-person phase until Fang lands Slow and Hope applies Protect (and Shell) while Lightning heals.',
+            isDefault: true,
           },
           {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Build and exploit Stagger while the group is healthy."
+            name: 'Relentless Assault',
+            roles: ['COM', 'RAV', 'RAV'],
+            usage: 'Primary chain-building and stagger damage (Lightning and Hope spam Thundara/Thunder).',
           },
           {
-            "name": "Diversity",
-            "roles": [
-              "COM",
-              "RAV",
-              "MED"
-            ],
-            "usage": "Preserve chain while Hope restores the party after Laser Rain."
+            name: 'Diversity',
+            roles: ['COM', 'RAV', 'MED'],
+            usage: 'Maintain chain progress while Hope heals after Laser Rain.',
           },
           {
-            "name": "Protection",
-            "roles": [
-              "SEN",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Use when Targeting predicts the Pinpoint Beam and Photon Blaster sequence."
-          }
-        ]
+            name: 'Solidarity',
+            roles: ['SEN', 'COM', 'MED'],
+            usage: 'Shift immediately when Targeting marks an ally after Stagger: Fang uses Provoke + Mediguard through Pinpoint Beam and Photon Blaster.',
+          },
+          {
+            name: 'Protection',
+            roles: ['SEN', 'MED', 'SYN'],
+            usage: 'Reapply expired Protect while Fang tanks and Lightning stabilizes HP.',
+          },
+        ],
       },
+      gate(
+        'Before climbing the Felix Heights exit stairs',
+        'Approaching the map marker up the stairs past the Behemoth corridor starts the second Ushumgal Subjugator battle and closes Felix Heights.',
+        ['sph-ch07-23', 'sph-ch07-24'],
+        { requiredIntelIds: ['intel-028', 'intel-067'] },
+      ),
       {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Second Ushumgal: tank the retaliation",
-        "body": "After a Stagger ends, the enemy uses Targeting, repeated Pinpoint Beam, then Photon Blaster. Shift Fang to Sentinel, land Provoke, and use Mediguard while Lightning and Hope stabilize. It drops Shield Talisman and 8 Abominable Wings."
+        kind: 'boss',
+        bossId: 'boss-ch07-ushumgal-2',
+        intelIds: ['intel-077'],
+        preFightCheck: [
+          'Climb the exit stairs to the waypoint when ready. Hope opens alone; use Libra (the scan carries into the trio phase), then attack as Ravager and let the transition happen instead of healing.',
+        ],
       },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "A distinct second Intel entry",
-        "body": "Libra this battle even if the first subjugator was scanned: its second encounter is a separate, missable Enemy Intel record."
-      }
     ],
-    "sphereIds": [
-      "sph-ch07-23",
-      "sph-ch07-24"
-    ],
-    "intelIds": [
-      "intel-077"
-    ]
   },
   {
-    "id": "sec-ch07-06-estheim-residence",
-    "chapterId": "ch-07",
-    "order": 7,
-    "title": "The Estheim Residence",
-    "safeTitle": "Residence Defense",
-    "party": "Lightning / Fang / Hope",
-    "cutoffWarning": "Opening the marked escape door after the house sweep begins the chapter finale. Take both indoor spheres, scan every airship component with a Librascope, and save before activating the final encounter.",
-    "narrative": [
+    id: 'sec-ch07-06-estheim-residence',
+    chapterId: 'ch-07',
+    order: 7,
+    title: 'The Estheim Residence',
+    safeTitle: 'Residence Defense',
+    party: 'Fang (Solo), then Lightning / Fang / Hope',
+    partyReal: 'Fang (Solo), then Lightning / Fang / Hope',
+    cutoffWarning:
+      'Speaking to Hope on the porch closes the front garden; examining the marked escape door after the house raid starts Havoc Skytank and ends Chapter 7 permanently.',
+    narrative: [
+      walk('You regain control of Fang outside on the garden path. Walk up the lawn and open the sphere on the left BEFORE speaking to Hope by the door.'),
+      pickup('sph-ch07-25', 'Left side of the front lawn before talking to Hope.'),
+      gate(
+        'Before speaking to Hope at the front door',
+        'Talking to Hope moves the party inside the residence and closes the outdoor lawn.',
+        ['sph-ch07-25'],
+      ),
+      walk('Speak to Hope to enter the house. Save at the indoor station, then stop in front of the living-room TV.'),
+      fight(
+        'Living room raid: FINAL PSICOM Aerial Sniper appearance',
+        'Examine the TV to start the scene, then fight as Lightning / Fang / Hope in the preset deck. Use Libra or a Librascope before the last Sniper falls if its tick is still missing. Shoot down the two Snipers before the two Scavengers; use a healing shift if needed.',
+        ['intel-017', 'intel-003'],
+      ),
       {
-        "kind": "prose",
-        "text": "On the garden approach, take the Phoenix Down from the left side of the lawn before speaking to Hope. Inside, use the nearby Save Station; examining the television advances the scene. After the attack begins, the party is Lightning, Fang, and Hope. Use a balanced Medic/Synergist/Saboteur opening if the soldiers are overwhelming, then eliminate artillery and support enemies first."
-      },
-      {
-        "kind": "prose",
-        "text": "After the initial defense, sweep the residence rather than following the marker. The Ethersol is in the alcove near the Save Station, guarded by soldiers; the Brawler's Wristband is in the dead-end hallway on the opposite side. The enemies respawn as you circle the house and can drop Incentive Chips, but this is only a temporary farm—take the CP and move on once equipped and ready."
-      },
-      {
-        "kind": "prose",
-        "text": "Set the boss deck, save, clear the soldiers guarding the marked escape door, and examine that door to trigger Havoc Skytank. Start with a Librascope, not ordinary Libra: it scans the main body plus both hulls and both turrets in one action. Destroy Portside Turret and Starboard Turret first, then the Portside and Starboard Hulls. The side parts cannot be Staggered, but each destroyed component removes major incoming pressure and damages the core."
-      },
-      {
-        "kind": "prose",
-        "text": "When only the core remains, it becomes Staggerable and begins relying on repeated Main Cannon fire. Keep Protect active, alternate offense with recovery, and use a Sentinel wall only when damage is about to overwhelm Hope's healing. Winning grants Uraninite and Plautus's Workshop, which adds its unusual low-stat, special-effect weapons to the Save Station shop."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Chapter 7 airship assault deck",
-        "note": "Fang has no useful debuff here; the target is immune to Slow.",
-        "deck": [
+        kind: 'prep',
+        title: 'Estheim Residence Sweep & Havoc Skytank Setup',
+        partyOrder: ['Lightning', 'Fang', 'Hope'],
+        crystarium: [
+          'Spend all remaining Stage 5 CP on Lightning, Fang, and Hope.',
+        ],
+        equipment: [
+          'Keep a Librascope in reserve to scan all five boss targets at once. They are not sold at Save Stations yet.',
+          'Fit Hope with an HP bangle or Black Belt. Against the ship, Lightning can shoot with Attack while Fang casts Ruin. The wristband you find shortly is useful on Lightning for that fight.',
+        ],
+        shop: [
+          'The hallway troops can drop Incentive Chips and respawn as you loop. Sell chips for Gil if needed, but save your gear and catalysts.',
+        ],
+        deck: [
           {
-            "name": "Decimation",
-            "roles": [
-              "RAV",
-              "COM",
-              "SYN"
-            ],
-            "usage": "Start long enough for Hope to cast Protect, then use for safe component pressure."
+            name: 'Hero’s Charge',
+            roles: ['MED', 'COM', 'SYN'],
+            usage: 'Set as Default for Havoc Skytank: toss Librascope on turn 1 while Hope casts Protect on all three allies and Fang chips a turret.',
+            isDefault: true,
           },
           {
-            "name": "Diversity",
-            "roles": [
-              "RAV",
-              "COM",
-              "MED"
-            ],
-            "usage": "Heal while maintaining damage and chain on the current component."
+            name: 'Decimation',
+            roles: ['RAV', 'COM', 'SYN'],
+            usage: 'Refresh Protect mid-fight while keeping pressure on hull/turret components.',
           },
           {
-            "name": "Relentless Assault",
-            "roles": [
-              "RAV",
-              "COM",
-              "RAV"
-            ],
-            "usage": "Use on the exposed core while HP is high."
+            name: 'Aggression',
+            roles: ['COM', 'COM', 'RAV'],
+            usage: 'Best component-breaking offense while hulls and turrets are stagger-immune (999% threshold).',
           },
           {
-            "name": "Combat Clinic",
-            "roles": [
-              "MED",
-              "SEN",
-              "MED"
-            ],
-            "usage": "Emergency recovery from Missile Barrage or Main Cannon pressure."
-          }
-        ]
+            name: 'Relentless Assault',
+            roles: ['RAV', 'COM', 'RAV'],
+            usage: 'Use during hallway sweeps and once all 4 Skytank parts break (core drops to 200% Stagger Point, 0 Chain Resistance).',
+          },
+          {
+            name: 'Diversity',
+            roles: ['RAV', 'COM', 'MED'],
+            usage: 'Steady damage while Hope heals moderate barrage damage.',
+          },
+          {
+            name: 'Combat Clinic',
+            roles: ['MED', 'SEN', 'MED'],
+            usage: 'Emergency recovery right after Main Cannon or stacked Missile Barrage volleys.',
+          },
+        ],
       },
+      fight(
+        'Alcove on the Save Station side',
+        'Clear the Bombardier and two Scavengers before the alcove opens up. Finish missing Intel on these recurring patrols.',
+        ['intel-013', 'intel-003'],
+      ),
+      pickup('sph-ch07-26', 'In the alcove near the Save Station after clearing the Bombardier and two Scavengers.'),
+      walk('Cross to the opposite hallway. The marked escape door is on this side; do not examine it yet.'),
+      fight('Hall by the marked escape lift', 'Defeat the Bombardier first, then its two Predators. Scan either entry if it is still incomplete; neither appears after this chapter.', ['intel-013', 'intel-010']),
+      pickup(
+        'sph-ch07-27',
+        'At the end of the dead-end hallway past the escape lift on the opposite side of the house (+50 base Strength, upgrades to +120 at ★).',
+      ),
+      milestone(['ch07-cp-02']),
+      walk('Return to the Save Station. Set Hero’s Charge to start and save. Go back to the lift and clear its patrol again if it respawned; stop at the red interaction circle.'),
+      gate(
+        'Before examining the marked escape door (Chapter 7 Point of No Return)',
+        'Examine the marked escape lift door using the red circle. The airship fight starts immediately and victory ends Palumpolum.',
+        ['sph-ch07-26', 'sph-ch07-27'],
+        {
+          requiredIntelIds: ['intel-003', 'intel-010', 'intel-013', 'intel-017'],
+          requiredCheckpointIds: ['ch07-cp-02'],
+          unequipReminder: 'Set aside any spare Ember Rings you want for the next chapter’s pair. You cannot return to this team’s equipment menu after victory.',
+        },
+      ),
       {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Five separate final-battle scans",
-        "body": "Use one Librascope at battle start to scan all five targets simultaneously—Havoc Skytank, Starboard Hull, Starboard Turret, Portside Hull, and Portside Turret—before destroying any component."
+        kind: 'boss',
+        bossId: 'boss-ch07-skytank',
+        intelIds: ['intel-048', 'intel-049', 'intel-050', 'intel-051', 'intel-052'],
+        preFightCheck: [
+          'Use the red circle to open the escape door. At battle start choose Items → Librascope. It scans the Skytank and all four parts together; do not destroy a part before scanning it.',
+        ],
       },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Plautus's Workshop unlock",
-        "body": "The victory unlocks Plautus's Workshop at Save Stations. Its weapons generally trade raw Strength/Magic for special passive effects; preserve finite weapons and accessories rather than selling them for short-term Gil."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "The victory expands the Crystarium to Stage 6 and concludes this chapter. The next chapter begins with Instrument of Shame."
-      }
+      walk('Victory opens Crystarium Stage 6 and unlocks Plautus’s Workshop at Save Stations. It sells weapons. Continue through the scenes into Chapter 8 for Instrument of Shame.'),
+      milestone(['ch07-cp-03'], { linkedAchievementIds: ['ach-instrument-of-shame'] }),
     ],
-    "sphereIds": [
-      "sph-ch07-25",
-      "sph-ch07-26",
-      "sph-ch07-27"
-    ],
-    "intelIds": [
-      "intel-048",
-      "intel-049",
-      "intel-050",
-      "intel-051",
-      "intel-052"
-    ],
-    "checkpointIds": [
-      "ch07-cp-02",
-      "ch07-cp-03"
-    ],
-    "bossIds": [
-      "boss-ch07-skytank"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-shame"
-    ]
   },
   {
-    "id": "sec-ch08-01-park-square-corral",
-    "chapterId": "ch-08",
-    "order": 1,
-    "title": "Park Square & Chocobo Corral",
-    "safeTitle": "Park Square",
-    "party": "Sazh / Vanille",
-    "cutoffWarning": "The Chocobo Corral sphere appears only after examining the runaway chick in all four locations. Complete the sequence before leaving through the former sheep exit.",
-    "narrative": [
+    id: 'sec-ch08-01-park-square-corral',
+    chapterId: 'ch-08',
+    order: 1,
+    title: 'Park Square & Chocobo Corral',
+    safeTitle: 'Park Square',
+    party: 'Sazh / Vanille',
+    cutoffWarning: 'Open the Star Pendant sphere after all four chick examinations, before following the exit through the former sheep pen.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "At the station Save Station, spend CP deliberately instead of filling every branch. For Vanille, prioritize Blizzard and Dispel, then improve Saboteur and Ravager; for Sazh, Commando and Synergist abilities such as Haste and Boon are the most useful investments. Follow the simple Festival Road route and board the marked transport."
+        kind: 'prep',
+        title: 'Nautilus Station: spend the new Stage 6 CP',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: [
+          'Menu → Crystarium → Sazh → Synergist: take Enfrost if missing, then Haste; Enfire and Boon are useful next. Commando Blitz is enough for the first patrols. Sazh cannot learn Barfire, Protect or Shell at Stage 6.',
+          'Vanille → Ravager: buy Blizzard. Saboteur: take Imperil if missing. Medic: backfill Esuna and Cura for the tower fight; Raise is optional if you have enough CP.',
+        ],
+        equipment: ['Use Belladonna Wand on Vanille if you picked it up in Chapter 6. Leave later gear swaps until the Clock Tower Save Station.'],
       },
-      {
-        "kind": "prose",
-        "text": "When Park Square loads, immediately turn around and take the left spiral-side path past the large chocobo. Follow it to its end for a Phoenix Down, then return and use the hall toward Chocobo Corral."
-      },
-      {
-        "kind": "prose",
-        "text": "When the chick flies away, do not leave the corral. Examine it four times in order: in the sheep flock near the exit, at the central souvenir cart, atop the fountain, then with the full-sized chocobos near the stuffed toys. The herd clears and the Star Pendant sphere drops only after the fourth interaction."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Flight of the Chocobo reward",
-        "body": "The Star Pendant is conditional, not a normal field sphere. Complete all four chick examinations before exiting the corral or it is lost with the chapter."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Nautilus CP priorities",
-        "body": "The Crystarium is no longer cheap enough to fill indiscriminately. Take useful abilities and Role Levels first.",
-        "bullets": [
-          "Vanille: Blizzard, Dispel, then Saboteur/Ravager development.",
-          "Sazh: Commando for immediate damage; Synergist for Haste and Boon.",
-          "Medic investments are valuable if you need Cura and Raise, but prevention via buffs and debuffs remains stronger."
-        ]
-      }
+      walk('Save at Nautilus Station. Walk up the stairs to the map marker, then take Festival Road to the Save Station at the Nautilift Concourse. Use Board at the lift marked on your map; the other lift returns to the station.'),
+      walk('After the Park Square scene, look back toward where you arrived. Take the separate spiral path past the large chocobo, away from the hallway to the marker.'),
+      pickup('sph-ch08-01', 'At the dead end beyond the full-sized chocobo.'),
+      walk('Return to the square and use the hall toward Chocobo Corral. When the chick flies off, walk up to each hiding place in turn and use the Examine prompt; walking past is not enough.'),
+      walk('First, examine the flock of sheep near Vanille and the exit. Second, examine the souvenir cart in front of the central pavilion.'),
+      walk('Third, examine the top of the fountain inside the pavilion. Fourth, examine the full-sized chocobos by the stuffed toys. The larger birds move and a sphere floats down.'),
+      pickup('sph-ch08-02', 'Open the sphere that appears after the fourth search; this pendant resists Poison.'),
+      walk('Leave through the passage where the sheep were standing. Save on the way, then approach the next marker for a scene. You can still use your menu before engaging the guards.'),
     ],
-    "sphereIds": [
-      "sph-ch08-01",
-      "sph-ch08-02"
-    ],
-    "intelIds": []
   },
   {
-    "id": "sec-ch08-02-the-mall",
-    "chapterId": "ch-08",
-    "order": 2,
-    "title": "The Mall",
-    "safeTitle": "Park Interior",
-    "party": "Sazh / Vanille",
-    "cutoffWarning": "The Clock Tower begins partway up the next ramp. Before leaving this area, defeat the lone third-platform Zwerg Metrodroid and take Spica Defenders.",
-    "narrative": [
+    id: 'sec-ch08-02-the-mall',
+    chapterId: 'ch-08',
+    order: 2,
+    title: 'The Mall',
+    safeTitle: 'Park Interior',
+    party: 'Sazh / Vanille',
+    cutoffWarning: 'Open Spica Defenders on the third circular platform before climbing the Clock Tower ramp.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Save after the ambush scene and prepare for several compact enemy groups. Start with Sazh as Commando and Vanille as Ravager; the Corps Gunners arrive in numbers but fall quickly to normal chain pressure. Heal only as needed so the chain does not repeatedly reset."
+        kind: 'prep',
+        title: 'After the Mall cutscene, before the first pack',
+        partyOrder: ['Sazh', 'Vanille'],
+        deck: NAUTILUS_DECK,
       },
-      {
-        "kind": "prose",
-        "text": "The next formation includes an Orion. Clear the Gunners first to reduce incoming fire, then focus the Orion. Libra the first Zwerg Metrodroid; despite resembling earlier droids, it is a distinct entry and is vulnerable to Fire and Wind."
-      },
-      {
-        "kind": "prose",
-        "text": "Continue through the small circular platforms. Defeat the solitary Zwerg Metrodroid on the third platform and collect Spica Defenders. The weapon has high Magic and Augment Maintenance, so retain it for later even if Sazh's current weapon is better for his Commando work."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Three scans in the Mall",
-        "body": "Scan Corps Gunner if it was missed earlier, then scan Orion and Zwerg Metrodroid here. This is the final chapter for Corps Gunner and Zwerg Metrodroid Intel."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Keep the pair functional",
-        "body": "Sazh's Commando hits stabilize the chain while Vanille's Ravager quickly fills it. Against a large Zwerg group, swap to War & Peace long enough for recovery, then resume pressure."
-      }
+      fight('Mall entrance: six Corps Gunners', 'Use Libra on a Gunner if its Chapter 4 entry is unfinished. Blitz clustered Gunners before they spread out.', ['intel-030']),
+      fight('Next platform: three Gunners and Orion', 'Scan Orion if its entry is incomplete; weak to Ice and Water. Take out the Gunners before committing to the mech.', ['intel-030', 'intel-038']),
+      fight('Mall approach: two Zwerg Metrodroids', 'Use Libra on one before killing it. These are not Scandroids; they are weak to Fire and Wind. Check the Datalog tick after the fight.', ['intel-057']),
+      fight('Third circular platform: lone Metrodroid', 'Finish this guard before opening its sphere. If the Intel is still incomplete, scan again now or on the tower ramp.', ['intel-057']),
+      pickup('sph-ch08-03', 'Next to the lone droid. Spica Defenders extend Sazh’s offensive buff duration; keep your current weapon if you rely on its Strength.'),
+      fight('Ramp out of the Mall: final Corps Gunners', 'Two Metrodroids and three Gunners. Scan any remaining Gunner Intel here before moving uphill; there are no more in the game.', ['intel-030', 'intel-057']),
+      walk('Climb the ramp into the Clock Tower area.'),
     ],
-    "sphereIds": [
-      "sph-ch08-03"
-    ],
-    "intelIds": [
-      "intel-030",
-      "intel-038",
-      "intel-057"
-    ]
   },
   {
-    "id": "sec-ch08-03-clock-tower",
-    "chapterId": "ch-08",
-    "order": 3,
-    "title": "The Clock Tower",
-    "safeTitle": "Tower Approach",
-    "party": "Sazh / Vanille",
-    "cutoffWarning": "Do not use the Save Station as a cue to leave immediately: Guardian Amulet and Healer's Staff are both on branches before it. Save only after taking both, then approach the boss marker.",
-    "narrative": [
+    id: 'sec-ch08-03-clock-tower',
+    chapterId: 'ch-08',
+    order: 3,
+    title: 'The Clock Tower',
+    safeTitle: 'Tower Approach',
+    party: 'Sazh / Vanille',
+    cutoffWarning: 'Finish both side platforms and fit Vanille’s Fire resistance before walking up to Midlight Reaper. She leaves the active party as soon as you win.',
+    narrative: [
+      fight('Clock Tower ramp: Metrodroids and Orion', 'Clear the three Metrodroids first. Then finish the Orion; use War & Peace if Sparkstorm is wearing down the pair.', ['intel-057', 'intel-038']),
+      walk('At the junction near the top, take the side path to the right-hand circular platform rather than heading straight toward the boss marker.'),
+      fight('Right platform: lone Orion', 'This is your last Orion. Use Libra if the entry is incomplete. Back away when it charges, then touch its rear as it turns to go back for a preemptive strike.', ['intel-038']),
+      pickup('sph-ch08-04', 'On the round platform beyond the Orion.'),
+      walk('Head to the Save Station. Pass it toward the other small round platform to its left, not up the ramp to the map marker.'),
+      fight('Left platform: five Metrodroids', 'Last chance for the Metrodroid’s Datalog tick. Sazh’s Enfire into Blitz clears clustered droids; heal early if Thundara starts to stack.', ['intel-057']),
+      pickup('sph-ch08-05', 'Past the five droids. Keep this for a Medic build; Belladonna Wand is better for landing Imperil.'),
+      { kind: 'milestone', checkpointIds: ['ch08-cp-01'] },
+      walk('Return to the Save Station. Do not go up the boss ramp yet.'),
       {
-        "kind": "prose",
-        "text": "Climb the ramp through the three Zwerg Metrodroids and Orion, killing the Metrodroids first. Before continuing to the Save Station, bait the optional Orion into charging, attack it as it turns back, and take the Guardian Amulet on the small circular platform behind it."
+        kind: 'prep',
+        title: 'Set up both fights at the Clock Tower Save Station',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: ['Buy Haste and Enfrost in Sazh’s Synergist tree and Imperil, Blizzard and Esuna in Vanille’s if any are missing.'],
+        equipment: [
+          'Menu → Equipment: put an Ember Ring on Vanille now for the next trial. If you have only one, prioritize leader Sazh for the trial and give Vanille HP instead. You cannot edit Vanille’s gear in the field after Midlight Reaper.',
+          'A Star Pendant on Sazh can help against Nerve Gas. Carry a Phoenix Down and save after setting the pair’s deck.',
+        ],
+        deck: [
+          { name: 'Tide Turner', roles: ['SYN', 'SAB'], usage: 'Open both fights; Haste and Enfrost, plus Vanille’s Imperil.', isDefault: true },
+          ...NAUTILUS_DECK.filter(({ name }) => name !== 'Tide Turner').map(({ isDefault: _isDefault, ...entry }) => entry),
+        ],
       },
       {
-        "kind": "prose",
-        "text": "From the Save Station area, do not turn toward the marker yet. Take the opposite small circular platform, clear the Zwerg Metrodroids, and collect Healer's Staff. It is excellent when Vanille is dedicated to Medic, so keep it even if her current offensive weapon is more appropriate."
+        kind: 'gate-check',
+        title: 'Before approaching the Clock Tower boss marker',
+        trigger: 'Walk up the path toward the Keep past the Save Station to start Midlight Reaper. Winning removes Vanille from the field party; set her gear and finish your park sweep now. Sazh can still return to this Save Station after the fight.',
+        requiredSphereIds: ['sph-ch08-01', 'sph-ch08-02', 'sph-ch08-03', 'sph-ch08-04', 'sph-ch08-05'],
+        requiredIntelIds: ['intel-030', 'intel-038', 'intel-057'],
       },
       {
-        "kind": "prose",
-        "text": "Return to the Save Station and make Tide Turner available: Sazh as Synergist and Vanille as Saboteur. Because Vanille leaves the active party right after Midlight Reaper and only rejoins inside the upcoming Brynhildr cutscene—locking her gear unless you pause and choose Retry inside the trial—equip Fire resistance (such as an Ember Ring) on Vanille now before starting Midlight Reaper. Scan Midlight Reaper, let Sazh apply Haste, Bravery, Faith, and Enfire, and have Vanille land Imperil. Then alternate Slash & Burn and Dualcasting to force Staggers; after its first Stagger, watch for the Main Cannon Primed warning and heal before Railgun."
+        kind: 'boss',
+        bossId: 'boss-ch08-midlight-reaper',
+        intelIds: ['intel-046'],
+        preFightCheck: [
+          'Use Techniques → Libra early to expose the elemental weaknesses for your ally. Victory fills the Intel entry automatically; save the Librascope.',
+          'Once ready, go uphill from the Save Station toward the marker.',
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "Victory yields The Motherlode, adding a catalyst shop at Save Stations. After the following scenes, equip an Ember Ring (or your best Fire resistance) on Sazh, return to the Save Station to save, and then enter Fiendlord's Keep."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Midlight Reaper pair setup",
-        "note": "This boss is easy to Stagger but punishes a party that ignores its cannon warning.",
-        "deck": [
-          {
-            "name": "Tide Turner",
-            "roles": [
-              "SYN",
-              "SAB"
-            ],
-            "usage": "Open with buffs and Imperil."
-          },
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "COM",
-              "RAV"
-            ],
-            "usage": "Maintain chain while dealing stable damage."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Rapidly push the chain to Stagger."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "COM",
-              "MED"
-            ],
-            "usage": "Recover from poison or a Railgun hit before resuming offense."
-          }
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "The Motherlode Retail Network",
-        "body": "Midlight Reaper unlocks The Motherlode, the Save Station shop that sells weapon catalysts. Do not rush to use finite catalysts on weapons without an upgrade plan."
-      }
+      walk('The Motherlode opens at Save Stations on victory. It sells upgrade catalysts; you do not need to buy one for the next fight.'),
     ],
-    "sphereIds": [
-      "sph-ch08-04",
-      "sph-ch08-05"
-    ],
-    "intelIds": [
-      "intel-046"
-    ]
   },
   {
-    "id": "sec-ch08-04-fiendlords-keep",
-    "chapterId": "ch-08",
-    "order": 4,
-    "title": "Fiendlord's Keep",
-    "safeTitle": "The Keep",
-    "party": "Sazh / Vanille",
-    "cutoffWarning": "Walking up the stairs to the map marker begins Sazh's Gestalt Trial and ends the chapter shortly afterward. Confirm all five Nautilus spheres are collected first.",
-    "narrative": [
+    id: 'sec-ch08-04-fiendlords-keep',
+    chapterId: 'ch-08',
+    order: 4,
+    title: 'Fiendlord’s Keep',
+    safeTitle: 'The Keep',
+    party: 'Sazh / Vanille',
+    partyReal: 'Sazh alone in the corridor; Sazh / Vanille in battle',
+    cutoffWarning: 'The stairs toward the map marker start Sazh’s trial and lead straight into the next chapter.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Walk through the corridor to the marker; Vanille rejoins for the coming fight, so do not rebuild the party around the brief solo moment. Use Libra twice at the opening of the trial to secure the boss's Enemy Intel entry before concentrating on the Gestalt Gauge."
+        kind: 'prep',
+        title: 'After Midlight Reaper: Sazh only',
+        partyOrder: ['Sazh'],
+        equipment: [
+          'Put an Ember Ring or another Fire-resistance accessory on Sazh. Vanille rejoins automatically for battle; her equipment and the pair deck were set before Midlight Reaper.',
+        ],
+        shop: ['Turn back to the Clock Tower Save Station to save before going farther into the Keep.'],
       },
       {
-        "kind": "prose",
-        "text": "This Eidolon responds to chain-building and strengthening allies. Begin with Sazh as Synergist and Vanille as Saboteur; establish Haste, Vigilance, and Enfrost (plus Bravery and Faith), then use Vanille's debuffs. Shift to a Medic setup whenever pressure rises, but preserve the chain with a Commando when practical."
+        kind: 'gate-check',
+        title: 'Before climbing the stairs inside the Keep',
+        trigger: 'Approaching the marker up the corridor stairs starts the Gestalt trial. Winning ends Nautilus; the Clock Tower Save Station is behind you if you have not saved.',
+        requiredSphereIds: [],
+        requiredIntelIds: ['intel-046'],
+        requiredCheckpointIds: ['ch08-cp-01'],
       },
       {
-        "kind": "prose",
-        "text": "Once the party is stable, rotate Slash & Burn to retain chain and Dualcasting to increase it rapidly. Never use Fire attacks: the target absorbs Fire, so Enfire and fire spells help the enemy. When the Gestalt Gauge fills, activate Gestalt to complete the trial before Doom expires."
+        kind: 'boss',
+        bossId: 'boss-ch08-brynhildr',
+        intelIds: ['intel-235'],
+        preFightCheck: [
+          'Victory fills this Enemy Intel entry. Focus on building the Gestalt Gauge; Libra is optional for affinity information.',
+          'Use the two-person Tide Turner deck from before Midlight Reaper. Use Enfrost, not Enfire. If you need to change Vanille’s gear, pause → Retry after she has rejoined in the trial.',
+        ],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Sazh's Gestalt Trial — never use Fire",
-        "body": "The opponent is Fire-aligned and absorbs Fire. Use Libra twice, then build its chain while buffing allies; the trial is won by filling Gestalt, not by depleting a conventional HP bar.",
-        "bullets": [
-          "Open with Sazh SYN / Vanille SAB.",
-          "Use Symbiosis for Synergist + Medic recovery.",
-          "Use Slash & Burn and Dualcasting only after buffs and debuffs are established."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "The Gestalt Trial completes Chapter 8. Instrument of Wrath unlocks at the start of the next chapter."
-      }
+      walk('Sazh gains his Eidolon and a fourth ATB segment. Stage 6 remains the Crystarium cap. Continue into Chapter 9 for Instrument of Wrath.'),
+      { kind: 'milestone', checkpointIds: ['ch08-cp-02'], linkedAchievementIds: ['ach-instrument-of-wrath'] },
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-235"
-    ],
-    "checkpointIds": [
-      "ch08-cp-01",
-      "ch08-cp-02"
-    ],
-    "bossIds": [
-      "boss-ch08-brynhildr"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-wrath"
-    ]
   },
   {
-    "id": "sec-ch09-01-landing-external-crew",
-    "chapterId": "ch-09",
-    "order": 1,
-    "title": "Short-field Landing Deck, External Berths & Crew Corridors",
-    "safeTitle": "Flagship Infiltration",
-    "party": "Lightning / Hope / Fang",
-    "cutoffWarning": "CRITICAL: collect Lifesaber, Ember Ring, and Pandoran Spear before leaving Crew Corridors. The door behind Lightning at the start of Rotary Shaft is your final backtrack window before Rotary Shaft's exit permanently seals Crew Corridors.",
-    "narrative": [
+    id: 'sec-ch09-01-landing-external-crew',
+    chapterId: 'ch-09',
+    order: 1,
+    title: 'Short-field Landing Deck, External Berths & Crew Corridors',
+    safeTitle: 'Flagship Infiltration',
+    party: 'Lightning / Hope / Fang',
+    cutoffWarning: 'Take Lifesaber, Ember Ring, and Pandoran Spear on your first Crew Corridors pass. The corridor door is still open when control returns from Cargo Access; do not go to the Rotary Shaft exit marker until done.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "On the Lindblum, spend CP and speak to the departure contact when ready; Snow is non-playable in battle until Bridge Access, so do not tie up scarce accessories or urgent CP on him yet. At the Landing Deck, Libra the PSICOM Raider and Infiltrator in the opening battle. After the next troop group, activate the red-floor control, use the blue jump marker to ride the platform upward, and take the right-hand upper catwalk for 4 Digital Circuits."
+        kind: 'prep',
+        title: 'Lindblum: prepare for the landing',
+        partyOrder: ['Lightning', 'Hope', 'Fang'],
+        crystarium: [
+          'Menu → Crystarium, Stage 6: Lightning’s Ravager has Aero and Watera; prioritize the main path. Hope should keep Ravager and Medic current, with Synergist Protect and Shell available.',
+          'Fang → Commando: Ravage and damage nodes. Saboteur: learn Dispel for the buffing enemies later in the corridors. Steelguard is now available in Sentinel. Save Snow’s CP decisions for Bridge Access; he is present but not in this battle team.',
+        ],
+        equipment: ['Keep an HP bangle on Hope, a Magic boost on Lightning, and Strength on Fang. Free up shared accessories from Snow if he is still wearing them.'],
+        shop: ['Save before leaving. If short on recovery items, Unicorn Mart sells Potions, Painkillers (Pain), and Mallets (Fog); the latter two are useful against Raiders.'],
       },
+      fight('Short-field Landing Deck: forced landing fight', 'Use the preset deck in your first battle. Cast Libra on the two new types (one Infiltrator and two Raiders) as TP permits and take out the Infiltrator first. Both appear again just ahead.', ['intel-011', 'intel-004']),
+      walk('Talk to Rygdea at the end of the Lindblum walkway. The landing scene goes straight into that fight.'),
       {
-        "kind": "prose",
-        "text": "At External Berths, make a complete U-turn before following the marker. Defeat the two Deckdrones and take Millerite. Save, then scan the PSICOM Dragoon and clear the route. Climb the first raised dock on the right for 3 Incentive Chips; at the next high dock, collect 4 Silicone Oils from the left side immediately after climbing up."
+        kind: 'prep',
+        title: 'At the Landing Deck Save Station: set the combat deck',
+        partyOrder: ['Lightning', 'Hope', 'Fang'],
+        deck: PALAMECIA_TRIO_DECK,
       },
-      {
-        "kind": "prose",
-        "text": "In Crew Corridors, scan PSICOM Huntress and Viking. At the first major fork, the left branch merely returns toward the opening area; take the right branch. Lifesaber is in the right-path corner by the junction. In mixed Huntress groups, remove Infiltrators or Raiders first, then deal with the buffing Huntress; leave Vikings until their smaller support group is gone."
-      },
-      {
-        "kind": "prose",
-        "text": "Defeat the Viking blocking the tilted hall and take Ember Ring from the adjacent corner. Climb to the second level, use the Save Station, clear the final groups, and take Pandoran Spear from the right side of the last hall. Only now step into the exit marker; if you did miss anything, the door behind Lightning at the start of Rotary Shaft is the final backtrack window before Rotary Shaft's exit permanently seals Crew Corridors."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Crew Corridor cutoff",
-        "body": "Collect Ember Ring, Lifesaber, and Pandoran Spear before exiting Crew Corridors (the door behind Lightning at the start of Rotary Shaft is the final backtrack window before Rotary Shaft's exit permanently seals the area). Ember Ring is a finite late-game copy and is especially important for Treasure Hunter.",
-        "bullets": [
-          "Lifesaber: corner of the right route at the first junction.",
-          "Ember Ring: corner of the upward-tilting hall after the Viking.",
-          "Pandoran Spear: right side of the final upper hallway."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Sell chips before reaching 99",
-        "body": "Deck and corridor enemies drop Incentive Chips and Credit Chips regularly. Sell surplus at Save Stations before the 99-item cap causes spoils to be discarded; do not sell finite weapons, rings, or accessories."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Opening Flagship Intel",
-        "body": "Use Libra on Raider, Infiltrator, Deckdrone, Dragoon, Huntress, and Viking. Every one is Chapter 9-only, so finish the scans while their formations are still plentiful."
-      }
+      fight('Landing Deck: second soldier pack', 'Two Infiltrators and a Raider. If either entry is short of the white Datalog tick, scan again here or in Crew Corridors. Take out the easier healers first.', ['intel-011', 'intel-004']),
+      walk('Lightning climbs automatically after the fight. At the red circle, use the control to lower the platform, then step onto the blue circle to board it. Follow successive blue markers onto the upper catwalk and turn right at the top.'),
+      pickup('sph-ch09-01', 'At the dead end of the right-hand upper catwalk.'),
+      walk('Go back to the junction and take the catwalk in the opposite direction through the doorway to External Berths. U-turn as soon as you reach the outside deck.'),
+      fight('External Berths: backward detour', 'Scan a Deckdrone before the two guards fall. They are weak to Fire and Ice; approach while they face away.', ['intel-035']),
+      pickup('sph-ch09-02', 'Behind the two Deckdrones at the end of the platform behind your entry point.'),
+      walk('Return past the entrance, save, and head along the deck toward the marker.'),
+      fight('First PSICOM Dragoon and its Deckdrones', 'Cast Libra on the Dragoon; take it out first to stop Missile Burst from interrupting you. Use Diversity as needed.', ['intel-018', 'intel-035']),
+      walk('Ignore the first bridge that dead-ends, cross the next, and beat the pack of five Deckdrones. Shift to Combat Clinic if they charge Tornado Kick together.'),
+      walk('Cross the next bridge and climb the first high dock on the right.'),
+      fight('First raised dock: Dragoon guard', 'Defeat the lone Dragoon at the right end. This is another chance to finish its Intel.', ['intel-018']),
+      pickup('sph-ch09-03', 'At the right-hand end of the first high dock.'),
+      walk('Continue through the Dragoon pair and the next Deckdrones. Cross the bridge, clear the mixed Dragoon/Deckdrone patrol, and climb to the next high dock. Turn left as soon as you step up.'),
+      pickup('sph-ch09-04', 'On the left of the second high ledge; contains four Silicone Oils.'),
+      fight('External Berths exit: two Dragoons and three Deckdrones', 'The two Deckdrones off to the side are optional. On the final mixed patrol, wait for the Dragoons to turn back before approaching if you want a preemptive strike.', ['intel-018', 'intel-035']),
+      walk('Enter through the door past that patrol. After the scenes, save as you enter Crew Corridors. Sell Credit Chips and Incentive Chips when you need Gil; do not use them for upgrades.'),
+      fight('Crew Corridors entrance: Infiltrators and Raiders', 'Finish any unfinished entries before the patrol thins out. The next room has a new enemy.', ['intel-011', 'intel-004']),
+      fight('Next corridor: first PSICOM Huntress', 'Cast Libra on the Huntress. Defeat the Infiltrators first so they cannot heal her; use Fang’s Dispel in Evened Odds if Protect and Shell are slowing the finish.', ['intel-019', 'intel-011']),
+      walk('At the corridor junction, take the right-hand turn. The straight branch leads back to the Landing Deck and is useful only if you missed something there.'),
+      pickup('sph-ch09-05', 'In the corner as you turn off the main hall.'),
+      walk('Clear the next Infiltrator before its two Huntresses, then continue until the large mech blocks the doorway.'),
+      fight('Tilted hallway: first Viking', 'Libra the Viking. Use Lightning and Water attacks to build chain and stagger it; in later mixed packs leave it until its smaller escorts are gone.', ['intel-039']),
+      pickup('sph-ch09-06', 'Just beyond the Viking in the corner of the upward-sloping hall. Keep this finite Fire-resistance ring.'),
+      walk('Beat the two Raiders with two Huntresses, then climb the ramp to the upper level. Clear the two Raiders ahead before their Viking, and use the Save Station around the corner.'),
+      walk('Follow the upper hallway through the soldier packs to the last fight, with two Huntresses and a Viking.'),
+      fight('End of upper hall: Pandoran Spear guards', 'Take down both Huntresses and then stagger the Viking. Heal in Diversity as needed; finish any unfinished Intel while the targets are still up.', ['intel-019', 'intel-039']),
+      pickup('sph-ch09-07', 'Back-right corner beyond the last group. Improved Debilitation helps Fang land Slow and Curse, but a stronger weapon is better for pure damage.'),
+      walk('Approach the exit marker to switch to Sazh and Vanille. This is not the final Crew Corridors cutoff: when you return to Lightning after Cargo Access, you can still turn around through the corridor door.'),
     ],
-    "sphereIds": [
-      "sph-ch09-01",
-      "sph-ch09-02",
-      "sph-ch09-03",
-      "sph-ch09-04",
-      "sph-ch09-05",
-      "sph-ch09-06",
-      "sph-ch09-07"
-    ],
-    "intelIds": [
-      "intel-004",
-      "intel-011",
-      "intel-018",
-      "intel-019",
-      "intel-035",
-      "intel-039"
-    ]
   },
   {
-    "id": "sec-ch09-02-cargo-access",
-    "chapterId": "ch-09",
-    "order": 2,
-    "title": "Cargo Access",
-    "safeTitle": "Cargo Access",
-    "party": "Sazh / Vanille",
-    "cutoffWarning": "The control panel at the exit continues to the next party route. Open the locked right-side room for Royal Armlet and collect Murky Ooze ×12 before using it.",
-    "narrative": [
+    id: 'sec-ch09-02-cargo-access',
+    chapterId: 'ch-09',
+    order: 2,
+    title: 'Cargo Access',
+    safeTitle: 'Cargo Access',
+    party: 'Sazh / Vanille',
+    cutoffWarning: 'Before using the exit panel on the left, finish the locked-room detour for Royal Armlet and take the Murky Oozes by the door.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Sazh and Vanille inherit accumulated CP when control changes. Take Sazh toward Boon, Scourge, Jeopardize, Commando Role Level, and Synergist support; continue Vanille through Ravager and Saboteur. Check that Slash & Burn, War & Peace, Tide Turner, and Dualcasting are available before leaving the Save Station."
+        kind: 'prep',
+        title: 'Cargo Access Save Station: Sazh and Vanille',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: [
+          'Menu → Crystarium: Sazh can finish Synergist Boon and Enwater if missing, then work toward his Commando Role Level; Scourge and Jeopardize are within Stage 6.',
+          'Vanille: advance Ravager and keep Medic Cura available. Deprotect and Deshell from Saboteur help against the heavier mechs in the next segment.',
+        ],
+        deck: CARGO_DECK,
       },
-      {
-        "kind": "prose",
-        "text": "Libra the first Flanborg and reuse your Flanitor rule: kill Flanitors first because they heal damaged allies. These enemies are easy to preempt, so approach them from behind whenever their patrol permits."
-      },
-      {
-        "kind": "prose",
-        "text": "After the first lone Flanborg, take the right hall at the fork, defeat two Flanborgs, then turn right again. Use the control panel to open the locked room. Defeat the two Flanborgs and Flanitor inside, take Royal Armlet, then return to the main route."
-      },
-      {
-        "kind": "prose",
-        "text": "Before the exit panel, collect 12 Murky Oozes near the door. The alternate first-fork path has an optional Flan group for CP, but the two required spheres are on the right-side route. Open the exit with the left control panel only after the sweep."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Flanborg scan",
-        "body": "Scan Flanborg immediately. It has much more HP than Flanitor and its area attack can hurt the pair, but a Flanitor remains the first kill whenever both are present."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Sazh and Vanille route deck",
-        "note": "Two-character formation with Sazh in slot 1 and Vanille in slot 2.",
-        "deck": [
-          {
-            "name": "Slash & Burn",
-            "roles": [
-              "COM",
-              "RAV"
-            ],
-            "usage": "Default damage and chain maintenance."
-          },
-          {
-            "name": "War & Peace",
-            "roles": [
-              "COM",
-              "MED"
-            ],
-            "usage": "Recover without losing all offensive momentum."
-          },
-          {
-            "name": "Tide Turner",
-            "roles": [
-              "SYN",
-              "SAB"
-            ],
-            "usage": "Set buffs and debuffs before a hard formation."
-          },
-          {
-            "name": "Dualcasting",
-            "roles": [
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Force quick Staggers after the setup."
-          }
-        ]
-      }
+      fight('Cargo entrance: Flanitor with first Flanborg', 'Scan the Flanborg and kill the Flanitor first so it cannot heal. Flanborg is weak to Water. Use Sazh’s Enwater if the pair is taking too long to kill it.', ['intel-064', 'intel-063']),
+      walk('After that fight, use the red control by the first bulkhead door to open it. Beat the lone Flanborg beyond, turn right at the fork, and defeat the pair of Flanborgs in that hall.'),
+      walk('Turn right again and operate the control screen outside the locked side room. This is not the exit switch.'),
+      fight('Locked right-hand room: Royal Armlet guards', 'Fight from behind if they are facing away. Take out the Flanitor before the two Flanborgs; use Libra again if an entry has no white tick.', ['intel-063', 'intel-064']),
+      pickup('sph-ch09-08', 'Inside the room behind the trio. This accessory reduces both physical and magical damage.'),
+      walk('Return to the hallway and follow the marker. The left branch from the first fork is an optional Flan fight and has no sphere. Look beside the marked exit bulkhead.'),
+      pickup('sph-ch09-09', 'Close to the marked exit bulkhead, before its control panel.'),
+      walk('Use the panel on the left of the exit bulkhead and go through to switch back to Lightning. Sazh and Vanille start in Primary Engine Bay the next time you control them.'),
     ],
-    "sphereIds": [
-      "sph-ch09-08",
-      "sph-ch09-09"
-    ],
-    "intelIds": [
-      "intel-064"
-    ]
   },
   {
-    "id": "sec-ch09-03-rotary-engine",
-    "chapterId": "ch-09",
-    "order": 3,
-    "title": "Rotary Shaft & Primary Engine Bay",
-    "safeTitle": "Engine Route",
-    "party": "Alternating teams",
-    "partyReal": "Lightning / Hope / Fang, then Sazh / Vanille",
-    "cutoffWarning": "Rotary Shaft's exit marker changes teams and permanently seals Crew Corridors; Primary Engine Bay's final forced battle changes control again. Fully clear all rings and both Engine Bay treasure sides before advancing.",
-    "narrative": [
+    id: 'sec-ch09-03-rotary-engine',
+    chapterId: 'ch-09',
+    order: 3,
+    title: 'Rotary Shaft & Primary Engine Bay',
+    safeTitle: 'Engine Route',
+    party: 'Alternating teams',
+    partyReal: 'Lightning / Hope / Fang, then Sazh / Vanille',
+    cutoffWarning: 'Use Lightning’s remaining backtrack window to Crew Corridors before the Rotary Shaft exit scene. Finish the engine-bay pickups before walking into the forced exit fight with Sazh and Vanille.',
+    narrative: [
+      walk('When control returns to Lightning, turn around to the Crew Corridors if you missed Lifesaber, Ember Ring, or Pandoran Spear. This is also your chance to use its Landing Deck branch or return to External Berths. Then continue through the forward door and save in Rotary Shaft.'),
       {
-        "kind": "prose",
-        "text": "Back at Rotary Shaft (the door behind Lightning is your last chance to backtrack into Crew Corridors if any sphere was missed), save and treat the room as three concentric rings. Circle the outer ring counter-clockwise first: its right side contains White Cape; continue around until the far left has Pain Dampener. The middle ring is principally combat, while the inner ring has Rhodochrosite toward the entrance-facing side and Perfect Conductor toward the exit-facing side."
+        kind: 'prep',
+        title: 'Rotary Shaft: the fixed trio returns',
+        partyOrder: ['Lightning', 'Hope', 'Fang'],
+        crystarium: ['Spend spare CP along the active roles: Lightning and Hope in Ravager, Fang in Commando. Fang’s Sentinel Steelguard and Saboteur Slow are useful for the heavy packs.'],
+        equipment: ['Check for Hope’s HP gear if you shared accessories. Fang can keep Bladed Lance for damage; the Pandoran Spear is optional if you want easier Slow.'],
       },
+      walk('Use the entrance Save Station as your reference: there are outer, middle and inner rings. Start right along the outer ring. The middle ring has enemies but no spheres.'),
+      fight('Outer ring to the right: first Vespid Soldiers', 'Scan a Vespid Soldier before finishing the pair. Hit its Fire or Lightning weakness, or heal before Aeroga, which follows Cyclone.', ['intel-059']),
+      fight('First right-hand spur: Raiders with Thermadon', 'Scan the Thermadon. Clear the two Raiders first; stagger the Thermadon to break its shell, then use Water. Fang’s Slow can buy time before Photon Burst.', ['intel-004', 'intel-062']),
+      pickup('sph-ch09-10', 'Take the short outer-ring spur next to the first Thermadon.'),
+      walk('Stay on the outer ring through the three Vikings. Ignore the exit marker at the far end and keep circling past a Thermadon and two more Vespids.'),
+      fight('Left side of outer ring: Infiltrators and Vespid Soldiers', 'Defeat the Infiltrators first; do not let multiple Vespids finish Aeroga with the team already low.', ['intel-011', 'intel-059']),
+      pickup('sph-ch09-13', 'At the end of the outer-ring branch opposite White Cape.'),
+      walk('Clear the three Vikings on the rest of the outer loop. From the entrance side, use the radial connectors across the middle ring to reach the innermost ring.'),
+      pickup('sph-ch09-11', 'Innermost ring, on the side facing the entrance Save Station.'),
+      walk('Follow that same ring to the side facing the exit marker.'),
+      pickup('sph-ch09-12', 'Innermost ring, opposite Rhodochrosite.'),
+      walk('Use a radial connector back to the outer ring. Leave the marker alone until both rings and any Crew Corridors backtracking are done. Save if you want a separate recovery point.'),
       {
-        "kind": "prose",
-        "text": "Libra Vespid Soldier and Thermadon on the Rotary route. Kill Vespids before their Aeroga can follow Cyclone, and leave Thermadons until lesser enemies are gone; they need a Stagger to shed their protective shell. Vikings are large HP pools rather than urgent threats, so remove their escorts first."
+        kind: 'gate-check',
+        title: 'Before the Rotary Shaft exit marker',
+        trigger: 'Walk to the far end of the short exit spur on the outer ring. The cutscene switches to Primary Engine Bay and ends this window for the Crew Corridors and Rotary Shaft sweep.',
+        requiredSphereIds: ['sph-ch09-01', 'sph-ch09-02', 'sph-ch09-03', 'sph-ch09-04', 'sph-ch09-05', 'sph-ch09-06', 'sph-ch09-07', 'sph-ch09-10', 'sph-ch09-11', 'sph-ch09-12', 'sph-ch09-13'],
       },
+      walk('Walk up to the exit marker to change teams.'),
       {
-        "kind": "prose",
-        "text": "When Sazh and Vanille regain control in Primary Engine Bay, save and take the left path. Defeat the two nearby Flanborgs for 8 Segmented Carapaces. The center group—three Vespid Soldiers plus a Thermadon—is much safer with a preemptive strike; use Sazh's Blitz to keep the Vespids near Stagger while eliminating them before the Thermadon."
+        kind: 'prep',
+        title: 'Primary Engine Bay: recover the pair deck',
+        partyOrder: ['Sazh', 'Vanille'],
+        crystarium: ['Use spare CP for Sazh’s Commando and Vanille’s Ravager or Medic. Keep Enfire for Vespids and Enwater for the Thermadon after Stagger.'],
+        equipment: ['An HP bangle or the Royal Armlet is useful on Sazh if the center pack overwhelms his health. Save beside the entrance.'],
       },
+      walk('Go left around the outer rim first. If the Flanitor is in your way, catch it when it turns around.'),
+      fight('Left outer rim: Flanitor patrol and two Flanborg guards', 'Finish any Flanitor or Flanborg Intel left over from Cargo Access while you still have targets. Kill the Flanitor first if fighting a mixed pack.', ['intel-063', 'intel-064']),
+      pickup('sph-ch09-14', 'On the left rim after the two Flanborgs.'),
+      walk('Use a spoke to reach the middle platform. The sphere is behind the large center pack; if you can go around without pulling the pack, you can open it without that fight.'),
+      fight('Central platform: three Vespid Soldiers and a Thermadon', 'If engaging, bait the pack, back off, then catch its turn for a preemptive strike. Sazh’s Blitz can hit several nearby targets; remove the Vespids before their Aeroga, then stagger the Thermadon. Use War & Peace if the pair gets low.', ['intel-059', 'intel-062']),
+      pickup('sph-ch09-15', 'On the back edge of the central platform, on the side facing the exit.'),
+      walk('Before taking the exit spoke, check Flanitor Intel. If it is still open, go back to the Flanitor patrol on the left rim now; the forced exit fight does not contain one.'),
+      fight('Engine Bay exit path: lone Thermadon', 'Use Slash & Burn to hold chain and Dualcasting to crack the shell. A Thermadon also appears in the next forced fight and later at Bridge Access.', ['intel-062']),
       {
-        "kind": "prose",
-        "text": "Take the Phoenix Down from the rear of the central platform after that fight. Continue toward the marker, deal with the lone Thermadon, then clear the forced Vespid Soldier plus Thermadon encounter by killing the Vespid first. The next scene returns the route to Lightning's team."
+        kind: 'gate-check',
+        title: 'Before the forced Engine Bay exit battle',
+        trigger: 'Walk past the lone Thermadon toward the map marker to start a forced Vespid Soldier and Thermadon fight. Winning takes you out of the engine route and ends Sazh and Vanille’s separate field pass.',
+        requiredSphereIds: ['sph-ch09-08', 'sph-ch09-09', 'sph-ch09-14', 'sph-ch09-15'],
+        requiredIntelIds: ['intel-063', 'intel-064'],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Rotary Shaft ring sweep",
-        "body": "Do not follow the exit marker immediately. Outer ring first for White Cape and Pain Dampener, then inner ring for Rhodochrosite and Perfect Conductor. This order avoids leaving a ring treasure behind in the visually confusing shaft."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Mechanical route scans",
-        "body": "Scan Thermadon and Vespid Soldier on the first encounter. Thermadon is best fought last in its formation; Vespid Soldier is the urgent target because Aeroga is a dangerous multi-target spell."
-      }
+      fight('Forced battle at the marker', 'Continue to the marker and kill the Vespid first; heal before Photon Burst and stagger the Thermadon. Once both fall, control returns to Lightning on the deck.', ['intel-059', 'intel-062']),
     ],
-    "sphereIds": [
-      "sph-ch09-10",
-      "sph-ch09-11",
-      "sph-ch09-12",
-      "sph-ch09-13",
-      "sph-ch09-14",
-      "sph-ch09-15"
-    ],
-    "intelIds": [
-      "intel-059",
-      "intel-062"
-    ]
   },
   {
-    "id": "sec-ch09-04-starboard-weather-deck",
-    "chapterId": "ch-09",
-    "order": 4,
-    "title": "Starboard Weather Deck",
-    "safeTitle": "Weather Deck",
-    "party": "Lightning / Hope / Fang",
-    "cutoffWarning": "The final marker begins the Kalavinka Striker sequence. Take Spark Ring from the far corner of the final large deck, equip it, and complete every deck detour before approaching.",
-    "narrative": [
+    id: 'sec-ch09-04-starboard-weather-deck',
+    chapterId: 'ch-09',
+    order: 4,
+    title: 'Starboard Weather Deck',
+    safeTitle: 'Weather Deck',
+    party: 'Lightning / Hope / Fang',
+    cutoffWarning: 'Finish the deck’s five spheres and scans before stepping into the final marker after the last pair of Dragoons. Two battles follow without a field menu in between.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Save at the starting station, then immediately turn around instead of following the marker. Clear three Vespid Soldiers, then two more with a Viking, prioritizing the Vespids, to reach Whistlewind Scarf. Return to the Save Station and proceed forward through the two Vespid groups."
+        kind: 'prep',
+        title: 'Weather Deck entrance: back with Lightning’s trio',
+        partyOrder: ['Lightning', 'Hope', 'Fang'],
+        crystarium: ['Keep the Rotary Shaft lineup and deck. If you have spare CP, pick up Fang’s Curse in Saboteur and Hope’s Barthunder branch in Synergist before the end of the deck.'],
+      },
+      walk('Save at the first station and turn around, away from the map marker.'),
+      fight('Back toward the dead end: two Vespid packs', 'Clear three Vespids, then two Vespids with a Viking. Kill the fliers before their Aeroga and leave the Viking until last.', ['intel-059', 'intel-039']),
+      pickup('sph-ch09-16', 'At the dead end beyond those two fights. It starts the wearer with one ATB segment filled; with Lightning’s Axis Blade it also gives ATB Rate +10%. Keep HP gear instead if you need it.'),
+      walk('Go back past the station and head toward the marker through two more Vespid packs. Where the deck breaks into criss-crossing walkways, go around the moving wing flap to the right, toward the outer edge of the ship.'),
+      fight('Outer edge: Dragoons and Viking', 'Take out the two Dragoons first so they stop interrupting you, then stagger the Viking.', ['intel-018', 'intel-039']),
+      pickup('sph-ch09-17', 'At the outer right-hand edge beyond that guard group.'),
+      walk('Cross to the opposite side, nearer the hull. Beat another pair of Dragoons with a Viking before taking the ramp down.'),
+      fight('Below the ramp: Vespids and Deckdrones', 'Watch for overlapping Aeroga and Tornado Kick. A seven-Deckdrone side group is optional. Use Combat Clinic if multiple drones are preparing Tornado Kick, then cut down the group one enemy at a time.', ['intel-059', 'intel-035']),
+      walk('Clear the pack by the far ramp and climb to the second Save Station. Do not take the next descending ramp yet; follow the narrow ledge straight out to the right, across from the station.'),
+      fight('Narrow outer ledge: two Dragoons', 'Fight them before following the ledge to its pointed end.', ['intel-018']),
+      pickup('sph-ch09-18', 'At the tip of the ledge. Go back the way you came; this ledge is not the route down.'),
+      walk('Return to the second Save Station and take the ramp down toward the marker to reach the thruster field.'),
+      fight('Foot of the ramp: last Deckdrones', 'Fight the five Deckdrones; the nearby optional pack pairs more Deckdrones with a Viking. Finish Deckdrone Intel here if needed, before leaving the lower field.', ['intel-035', 'intel-039']),
+      walk('Stay in the lower field until you find the third, farthest moving thruster ramp, nearest the map marker. Wait for it to lower into a walkable slope, then run down across it into the pit. Do not stand on it and wait for a ride.'),
+      pickup('sph-ch09-19', 'Below deck beside that third thruster ramp.'),
+      walk('Wait for the slope to lower again and run back up. Take the path out of the field toward the last broad deck.'),
+      fight('Far side of the thruster field: last Vespid Soldiers', 'Two Vespids with a Viking are your last Vespid opportunity. Check the entry if it is still incomplete; drop the Vespids before the Viking.', ['intel-059', 'intel-039']),
+      fight('Last broad deck: Dragoon groups', 'Beat a mixed Dragoon-and-Viking group, your last Viking, then head into the far-right triangular nook and clear the four Dragoons guarding the sphere.', ['intel-018', 'intel-039']),
+      pickup('sph-ch09-20', 'In the triangular corner away from the exit marker. A base Spark Ring reduces Lightning damage by 20%; it does not absorb it.'),
+      { kind: 'milestone', checkpointIds: ['ch09-cp-01'] },
+      fight('Path to the exit marker: final pair of Dragoons on this deck', 'Finish the pair before walking on to the marker. Dragoons also appear at Bridge Access.', ['intel-018']),
+      {
+        kind: 'prep',
+        title: 'Before the marker: gear for both rounds',
+        partyOrder: ['Lightning', 'Hope', 'Fang'],
+        equipment: ['Equip Spark Ring or Fulmen Ring on Lightning and anyone else who needs Lightning resistance. Keep an HP accessory on the leader if possible. Both rounds use this party.'],
+        crystarium: ['Confirm Fang has Slow and Curse and Hope has Protect and Barthunder. Set Evened Odds as the opening row of your existing deck; keep Relentless Assault, Diversity and Combat Clinic ready.'],
       },
       {
-        "kind": "prose",
-        "text": "In the criss-crossing deck section, detour right around the flapping wing barrier/flange to the outer starboard edge, clear the two PSICOM Dragoons before the Viking, and take Perfect Conductor. Then cross to the opposite (hull/left) side for the downward ramp, heal proactively before Aeroga and Cyclone combinations, and save at the second station."
+        kind: 'gate-check',
+        title: 'Before the Weather Deck exit marker',
+        trigger: 'Walking into the marker after the last pair of Dragoons starts the two Striker fights. The team moves ahead to Bridge Access afterward, with no return to Weather Deck’s detours or its remaining Deckdrones, Vespids and Vikings.',
+        requiredSphereIds: ['sph-ch09-16', 'sph-ch09-17', 'sph-ch09-18', 'sph-ch09-19', 'sph-ch09-20'],
+        requiredIntelIds: ['intel-035', 'intel-039', 'intel-059'],
+        requiredCheckpointIds: ['ch09-cp-01'],
       },
       {
-        "kind": "prose",
-        "text": "From the second Save Station, take the narrow outer-right flange/ledge across from the station—ignoring the downward ramp toward the marker—past two Dragoons for 13 Barbed Tails, then backtrack to the Save Station and take the ramp down. In the lower thruster field, the tilting thruster is not a rideable elevator: wait for the third/farthest thruster flange (nearest the map marker) to lower flat, run down across it into the pit for 300 Gil, then wait for it to lower again and run back up."
+        kind: 'boss',
+        bossId: 'boss-ch09-kalavinka-1',
+        intelIds: ['intel-073'],
+        preFightCheck: ['Walk to the marker. Use Libra early and keep Lightning-element attacks off the Striker; it absorbs them. The two rounds share one Datalog entry.'],
       },
       {
-        "kind": "prose",
-        "text": "In the final large area, clear the formations toward the far-right triangular corner and take Spark Ring. It reduces the upcoming Lightning pressure (20% Lightning resistance, not absorption—Kalavinka Striker itself absorbs Lightning), so equip it before the last pair of Dragoons and the encounter ahead. Kalavinka Striker is fought twice back-to-back (dropping Soulfont Talisman after fight 1, and Blessed Talisman with higher resistances in fight 2): scan it, apply Slow and Curse with Fang, and alternate Relentless Assault and Diversity across both fights."
+        kind: 'boss',
+        bossId: 'boss-ch09-kalavinka-2',
+        intelIds: ['intel-073'],
+        preFightCheck: ['The second fight starts automatically after the first reward and a scene, with no chance to change field equipment. Scan now if the shared Intel entry still lacks its tick.'],
       },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Final Spark Ring",
-        "body": "Spark Ring is tucked in the final large deck area, away from the main marker. It is the final easily obtained copy and must be collected before Kalavinka Striker; it also protects the party from its Lightning attacks."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Kalavinka Striker",
-        "body": "Use Libra, then have Fang stick Slow and Curse before committing to damage. The enemy absorbs Lightning and uses Hellstorm Bolt, so the Spark Ring is defensive insurance. Do not waste turns on Lightning-element attacks."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Whistlewind Scarf synthesis option",
-        "body": "Whistlewind Scarf grants ATB Advantage. With Lightning's Axis Blade it can also contribute an ATB Rate synthesis bonus; equip it only if that is better than the HP or resistance accessory it replaces."
-      }
     ],
-    "sphereIds": [
-      "sph-ch09-16",
-      "sph-ch09-17",
-      "sph-ch09-18",
-      "sph-ch09-19",
-      "sph-ch09-20"
-    ],
-    "intelIds": [
-      "intel-073"
-    ],
-    "checkpointIds": [
-      "ch09-cp-01"
-    ]
   },
   {
-    "id": "sec-ch09-05-bridge-access",
-    "chapterId": "ch-09",
-    "order": 5,
-    "title": "Bridge Access",
-    "safeTitle": "Bridge Approach",
-    "party": "Full six-character roster available",
-    "partyReal": "Lightning / Fang / Hope recommended",
-    "cutoffWarning": "The final Save Station and door at the far side begin the chapter finale. Collect all eight Bridge Access spheres, scan new enemies, spend CP, and set the final deck before opening the door.",
-    "narrative": [
+    id: 'sec-ch09-05-bridge-access',
+    chapterId: 'ch-09',
+    order: 5,
+    title: 'Bridge Access',
+    safeTitle: 'Bridge Approach',
+    party: 'Full six-character roster available',
+    partyReal: 'Lightning / Fang / Hope recommended',
+    cutoffWarning: 'Finish the side platforms and regular scans before going through the door past the second Save Station. The door starts the chapter finale.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "After the reunion, the full roster becomes selectable for the first time (including Snow in battle), although Lightning remains the forced leader this chapter. Place Fang in slot 2 and Hope in slot 3 (Lightning / Fang / Hope) to match the deck below and combine Ravager, Commando, and magical support coverage. Sell excess Incentive and Credit Chips at the first Save Station; the many Bridge Access encounters make this a convenient optional farming loop."
+        kind: 'prep',
+        title: 'Battle Team selection unlocks at the first station',
+        partyOrder: ['Lightning', 'Fang', 'Hope'],
+        equipment: [
+          'From the menu, open Battle Team. Lightning is locked into slot 1 for the rest of the chapter. Put Fang second and Hope third for the decks here. Snow, Sazh and Vanille can now be chosen if you prefer.',
+          'Set Fang up as Commando/Sentinel and Hope as Ravager/Synergist/Medic. Move gear from benched members as needed. Choosing Sazh gives Haste instead of Hope’s defensive buffs; Vanille offers more defense-lowering debuffs, but you must rebuild the deck for either swap.',
+        ],
+        shop: ['Save and sell spare Credit/Incentive Chips for Gil as needed. You can revisit platforms to practice or raise CP; no prolonged farm is necessary to clear the chapter.'],
+        deck: [
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Start for the platform battles; focus one target at a time.', isDefault: true },
+          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Keep pressure on a target while Hope heals.' },
+          { name: 'Evened Odds', roles: ['MED', 'SAB', 'SYN'], usage: 'Use when support is needed: Hope buffs, Fang can Dispel a Huntress, and Lightning heals or casts Esuna.' },
+          { name: 'Combat Clinic', roles: ['MED', 'SEN', 'MED'], usage: 'Switch if volleys converge on one character or a Reaver is about to fire after Charging Manadrive.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "Each platform can activate bridges to adjacent platforms, so use the controls to sweep the grid rather than racing the center route. From the first left platform take Librascope, then go backward to the next left platform for Pain Dampener. From the first right platform go backward for 2 Rune Bracelets; the second right platform holds Umbra."
-      },
-      {
-        "kind": "prose",
-        "text": "Keep advancing across the accessible platform branches: the third left platform has 3,600 Gil; beyond the fourth left is Gold Bangle; beyond the fourth right is Perfect Conductor. Fight the formations rather than bypassing them for CP and Intel. Prioritize PSICOM Destroyers, then Dragoons or Huntresses, while leaving Thermadons until their support is cleared."
-      },
-      {
-        "kind": "prose",
-        "text": "The last platform holds Ethersol beside the final Save Station, but is guarded by four Dragoons and a Reaver. Open in Relentless Assault but switch promptly to Diversity if the opening volley lands together; a shroud is reasonable if this formation is repeatedly lethal. After taking Ethersol, spend all CP and configure the boss deck before using the door."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Bridge Access and finale preparation deck",
-        "note": "Lightning / Fang / Hope is recommended. Keep both a Synergist and Saboteur available for the finale.",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "RAV",
-              "COM",
-              "RAV"
-            ],
-            "usage": "Primary chain-building and Stagger damage."
-          },
-          {
-            "name": "Diversity",
-            "roles": [
-              "RAV",
-              "COM",
-              "MED"
-            ],
-            "usage": "Heal while retaining offensive chain pressure."
-          },
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "MED",
-              "SAB",
-              "SYN"
-            ],
-            "usage": "Prepare buffs and debuffs for the final encounter."
-          },
-          {
-            "name": "Protection",
-            "roles": [
-              "MED",
-              "SEN",
-              "SYN"
-            ],
-            "usage": "Emergency defense while Hope restores Protect and Shell."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "MED",
-              "SEN",
-              "MED"
-            ],
-            "usage": "Heavy recovery right before Destrudo fires or after burst damage."
-          },
-          {
-            "name": "Hero's Charge",
-            "roles": [
-              "MED",
-              "COM",
-              "SYN"
-            ],
-            "usage": "Refresh defensive buffs and HP while Fang keeps pressure on the last attachment."
-          }
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Chip farming without waste",
-        "body": "This is a good place to build a Gil reserve because enemy spoils include Credit Chips and Incentive Chips. Sell them at the Save Station before reaching the 99-item cap; do not grind indefinitely, since stronger farms arrive later."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Last normal enemy scans",
-        "body": "Scan PSICOM Destroyer and PSICOM Reaver here. Both are Chapter 9-only. Destroyers are priority targets; the Reaver is dangerous but easier to manage after its supporting formation is reduced."
-      }
+      { kind: 'milestone', checkpointIds: ['ch09-cp-02'] },
+      walk('Think of the platforms as six rows of three lanes. Face the exit marker: rows count forward from the entrance, and left and right stay fixed even when you turn back. You start at Center 1. Use the console in the direction you want to extend that bridge.'),
+      fight('Center 2: first PSICOM Destroyer', 'Extend your first bridge straight ahead to Center 2. Scan the Destroyer and kill it before the Infiltrators so its rockets cannot interrupt the party.', ['intel-014', 'intel-011']),
+      walk('Extend the left-hand bridge from Center 2 and cross to Left 2.'),
+      pickup('sph-ch09-21', 'On Left 2; set this Librascope aside for the chapter finale.'),
+      walk('Raise the bridge at the back of Left 2, away from the exit marker, to reach Left 1.'),
+      pickup('sph-ch09-22', 'On the unguarded back-left platform.'),
+      walk('Retrace through Left 2 to Center 2. Extend its right-hand bridge to Right 2.'),
+      fight('Right 2: Destroyer and Thermadon', 'Take out the Destroyer first, then stagger the Thermadon. Scan either one if still incomplete.', ['intel-014', 'intel-062']),
+      walk('Extend the bridge back from Right 2 to Right 1.'),
+      pickup('sph-ch09-23', 'On the unguarded back-right platform. Rune Bracelets reduce magical damage.'),
+      walk('Cross back to Right 2 and use its forward console toward the marker to reach Right 3.'),
+      pickup('sph-ch09-24', 'On Right 3. Umbra strengthens Snow’s Ward passives as Sentinel.'),
+      fight('Center 3: first PSICOM Reaver', 'Extend the bridge left from Right 3. Scan the Reaver early. Kill the Destroyer first, then both Huntresses, then the Reaver. Use Esuna against Deprotect or Deshell; heal before Charging Manadrive’s spell barrage.', ['intel-024', 'intel-014', 'intel-019']),
+      fight('Left 3: Destroyer and Dragoons', 'Extend another bridge left from Center 3. Remove the Destroyer before its three Dragoons. Take the forward bridge after you win.', ['intel-014', 'intel-018']),
+      pickup('sph-ch09-25', 'On Left 4, just beyond the Destroyer/Dragoon platform.'),
+      fight('Center 4: Raider escorts and Thermadon', 'Branch right from Left 4 before continuing toward the end. Clear the Raiders first and finish their Intel here if needed. After the Thermadon’s shell breaks, use Water.', ['intel-004', 'intel-062']),
+      walk('Right 4 is an optional fight with another Reaver, Raiders and Dragoons. For the treasure route, return to Left 4 and open its forward bridge to Left 5.'),
+      fight('Left 5: Thermadon with Destroyer and Infiltrators', 'Take down the Destroyer first, then the less durable Infiltrators, then the Thermadon. Finish your Infiltrator and Thermadon checks here if needed.', ['intel-014', 'intel-011', 'intel-062']),
+      walk('Extend the forward bridge again from Left 5 to the dead-end Left 6.'),
+      pickup('sph-ch09-26', 'On Left 6. Equip it on Hope when he needs more HP, or on Lightning if your leader is going down first.'),
+      fight('Center 5: Reaver with four Dragoons', 'Return to Left 5 and go right to Center 5. Take out the Dragoons first and shift to Diversity as soon as they concentrate fire; use Combat Clinic if HP drops sharply. Check both Intel rows before leaving this platform.', ['intel-018', 'intel-024']),
+      fight('Right 5: two Destroyers and a Huntress', 'From Center 5 extend the right bridge, not the one straight to the last station. Take out the Destroyers first. Fill their and the Huntress’s Intel before going farther.', ['intel-014', 'intel-019']),
+      walk('Use the forward console on Right 5 and cross to Right 6.'),
+      pickup('sph-ch09-27', 'At the unguarded dead end on Right 6.'),
+      walk('Retrace to Right 5 and Center 5, then extend the last center bridge to Center 6. Stop by the Save Station rather than continuing through the door.'),
+      pickup('sph-ch09-28', 'Near the second Save Station on Center 6.'),
+      walk('If a regular entry is still unfinished, you can go back across the bridges before opening the final door. Recheck the squad with the missing target, then return to this station.'),
     ],
-    "sphereIds": [
-      "sph-ch09-21",
-      "sph-ch09-22",
-      "sph-ch09-23",
-      "sph-ch09-24",
-      "sph-ch09-25",
-      "sph-ch09-26",
-      "sph-ch09-27",
-      "sph-ch09-28"
-    ],
-    "intelIds": [
-      "intel-014",
-      "intel-024"
-    ],
-    "checkpointIds": [
-      "ch09-cp-02"
-    ]
   },
   {
-    "id": "sec-ch09-06-bridge-finale",
-    "chapterId": "ch-09",
-    "order": 6,
-    "title": "Palamecia Bridge Finale",
-    "safeTitle": "Flagship Command Deck",
-    "party": "Lightning / Fang / Hope",
-    "cutoffWarning": "This is the chapter's final encounter. The final Save Station is the last preparation point; all four detachable parts must be scanned before they are destroyed.",
-    "narrative": [
+    id: 'sec-ch09-06-bridge-finale',
+    chapterId: 'ch-09',
+    order: 6,
+    title: 'Palamecia Bridge Finale',
+    safeTitle: 'Flagship Command Deck',
+    party: 'Lightning / Fang / Hope',
+    cutoffWarning: 'Once you go through the door beyond the last Save Station, your next chance to log Intel is inside the boss fight. Use a Librascope before any part falls.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "Open the battle with a Librascope, not a single-target Libra. It must scan the central opponent plus Right Pauldron, Right Ailette, Left Pauldron, and Left Ailette before the four parts are defeated. In the first phase, remove all four attachments; the AI will select their appropriate elemental weaknesses once the scan is complete."
+        kind: 'prep',
+        title: 'Final Save Station: set the six-slot boss deck',
+        partyOrder: ['Lightning', 'Fang', 'Hope'],
+        crystarium: [
+          'Stage 6: Lightning and Hope need their available Fire, Ice, Lightning and Water attacks. Spend leftover CP on their Ravager paths and make sure Hope has Shell, Protect and Cura.',
+          'Fang: prioritize Commando damage; use Slow and Curse against the exposed body, and Dispel only when there is a removable buff. Deprotect and Deshell are Stage 8 for Fang; Imperil is Stage 9. Hope cannot cast Haste here.',
+        ],
+        equipment: [
+          'Keep one Librascope for turn one. Give Lightning extra HP or a Rune Bracelet, Hope Gold Bangle or another HP bangle, and Fang Strength gear. Change out any now-unneeded Lightning rings.',
+          'Save after setting the deck. Optional: use Fortisol and/or Aegisol just before going through the door if you want help with the opening minutes.',
+        ],
+        deck: [
+          { name: 'Evened Odds', roles: ['MED', 'SAB', 'SYN'], usage: 'Start until Hope has Shell on the team; Fang can Slow an attachment, not the armored body. Use again for Slow/Curse after the parts fall.', isDefault: true },
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Build Stagger on one target at a time. Use it aggressively when Destrudo begins charging.' },
+          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Recover from ordinary damage without losing the chain.' },
+          { name: 'Hero’s Charge', roles: ['MED', 'COM', 'SYN'], usage: 'Refresh Shell/Protect and HP while Fang keeps pressure on the last attachment.' },
+          { name: 'Protection', roles: ['MED', 'SEN', 'SYN'], usage: 'Safer way to reapply missing buffs during the exposed phase.' },
+          { name: 'Combat Clinic', roles: ['MED', 'SEN', 'MED'], usage: 'Get HP up after the first Destrudo flinch or before impact; use again if a heavy attack leaves the party low.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Start in Evened Odds long enough for Hope to apply Shell and Protect; the main body is 100% immune to debuffs until all four Pauldrons and Ailettes fall, so prioritize whichever attachment receives Magic Amplification. Shift to Relentless Assault for the individual attachments and use Diversity whenever health falls. Before destroying the final attachment, briefly use Hero's Charge or your Synergist setup to refresh key defensive buffs: the second phase begins immediately after the last part falls."
+        kind: 'gate-check',
+        title: 'Before going through the Bridge door',
+        trigger: 'Go through the door directly beyond the Center 6 Save Station to start the finale. Winning leaves the flagship for good. Finish Bridge Access spheres and ordinary scans first; the five boss rows are only available during the fight.',
+        requiredSphereIds: ['sph-ch09-21', 'sph-ch09-22', 'sph-ch09-23', 'sph-ch09-24', 'sph-ch09-25', 'sph-ch09-26', 'sph-ch09-27', 'sph-ch09-28'],
+        requiredIntelIds: ['intel-004', 'intel-011', 'intel-014', 'intel-018', 'intel-019', 'intel-024', 'intel-062', 'intel-073'],
       },
       {
-        "kind": "prose",
-        "text": "The exposed target now casts a 20-minute Doom timer on Lightning and rotates Thanatosian Smile, Ruinga, and Baptism in Ruin. At Stage 6, Fang only has Slow and Curse (Deprotect and Deshell unlock at Stage 8; Vanille is required if you want Deprotect, Deshell, or Imperil in Chapter 9). Keep Protect and Shell up, maintain a recovery paradigm, and keep building chain. When it begins charging Destrudo (which resets Chain to 100%), weaken it strictly through HP damage thresholds—not Chain Gauge %: dealing 12,000 HP damage within 30 seconds triggers the first flinch (20 → 12 hits), and +20,000 HP damage (32,000 total) within the remaining 15 seconds triggers the second flinch (12 → 6 hits, firing immediately). Stay in Relentless Assault for sustained HP damage until it flinches, then heal via Combat Clinic or a Potion right before Destrudo fires."
+        kind: 'boss',
+        bossId: 'boss-ch09-barthandelus',
+        intelIds: ['intel-222', 'intel-223', 'intel-224', 'intel-225', 'intel-226'],
+        preFightCheck: [
+          'Go through the door. In Items, use one Librascope immediately; it covers the body and both Pauldrons and both Ailettes together. Don’t kill a part before scanning it.',
+          'For manual elemental commands, use the target names, not screen position: Right Pauldron → Ice; Right Ailette → Water; Left Pauldron → Lightning; Left Ailette → Fire.',
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "Victory guarantees an Entite Ring drop, opens Crystarium Stage 7, and concludes the chapter. The final reward sequence leads directly into the next chapter, so regard the preceding Save Station as the last chance to finish party, equipment, and Intel preparation."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Five finale Intel entries",
-        "body": "A Librascope is the safe solution: scan the central enemy and all four distinct attachments before killing them. The four parts are separate missable Enemy Intel records."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Destrudo is weakened by HP damage, not Chain %",
-        "body": "Destrudo resets Chain to 100% and checks HP damage dealt during its charge: 12,000 HP damage within 30s triggers the first flinch (20 → 12 hits), and +20,000 HP damage (32,000 total) within the remaining 15s triggers the second flinch (12 → 6 hits, firing immediately). Push sustained HP damage in Relentless Assault until it flinches, then shift to Combat Clinic or use a Potion right before it fires."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "Winning unlocks Crystarium Stage 7 and completes Chapter 9. Instrument of Truth unlocks as the next chapter begins."
-      }
+      walk('Victory gives an Entite Ring and opens Crystarium Stage 7. Let the scenes take you into the next chapter for Instrument of Truth.'),
+      { kind: 'milestone', checkpointIds: ['ch09-cp-03'], treasureRewards: [{ id: 'acc-entite-ring', name: "Entite Ring" }], linkedAchievementIds: ['ach-instrument-of-truth'] },
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-222",
-      "intel-223",
-      "intel-224",
-      "intel-225",
-      "intel-226"
-    ],
-    "checkpointIds": [
-      "ch09-cp-03"
-    ],
-    "bossIds": [
-      "boss-ch09-barthandelus"
-    ],
-    "linkedAchievementIds": [
-      "ach-instrument-of-truth"
-    ]
-  }
+  },
 ];

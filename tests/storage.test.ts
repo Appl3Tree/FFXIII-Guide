@@ -76,6 +76,7 @@ describe('FFXIII storage, conflict merge, and backup validation', () => {
         spoilerSafe: false,
         theme: 'light',
         activeChapterId: 'ch-11',
+        bookmarkedSectionId: 'sec-ch03-04-forgotten-commons',
         hideCompleted: true,
         activeScopes: ['base', 'missable'],
       },
@@ -83,6 +84,20 @@ describe('FFXIII storage, conflict merge, and backup validation', () => {
     const json = serializeBackupJson(original, 'ff13');
     const restored = parseAndValidateBackupJson(json, 'ff13');
     expect(restored).toEqual(original);
+    expect(restored.preferences.bookmarkedSectionId).toBe('sec-ch03-04-forgotten-commons');
+  });
+
+  it('keeps old saves readable and rejects malformed route bookmarks', () => {
+    const stored = { checked: { 'sph-ch01-01': true }, preferences: { activeChapterId: 'ch-01' } };
+    const legacy = parsePersistedState(stored);
+    expect(legacy.checked['sph-ch01-01']).toBe(true);
+    expect(legacy.preferences.bookmarkedSectionId).toBeUndefined();
+    for (const bookmark of ['../ch-01', 'sec-ch00-nope', 'sec-ch01-<invalid>', 'x'.repeat(200)]) {
+      const prefs = parsePersistedState({ preferences: { ...stored.preferences, bookmarkedSectionId: bookmark } }).preferences;
+      expect(prefs.bookmarkedSectionId).toBeUndefined();
+    }
+    const bookmarked = parsePersistedState({ ...stored, preferences: { ...stored.preferences, bookmarkedSectionId: 'sec-postgame-01-clear-save-growth-egg' } });
+    expect(hashPersistedState(bookmarked)).not.toBe(hashPersistedState(legacy));
   });
 
   it('rejects malformed JSON, wrong guideSlug, oversize payloads, and prototype pollution keys', () => {

@@ -17,6 +17,7 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
         </p>
       </div>
 
+      <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-300 md:hidden">Swipe across the diagram to see both upgrade paths.</p>
       <div
         role="region"
         tabIndex={0}

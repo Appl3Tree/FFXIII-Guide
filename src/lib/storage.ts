@@ -4,6 +4,7 @@ import type {
   ScopeTag,
   SyncConflict,
 } from '../types/guide';
+import { bookmarkChapterId } from './walkthroughRoute';
 
 export const LOCAL_STORAGE_KEY = 'ff13Guide.state.v2';
 
@@ -126,7 +127,9 @@ export function sanitizePreferences(input: unknown): GuidePreferences {
   const theme = input.theme === 'light' || input.theme === 'dark' ? input.theme : 'dark';
   const activeChapterId =
     typeof input.activeChapterId === 'string' &&
-    (/^ch-(0[1-9]|1[0-3])$/.test(input.activeChapterId) || input.activeChapterId === 'postgame')
+    (/^ch-(0[1-9]|1[0-3])$/.test(input.activeChapterId) ||
+      input.activeChapterId === 'postgame' ||
+      input.activeChapterId === 'start-here')
       ? input.activeChapterId
       : DEFAULT_PREFERENCES.activeChapterId;
   const hideCompleted =
@@ -145,10 +148,14 @@ export function sanitizePreferences(input: unknown): GuidePreferences {
     }
   }
 
+  const bookmark = input.bookmarkedSectionId;
   return {
     spoilerSafe,
     theme,
     activeChapterId,
+    ...(typeof bookmark === 'string' && bookmarkChapterId(bookmark)
+      ? { bookmarkedSectionId: bookmark }
+      : {}),
     hideCompleted,
     activeScopes,
   };
@@ -180,6 +187,7 @@ export function hashPersistedState(state: GuidePersistedState): string {
       spoilerSafe: state.preferences.spoilerSafe,
       theme: state.preferences.theme,
       activeChapterId: state.preferences.activeChapterId,
+      bookmarkedSectionId: state.preferences.bookmarkedSectionId,
       hideCompleted: state.preferences.hideCompleted,
       activeScopes: scopes,
     },

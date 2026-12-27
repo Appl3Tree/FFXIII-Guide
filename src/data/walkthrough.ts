@@ -1,4 +1,5 @@
 import type { WalkthroughChapter } from '../types/guide';
+import { BOSSES_CH07_TO_09 } from './walkthroughBosses07to09';
 
 export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
   {
@@ -13,7 +14,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     crystariumCap: 'None (Crystarium opens in Chapter 3)',
     leadPartySafe: 'Rotating opening groups (Lightning/Sazh, Snow & allies, Hope/Vanille)',
     overview:
-      'Linear opening chapter introducing ATB combat and field Treasure Spheres. Grab every sphere along the bridge and Snow’s barricade before boarding the hoverbike.',
+      'Lightning and Sazh open on the rail. The route switches groups several times, so use a separate Save Station slot before each stretch closes.',
     ponrBanners: [
       {
         id: 'ponr-ch01',
@@ -31,17 +32,17 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch01-cp-01',
-        label: 'Sweep Lightning/Sazh viaduct spheres (13-E → 11-E) & check Aerial Recon Intel',
+        label: 'Finish the viaduct sweep and defeat the 12-E Recon',
         detail:
-          'Open Potion (13-E), 2 Potions & Iron Bangle (12-E), and 50 Gil tucked behind your landing point on 11-E. Libra is NOT unlocked yet — fight PSICOM Aerial Recon thoroughly (12-E & Snow’s 3-N) and check its Datalog tick before leaving.',
+          'Mark this after all four spheres and the 12-E Recon battle. The full Recon Intel check comes later, after Snow’s 3-N fight.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Switching from Lightning/Sazh on 11-E seals 13-E/12-E/11-E permanently.',
       },
       {
         id: 'ch01-cp-02',
-        label: 'Defeat Manasvin Warmech (Instrument of Fate)',
+        label: 'Win both opening Warmech rounds',
         detail:
-          'Use Blitz/Attack combos and heal with Potions during Wave Cannon wind-ups. Both the 360-HP and 990-HP Chapter 1 rounds share a single Enemy Intel entry (Ch. 3’s Warmech is a separate row).',
+          'The two rounds share one Enemy Intel entry. The much later rematch is a separate row.',
         tags: ['base'],
         linkedAchievementId: 'ach-instrument-of-fate',
       },
@@ -67,15 +68,15 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'boss-ch01-manasvin',
         name: { safe: 'Manasvin Warmech', real: 'Manasvin Warmech', isSpoiler: false },
         location: 'Hanging Edge Viaduct',
-        weaknesses: 'Tutorial encounter — standard physical/Blitz pressure; heal after Wave Cannon.',
-        staggerNotes: 'Build chain steadily with Lightning and Sazh; Potions heal the whole party.',
+        weaknesses: 'Use normal attacks; you cannot exploit elemental weaknesses in the opening battle.',
+        staggerNotes: 'Do not try to force a stagger here. You have two ATB slots and Blitz consumes both.',
         recommendedParty: 'Lightning / Sazh (Fixed)',
         paradigms: [],
         strategy: [
-          'Use Auto-Battle / Attack combos and keep HP above 50% with Potions.',
-          'Save Blitz when small troopers accompany mechs.',
+          'Queue two Attacks per bar against the lone Warmech. Sazh follows your target.',
+          'After the scene, repeat the same plan. If Wave Cannon leaves either character low, select Items → Potion; it heals the group without spending your attack bar.',
         ],
-        dropsAndRewards: 'Story progression',
+        dropsAndRewards: 'Potions after the second round. Confirm the Warmech’s white Enemy Intel tick at the first Save Station.',
       },
     ],
   },
@@ -109,11 +110,11 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch02-cp-01',
-        label: 'Sweep all 11 Pulse Vestige spheres across both Ambulatory passes & verify Zwerg Scandroid / Myrmidon Intel',
+        label: 'Finish the Pulse Vestige sphere and pre-Libra sweep',
         detail:
-          'Sweep Vanille/Hope (Sacrarium: 30 Gil behind start, Iron Bangle opposite) and Snow (House of Stairs: 2 Potions behind start on both visits). Gladius is in the second open Ambulatory area on Lightning/Sazh’s FIRST visit (past a Pantheron + 2 Zwerg Scandroids); Power Wristband is on the left branch with 2 Ghouls at the start of their SECOND Ambulatory visit. Pre-Libra chapter: fight Zwerg Scandroid & Myrmidon until their Datalog ticks fill (last chance for both!). Grab Potion ×5 across from the Anima’s Throne save station.',
+          'Check all 11 spheres and the white Scandroid and Myrmidon ticks. The earlier routes are already closed; use your separate segment saves to recover a missed check.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Each party switch seals its segment; triggering the Anima’s Throne boss seals Chapter 2 permanently.',
+        cutoffWarning: 'Backtrack on the Sacrarium and Ambulatory return passes. The two House of Stairs spheres must be picked up on their own visits.',
         linkedTreasureId: 'lightning-gladius',
       },
       {
@@ -161,7 +162,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     revisitable: 'never',
     revisitNote: 'Permanently sealed upon defeating the Chapter 3 end boss.',
     crystariumCap: 'Stage 1 at chapter start → Stage 2 unlocked after Chapter 3 end boss',
-    leadPartySafe: 'Lightning / Snow / Vanille, then Lightning / Sazh / Vanille; Snow solo trial',
+    leadPartySafe: 'Lightning / Snow / Vanille, then Lightning / Vanille / Sazh; Snow solo trial',
     overview:
       'Paradigms, Crystarium (Stage 1), and Libra unlock here! Begin scanning every new enemy with Libra/Librascope for Loremaster (100 full entries) and 100% Enemy Intel. Grab the first Spark Ring in Forgotten Commons.',
     ponrBanners: [
@@ -183,7 +184,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ch03-cp-01',
         label: 'Activate Crystarium Stage 1 & begin Libra scanning',
         detail:
-          'Spend CP in primary roles (COM/RAV/MED) and use Libra once per new enemy family so AI allies exploit weaknesses automatically.',
+          'Spend the first CP in the party’s available roles and set Relentless Assault and Solidarity before the fork. Libra can reveal weaknesses without filling the whole Intel entry.',
         tags: ['base'],
       },
       {
@@ -215,19 +216,38 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     ],
     bosses: [
       {
+        id: 'boss-ch03-warmech',
+        name: { safe: 'Manasvin Warmech (Rematch)', real: 'Manasvin Warmech (Ch. 3 Rematch)', isSpoiler: false },
+        location: 'Lake Bresha — A Silent Maelstrom',
+        weaknesses: 'Lightning and Water are its weaknesses. Use Libra only to guide allied attacks; victory completes this new Intel entry.',
+        staggerNotes: '32,400 HP; staggers at 160% and can still attack while staggered.',
+        recommendedParty: 'Lightning / Snow / Vanille (fixed)',
+        partyOrder: ['Lightning', 'Snow', 'Vanille'],
+        paradigms: [
+          { name: 'Solidarity', roles: ['COM', 'SEN', 'MED'], usage: 'Start here to survive its opening burst. Repair HP before shifting.', isDefault: true },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Push chain after the burst. Go back to Solidarity when the next Wave Cannon or Crystal Rain appears.' },
+        ],
+        strategy: [
+          'Stay defensive through Wave Cannon and the following Crystal Rain. Use a Potion if Vanille cannot catch up.',
+          'Stagger to finish; do not ignore the next attack cue just because the gauge is orange.',
+        ],
+        dropsAndRewards: 'Digital Circuit. Your party changes immediately after the battle.',
+      },
+      {
         id: 'boss-ch03-garuda',
         name: { safe: 'Chapter 3 Winged Mech', real: 'Garuda Interceptor', isSpoiler: true },
         location: 'Lake Bresha Ruins',
         weaknesses: 'Weak to Wind; immune to Earth.',
         staggerNotes: 'Staggering removes its Phase 2 barrier cleanly.',
         recommendedParty: 'Lightning / Vanille / Sazh (Fixed)',
+        partyOrder: ['Lightning', 'Vanille', 'Sazh'],
         paradigms: [
           { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Fast stagger build' },
           { name: 'Diversity', roles: ['COM', 'MED', 'RAV'], usage: 'Sustain while keeping chain alive' },
         ],
         strategy: [
-          'Open with Libra so Ravagers spam Aero.',
-          'Shift to Diversity after Hellstorm Bolt, then finish stagger in Relentless Assault.',
+          'Open in Relentless Assault. Libra reveals the Wind weakness to allies such as Sazh if he learned Aero.',
+          'When it circles for Hellstorm Bolt, go to Diversity if the party is not healthy enough to take the hit. After healing, finish the Stagger in Relentless Assault.',
         ],
         dropsAndRewards: 'Unlocks Crystarium Stage 2, Sazh’s Synergist & Vanille’s Saboteur',
       },
@@ -286,31 +306,26 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'ch04-cp-02',
-        label: 'Defeat Chapter 4 Mid-Boss (Unlocks Crystarium Stage 3) & ace Pulse Armament',
-        detail:
-          'Debuff Dreadnought with Vanille (Deprotect/Deshell) and buff with Sazh (Synergist). Later in Scavenger’s Trail during Hope’s one-run Pulse Armament walker sequence, defeat ALL 43/43 enemies to guarantee the Spark Ring sphere (and 40+ Sweeping Blow kills for 999 Gil).',
-        spoilerDetail: 'Mid-Boss: Dreadnought (both battle rounds share 1 Datalog entry).',
-        tags: ['base', 'missable'],
-        cutoffWarning: 'Pulse Armament is a one-run segment cutoff.',
+        label: 'Finish both walker rounds and unlock Stage 3',
+        detail: 'The second victory opens Sazh’s Commando and Lightning’s Medic. The separate one-run walker challenge comes later.',
+        spoilerDetail: 'Mid-boss: Dreadnought. Both rounds share an Enemy Intel entry.',
+        tags: ['base'],
       },
       {
         id: 'ch04-cp-03',
         label: 'Scan Ch. 4 Targeting Beacon (975 HP — PERMANENTLY MISSABLE!) & upper Spark Ring',
         detail:
-          'In Scavenger’s Trail, keep BOTH a PSICOM Tracker and an Uhlan alive until the human PSICOM Tracker deploys the 975-HP Targeting Beacon (the Uhlan uses it, not deploys it), then scan with Libra! IMPORTANT: Chapter 12’s Targeting Beacon is a DIFFERENT Datalog row — missing Ch. 4’s locks 238/238 Intel permanently. Also loot the separate Spark Ring on the upper Scavenger’s Trail route.',
+          'Keep the Tracker and Uhlan alive until the Tracker deploys the Beacon. Use a Librascope after it appears. This entry cannot be recovered with Chapter 12’s Beacon. Take the upper Spark Ring before you leave.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Leaving Scavenger’s Trail seals the 975-HP Targeting Beacon permanently.',
         linkedTreasureId: 'acc-spark-ring',
       },
       {
         id: 'ch04-cp-04',
-        label: 'Sweep Scrap Processing (2nd Ember Ring, generator branches, exit 300 Gil) & clear Lightning’s Trial',
-        detail:
-          'Finish all Scrap Processing generator branches (including the 2nd Ember Ring and Iron Shell ×8) and grab 300 Gil in the exit tunnel before walking toward open sky. For Lightning’s trial, open with Symbiosis (SYN/MED).',
-        spoilerDetail: 'Trial: Odin.',
+        label: 'Finish the Scrap Processing treasure detours',
+        detail: 'Check the generator branches and the final 300 Gil sphere in the exit tunnel before walking into the open.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Walking toward open sky ends Chapter 4 permanently.',
-        linkedAchievementId: 'ach-instrument-of-vengeance',
+        cutoffWarning: 'Walking toward open sky switches away from this route for good.',
       },
     ],
     bosses: [
@@ -320,14 +335,8 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         location: 'Vile Peaks Salvage Yard',
         weaknesses: 'No elemental weaknesses; vulnerable to Deprotect and Deshell.',
         staggerNotes: 'Sazh SYN buffs + Vanille SAB debuffs double stagger output; reapply debuffs after Steam Clean.',
-        recommendedParty: 'Sazh / Lightning / Vanille (Fixed)',
-        paradigms: [
-          { name: 'Smart Bomb', roles: ['RAV', 'RAV', 'SAB'], usage: 'Push chain while applying or reapplying debuffs' },
-          { name: 'Bully', roles: ['SYN', 'COM', 'SAB'], usage: 'Establish buffs & debuffs while holding chain' },
-          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Sustained stagger damage' },
-          { name: 'Tri-disaster', roles: ['RAV', 'RAV', 'RAV'], usage: 'Rapid stagger push' },
-          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Recover from Wrecking Ball / fire damage' },
-        ],
+        recommendedParty: 'Sazh / Lightning / Vanille (fixed); use the deck above.',
+        paradigms: [],
         strategy: [
           'Equip the Devastated Dreams Ember Ring on Sazh for round 2 fire attacks.',
           'Open with Bully/Smart Bomb, reapply debuffs after Steam Clean, heal in Diversity, and burn during Stagger.',
@@ -339,12 +348,12 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         name: { safe: 'Lightning’s Gestalt Trial', real: 'Odin', isSpoiler: true },
         location: 'Vile Peaks Ravine',
         weaknesses: 'Gestalt Gauge yields to healing wounded allies and building chain.',
-        staggerNotes: 'Start in MED/SYN (Symbiosis) to survive Ullr’s Shield & Razor Gale.',
+        staggerNotes: 'Open in Symbiosis (Lightning MED / Hope SYN). Ullr’s Shield is your safe window for Dualcasting, not an attack to guard against.',
         recommendedParty: 'Lightning / Hope (Fixed)',
         paradigms: [],
         strategy: [
           'Heal immediately on turn 1 while Hope casts Protect/Shell.',
-          'Swap to RAV/RAV (Dualcasting) between the trial boss’s combos to top off Gestalt quickly.',
+          'When Ullr’s Shield appears, use Dualcasting to fill the gauge. Return to a healing setup when the next combo begins. Press the on-screen Gestalt command when full.',
         ],
         dropsAndRewards: 'Lightning’s Eidolon unlocked',
       },
@@ -358,9 +367,9 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     isTitleSpoiler: false,
     regionSummary: 'Bioweapon forest testing corridors.',
     revisitable: 'never',
-    revisitNote: 'Facility lifts seal prior zones; chapter completion seals the entire forest.',
+    revisitNote: 'Collect on your first pass; the final boss lift closes the forest route.',
     crystariumCap: 'Stage 4 unlocked after Chapter 5 end boss',
-    leadPartySafe: 'Lightning / Hope (2-member party)',
+    leadPartySafe: 'Hope leads Lightning through Site K; Lightning leads after the ten-Crawler fight.',
     overview:
       'Collect Edged Carbine and Hawkeye spheres (Hope’s top Magic boomerang!), and make sure to Libra-scan the missable Corps Marksman and Milvus Velocycle in Bioweapons Maintenance before taking the final lift.',
     ponrBanners: [
@@ -379,29 +388,28 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch05-cp-01',
-        label: 'Loot Hawkeye (Research Corridor) & Edged Carbine (Field Trial Range N) + final Ethersol',
+        label: 'Collect Hawkeye and Edged Carbine',
         detail:
-          'Hawkeye sits on the Research Corridor ledge guarded by Vespids (Hope’s highest raw Magic weapon); Edged Carbine is in Field Trial Range N guarded by a Barbed Specter. Grab the final Ethersol by the Bioweapons Maintenance save station before riding the boss elevator.',
+          'Hawkeye is in the Research Corridor by the Vespids. Edged Carbine is in Trial Range N by the Barbed Specter. They increase Magic for Hope and Lightning respectively.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Taking the Bioweapons Maintenance elevator triggers Aster Protoflorian and seals Chapter 5.',
         linkedTreasureId: 'hope-hawkeye',
       },
       {
         id: 'ch05-cp-02',
-        label: 'Scan Corps Marksman & Milvus Velocycle (100% Enemy Intel)',
+        label: 'Complete Corps Marksman & Milvus Velocycle Intel',
         detail:
-          'Inside Bioweapons Maintenance, cast Libra on both Corps Marksman and Milvus Velocycle before riding the final lift.',
+          'The last formation before the Bioweapons Maintenance lift contains Marksmen and a Milvus Velocycle. Confirm both white ticks. If Watchman is still incomplete, return to the earlier patrols; it is a separate check.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Taking the final lift to the Chapter 5 end boss.',
       },
       {
         id: 'ch05-cp-03',
-        label: 'Defeat Chapter 5 End Boss (Unlocks Stage 4 & Instrument of Survival)',
+        label: 'Win the Chapter 5 boss fight and unlock Stage 4',
         detail:
           'Boss shifts its elemental affinity mid-fight and absorbs its active element! Cast Libra and switch away from absorbed spells.',
         spoilerDetail: 'Boss: Aster Protoflorian.',
         tags: ['base'],
-        linkedAchievementId: 'ach-instrument-of-survival',
       },
     ],
     bosses: [
@@ -409,13 +417,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'boss-ch05-aster',
         name: { safe: 'Chapter 5 Bio-Specimen', real: 'Aster Protoflorian', isSpoiler: true },
         location: 'Bioweapons Upper Arena',
-        weaknesses: 'Halves all elements normally, shifts elemental state via Exoprotoplasm.',
-        staggerNotes: 'Use Libra so AI avoids healing it; Hope’s Bar-spells reduce incoming AoE.',
+        weaknesses: 'Halves elemental damage initially. Exoproofing makes it absorb the named element and exposes the opposite weakness.',
+        staggerNotes: 'Use Libra and cancel queued attacks of the absorbed element. Non-elemental Attack or Ruin is reliable if your current spells are a poor match.',
         recommendedParty: 'Lightning / Hope (Fixed)',
         paradigms: [],
         strategy: [
-          'Open with SYN/MED (Protect/Shell + Veil), then swap between Slash & Burn (COM/RAV) and Dualcasting (RAV/RAV).',
-          'Heal immediately after Seedburst.',
+          'Open in Supersoldier (Lightning COM / Hope SYN) to get Protect and Shell. Use Slash & Burn to build chain and War & Peace to recover.',
+          'Heal for Efflorescence. If Lightning has learned Launch, use it during Stagger to limit retaliation.',
         ],
         dropsAndRewards: 'Unlocks Crystarium Stage 4',
       },
@@ -431,7 +439,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     revisitable: 'never',
     revisitNote: 'Permanently sealed upon defeating the twin Chapter 6 bosses.',
     crystariumCap: 'Stage 5 unlocked after Chapter 6 twin bosses',
-    leadPartySafe: 'Sazh / Vanille (2-member party)',
+    leadPartySafe: 'Vanille / Sazh (2-member party)',
     overview:
       'Critical Treasure Hunter & Enemy Intel chapter! Grab both the Aqua Ring (Rain-spotted Vale) and the guaranteed early Doctor’s Code (Sun-dappled Trail side path), AND toggle weather switches to scan all 6 Sunleth-exclusive enemies.',
     ponrBanners: [
@@ -480,9 +488,8 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         label: 'Defeat Chapter 6 Twin Bosses (100% Fulmen & Riptide Ring drops! Unlocks Stage 5)',
         detail:
           'One is weak to Water (immune Lightning); the other is weak to Lightning (immune Water). Vanille’s Poison + Deprotect/Deshell paired with Sazh’s Bravery/Faith + Enwater/Enthunder melts them one at a time (focus Enlil with Water first, then Enki with Lightning). Bonus: Enlil drops a guaranteed Fulmen Ring and Enki drops a guaranteed Riptide Ring — NEVER sell either!',
-        spoilerDetail: 'Bosses: Enki (100% Riptide Ring) & Enlil (100% Fulmen Ring).',
+        spoilerDetail: 'Bosses: Enki (Riptide Ring) and Enlil (Fulmen Ring).',
         tags: ['base'],
-        linkedAchievementId: 'ach-instrument-of-rebellion',
       },
     ],
     bosses: [
@@ -513,7 +520,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     revisitNote: 'Sub-areas seal progressively (Nutriculture platform, Rivera Towers, final boss).',
     crystariumCap: 'Stage 6 unlocked after Chapter 7 final boss',
     leadPartySafe: 'Rotating pairs & trios (Lightning/Hope, Snow/Hope, Lightning + ally)',
-    leadPartyReal: 'Lightning/Hope, Snow/Hope, Lightning/Fang, then Snow/Hope/Fang',
+    leadPartyReal: 'Lightning/Hope, Snow/Hope, Fang/Lightning, then a trio with Hope',
     overview:
       'Four distinct progressive cutoffs: Nutriculture Complex (Aqua Ring + Lucidon Intel), Rivera Towers (Snow/Hope’s first Ushumgal Subjugator), Lightning/Fang’s urban pass (Gae Bolg in Western Promenade, Axis Blade in Central Arcade), and the Estheim Residence attack before Havoc Skytank.',
     ponrBanners: [
@@ -525,9 +532,9 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         consequence: 'Each sub-area seals permanently on transition. Scan BOTH Ushumgal Subjugator fights (separate Datalog rows!) and all 4 Havoc Skytank parts.',
         checklistBeforeProceeding: [
           'Nutriculture Complex: flip side-platform switches for BOTH rooms (Holy Water ×4 / Phoenix Down, then Mobius Coil ×2 / Aqua Ring) and scan Nutriculture-exclusive Lucidon (appears on walkways AND optional side room).',
-          'Rivera Towers: sweep spheres (including Paladin) before Snow/Hope’s Ushumgal Subjugator #1.',
-          'Lightning/Fang pass: loot Gae Bolg (Western Promenade) and Axis Blade (Central Arcade) — NOT in Rivera Towers.',
-          'Estheim Residence defense: grab Brawler’s Wristband & Vidofnir detours before Havoc Skytank (scan all 4 hull/turret targets!).',
+          'Rivera Towers: take Paladin and Vidofnir before Snow and Hope’s pursuit boss.',
+          'Fang and Lightning: take Gae Bolg in Western Promenade and Axis Blade in Central Arcade.',
+          'Estheim Residence: take Brawler’s Wristband and scan an Aerial Sniper during the one-time TV raid. Use a Librascope on all five targets of the final battle.',
         ],
       },
     ],
@@ -543,9 +550,9 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'ch07-cp-02',
-        label: 'Sweep Rivera Towers (Paladin), Lightning/Fang pass (Gae Bolg, Axis Blade) & Residence (Vidofnir, Brawler’s Wristband)',
+        label: 'Finish the towers, promenade, arcade, and residence sweeps',
         detail:
-          'Sweep Rivera Towers before Snow/Hope’s Ushumgal Subjugator #1. During Lightning/Fang’s separate pass, grab Gae Bolg in Western Promenade and Axis Blade in Central Arcade. Scan Ushumgal Subjugator #2 in Felix Heights, then finish the Estheim Residence detours (Brawler’s Wristband) before Havoc Skytank.',
+          'Take Paladin and Vidofnir in Rivera Towers. On the next pass, take Gae Bolg in Western Promenade and Axis Blade in Central Arcade. At the residence, take Brawler’s Wristband and confirm Intel from the one-time TV raid before going to the escape door.',
         tags: ['base', 'missable'],
         cutoffWarning: 'Each party switch / boss trigger seals its sub-area permanently.',
       },
@@ -553,32 +560,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ch07-cp-03',
         label: 'Defeat Chapter 7 Final Boss (Unlocks Stage 6 & Instrument of Shame)',
         detail:
-          'Destroy the 4 hull/turret attachments first — each destroyed component chunks main-body HP and opens the final stagger window.',
+          'Scan all five targets at the start. Destroy both turrets and hulls; then expose the Main Cannon and finish the airship.',
         spoilerDetail: 'Bosses: Ushumgal Subjugator (×2) and Havoc Skytank.',
         tags: ['base'],
         linkedAchievementId: 'ach-instrument-of-shame',
       },
     ],
-    bosses: [
-      {
-        id: 'boss-ch07-skytank',
-        name: { safe: 'Chapter 7 Assault Airship', real: 'Havoc Skytank', isSpoiler: true },
-        location: 'Estheim Residence Courtyard',
-        weaknesses: 'Main body resists stagger/debuffs until hulls and turrets are destroyed.',
-        staggerNotes: 'Break Port/Starboard Hulls & Turrets first; each drops huge main-body HP.',
-        recommendedParty: 'Lightning / Snow / Hope (Fixed)',
-        paradigms: [
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Break turrets quickly' },
-          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Recover after Main Cannon' },
-          { name: 'Protection', roles: ['SEN', 'SYN', 'MED'], usage: 'Keep Protect/Shell active' },
-        ],
-        strategy: [
-          'Keep Protect/Shell up with Hope and focus down both turrets, then both hulls.',
-          'Once stripped, stagger and burn the main hull down.',
-        ],
-        dropsAndRewards: 'Unlocks Crystarium Stage 6',
-      },
-    ],
+    bosses: BOSSES_CH07_TO_09['ch-07'],
   },
   {
     id: 'ch-08',
@@ -588,7 +576,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     isTitleSpoiler: true,
     regionSummary: 'Entertainment park and clockwork plaza.',
     revisitable: 'never',
-    revisitNote: 'Permanently sealed upon advancing past the Clock Tower save point.',
+    revisitNote: 'Set Vanille’s equipment before Midlight Reaper. Finish the park before starting the trial from the Keep.',
     crystariumCap: 'No new Crystarium stage in Chapter 8 (remains Stage 6)',
     leadPartySafe: 'Sazh / Vanille (2-member party)',
     overview:
@@ -599,7 +587,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         severity: 'warning',
         title: 'Last Chance — All 5 Nautilus Spheres & Chocobo Chick Prize',
         when: 'Passing the marker past the Clock Tower save station into Midlight Reaper → Brynhildr',
-        consequence: 'All 5 Nautilus spheres become permanently inaccessible once Midlight Reaper triggers.',
+        consequence: 'Winning Midlight Reaper removes Vanille from the field party. Sweep all five spheres before that fight so you can save and set up both battles together.',
         checklistBeforeProceeding: [
           'Park Square: Phoenix Down sphere.',
           'Chocobo Corral: examine the runaway chocobo chick FOUR times to spawn the Star Pendant sphere.',
@@ -627,22 +615,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         linkedAchievementId: 'ach-instrument-of-wrath',
       },
     ],
-    bosses: [
-      {
-        id: 'boss-ch08-brynhildr',
-        name: { safe: 'Sazh’s Gestalt Trial', real: 'Brynhildr', isSpoiler: true },
-        location: 'Nautilus Parade Plaza',
-        weaknesses: 'Absorbs Fire! Weak to Ice. Gestalt fills via Synergist buffs and chain building.',
-        staggerNotes: 'Cast Haste/Vigilance/Enfrost (avoid Enfire!) and alternate Tide Turner / Dualcasting.',
-        recommendedParty: 'Sazh / Vanille (Fixed)',
-        paradigms: [],
-        strategy: [
-          'Open with Sazh SYN + Vanille MED/SAB to stack buffs safely.',
-          'Avoid Fire attacks completely; build chain with Frost Strike / Blizzard / Aero until Gestalt fills.',
-        ],
-        dropsAndRewards: 'Sazh’s Eidolon unlocked',
-      },
-    ],
+    bosses: BOSSES_CH07_TO_09['ch-08'],
   },
   {
     id: 'ch-09',
@@ -661,12 +634,12 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       {
         id: 'ponr-ch09',
         severity: 'critical',
-        title: 'Progressive Flagship Lockouts — Crew Corridors BEFORE Party Switch!',
-        when: 'Exiting Crew Corridors → finishing Primary Engine Bay → Kalavinka Striker → Bridge Access finale boss',
-        consequence: 'Do NOT wait until Bridge Access for Ember Ring! Exiting Crew Corridors switches control to Sazh/Vanille and seals Crew Corridors permanently.',
+        title: 'Progressive Flagship Lockouts — last Crew Corridors return from Rotary Shaft',
+        when: 'Leaving Rotary Shaft → finishing Primary Engine Bay → Weather Deck exit → final Bridge door',
+        consequence: 'Take the Ember Ring on the first pass. When Lightning returns in Rotary Shaft, use the door behind her for the last Crew Corridors backtrack before the next exit.',
         checklistBeforeProceeding: [
-          'Crew Corridors (Lightning/Fang/Hope): grab Ember Ring, Lifesaber, and Pandoran Spear BEFORE exiting Crew Corridors.',
-          'Sazh/Vanille pass (Cargo Access → Rotary Shaft → Primary Engine Bay → External Berths): sweep every sphere (incl. Silicone Oil ×4 on External Berths high ledge) before finishing Primary Engine Bay.',
+          'Lightning’s trio: collect Landing Deck, External Berths (four Silicone Oils on the high ledge), Crew Corridors, and Rotary Shaft spheres before the Rotary Shaft exit marker.',
+          'Sazh and Vanille: open both Cargo Access spheres and both Engine Bay spheres before the forced battle at the Engine Bay exit.',
           'Starboard Weather Deck: grab Spark Ring in the last large deck area BEFORE Kalavinka Striker.',
           'Bridge Access: sweep Umbra & Whistlewind Scarf branches before walking past the final save station into the Chapter 9 boss (scan all 4 Pauldrons/Ailettes!).',
         ],
@@ -677,9 +650,9 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ch09-cp-01',
         label: 'Loot Ember Ring, Lifesaber & Pandoran Spear (Crew Corridors) + Spark Ring (Starboard Weather Deck)',
         detail:
-          'CRITICAL TIMING: Grab Ember Ring, Lifesaber, and Pandoran Spear BEFORE exiting Crew Corridors (where control switches to Sazh/Vanille). Finish Sazh/Vanille’s Cargo Access → Primary Engine Bay sweep, then grab Spark Ring in the last large Starboard Weather Deck area before Kalavinka Striker.',
+          'Take Ember Ring, Lifesaber, and Pandoran Spear on the first Crew Corridors pass. If you missed any, turn around as soon as Lightning returns after Cargo Access, before leaving Rotary Shaft. Take the Spark Ring on Weather Deck before the Striker pair.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Exiting Crew Corridors seals Ember Ring immediately; Kalavinka seals Starboard Weather Deck; Bridge Access finale seals the flagship.',
+        cutoffWarning: 'Finish Crew Corridors before leaving Rotary Shaft; sweep the Weather Deck before the twin striker fights and the flagship before the final bridge door.',
         linkedTreasureId: 'acc-ember-ring',
       },
       {
@@ -693,34 +666,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ch09-cp-03',
         label: 'Defeat Chapter 9 Finale Boss (Unlocks Stage 7 & Instrument of Truth)',
         detail:
-          'Destroy all 4 outer attachments first (each has its own elemental weakness — use Libra). When Destrudo charges, pump high damage to weaken it, then shift to SEN/MED/MED before impact.',
+          'Scan the four attachments and main body together before destroying anything. Deal direct damage during Destrudo’s charge, then recover with Combat Clinic before it lands.',
         spoilerDetail: 'Bosses: Kalavinka Striker (absorbs Lightning!) and Barthandelus (1st encounter).',
         tags: ['base'],
         linkedAchievementId: 'ach-instrument-of-truth',
       },
     ],
-    bosses: [
-      {
-        id: 'boss-ch09-barthandelus',
-        name: { safe: 'Chapter 9 Flagship Commander', real: 'Barthandelus (1st Encounter)', isSpoiler: true },
-        location: 'Palamecia Bridge',
-        weaknesses: 'Four attachments have distinct elemental weaknesses; main body vulnerable to Deprotect/Deshell/Slow/Imperil.',
-        staggerNotes: 'Break all 4 attachments to expose main body; pressure during Destrudo charge to reduce damage.',
-        recommendedParty: 'Lightning (Lead) + Hope + Fang (Recommended)',
-        paradigms: [
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Break attachments & weaken Destrudo' },
-          { name: 'Diversity', roles: ['COM', 'RAV', 'MED'], usage: 'Steady pressure with heals' },
-          { name: 'Evened Odds', roles: ['SAB', 'SYN', 'MED'], usage: 'Debuff boss & restore Protect/Shell' },
-          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Survive Destrudo blast' },
-        ],
-        strategy: [
-          'Cast Libra immediately and eliminate all four Pauldrons/Ailettes.',
-          'Deal heavy damage while Destrudo charges (he flinches when weakened), then shift to Combat Clinic right before it fires.',
-          'Watch out for Doom if the fight drags past 20 minutes — keep Haste/Bravery/Faith active.',
-        ],
-        dropsAndRewards: 'Unlocks Crystarium Stage 7',
-      },
-    ],
+    bosses: BOSSES_CH07_TO_09['ch-09'],
   },
   {
     id: 'ch-10',
@@ -730,7 +682,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     isTitleSpoiler: true,
     regionSummary: 'Subterranean training facility beneath Cocoon.',
     revisitable: 'never',
-    revisitNote: 'Sweep all Fifth Ark spheres and spawns BEFORE opening the Apse door to Bahamut (the blue walkway after Bahamut ends Chapter 10 permanently).',
+    revisitNote: 'Do the Ark sweep before entering the Vaults. The closing door cuts off the earlier halls; two Berserkers remain inside.',
     crystariumCap: 'ALL 6 ROLES unlock at Chapter 10 start; Stage 8 unlocks mid-chapter after the boss!',
     leadPartySafe: 'Full 6-character roster with free party leader selection',
     overview:
@@ -740,7 +692,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ponr-ch10',
         severity: 'critical',
         title: 'Last Chance — Fifth Ark Spawned Enemy Intel (3 Separate Centaurion Blades!)',
-        when: 'Opening the Apse door to Bahamut (the blue walkway afterward exits Chapter 10 forever)',
+        when: 'Entering the Vaults from Substratal Conflux',
         consequence: 'Alchemic Ooze, Ahriman, and Berserker’s Centaurion Blade are PERMANENTLY MISSABLE here. Chapter 13’s Immortal Blade is a DIFFERENT Datalog row and does NOT cover Chapter 10’s!',
         checklistBeforeProceeding: [
           'Trigger & Libra-scan all 3 Fifth Ark spawns: let Phosphoric Oozes cast Merge → Alchemic Ooze; let an Imp cast Conjure → Ahriman; let a Berserker cast Forge Blade → Centaurion Blade.',
@@ -765,16 +717,16 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         detail:
           'Let Phosphoric Oozes Merge into Alchemic Ooze, let an Imp Conjure Ahriman, and let a Berserker Forge Blade into its Centaurion Blade — then scan each immediately! (Berserker, M49 Tyrant, and Ch. 13 Immortal Blades are THREE distinct Datalog rows.) Also scan Pulsework Knight, Circuitron, Noctilucale, Stikini, and Greater Behemoth.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Opening the Apse door / taking the blue walkway after Bahamut seals Chapter 10 permanently.',
+        cutoffWarning: 'The Vaults door closes behind you. Finish Ooze and Ahriman before crossing; Berserkers inside are a backup for their Blade.',
       },
       {
         id: 'ch10-cp-03',
         label: 'Loot Rigels (Hibernatorium), Alicanto (Inner Conduit) & Feymark (Synthrona), then clear Fang’s Trial',
         detail:
-          'Sweep all 15 Fifth Ark spheres before opening the Apse door to Fang’s Gestalt Trial (blue walkway after victory transitions to Chapter 11).',
+          'Sweep the 15 Ark spheres before the Vaults door. Mark this after Fang’s trial, before heading to the blue walkway onward.',
         spoilerDetail: 'Trial: Bahamut.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Opening the Apse door to Bahamut.',
+        cutoffWarning: 'Entering the Vaults ends the earlier sphere sweep.',
         linkedAchievementId: 'ach-instrument-of-hope',
       },
     ],
@@ -784,18 +736,14 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         name: { safe: 'Chapter 10 Cavalry Officer', real: 'Cid Raines', isSpoiler: true },
         location: 'Fifth Ark Upper Chamber',
         weaknesses: 'No elemental weaknesses; vulnerable to Slow/Deprotect/Deshell (he cleanses via Metamorphose).',
-        staggerNotes: 'Shift to SEN/MED during Offensive Shift; counterattack during Recovery Shift.',
-        recommendedParty: 'Custom 3-member party (Free Leader)',
-        paradigms: [
-          { name: 'Evened Odds', roles: ['SAB', 'SYN', 'MED'], usage: 'Open with Slow & Protect/Haste' },
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Build Stagger during Recovery' },
-          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Tank Seraphic Ray' },
-        ],
+        staggerNotes: 'Build your chain during Recovery Shift. Defend and heal through his Offensive Shift and Seraphic Ray.',
+        recommendedParty: 'Use the party and Stage 7 deck in the route above.',
+        paradigms: [],
         strategy: [
-          'Buff Haste/Protect/Shell immediately and tank his combo rushes with a Sentinel.',
-          'Launch-lock him during Stagger to skip dangerous late-phase bursts.',
+          'Reapply debuffs and defensive buffs after the phase change. Hope does not have Haste at this stage.',
+          'Launch can interrupt retaliation during Stagger if the Commando has learned it.',
         ],
-        dropsAndRewards: 'Tetradic Crown + Unlocks Crystarium Stage 8 & Secondary Roles',
+        dropsAndRewards: 'Tetradic Crown, Moogleworks shop, and Stage 8.',
       },
       {
         id: 'boss-ch10-bahamut',
@@ -806,8 +754,8 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         recommendedParty: 'Fang (Lead) + Lightning + Vanille (Fixed)',
         paradigms: [],
         strategy: [
-          'Start in SEN/MED/MED or SEN/SAB/MED to survive opening bursts while filling Gestalt.',
-          'Swap to COM/RAV/RAV when the trial boss enters countdown recovery.',
+          'Use Combat Clinic (Fang SEN / Lightning MED / Vanille MED) for the opening and whenever the combos overwhelm you.',
+          'Build Gestalt with debuffs or chains in the gaps; do not chase an HP kill. Press Gestalt as soon as it fills.',
         ],
         dropsAndRewards: 'Fang’s Eidolon unlocked',
       },
@@ -844,11 +792,11 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     checkpoints: [
       {
         id: 'ch11-cp-01',
-        label: 'Trigger Yaschas Massif optional scenes (Paddraean → Ascendant Scarp) & unlock early Waystones (M04/06/08/09)',
+        label: 'See all three optional Yaschas Massif scenes',
         detail:
-          'Visit Yaschas Massif for Missions 03–07 (Mission 07 unlocks R&D Depot!). Enter Paddraean Archaeopolis for the Fang/Vanille scene, then walk back through Ascendant Scarp for the Hope/Snow scene (adds a story Datalog entry — neither scene is an Enemy Intel scan or Analect).',
+          'Walk through Tsubaddran Highlands into Paddraean Archaeopolis, then back through Ascendant Scarp. Walking the return leg matters; the scene there adds a story Datalog entry.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Trigger the Paddraean Archaeopolis → Ascendant Scarp story Datalog scene before departing for Chapter 12.',
+        cutoffWarning: 'Take the Yaschas detour before following the story into Mah’habara.',
         linkedMissionNumber: 7,
       },
       {
@@ -889,19 +837,44 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     ],
     bosses: [
       {
+        id: 'boss-ch11-alexander',
+        name: { safe: 'Hope’s Gestalt Trial', real: 'Alexander', isSpoiler: true },
+        location: 'Vallis Media',
+        weaknesses: 'Protecting allies, healing, and building chain fill the Gestalt gauge. It is not an HP race.',
+        staggerNotes: 'Defend for Blast Punch. Use Delta Attack in the gaps.',
+        recommendedParty: 'Hope / Lightning / Fang (fixed)',
+        paradigms: [],
+        strategy: [
+          'Start in Protection (SYN / MED / SEN) and manually queue Protect. Use Combat Clinic (MED / MED / SEN) to recover.',
+          'Shift to Delta Attack (RAV / COM / SEN) when it is safe to build chain. Press Gestalt when the gauge fills.',
+        ],
+        dropsAndRewards: 'Hope’s Eidolith and one extra ATB segment.',
+      },
+      {
+        id: 'boss-ch11-hecatoncheir',
+        name: { safe: 'Vanille’s Gestalt Trial', real: 'Hecatoncheir', isSpoiler: true },
+        location: 'Mah’habara — Flower-filled Fissure',
+        weaknesses: 'Debuffs, healing, and chain build Gestalt. Fang can cover Sentinel while Vanille acts.',
+        staggerNotes: 'Avoid physical attacks during Looming Wrath; heal or debuff while it waits.',
+        recommendedParty: 'Vanille / Fang (fixed)',
+        paradigms: [],
+        strategy: [
+          'Open in Stumbling Block (SAB / SEN), then use Lifeguard (MED / SEN) through heavy combos.',
+          'Use Slash & Burn (RAV / COM) only in a safe attack window. Press the Gestalt command when the bar is full.',
+        ],
+        dropsAndRewards: 'Vanille’s Eidolith and one extra ATB segment.',
+      },
+      {
         id: 'boss-ch11-dahaka',
         name: { safe: 'Chapter 11 Tower Apex Guardian', real: 'Dahaka', isSpoiler: true },
         location: 'Taejin’s Tower — Apex',
-        weaknesses: 'Halves physical damage; weak to magic/Imperil. Dispel its buffs after Foul Utterance.',
-        staggerNotes: 'Stagger quickly with Tri-disaster / Relentless Assault after casting Imperil + Deshell.',
-        recommendedParty: 'Custom 3-member party (RAV/SAB/SYN heavy)',
-        paradigms: [
-          { name: 'Evened Odds', roles: ['SAB', 'SYN', 'MED'], usage: 'Dispel buffs & cleanse ailments' },
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Magic-focused stagger burn' },
-        ],
+        weaknesses: 'Use Imperil and build chain. Do not spend turns on Deshell against it.',
+        staggerNotes: 'Stagger quickly with the offensive deck; use your defensive deck and remedies when the party is in danger.',
+        recommendedParty: 'Use the Stage 8 setup at the Apex save.',
+        paradigms: [],
         strategy: [
-          'Cast Dispel/Esuna promptly after Foul Utterance.',
-          'Lean on Ravager magic rather than physical Commando strikes.',
+          'Watch for Foul Utterance: clear ailments with Esuna or remedies, then put your protections back on.',
+          'Keep your Commando on the target while Ravagers raise the chain.',
         ],
         dropsAndRewards: 'Opens path to Ch. 11 Terminus Village + unlocks Mission 27',
       },
@@ -909,17 +882,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'boss-ch11-barthandelus2',
         name: { safe: 'Chapter 11 Bridge Boss', real: 'Barthandelus (2nd Encounter)', isSpoiler: true },
         location: 'Ch. 11 Terminus Village — Rust-eaten Bridge',
-        weaknesses: 'Halves all elements, but vulnerable to Deprotect, Deshell, Slow, and Imperil.',
-        staggerNotes: 'Imperil removes elemental halving! Tank Thanatosian Laughter with Sentinel/Medic.',
-        recommendedParty: 'Custom 3-member party',
-        paradigms: [
-          { name: 'Evened Odds', roles: ['SAB', 'SYN', 'MED'], usage: 'Apply Slow/Imperil/Deprotect/Deshell' },
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Primary DPS' },
-          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Survive Thanatosian Laughter' },
-        ],
+        weaknesses: 'Use a Saboteur to improve damage and control the pace. Reapply useful debuffs after a cleanse.',
+        staggerNotes: 'Defend and heal through Thanatosian Laughter, then switch back to chain building.',
+        recommendedParty: 'Use the Stage 8 party prepared in the bridge segment.',
+        paradigms: [],
         strategy: [
-          'Keep Haste, Protect, Shell, and Veil active; cleanse ailments promptly.',
-          'Shift to Combat Clinic whenever Thanatosian Laughter is telegraphed.',
+          'Keep defensive buffs active. Hope’s Haste is not available until you win this fight and open Stage 9.',
+          'Clear ailments that stop your healer or attacker before resuming the assault.',
         ],
         dropsAndRewards: 'Guaranteed Goddess’s Favor drop + Analect XII + Unlocks Crystarium Stage 9 & Mission 55 prerequisite',
       },
@@ -966,18 +935,18 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'ch12-cp-02',
-        label: 'Sweep Expressway/Ramuh/Siren Park (1 sphere of Blaze Ring ×2) & kill Plaza Adamantoise for BOTH glass spheres',
+        label: 'Finish the Eden sweep through Leviathan Plaza, including both glass spheres',
         detail:
-          'Collect Rebel Heart & Otshirvani (Expressway), Punisher (Ramuh Interchange), Siren Park’s single sphere containing Blaze Ring ×2 (lower-park right branch) & Champion’s Badge, Antares Deluxes (Leviathan Plaza), Mistilteinn (Edenhall Grand Foyer), and Power Glove (Edenhall). For Leviathan Plaza’s breakable glass (Particle Accelerator ×6 left, Plush Chocobo right), KILL the Adamantoise first (or return via Ch. 13’s Eden portal at Stage 10) so the glass never shatters before looting both!',
+          'Check the route through Expressway, Ramuh Interchange and Siren Park, then collect Antares Deluxes and both glass spheres at the Plaza. If you take the outer bypass, leave this milestone unchecked until you return and defeat the Adamantoise.',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Shattering Leviathan Plaza glass loses unopened spheres permanently; sweep Siren Park before Leviathan Plaza.',
+        cutoffWarning: 'Stepping onto the glass or opening either sphere while the Adamantoise lives loses the unopened treasure. Siren Park can be revisited from the later Eden portal.',
         linkedTreasureId: 'acc-blaze-ring',
       },
       {
         id: 'ch12-cp-03',
-        label: 'Defeat Chapter 12 Aerial Boss (×2) & enter Chapter 13',
+        label: 'Win both armored-frame battles and enter Chapter 13',
         detail:
-          'Boss halves all elements and is status-immune; keep Haste/Protect/Shell active, stagger cleanly, and tank Retaliatory Strike with a Sentinel. (Note: Chapter 12’s finale grants no separate story achievement — Instrument of Faith unlocked at the start of Ch. 12.)',
+          'Your first fight is at Ramuh Interchange and the rematch is in the capital hall. Check this after you win the rematch and move on.',
         spoilerDetail: 'Bosses: Anavatapta Warmech and Proudclad (both encounters).',
         tags: ['base'],
       },
@@ -988,16 +957,12 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         name: { safe: 'Chapter 12 Armored Frame', real: 'Proudclad (2nd Encounter)', isSpoiler: true },
         location: 'Capital Grand Hall',
         weaknesses: 'Halves all elements; immune to all debuffs.',
-        staggerNotes: 'Staggering triggers Limiters Deactivated (full heal once) and aerial mode; use Tortoise/Combat Clinic for Retaliatory Strike.',
-        recommendedParty: 'Custom 3-member party (SYN + SEN recommended)',
-        paradigms: [
-          { name: 'Protection', roles: ['SEN', 'SYN', 'MED'], usage: 'Maintain Haste/Protect/Shell' },
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Push Stagger fast' },
-          { name: 'Tortoise', roles: ['SEN', 'SEN', 'SEN'], usage: 'Survive Retaliatory Strike' },
-        ],
+        staggerNotes: 'At half HP it deactivates its limiters, heals, and gains permanent Deprotect and Deshell. Those are scripted; you cannot apply them with your Saboteur.',
+        recommendedParty: 'Fang / Lightning / Hope; use the Stage 9 deck above.',
+        paradigms: [],
         strategy: [
-          'Do not waste turns with Saboteurs — the boss is completely debuff-immune.',
-          'Shift to Tortoise or Combat Clinic whenever Retaliatory Strike appears.',
+          'Build chain once safe. Stop squeezing in attacks once Retaliatory Strike is announced; shift to Combat Clinic before the hits.',
+          'After Limiters Deactivated, refresh buffs and use the scripted defense drops to finish the second HP bar.',
         ],
         dropsAndRewards: 'Access to Chapter 13',
       },
@@ -1012,7 +977,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     regionSummary: 'Dimensional Tesseracts, return portals, and final throne.',
     revisitable: 'partial',
     revisitNote:
-      'Tesseracts platforms seal PROGRESSIVELY at each fal’Cie rearrangement (not just at Tiamat!). After Tiamat’s warp to Narthex, the deep Tesseracts route & Wladislaus area vanish forever, though the Narthex portal still returns to the opening entrance hub (with Gran Pulse & Eden portals) on a Clear Save.',
+      'The Tesseracts change after the statue encounters. Check each cutoff on the route; the return portals do not restore the original platforms.',
     crystariumCap: 'Stage 10 unlocks AFTER clearing the final boss & loading your Clear Save',
     leadPartySafe: 'Full 6-character roster — postgame continues seamlessly from Clear Save',
     overview:
@@ -1022,14 +987,14 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'ponr-ch13-tesseracts',
         severity: 'critical',
         title: '4 PROGRESSIVE TESSERACTS LOCKS — Warn Before EACH Platform Rearrangement!',
-        when: 'Section 3 fal’Cie statue → Section 4 Jabberwocky/Bandersnatch transfer → Section 5 Wladislaus statue → Post-Tiamat Narthex warp',
+        when: 'Section 3 fal’Cie statue → Section 4 Jabberwocky/Bandersnatch statue → Section 5 Wladislaus statue → Section 6 Tiamat statue',
         consequence:
           'Each rearrangement permanently seals earlier Tesseract sections! The post-Tiamat warp closes the deep route forever (the entrance hub with Gran Pulse/Eden portals remains reachable from Narthex).',
         checklistBeforeProceeding: [
           'Sections 1–3 (BEFORE activating the Section 3 fal’Cie statue): scan Aquila Velocycle, Megrim Thresher & Dagonite; loot Aegisol ×2, Tear of Woe ×9, Gale Ring (left ramp), and Shamanic Spear (short Dagonite dead end — also buyable later at Gilgamesh, Inc.).',
           'Section 4 (BEFORE Jabberwocky & Bandersnatch transfer): loot Tetradic Crown detour, Starblossom Seed ×6, Black Mycelium ×8, and Rhodochrosite; scan Jabberwocky & Bandersnatch.',
           'Section 5 (BEFORE triggering the Wladislaus statue): let Immortal cast Forge Blade → scan Immortal’s Centaurion Blade, then take the WARP BEHIND IMMORTAL for Weirding Glyph, Adamant Bangle, Scarletite, and the unique Elixir sphere!',
-          'Section 6 (BEFORE post-Tiamat warp to Narthex): scan Sanctum Templar, Wladislaus & Tiamat Eliminator (guaranteed Imperial Armlet drop!), and grab 3,000 & 5,000 Gil on the final ramps. (Narthex final 3 battles are replayable from Clear Save; scan BOTH Orphan forms manually.)',
+          'Section 6: grab the two Gil spheres and finish the Templar and optional rematch sweeps before examining the Tiamat statue. The later portal closes the fast Sacrifice respawn loop.',
         ],
       },
     ],
@@ -1047,11 +1012,11 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         detail:
           'Sections 1–3: Aquila Velocycle, Megrim Thresher, Dagonite. Section 4: Jabberwocky & Bandersnatch. Section 5: Immortal AND its summoned Centaurion Blade (separate Datalog row from Ch. 10 Berserker & M49 Tyrant!). Section 6: Sanctum Templar, Wladislaus & Tiamat Eliminator (multiple Templar/Wladislaus encounters exist before Narthex).',
         tags: ['base', 'missable'],
-        cutoffWarning: 'Progressive locks at Section 3 statue, Section 4 duo, Section 5 Wladislaus, and post-Tiamat warp.',
+        cutoffWarning: 'Finish each encounter before the statue that changes its area; do not defer the final ramp scans to the Narthex portal.',
       },
       {
         id: 'ch13-cp-03',
-        label: 'Sweep all 23 Tesseracts spheres before each transformation (Gale Ring, Tetradic Crown, Warp Behind Immortal)',
+        label: 'Finish the Tesseracts sphere sweep and take the Narthex Ethersol',
         detail:
           'Section 3 (before fal’Cie statue): Aegisol ×2, Tear of Woe ×9, Gale Ring, Shamanic Spear (buyable at Gilgamesh, Inc., free here). Section 4 (before duo): Tetradic Crown, Starblossom Seed ×6, Black Mycelium ×8, Rhodochrosite. Section 5 (use WARP BEHIND IMMORTAL before Wladislaus statue!): Weirding Glyph, Adamant Bangle, Scarletite, and the unique Elixir sphere. Section 6: 3,000 & 5,000 Gil + Narthex Ethersol.',
         tags: ['base', 'missable'],
@@ -1063,7 +1028,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         label: 'Defeat the Final Gauntlet (Instrument of Change + Unlock Stage 10 Postgame)',
         detail:
           'After credits, save your Clear Game file and reload it to unlock Crystarium Stage 10, finish all 64 Cie’th Stone Missions, earn Superstar (5★ final battle — much easier at Stage 10 with Gold Watch!), and inspect the repaired Ch. 11 village robot for Treasure Hunter.',
-        spoilerDetail: 'Final 3 consecutive battles: Barthandelus (3rd), Orphan (1st form — Poison works!), Orphan (2nd form — Doom timer, requires 1-Stagger kill).',
+        spoilerDetail: 'Final three battles: Barthandelus, then two forms of Orphan. Poison works in the second fight; the last boss only takes damage during Stagger.',
         tags: ['base', 'postgame'],
         linkedAchievementId: 'ach-instrument-of-change',
       },
@@ -1075,11 +1040,8 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         location: 'Tesseracts',
         weaknesses: 'Weak to all 6 elements; halves magic damage; effectively unstaggerable.',
         staggerNotes: 'Win with physical En-spell Commando attacks + Protect + Sentinel mitigation.',
-        recommendedParty: 'Custom 3-member party (SYN + SEN + COM)',
-        paradigms: [
-          { name: 'Protection', roles: ['SEN', 'SYN', 'MED'], usage: 'Apply Protect & En-element' },
-          { name: 'Solidarity', roles: ['COM', 'SEN', 'MED'], usage: 'Safe physical burn' },
-        ],
+        recommendedParty: 'Use the three-person party and deck prepared before the statue.',
+        paradigms: [],
         strategy: [
           'Do not try to stagger normally — apply an En-spell + Bravery and hammer with Commandos while a Sentinel tanks.',
         ],
@@ -1088,37 +1050,28 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         id: 'boss-ch13-tiamat',
         name: { safe: 'Tesseract Final Gatekeeper', real: 'Tiamat Eliminator', isSpoiler: true },
         location: 'Final Tesseract Platform',
-        weaknesses: 'Form changes reset chain gauge. Do not rely on debuffs (sources conflict; win via buffs & stagger).',
-        staggerNotes: 'Stagger & launch during ground form; defend against Laser Rain / Pinpoint Beam.',
-        recommendedParty: 'Custom 3-member party',
-        paradigms: [
-          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Fast ground-form stagger' },
-          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Survive Laser Rain' },
-        ],
+        weaknesses: 'Use debuffs in its ground form; the aerial form resists this approach. Both transitions reset chain.',
+        staggerNotes: 'Build and exploit Stagger on the ground. Defend against Laser Rain and Pinpoint Beam.',
+        recommendedParty: 'Use the three-person deck in the route just above.',
+        paradigms: [],
         strategy: [
-          'Maintain Haste/Protect/Shell and burn during ground-form launch windows.',
-          'Remember: taking the warp AFTER this victory seals the deep Tesseracts route forever (entrance hub stays reachable from Narthex)!',
+          'Refresh buffs as needed, but do not spend a whole form chasing a chain that the next transformation will erase.',
+          'Defend for the burst, heal, and resume the ground-form assault.',
         ],
-        dropsAndRewards: 'Guaranteed Imperial Armlet drop (saves 840,000 gil Dark Matter!)',
+        dropsAndRewards: 'Imperial Armlet.',
       },
       {
         id: 'boss-ch13-final',
         name: { safe: 'Final Story Gauntlet (Superstar 5★ Target)', real: 'Barthandelus (3rd) → Orphan (1st & 2nd Forms)', isSpoiler: true },
         location: 'Nascent Throne (Narthex)',
-        weaknesses: '1st Finale Form is vulnerable to Poison! Final Form takes zero damage until Staggered and inflicts Doom on leader.',
-        staggerNotes: 'For Superstar (5★ final battle), return at Postgame Stage 10 with Gold Watch & moderate-tier weapons for a massive Target Time buffer.',
-        recommendedParty: 'Lightning / Fang / Vanille (or Hope)',
-        paradigms: [
-          { name: 'Evened Odds', roles: ['SAB', 'SYN', 'MED'], usage: 'Poison/Slow/Imperil & rebuff' },
-          { name: 'Tri-disaster', roles: ['RAV', 'RAV', 'RAV'], usage: 'Instant stagger on final form' },
-          { name: 'Cerberus', roles: ['COM', 'COM', 'COM'], usage: 'One-stagger kill on final form' },
-          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Recover after Merciless Judgment' },
-        ],
+        weaknesses: 'Poison is useful in fight two. In fight three, the boss opens with Doom and cannot take damage outside Stagger.',
+        staggerNotes: 'Superstar rates only the third fight. You can replay it later with Gold Watch.',
+        recommendedParty: 'Vanille / Fang / Hope (Stage 9; primary roles)',
+        paradigms: [],
         strategy: [
-          'In the middle fight, heal immediately after Merciless Judgment (reduces party HP drastically) and keep Poison ticking.',
-          'In the final fight, stagger rapidly with Tri-disaster (RAV/RAV/RAV), apply Deprotect/Deshell, and kill in a single Stagger with Cerberus.',
+          'Use the same deck for all three fights. The following steps explain how to shift in each round.',
         ],
-        dropsAndRewards: 'Unlocks Crystarium Stage 10 (Clear Save) + Instrument of Change (+ Superstar if 5★)',
+        dropsAndRewards: 'Save after the credits and reload that save to open Crystarium Stage 10.',
       },
     ],
   },

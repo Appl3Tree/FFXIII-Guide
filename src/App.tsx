@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   BookOpen,
   Cloud,
   CloudOff,
@@ -19,7 +20,7 @@ import {
 } from 'lucide-react';
 import { ProgressRing } from './components/ui/ProgressRing';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
-import type { CrystariumJumpRequest } from './components/views/CrystariumView';
+import type { CombatPlan, CrystariumJumpRequest } from './components/views/CrystariumView';
 import type { DatalogJumpRequest } from './components/views/DatalogView';
 import type { MissionJumpRequest } from './components/views/MissionsView';
 import type { TreasureJumpRequest } from './components/views/TreasureHunterView';
@@ -29,7 +30,7 @@ import {
 } from './components/views/WalkthroughView';
 import { getProgressSummary } from './data/progressIds';
 import { useGuideProgress } from './hooks/useGuideProgress';
-import type { ActiveView, SearchResultItem } from './types/guide';
+import type { ActiveView, SearchResultItem, WalkthroughReference } from './types/guide';
 
 // Pass 5: Lazy-load modals so search.ts, labels.ts, datalog.ts, treasureSpheres.ts, and heavy datasets stay OUT of the initial entry chunk
 const CommandPalette = lazy(() =>
@@ -75,14 +76,18 @@ const NAV_TABS: {
   shortLabel: string;
   icon: typeof BookOpen;
 }[] = [
-  { id: 'walkthrough', label: 'Walkthrough (1–13)', shortLabel: 'Story', icon: BookOpen },
-  { id: 'treasure-hunter', label: 'Treasure Hunter (221)', shortLabel: 'Treasure', icon: Gem },
-  { id: 'missions', label: "Cie'th Missions (64)", shortLabel: 'Missions', icon: Compass },
-  { id: 'datalog', label: 'Datalog (238+13)', shortLabel: 'Datalog', icon: Database },
+  { id: 'walkthrough', label: 'Walkthrough', shortLabel: 'Story', icon: BookOpen },
+  { id: 'treasure-hunter', label: 'Treasure Hunter', shortLabel: 'Treasure', icon: Gem },
+  { id: 'missions', label: "Cie'th Missions", shortLabel: 'Missions', icon: Compass },
+  { id: 'datalog', label: 'Datalog', shortLabel: 'Datalog', icon: Database },
   { id: 'crystarium', label: 'Crystarium & Decks', shortLabel: 'Combat', icon: Cpu },
-  { id: 'achievements', label: 'Achievements (35/36)', shortLabel: 'Trophies', icon: Trophy },
+  { id: 'achievements', label: 'Achievements', shortLabel: 'Trophies', icon: Trophy },
   { id: 'platforms', label: 'Platforms & Farming', shortLabel: 'Farming', icon: Monitor },
 ];
+
+type ReferenceOrigin =
+  | { view: 'walkthrough'; chapterId: string; anchorId: string }
+  | { view: 'crystarium'; anchorId: string };
 
 export function App() {
   const { state, user, firebaseEnabled, syncStatus, conflict, updatePreferences } =
@@ -94,6 +99,29 @@ export function App() {
   const [datalogJump, setDatalogJump] = useState<DatalogJumpRequest | null>(null);
   const [crystariumJump, setCrystariumJump] = useState<CrystariumJumpRequest | null>(null);
   const [achievementJump, setAchievementJump] = useState<AchievementJumpRequest | null>(null);
+  const [returnTarget, setReturnTarget] = useState<ReferenceOrigin | null>(null);
+  const [combatPlan, updateCombatPlan] = useState<CombatPlan>({});
+  const [routeMissablesOnly, setRouteMissablesOnly] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const syncHeight = () => {
+      document.documentElement.style.setProperty(
+        '--guide-header-h',
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      );
+    };
+    syncHeight();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncHeight) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', syncHeight);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', syncHeight);
+    };
+  }, []);
 
   const clearAllJumps = useCallback(() => {
     setWalkthroughJump(null);
@@ -152,9 +180,58 @@ export function App() {
     setAchievementJump({ achievementId, nonce: nextNonce() });
   }, []);
 
+  const handleWalkthroughReference = useCallback(
+    (reference: WalkthroughReference, fromId: string) => {
+      clearAllJumps();
+      setReturnTarget({ view: 'walkthrough', chapterId: state.preferences.activeChapterId, anchorId: fromId });
+      if (reference.kind === 'mission') {
+        jumpToMissionNum(reference.number);
+      } else if (reference.kind === 'treasure') {
+        jumpToTreasureId(reference.id);
+      } else if (reference.kind === 'achievement') {
+        jumpToAchievementId(reference.id);
+      } else {
+        setActiveView('datalog');
+        setDatalogJump({ anchorId: reference.id, nonce: nextNonce() });
+      }
+    },
+    [
+      clearAllJumps,
+      jumpToAchievementId,
+      jumpToMissionNum,
+      jumpToTreasureId,
+      state.preferences.activeChapterId,
+    ],
+  );
+
+  const handleCombatReference = useCallback((treasureId: string, fromId: string) => {
+    clearAllJumps();
+    setReturnTarget({ view: 'crystarium', anchorId: fromId });
+    jumpToTreasureId(treasureId);
+  }, [clearAllJumps, jumpToTreasureId]);
+
+  const returnToReferenceOrigin = useCallback(() => {
+    if (!returnTarget) return;
+    clearAllJumps();
+    setReturnTarget(null);
+    setActiveView(returnTarget.view);
+    const { anchorId } = returnTarget;
+    if (returnTarget.view === 'walkthrough') {
+      setWalkthroughJump({ chapterId: returnTarget.chapterId, anchorId, nonce: nextNonce() });
+    } else {
+      setCrystariumJump({ anchorId, nonce: nextNonce() });
+    }
+  }, [clearAllJumps, returnTarget]);
+
+  const handleWalkthroughJump = useCallback((nonce: number) => {
+    setWalkthroughJump((prev) => (prev?.nonce === nonce ? null : prev));
+  }, []);
+
   const handleSelectSearchResult = useCallback(
     (item: SearchResultItem) => {
+      clearAllJumps();
       if (item.targetView === 'walkthrough') {
+        setReturnTarget(null);
         const chapterId = item.targetChapterId ?? state.preferences.activeChapterId;
         updatePreferences({ activeChapterId: chapterId });
         setActiveView('walkthrough');
@@ -198,6 +275,7 @@ export function App() {
       setActiveView(item.targetView);
     },
     [
+      clearAllJumps,
       jumpToAchievementId,
       jumpToMissionNum,
       state.preferences.activeChapterId,
@@ -235,39 +313,43 @@ export function App() {
       </a>
 
       {/* Crystalline Telemetry Top Header */}
-      <header className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/90 backdrop-blur-md dark:bg-cocoon-950/95">
-        <div className="mx-auto max-w-7xl px-3 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/90 backdrop-blur-md dark:bg-cocoon-950/95"
+      >
+        <div className="mx-auto max-w-7xl px-3 py-2 sm:px-6 sm:py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             {/* Brand + Ring */}
             <div className="flex min-w-0 items-center gap-3">
-              <ProgressRing
+              <div className="hidden sm:block"><ProgressRing
                 percent={summary.overallPercent}
                 size={48}
                 strokeWidth={4.5}
                 label="Overall FFXIII 100% completion"
-              />
+              /></div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="truncate font-display text-xl font-bold tracking-wider text-slate-950 dark:text-cyan-50 sm:text-2xl">
+                  <h1 className="font-display text-base font-bold leading-none tracking-wide text-slate-950 dark:text-cyan-50 sm:text-2xl sm:tracking-wider">
                     FINAL FANTASY XIII
                   </h1>
                   <span className="hidden rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-900 dark:text-cyan-200 sm:inline-block">
                     100% Companion
                   </span>
                 </div>
-                <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                <p className="mt-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 sm:hidden">{Math.floor(summary.overallPercent)}% complete</p>
+                <p className="hidden font-mono text-[11px] text-slate-600 dark:text-slate-400 sm:block">
                   Spheres {summary.spheresDone}/315 · Treasure {summary.treasureDone}/221 ·
-                  Missions {summary.missionsDone}/64 · Intel {summary.intelDone}/238
+                  Missions {summary.missionsDone}/64 · Intel {summary.intelDone}/238 · Awards {summary.achievementsDone}
                 </p>
               </div>
             </div>
 
             {/* Utility Controls */}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-cyan-500/35 bg-white/80 px-3 text-xs font-semibold text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100"
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/35 bg-white/80 px-2 text-xs font-semibold text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
                 aria-label="Open Global Search (Ctrl+K)"
               >
                 <Search className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
@@ -281,7 +363,7 @@ export function App() {
                 type="button"
                 aria-pressed={spoilerSafe}
                 onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition ${
+                className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2 text-xs font-bold transition sm:h-10 sm:px-3 ${
                   spoilerSafe
                     ? 'border-violet-500/50 bg-violet-500/15 text-violet-900 dark:text-violet-200'
                     : 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200'
@@ -305,7 +387,7 @@ export function App() {
                   updatePreferences({ theme: theme === 'dark' ? 'light' : 'dark' })
                 }
                 aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-500/30 bg-white/80 text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-200"
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-white/80 text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:size-10"
               >
                 {theme === 'dark' ? (
                   <Sun className="h-4 w-4" aria-hidden="true" />
@@ -318,7 +400,7 @@ export function App() {
                 type="button"
                 onClick={() => setBackupOpen(true)}
                 aria-label="Export or Import JSON Backup"
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-white/80 px-3 text-xs font-semibold text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-white/80 px-2 text-xs font-semibold text-slate-800 transition hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden lg:inline">Backup</span>
@@ -328,7 +410,7 @@ export function App() {
                 type="button"
                 onClick={() => setAuthOpen(true)}
                 aria-label={`Cloud Sync & Account (${syncLabel})`}
-                className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${syncBtnClass}`}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold transition sm:h-10 sm:px-3 ${syncBtnClass}`}
               >
                 {firebaseEnabled && user ? (
                   <Cloud className="h-4 w-4" aria-hidden="true" />
@@ -343,7 +425,7 @@ export function App() {
           {/* Primary 6-Tab Workspace Bar */}
           <nav
             aria-label="Guide sections"
-            className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1"
+            className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 sm:mt-3"
           >
             {NAV_TABS.map((tab) => {
               const Icon = tab.icon;
@@ -354,6 +436,11 @@ export function App() {
                   type="button"
                   aria-current={active ? 'page' : undefined}
                   onClick={() => {
+                    if (tab.id === returnTarget?.view) {
+                      returnToReferenceOrigin();
+                      return;
+                    }
+                    if (activeView !== tab.id) setReturnTarget(null);
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
@@ -370,6 +457,12 @@ export function App() {
               );
             })}
           </nav>
+          {returnTarget && activeView !== returnTarget.view && (
+            <button type="button" onClick={returnToReferenceOrigin}
+              className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-cyan-500/35 px-2.5 text-xs font-semibold text-cyan-900 dark:text-cyan-100">
+              <ArrowLeft className="size-3.5" aria-hidden="true" /> {returnTarget.view === 'walkthrough' ? 'Back to your route' : 'Back to combat plan'}
+            </button>
+          )}
         </div>
       </header>
 
@@ -379,10 +472,9 @@ export function App() {
         summary.missableIntelRemaining > 0) && (
         <div className="border-b border-rose-500/25 bg-rose-500/10 px-4 py-1.5 text-center font-mono text-xs text-rose-900 dark:text-rose-200">
           <AlertTriangle className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
-          Missables left: <strong>{summary.missablesRemaining}</strong> steps ·{' '}
-          <strong>{summary.missableSpheresRemaining}</strong> spheres ·{' '}
-          <strong>{summary.missableIntelRemaining}</strong> Intel scans · Golden Rule: Never sell
-          last Elemental Ring/Charm route!
+          Missables left: <strong>{summary.missableSpheresRemaining}</strong> spheres ·{' '}
+          <strong>{summary.missableIntelRemaining}</strong> Intel ·{' '}
+          <strong>{summary.missablesRemaining}</strong> milestones
         </div>
       )}
 
@@ -390,23 +482,21 @@ export function App() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-7xl flex-1 scroll-mt-52 px-3 py-6 focus:outline-none sm:scroll-mt-40 sm:px-6 lg:scroll-mt-32"
+        className="route-anchor mx-auto w-full max-w-7xl flex-1 px-3 py-4 focus:outline-none sm:px-6 sm:py-6"
       >
         {activeView === 'walkthrough' && (
           <WalkthroughView
             jumpRequest={walkthroughJump}
-            onJumpHandled={(n) =>
-              setWalkthroughJump((prev) => (prev?.nonce === n ? null : prev))
-            }
-            onJumpToMission={jumpToMissionNum}
-            onJumpToTreasure={jumpToTreasureId}
-            onJumpToAchievement={jumpToAchievementId}
+            onJumpHandled={handleWalkthroughJump}
+            onReference={handleWalkthroughReference}
+            missablesOnly={routeMissablesOnly}
+            setMissablesOnly={setRouteMissablesOnly}
           />
         )}
         <Suspense
           fallback={
             <div className="crystal-panel rounded-2xl p-8 text-center font-mono text-sm text-slate-600 dark:text-cyan-200">
-              Loading Cocoon telemetry module…
+              Loading guide section…
             </div>
           }
         >
@@ -441,6 +531,9 @@ export function App() {
               onJumpHandled={(n) =>
                 setCrystariumJump((prev) => (prev?.nonce === n ? null : prev))
               }
+              onJumpToTreasure={handleCombatReference}
+              plan={combatPlan}
+              updatePlan={updateCombatPlan}
             />
           )}
           {activeView === 'achievements' && (
@@ -463,8 +556,7 @@ export function App() {
       <footer className="border-t border-cyan-500/20 bg-white/70 px-4 py-5 text-center text-xs text-slate-600 dark:bg-cocoon-950/75 dark:text-slate-400">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
           <p>
-            Final Fantasy XIII 100% Perfect Game Companion · Multi-source verified (PC / PS3 /
-            Xbox 360 / Xbox BC)
+            Final Fantasy XIII completion guide · PC / PS3 / Xbox 360 / Xbox BC
           </p>
           <a
             href="https://github.com/Appl3Tree/FFXIII-Guide"

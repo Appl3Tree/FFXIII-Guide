@@ -99,6 +99,7 @@ export function TitansTrialsSvg({
         </span>
       </div>
 
+      <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-300 md:hidden">Swipe across the diagram to see the right-hand branches.</p>
       <div
         role="region"
         tabIndex={0}

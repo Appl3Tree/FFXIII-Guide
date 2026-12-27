@@ -5,6 +5,7 @@ interface CrystalCheckboxProps {
   checked: boolean;
   onChange: () => void;
   ariaLabel: string;
+  describedBy?: string;
   accent?: 'cyan' | 'amber' | 'crimson' | 'emerald';
 }
 
@@ -22,6 +23,7 @@ export function CrystalCheckbox({
   checked,
   onChange,
   ariaLabel,
+  describedBy,
   accent = 'cyan',
 }: CrystalCheckboxProps) {
   return (
@@ -35,6 +37,7 @@ export function CrystalCheckbox({
         checked={checked}
         onChange={onChange}
         aria-label={ariaLabel}
+        aria-describedby={describedBy}
         className="peer sr-only"
       />
       <span

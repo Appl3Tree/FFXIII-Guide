@@ -1,4 +1,4 @@
-import type { ParadigmSetup, RoleCode, SpoilerString } from '../types/guide';
+import type { RoleCode, SpoilerString } from '../types/guide';
 
 export interface CrystariumStageEntry {
   stage: number;
@@ -24,23 +24,6 @@ export interface RoleBonusEntry {
   primaryCharactersSafe: string;
   primaryCharactersReal: string;
   levels: RoleLevelBonusRow[];
-}
-
-export interface CuratedParadigmEntry {
-  name: string;
-  composition: string;
-  roles?: [RoleCode, RoleCode, RoleCode];
-  twoMemberRoles?: [RoleCode, RoleCode];
-  usage: string;
-}
-
-export interface ParadigmDeckTier {
-  id: string;
-  era: 'Early Game' | 'Midgame' | 'Postgame & Endgame';
-  chapterRange: string;
-  summary: string;
-  recommendedDeck?: ParadigmSetup[];
-  stapleParadigms: CuratedParadigmEntry[];
 }
 
 export interface MechanicHighlight {
@@ -149,14 +132,14 @@ export const CRYSTARIUM_STAGES: CrystariumStageEntry[] = [
     stage: 8,
     id: 'crystarium-stage-08',
     chapterNumber: 10,
-    safeUnlockPoint: 'Midway through Chapter 10 (+ all 6 roles unlocked)',
+    safeUnlockPoint: 'Midway through Chapter 10',
     trigger: {
       safe: 'Defeat Chapter 10 mid-boss',
       real: 'Defeat Cid Raines in The Fifth Ark',
       isSpoiler: true,
     },
     notes:
-      'All six secondary roles open at the start of Chapter 10 (Upper Traverse), while Crystarium Stage 8 expands mid-chapter after the boss. Secondary roles cost significantly more CP per node than primary roles.',
+      'The opening Knight battle opens secondary trees at Stage 7; the mid-boss opens Stage 8 separately. Learn an ability in a secondary tree before equipping that role.',
   },
   {
     stage: 9,
@@ -287,178 +270,6 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
       { level: 3, selfBonus: '×1.26 healing', partyBonus: '×1.06 healing' },
       { level: 4, selfBonus: '×1.29 healing', partyBonus: '×1.06 healing' },
       { level: 5, selfBonus: '×1.32 healing', partyBonus: '×1.10 healing' },
-    ],
-  },
-];
-
-export const PARADIGM_DECKS: ParadigmDeckTier[] = [
-  {
-    id: 'deck-early',
-    era: 'Early Game',
-    chapterRange: 'Chapters 3–6 (Two-Member & Split Parties)',
-    summary:
-      'Forced two-person teams require pairing one chain-stabilizer (COM, SAB, or SEN) with a chain-builder (RAV) or support (SYN/MED). Never stay in pure RAV/RAV on an unstaggered foe before landing at least one COM or SAB action.',
-    stapleParadigms: [
-      {
-        name: 'Slash & Burn',
-        composition: 'COM / RAV',
-        twoMemberRoles: ['COM', 'RAV'],
-        usage: 'Default offensive stance: COM stabilizes the gauge while RAV raises chain bonus.',
-      },
-      {
-        name: 'Dualcasting',
-        composition: 'RAV / RAV',
-        twoMemberRoles: ['RAV', 'RAV'],
-        usage: 'Rapid chain push once the gauge has been stabilized by COM or SAB.',
-      },
-      {
-        name: 'War & Peace',
-        composition: 'COM / MED',
-        twoMemberRoles: ['COM', 'MED'],
-        usage: 'Top off HP without letting the enemy Chain Gauge expire.',
-      },
-      {
-        name: 'Undermine',
-        composition: 'RAV / SAB',
-        twoMemberRoles: ['RAV', 'SAB'],
-        usage: 'Signature Chapter 4/6 setup: SAB lands Deprotect/Deshell while preserving chain.',
-      },
-      {
-        name: 'Tide Turner',
-        composition: 'SAB / SYN',
-        twoMemberRoles: ['SAB', 'SYN'],
-        usage: 'Controlled boss opener for Haste/En-element buffs plus enemy debuffs.',
-      },
-      {
-        name: 'Lifeguard',
-        composition: 'SEN / MED',
-        twoMemberRoles: ['SEN', 'MED'],
-        usage: 'Emergency survival stance in fragile two-member fights.',
-      },
-      {
-        name: 'Symbiosis',
-        composition: 'SYN / MED',
-        twoMemberRoles: ['SYN', 'MED'],
-        usage: 'Essential opener for Eidolon trials that reward healing and buffing simultaneously.',
-      },
-    ],
-  },
-  {
-    id: 'deck-midgame',
-    era: 'Midgame',
-    chapterRange: 'Chapters 7–10 (Three-Member Fixed & Reunited Teams)',
-    summary:
-      'Three-person combat revolves around opening with Haste/debuffs, building chain in Relentless Assault, and surviving boss wind-ups with Sentinel/Medic shifts.',
-    recommendedDeck: [
-      {
-        name: 'Evened Odds',
-        roles: ['SAB', 'SYN', 'MED'],
-        usage: 'Safe boss opener: land Haste/Protect/Shell and Deprotect/Deshell/Slow while healing.',
-      },
-      {
-        name: 'Relentless Assault',
-        roles: ['COM', 'RAV', 'RAV'],
-        usage: 'Primary exploration and boss stagger-building paradigm.',
-      },
-      {
-        name: 'Diversity',
-        roles: ['COM', 'RAV', 'MED'],
-        usage: 'Sustained offense when incoming damage is steady.',
-      },
-      {
-        name: 'Bully',
-        roles: ['COM', 'SAB', 'SYN'],
-        usage: 'Aggressive buff/debuff setup when healing is not immediately needed.',
-      },
-      {
-        name: 'Solidarity',
-        roles: ['COM', 'SEN', 'MED'],
-        usage: 'Hold the Chain Gauge steady while tanking and recovering.',
-      },
-      {
-        name: 'Combat Clinic',
-        roles: ['SEN', 'MED', 'MED'],
-        usage: 'Emergency party stabilization after telegraphed boss AoEs.',
-      },
-    ],
-    stapleParadigms: [
-      {
-        name: 'Decimation',
-        composition: 'COM / RAV / SYN',
-        roles: ['COM', 'RAV', 'SYN'],
-        usage: 'Fast trash-mob opener when an ally Synergist knows Haste.',
-      },
-      {
-        name: 'Protection',
-        composition: 'SEN / SYN / MED',
-        roles: ['SEN', 'SYN', 'MED'],
-        usage: 'Safely reapply stripped buffs after boss dispel attacks.',
-      },
-    ],
-  },
-  {
-    id: 'deck-postgame',
-    era: 'Postgame & Endgame',
-    chapterRange: 'Chapter 11–Postgame (Missions, Oretoises & Cie\'th Marks)',
-    summary:
-      'Duplicate your main DPS paradigm (Relentless Assault or Cerberus) to abuse the hidden 12-second ATB-refresh shift mechanic, and slot Tortoise (SEN/SEN/SEN) for lethal boss nukes.',
-    recommendedDeck: [
-      {
-        name: 'Relentless Assault #1',
-        roles: ['COM', 'RAV', 'RAV'],
-        usage: 'Primary stagger-push and post-stagger hybrid damage.',
-      },
-      {
-        name: 'Relentless Assault #2 (or Cerberus)',
-        roles: ['COM', 'COM', 'COM'],
-        usage: 'Shift every 2 full ATB bars (~12s) for instant free ATB refills and maximum Stagger burst.',
-      },
-      {
-        name: 'Tri-disaster',
-        roles: ['RAV', 'RAV', 'RAV'],
-        usage: 'Fastest chain gain to 999% once at least one COM/SAB hit has anchored chain duration.',
-      },
-      {
-        name: 'Evened Odds',
-        roles: ['SAB', 'SYN', 'MED'],
-        usage: 'Balanced buff/debuff maintenance.',
-      },
-      {
-        name: 'Tortoise',
-        roles: ['SEN', 'SEN', 'SEN'],
-        usage: 'Mandatory damage-reduction wall for telegraphed nukes (Ultima, Quake, Wicked Whirl, Merciless Judgment).',
-      },
-      {
-        name: 'Salvation (or Combat Clinic)',
-        roles: ['MED', 'MED', 'MED'],
-        usage: 'Instant full-party recovery immediately after surviving a nuke in Tortoise.',
-      },
-    ],
-    stapleParadigms: [
-      {
-        name: 'Cerberus',
-        composition: 'COM / COM / COM',
-        roles: ['COM', 'COM', 'COM'],
-        usage: 'Peak physical/Ruinga DPS window on staggered high-HP targets; pair two copies for ATB-refresh loops.',
-      },
-      {
-        name: 'Infiltration',
-        composition: 'SAB / SAB / SAB',
-        roles: ['SAB', 'SAB', 'SAB'],
-        usage: 'Stacks Saboteur party bonuses to land low-odds Poison, Slow, Imperil, or Daze rapidly.',
-      },
-      {
-        name: 'Rapid Growth',
-        composition: 'SYN / SYN / SYN',
-        roles: ['SYN', 'SYN', 'SYN'],
-        usage: 'Fastest full-party buffing when recovering from boss buff-wipes.',
-      },
-      {
-        name: 'Attrition',
-        composition: 'SAB / SEN / MED',
-        roles: ['SAB', 'SEN', 'MED'],
-        usage: 'Safe Poison/Death stall setup while Sentinel absorbs aggro.',
-      },
     ],
   },
 ];

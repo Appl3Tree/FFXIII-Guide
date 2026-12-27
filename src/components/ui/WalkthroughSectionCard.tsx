@@ -1,735 +1,347 @@
-import { Fragment, useState } from 'react';
-import {
-  AlertOctagon,
-  ChevronDown,
-  ChevronUp,
-  Cpu,
-  Database,
-  Eye,
-  Lightbulb,
-  MapPin,
-  Package,
-  ShieldAlert,
-  ShoppingBag,
-  Swords,
-  Trophy,
-} from 'lucide-react';
+import { Bookmark, ChevronDown, MapPin, ShieldAlert, Swords } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { ACHIEVEMENT_NAMES } from '../../data/achievementNames';
+import { ALL_MISSION_IDS } from '../../data/progressIds';
 import { redactSpoilers } from '../../lib/spoiler';
+import { intelIdsAt, routeBlockId, routeIntelAnchorId } from '../../lib/walkthroughRoute';
 import type {
-  BossEncounter,
-  EnemyIntelEntry,
-  TreasureSphereEntry,
-  WalkthroughAreaSection,
-  WalkthroughCalloutTone,
-  WalkthroughCheckpoint,
+  AnalectEntry, BossEncounter, EnemyIntelEntry, TreasureSphereEntry, WalkthroughAreaSection,
+  WalkthroughBlock, WalkthroughCheckpoint, WalkthroughReference,
 } from '../../types/guide';
 import { CrystalCheckbox } from './CrystalCheckbox';
-import { ScopeBadge } from './ScopeBadge';
+import { ParadigmDeck } from './ParadigmDeck';
 import { SpoilerText } from './SpoilerText';
 
 interface WalkthroughSectionCardProps {
   section: WalkthroughAreaSection;
   spoilerSafe: boolean;
   hideCompleted: boolean;
-  missablesOnly?: boolean;
-  spheresById: Map<string, TreasureSphereEntry>;
-  intelById: Map<string, EnemyIntelEntry>;
-  checkpointsById: Map<string, WalkthroughCheckpoint>;
-  bossesById: Map<string, BossEncounter>;
+  missablesOnly: boolean;
+  revealedTracker?: string;
+  bookmarked: boolean;
+  onBookmark: () => void;
+  spheresById: ReadonlyMap<string, TreasureSphereEntry>;
+  intelById: ReadonlyMap<string, EnemyIntelEntry>;
+  analectsById: ReadonlyMap<string, AnalectEntry>;
+  analectsByMission: ReadonlyMap<number, string>;
+  checkpointsById: ReadonlyMap<string, WalkthroughCheckpoint>;
+  bossesById: ReadonlyMap<string, BossEncounter>;
+  targetsByGate: ReadonlyMap<string, ReadonlyMap<string, string>>;
   isChecked: (id: string) => boolean;
-  toggleChecked: (id: string) => void;
-  onJumpToMission?: (missionNum: number) => void;
-  onJumpToTreasure?: (treasureId: string) => void;
-  onJumpToAchievement?: (achievementId: string) => void;
+  onTrackerChange: (id: string, anchorId: string, gearKey?: string) => void;
+  onTrackerBlur: (anchorId: string) => void;
+  onJump: (id: string, cutoffAnchor?: string) => void;
+  onReference: (reference: WalkthroughReference, fromId: string) => void;
 }
 
-const CALLOUT_STYLES: Record<
-  WalkthroughCalloutTone,
-  { border: string; bg: string; title: string; icon: typeof Lightbulb }
-> = {
-  missable: {
-    border: 'border-l-rose-500 border-rose-500/30',
-    bg: 'bg-rose-500/8',
-    title: 'text-rose-900 dark:text-rose-200',
-    icon: AlertOctagon,
-  },
-  intel: {
-    border: 'border-l-amber-500 border-amber-500/30',
-    bg: 'bg-amber-500/8',
-    title: 'text-amber-950 dark:text-amber-200',
-    icon: Database,
-  },
-  tactics: {
-    border: 'border-l-cyan-500 border-cyan-500/30',
-    bg: 'bg-cyan-500/8',
-    title: 'text-cyan-950 dark:text-cyan-200',
-    icon: Lightbulb,
-  },
-  crystarium: {
-    border: 'border-l-violet-500 border-violet-500/30',
-    bg: 'bg-violet-500/8',
-    title: 'text-violet-950 dark:text-violet-200',
-    icon: Cpu,
-  },
-  shop: {
-    border: 'border-l-emerald-500 border-emerald-500/30',
-    bg: 'bg-emerald-500/8',
-    title: 'text-emerald-950 dark:text-emerald-200',
-    icon: ShoppingBag,
-  },
-  achievement: {
-    border: 'border-l-amber-400 border-amber-400/35',
-    bg: 'bg-amber-500/10',
-    title: 'text-amber-950 dark:text-amber-200',
-    icon: Trophy,
-  },
-  spoiler: {
-    border: 'border-l-violet-400 border-violet-500/30',
-    bg: 'bg-violet-500/10',
-    title: 'text-violet-950 dark:text-violet-200',
-    icon: Eye,
-  },
-};
+const PANEL = 'rounded-lg border border-cyan-500/25 bg-white/50 px-3.5 py-3 dark:bg-slate-950/45';
+const LINK = 'inline-flex min-h-8 items-center font-semibold text-cyan-800 underline decoration-cyan-500/50 underline-offset-2 dark:text-cyan-200';
+const WARNING = 'rounded-lg border border-l-4 border-amber-500/35 border-l-amber-500 bg-amber-500/10 px-3.5 py-3';
+const FIGHT = 'rounded-lg border border-violet-500/30 bg-violet-500/[0.07] px-3.5 py-3';
 
-/** Safe React inline **bold** formatter (zero innerHTML / dangerouslySetInnerHTML). */
-function renderInlineBold(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  if (parts.length === 1) return text;
-  return parts.map((part, idx) =>
-    part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={idx} className="font-semibold text-slate-950 dark:text-cyan-50">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      <Fragment key={idx}>{part}</Fragment>
-    ),
+function TextList({ items, clean }: { items?: string[]; clean: (s: string) => string }) {
+  if (!items?.length) return null;
+  return <ul className="space-y-1.5 pl-5 [list-style-type:disc]">{items.map((line) => <li key={line}>{clean(line)}</li>)}</ul>;
+}
+
+function TrackRow({ anchorId, inputId, label, shownLabel, action, checked, missable, filtered, description, onChange, onLeave, children }: {
+  anchorId: string;
+  inputId: string;
+  label: string;
+  shownLabel?: ReactNode;
+  action: string;
+  checked: boolean;
+  missable?: boolean;
+  filtered: boolean;
+  description?: string;
+  onChange: () => void;
+  onLeave: () => void;
+  children?: ReactNode;
+}) {
+  const descriptionId = description ? `${inputId}-note` : undefined;
+  return (
+    <li id={anchorId} data-route-filtered={filtered || undefined}
+      onBlur={filtered ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeave(); } : undefined}
+      className={`route-anchor flex min-w-0 items-start gap-2 rounded-md border px-2 ${missable ? 'border-amber-600/40 bg-amber-500/[0.06]' : 'border-cyan-500/20'}`}>
+      <CrystalCheckbox id={inputId} checked={checked} onChange={onChange}
+        ariaLabel={`${action}: ${label}${missable ? ' (missable)' : ''}`} describedBy={descriptionId} accent={missable ? 'amber' : 'cyan'} />
+      <div className="min-w-0 flex-1 space-y-1 py-2">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <strong className={checked ? 'text-slate-600 line-through dark:text-slate-300' : ''}>{shownLabel ?? label}</strong>
+          {missable && <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">Missable</span>}
+        </div>
+        {description && <p id={descriptionId} className="text-slate-700 dark:text-slate-200">{description}</p>}
+        {children}
+      </div>
+    </li>
   );
+}
+
+function CutoffItems({ anchor, entries, targets, onJump }: {
+  anchor: string;
+  entries: { id: string; label: string }[];
+  targets?: ReadonlyMap<string, string>;
+  onJump: WalkthroughSectionCardProps['onJump'];
+}) {
+  const [override, setOverride] = useState<boolean>();
+  const open = override ?? entries.length <= 6;
+  const listId = `${anchor}-remaining`;
+  return (
+    <div>
+      <button type="button" className={`${LINK} gap-1`} aria-expanded={open} aria-controls={listId} onClick={() => setOverride(!open)}>
+        <ChevronDown size={14} className={open ? 'rotate-180' : undefined} aria-hidden="true" /> Review unchecked items
+      </button>
+      <ul id={listId} hidden={!open} className={open ? 'space-y-0.5 sm:grid sm:grid-cols-2 sm:gap-x-4' : 'hidden'}>
+        {entries.map(({ id, label }) => {
+          const target = targets?.get(id);
+          return <li key={id}>{target ? <button type="button" className={`${LINK} text-left`} onClick={() => onJump(target, anchor)}>{label}</button> : <span>{label}</span>}</li>;
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function enemyLabel(enemy: EnemyIntelEntry, spoilerSafe: boolean) {
+  const name = redactSpoilers(spoilerSafe ? (enemy.spoilerSafeName ?? enemy.name) : enemy.name, spoilerSafe);
+  return enemy.variantLabel ? `${name} (${redactSpoilers(enemy.variantLabel, spoilerSafe)})` : name;
 }
 
 export function WalkthroughSectionCard({
-  section,
-  spoilerSafe,
-  hideCompleted,
-  missablesOnly = false,
-  spheresById,
-  intelById,
-  checkpointsById,
-  bossesById,
-  isChecked,
-  toggleChecked,
-  onJumpToMission,
-  onJumpToTreasure,
-  onJumpToAchievement,
+  section, spoilerSafe, hideCompleted, missablesOnly, revealedTracker, bookmarked, onBookmark,
+  spheresById, intelById, analectsById, analectsByMission, checkpointsById, bossesById, targetsByGate,
+  isChecked, onTrackerChange, onTrackerBlur, onJump, onReference,
 }: WalkthroughSectionCardProps) {
-  const spheres = section.sphereIds
-    .map((id) => spheresById.get(id))
-    .filter((s): s is TreasureSphereEntry => Boolean(s));
-  const intel = section.intelIds
-    .map((id) => intelById.get(id))
-    .filter((e): e is EnemyIntelEntry => Boolean(e));
-  const checkpoints = (section.checkpointIds ?? [])
-    .map((id) => checkpointsById.get(id))
-    .filter((cp): cp is WalkthroughCheckpoint => Boolean(cp));
-  const bosses = (section.bossIds ?? [])
-    .map((id) => bossesById.get(id))
-    .filter((b): b is BossEncounter => Boolean(b));
+  const clean = (text: string) => redactSpoilers(text, spoilerSafe);
+  const filtered = (id: string, missable: boolean) => (hideCompleted && isChecked(id)) || (missablesOnly && !missable);
+  const visible = (id: string, missable: boolean, anchorId = id) => anchorId === revealedTracker || !filtered(id, missable);
 
-  const spheresDone = spheres.filter((s) => isChecked(s.id)).length;
-  const intelDone = intel.filter((e) => isChecked(e.id)).length;
-  const hasUncheckedMissableIntel = intel.some((e) => e.missable && !isChecked(e.id));
+  function reference(ref: WalkthroughReference, fromId: string, text: string, context?: string) {
+    const key = ref.kind === 'mission' ? `mission-${ref.number}` : ref.id;
+    return <button key={key} type="button" className={LINK} aria-label={context ? `${text}: ${context}` : undefined} onClick={() => onReference(ref, fromId)}>{text} →</button>;
+  }
 
-  const [intelOpen, setIntelOpen] = useState(
-    () => intel.length > 0 && (intel.length <= 6 || hasUncheckedMissableIntel),
-  );
+  function renderIntel(block: WalkthroughBlock, anchor: string) {
+    return intelIdsAt(block).map((id) => {
+      const enemy = intelById.get(id)!;
+      const rowAnchor = routeIntelAnchorId(anchor, id);
+      const note = block.kind === 'encounters' ? block.notes?.[id] : undefined;
+      const label = enemyLabel(enemy, spoilerSafe);
+      if (!visible(id, enemy.missable, rowAnchor)) return note ? <li key={id} className="text-slate-700 dark:text-slate-200"><strong>{label}:</strong> {clean(note)}</li> : null;
+      const actual = enemyLabel(enemy, false);
+      return (
+        <TrackRow key={id} anchorId={rowAnchor} inputId={`chk-${rowAnchor}`} label={label} action="Confirm Enemy Intel tick"
+          shownLabel={label === actual ? undefined : <SpoilerText safe={label} real={actual} spoilerSafe={spoilerSafe} />}
+          checked={isChecked(id)} filtered={filtered(id, enemy.missable)} missable={enemy.missable}
+          description={note && clean(note)} onChange={() => onTrackerChange(id, rowAnchor)} onLeave={() => onTrackerBlur(rowAnchor)} />
+      );
+    });
+  }
 
-  const visibleSpheres = spheres.filter((s) => {
-    if (hideCompleted && isChecked(s.id)) return false;
-    if (missablesOnly && !s.missable) return false;
-    return true;
-  });
-  const visibleIntel = intel.filter((e) => {
-    if (hideCompleted && isChecked(e.id)) return false;
-    if (missablesOnly && !e.missable) return false;
-    return true;
-  });
-  const visibleCheckpoints = checkpoints.filter((cp) => {
-    if (hideCompleted && isChecked(cp.id)) return false;
-    if (missablesOnly && !cp.tags.includes('missable')) return false;
-    return true;
-  });
+  function renderBeat(block: WalkthroughBlock, anchor: string): ReactNode {
+    switch (block.kind) {
+      case 'prose':
+        return (
+          <div className="space-y-2">
+            <p>{clean(block.text)}</p>
+            {block.spoilerText && <SpoilerText safe="Story context" real={block.spoilerText} spoilerSafe={spoilerSafe} />}
+          </div>
+        );
+      case 'pickup': {
+        return (
+          <div className="space-y-1.5">
+            <ul className="space-y-1.5" aria-label="Collect here">
+              {block.sphereIds.map((id) => {
+                const item = spheresById.get(id)!;
+                const gear = item.gearReference;
+                const gearKey = gear && !item.conditionalReward ? (gear.startsWith('acc-') ? gear : `wpn-t1-${gear}`) : undefined;
+                const name = clean(item.item);
+                const direction = clean(block.note && block.sphereIds.length === 1 ? block.note : item.notes);
+                if (!visible(id, item.missable)) return <li key={id} className="text-slate-700 dark:text-slate-200"><strong>{name}:</strong> {direction}</li>;
+                return (
+                  <TrackRow key={id} anchorId={id} inputId={`chk-${id}`} label={`${name} · ${clean(item.map)}`} shownLabel={name}
+                    action={gearKey ? 'Collect sphere and record gear' : 'Collect sphere'}
+                    checked={isChecked(id)} missable={item.missable} filtered={filtered(id, item.missable)}
+                    description={direction}
+                    onChange={() => onTrackerChange(id, id, gearKey)} onLeave={() => onTrackerBlur(id)}>
+                    {gearKey && <p className="text-xs text-cyan-800 dark:text-cyan-200">Checking this sphere also records the gear in Treasure Hunter.</p>}
+                    {gear && reference({ kind: 'treasure', id: gear }, id, 'Upgrade path', name)}
+                  </TrackRow>
+                );
+              })}
+            </ul>
+            {block.note && block.sphereIds.length > 1 && <p>{clean(block.note)}</p>}
+          </div>
+        );
+      }
+      case 'prep':
+        return (
+          <section className={`${PANEL} space-y-2.5`}>
+            <div>
+              <span className="text-xs font-semibold text-cyan-800 dark:text-cyan-200">Party setup</span>
+              <h4 className="text-base font-bold">{clean(block.title)}</h4>
+            </div>
+            {!block.deck?.length && <p className="text-sm">{block.partyOrder.map((name, slot) => `${slot + 1}. ${clean(name)}`).join(' · ')}</p>}
+            {block.crystarium?.length ? <div><strong>Spend CP</strong><TextList items={block.crystarium} clean={clean} /></div> : null}
+            {block.equipment?.length ? <div><strong>Equip</strong><TextList items={block.equipment} clean={clean} /></div> : null}
+            {block.shop?.length ? <div><strong>At the station</strong><TextList items={block.shop} clean={clean} /></div> : null}
+            {block.deck?.length ? <ParadigmDeck deck={block.deck} partyOrder={block.partyOrder} spoilerSafe={spoilerSafe} /> : null}
+          </section>
+        );
+      case 'encounters': {
+        const enemies = renderIntel(block, anchor);
+        return (
+          <section className={`${PANEL} space-y-2`}>
+            <h4 className="font-bold"><span className="text-violet-800 dark:text-violet-200">Before battle:</span> {clean(block.zoneLabel)}</h4>
+            <p>{clean(block.scanRule)}</p>
+            {enemies.some(Boolean) && <ul className="space-y-1.5" aria-label="Encounter targets and notes">{enemies}</ul>}
+          </section>
+        );
+      }
+      case 'boss': {
+        const boss = bossesById.get(block.bossId)!;
+        const enemies = renderIntel(block, anchor);
+        const intel = enemies.some(Boolean) ? <ul className="space-y-1.5" aria-label="Confirm these Boss Enemy Intel ticks">{enemies}</ul> : null;
+        const severalTargets = enemies.length > 1;
+        return (
+          <section id={boss.id} className={`route-anchor ${FIGHT} space-y-3`}>
+            <div>
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-violet-900 dark:text-violet-200"><Swords size={15} aria-hidden="true" /> Boss or trial</span>
+              <h4 className="mt-1 text-lg font-bold"><SpoilerText safe={boss.name.safe} real={boss.name.real} isSpoiler={boss.name.isSpoiler} spoilerSafe={spoilerSafe} /></h4>
+              <p className="text-sm text-slate-700 dark:text-slate-200">{clean(boss.recommendedParty)}</p>
+            </div>
+            <TextList items={block.preFightCheck} clean={clean} />
+            {severalTargets && intel}
+            <p>{clean(boss.weaknesses)} {clean(boss.staggerNotes)}</p>
+            {boss.paradigms.length > 0 && <ParadigmDeck deck={boss.paradigms} partyOrder={boss.partyOrder} spoilerSafe={spoilerSafe} />}
+            <TextList items={boss.strategy} clean={clean} />
+            {boss.dropsAndRewards && <p className="text-sm"><strong>After winning:</strong> {clean(boss.dropsAndRewards)}</p>}
+            {!severalTargets && intel}
+            {boss.spoilerNotes && <SpoilerText safe="Fight context" real={boss.spoilerNotes} spoilerSafe={spoilerSafe} />}
+          </section>
+        );
+      }
+      case 'milestone': {
+        const missions = new Set(block.linkedMissionNumbers);
+        const trophies = new Set(block.linkedAchievementIds);
+        const analects = new Set(block.linkedAnalectIds);
+        const gear = new Set<string>();
+        const milestones = block.checkpointIds.map((id) => {
+          const cp = checkpointsById.get(id)!;
+          if (cp.linkedMissionNumber) missions.add(cp.linkedMissionNumber);
+          if (cp.linkedAchievementId) trophies.add(cp.linkedAchievementId);
+          if (cp.linkedTreasureId) gear.add(cp.linkedTreasureId);
+          const missable = cp.tags.includes('missable');
+          if (!visible(id, missable)) return null;
+          return <TrackRow key={id} anchorId={id} inputId={`chk-${id}`} label={clean(cp.label)} action="Mark milestone complete"
+            checked={isChecked(id)} missable={missable} filtered={filtered(id, missable)} description={clean(cp.detail)}
+            onChange={() => onTrackerChange(id, id)} onLeave={() => onTrackerBlur(id)}>
+            {cp.spoilerDetail && <SpoilerText safe="Story detail" real={cp.spoilerDetail} spoilerSafe={spoilerSafe} />}
+          </TrackRow>;
+        });
+        function award(ref: WalkthroughReference, id: string, label: string, action: string) {
+          const row = `${anchor}-${id}`;
+          if (!visible(id, false, row)) return null;
+          const detail = ref.kind === 'mission' ? 'Mission details' : ref.kind === 'analect' ? 'Open in Datalog' : ref.kind === 'treasure' ? 'Open in Treasure Hunter' : 'Award requirements';
+          return <TrackRow key={id} anchorId={row} inputId={`chk-${row}`} label={label} action={action}
+            checked={isChecked(id)} filtered={filtered(id, false)}
+            onChange={() => onTrackerChange(id, row)} onLeave={() => onTrackerBlur(row)}>
+            {reference(ref, row, detail, label)}
+          </TrackRow>;
+        }
+        for (const number of missions) {
+          const id = ALL_MISSION_IDS[number - 1]!;
+          milestones.push(award({ kind: 'mission', number }, id, `Mission ${number} · 5★ now or on replay`, 'Confirm five-star result'));
+          const analect = analectsByMission.get(number);
+          if (analect) analects.add(analect);
+        }
+        for (const id of trophies) {
+          milestones.push(award({ kind: 'achievement', id }, id, clean(ACHIEVEMENT_NAMES[id]!), 'Confirm trophy or achievement earned'));
+        }
+        for (const id of analects) {
+          const entry = analectsById.get(id)!;
+          milestones.push(award({ kind: 'analect', id }, id, `Analect ${entry.numeral}`, 'Confirm Analect in the Datalog'));
+        }
+        for (const { id, name } of block.treasureRewards ?? []) {
+          gear.delete(id);
+          milestones.push(award({ kind: 'treasure', id }, id, clean(name), 'Confirm item obtained or inspection done'));
+        }
+        const hasRows = milestones.some(Boolean);
+        if (!hasRows && gear.size === 0) return null;
+        return <div className="space-y-1.5">
+          {hasRows && <ul className="space-y-1.5" aria-label="Milestones and results reached here">{milestones}</ul>}
+          {gear.size > 0 && <div className="flex flex-wrap gap-x-3">
+            {[...gear].map((id) => reference({ kind: 'treasure', id }, anchor, 'Gear details', id.replace(/^acc-/, '').replaceAll('-', ' ')))}
+          </div>}
+        </div>;
+      }
+      case 'gate-check': {
+        const targets = targetsByGate.get(anchor);
+        const requirements = [
+          ...block.requiredSphereIds.map((id) => {
+            const item = spheresById.get(id)!;
+            return { id, label: `${clean(item.item)} · ${clean(item.map)}` };
+          }),
+          ...(block.requiredIntelIds ?? []).map((id) => ({ id, label: `${enemyLabel(intelById.get(id)!, spoilerSafe)} · Intel` })),
+          ...(block.requiredCheckpointIds ?? []).map((id) => ({ id, label: clean(checkpointsById.get(id)!.label) })),
+        ];
+        const unchecked = requirements.filter(({ id }) => !isChecked(id));
+        return (
+          <section className={`${block.access ? PANEL : WARNING} space-y-2`}>
+            <div className="flex items-start gap-2">
+              <ShieldAlert className={`mt-1 shrink-0 ${block.access ? 'text-cyan-800 dark:text-cyan-200' : 'text-amber-800 dark:text-amber-200'}`} size={18} aria-hidden="true" />
+              <div><span className={`text-xs font-semibold ${block.access ? 'text-cyan-800 dark:text-cyan-200' : 'text-amber-900 dark:text-amber-200'}`}>{block.access === 'temporary' ? 'Temporary lockout' : block.access === 'changed' ? 'Access change' : 'Point of no return'}</span><h4 className="text-base font-bold">{clean(block.title)}</h4></div>
+            </div>
+            <p>{clean(block.trigger)}</p>
+            {block.unequipReminder && <p><strong>Before the party changes:</strong> {clean(block.unequipReminder)}</p>}
+            {requirements.length > 0 && <p aria-live="polite" className="font-semibold">{unchecked.length > 0 ? `${unchecked.length} still unchecked` : 'All items for this cutoff are marked complete'}</p>}
+            {unchecked.length > 0 && <CutoffItems anchor={anchor} entries={unchecked} targets={targets} onJump={onJump} />}
+          </section>
+        );
+      }
+      case 'route-link':
+        return <button type="button" className={`${LINK} text-left`} onClick={() => onJump(block.anchorId ?? block.sectionId)}>{clean(block.label)} →</button>;
+      case 'callout':
+        if (block.tone === 'spoiler' && spoilerSafe) {
+          return <SpoilerText safe="Story context" real={[block.title, block.body, ...(block.bullets ?? [])].join(' — ')} spoilerSafe />;
+        }
+        if (block.fold) {
+          return <details className={`${PANEL} space-y-2`}><summary className="cursor-pointer font-bold">{clean(block.title)}</summary><p>{clean(block.body)}</p><TextList items={block.bullets} clean={clean} /></details>;
+        }
+        return <aside className={`${block.tone === 'missable' ? WARNING : PANEL} space-y-1`}><h4 className="font-bold">{clean(block.title)}</h4><p>{clean(block.body)}</p><TextList items={block.bullets} clean={clean} /></aside>;
+    }
+  }
 
-  const displayTitle =
-    spoilerSafe && section.safeTitle
-      ? section.safeTitle
-      : redactSpoilers(section.title, spoilerSafe);
+  const beats = <div className="max-w-[76ch] space-y-3 text-sm leading-relaxed text-slate-900 dark:text-slate-100 sm:text-[15px]">
+    {section.narrative.map((block, index) => {
+      const anchor = routeBlockId(section.id, index);
+      const beat = renderBeat(block, anchor);
+      return beat === null ? null : <div key={anchor} id={anchor} className="route-anchor">{beat}</div>;
+    })}
+  </div>;
 
   return (
-    <article
-      id={section.id}
-      className="crystal-panel scroll-mt-52 rounded-2xl p-5 sm:scroll-mt-40 sm:p-6 lg:scroll-mt-32"
-    >
-      {/* Editorial Area Header */}
-      <header className="border-b border-cyan-500/20 pb-3.5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-cyan-800 dark:text-cyan-300">
-              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Section {String(section.order).padStart(2, '0')}</span>
-              <span className="text-slate-400 dark:text-slate-600">·</span>
-              <span className="normal-case tracking-normal text-slate-700 dark:text-slate-300">
-                Party:{' '}
-                {section.partyReal ? (
-                  <SpoilerText
-                    safe={section.party}
-                    real={section.partyReal}
-                    spoilerSafe={spoilerSafe}
-                  />
-                ) : (
-                  redactSpoilers(section.party, spoilerSafe)
-                )}
-              </span>
-            </div>
-            <h3 className="font-display text-2xl font-bold tracking-wide text-slate-950 dark:text-cyan-50">
-              {section.safeTitle && section.safeTitle !== section.title ? (
-                <SpoilerText
-                  safe={section.safeTitle}
-                  real={section.title}
-                  spoilerSafe={spoilerSafe}
-                />
-              ) : (
-                displayTitle
-              )}
-            </h3>
+    <article id={section.id} className="route-anchor max-w-[78ch] border-t border-cyan-500/30 pb-5 pt-3 sm:pb-6 sm:pt-4">
+      <header className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-800 dark:text-cyan-200">
+            <MapPin size={15} aria-hidden="true" /> {String(section.order).padStart(2, '0')}
           </div>
-
-          {(spheres.length > 0 || intel.length > 0) && (
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-              {spheres.length > 0 && (
-                <span
-                  className={`rounded-lg border px-2.5 py-1 font-semibold ${
-                    spheresDone === spheres.length
-                      ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
-                      : 'border-cyan-500/30 bg-cyan-500/10 text-cyan-900 dark:text-cyan-200'
-                  }`}
-                >
-                  Spheres {spheresDone}/{spheres.length}
-                </span>
-              )}
-              {intel.length > 0 && (
-                <span
-                  className={`rounded-lg border px-2.5 py-1 font-semibold ${
-                    intelDone === intel.length
-                      ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-800 dark:text-emerald-300'
-                      : hasUncheckedMissableIntel
-                        ? 'border-rose-500/40 bg-rose-500/12 text-rose-900 dark:text-rose-200'
-                        : 'border-violet-500/30 bg-violet-500/10 text-violet-900 dark:text-violet-200'
-                  }`}
-                >
-                  Intel {intelDone}/{intel.length}
-                </span>
-              )}
-            </div>
-          )}
+          <h3 className="font-display text-xl font-bold leading-tight text-slate-950 dark:text-cyan-50 sm:text-2xl">
+            {section.safeTitle ? <SpoilerText safe={section.safeTitle} real={section.title} spoilerSafe={spoilerSafe} /> : clean(section.title)}
+          </h3>
+          <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+            {section.partyReal ? <SpoilerText safe={section.party} real={section.partyReal} spoilerSafe={spoilerSafe} /> : clean(section.party)}
+          </p>
         </div>
-
-        {/* Always-Visible Segment Cutoff Warning */}
-        {section.cutoffWarning && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-500/40 border-l-4 border-l-rose-500 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-950 dark:text-rose-100">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-            <p>
-              <strong>Segment Cutoff:</strong> {redactSpoilers(section.cutoffWarning, spoilerSafe)}
-            </p>
-          </div>
-        )}
+        <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className={`${LINK} shrink-0 gap-1.5 text-sm`}>
+          <Bookmark size={15} aria-hidden="true" /> {bookmarked ? 'Place saved' : 'Save place'}
+        </button>
       </header>
-
-      {/* Chronological Walkthrough Prose, Callouts & Paradigm Decks */}
-      <div className="mt-4 space-y-4">
-        {section.narrative.map((block, idx) => {
-          if (block.kind === 'prose') {
-            return (
-              <div key={idx} className="max-w-[74ch] space-y-1.5">
-                <p className="text-sm leading-7 text-slate-800 dark:text-slate-200">
-                  {renderInlineBold(redactSpoilers(block.text, spoilerSafe))}
-                </p>
-                {block.spoilerText && (
-                  <div>
-                    <SpoilerText
-                      safe="Story / Boss Context (Click to Reveal)"
-                      real={block.spoilerText}
-                      spoilerSafe={spoilerSafe}
-                      className="text-xs"
-                    />
-                  </div>
-                )}
-              </div>
-            );
-          }
-
-          if (block.kind === 'callout') {
-            if (block.tone === 'spoiler') {
-              return (
-                <div
-                  key={idx}
-                  className="max-w-[74ch] rounded-xl border border-violet-500/30 border-l-4 border-l-violet-400 bg-violet-500/8 px-4 py-3 text-xs"
-                >
-                  <SpoilerText
-                    safe={`Spoiler Note: ${redactSpoilers(block.title, true)}`}
-                    real={`${block.title} — ${block.body}`}
-                    spoilerSafe={spoilerSafe}
-                  />
-                </div>
-              );
-            }
-            const style = CALLOUT_STYLES[block.tone];
-            const Icon = style.icon;
-            return (
-              <aside
-                key={idx}
-                className={`max-w-[74ch] rounded-xl border border-l-4 px-4 py-3 text-xs leading-relaxed ${style.border} ${style.bg}`}
-              >
-                <p className={`flex items-center gap-1.5 font-display text-sm font-bold tracking-wide ${style.title}`}>
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  {redactSpoilers(block.title, spoilerSafe)}
-                </p>
-                <p className="mt-1 text-slate-800 dark:text-slate-200">
-                  {renderInlineBold(redactSpoilers(block.body, spoilerSafe))}
-                </p>
-                {block.bullets && block.bullets.length > 0 && (
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-slate-800 dark:text-slate-200">
-                    {block.bullets.map((b) => (
-                      <li key={b}>{renderInlineBold(redactSpoilers(b, spoilerSafe))}</li>
-                    ))}
-                  </ul>
-                )}
-              </aside>
-            );
-          }
-
-          return (
-            <div
-              key={idx}
-              className="rounded-xl border border-cyan-500/25 bg-white/60 p-3.5 dark:bg-slate-950/60"
-            >
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-xs font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300">
-                  {redactSpoilers(block.title, spoilerSafe)}
-                </p>
-                {block.note && (
-                  <span className="text-xs text-slate-600 dark:text-slate-400">
-                    {redactSpoilers(block.note, spoilerSafe)}
-                  </span>
-                )}
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {block.deck.map((p) => (
-                  <div
-                    key={`${p.name}-${p.roles.join('-')}`}
-                    className="rounded-lg border border-cyan-500/20 bg-white/80 p-2.5 text-xs dark:bg-slate-900/75"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900 dark:text-cyan-100">
-                        {p.name}
-                      </span>
-                      <span className="font-mono text-[11px] font-bold text-cyan-800 dark:text-cyan-300">
-                        {p.roles.join(' / ')}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-                      {redactSpoilers(p.usage, spoilerSafe)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Inline Area Treasure Spheres */}
-        {spheres.length > 0 && (
-          <div className="rounded-xl border border-cyan-500/25 bg-white/55 p-3.5 dark:bg-slate-950/50">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h4 className="flex items-center gap-1.5 font-display text-base font-bold text-slate-900 dark:text-cyan-100">
-                <Package className="h-4 w-4 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
-                Treasure Spheres in This Area ({spheresDone}/{spheres.length})
-              </h4>
-            </div>
-            {visibleSpheres.length === 0 ? (
-              spheresDone === spheres.length ? (
-                <p className="text-xs italic text-emerald-800 dark:text-emerald-300">
-                  All Treasure Spheres in this area collected!
-                </p>
-              ) : (
-                <p className="text-xs italic text-slate-600 dark:text-slate-400">
-                  No uncollected missable spheres in this area (clear the Missables filter to show remaining spheres).
-                </p>
-              )
-            ) : (
-              <ul className="space-y-1.5">
-                {visibleSpheres.map((sp) => {
-                  const done = isChecked(sp.id);
-                  return (
-                    <li
-                      key={sp.id}
-                      id={sp.id}
-                      className={`flex scroll-mt-52 items-start gap-2.5 rounded-lg border px-2.5 py-2 transition sm:scroll-mt-40 lg:scroll-mt-32 ${
-                        done
-                          ? 'border-emerald-500/30 bg-emerald-500/8'
-                          : sp.missable
-                            ? 'border-rose-500/30 bg-rose-500/6'
-                            : 'border-cyan-500/15 bg-white/70 dark:bg-slate-900/55'
-                      }`}
-                    >
-                      <CrystalCheckbox
-                        id={`chk-${sp.id}`}
-                        checked={done}
-                        onChange={() => toggleChecked(sp.id)}
-                        ariaLabel={`Mark sphere ${sp.item} in ${redactSpoilers(sp.map, spoilerSafe)} collected`}
-                        accent={sp.missable ? 'crimson' : 'cyan'}
-                      />
-                      <div className="min-w-0 flex-1 pt-0.5 text-xs">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`font-semibold ${
-                              done
-                                ? 'line-through text-slate-600 dark:text-slate-300'
-                                : 'text-slate-950 dark:text-slate-100'
-                            }`}
-                          >
-                            {sp.item}
-                          </span>
-                          <span className="rounded bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[10px] text-cyan-900 dark:text-cyan-200">
-                            {redactSpoilers(sp.map, spoilerSafe)}
-                          </span>
-                          {sp.missable && (
-                            <span className="rounded border border-rose-500/40 bg-rose-500/12 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200">
-                              Missable
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 text-slate-700 dark:text-slate-300">
-                          {redactSpoilers(sp.notes, spoilerSafe)}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        )}
-
-        {/* Inline Area Encounters & Enemy Intel */}
-        {intel.length > 0 && (
-          <div className="rounded-xl border border-violet-500/25 bg-white/55 p-3.5 dark:bg-slate-950/50">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="flex items-center gap-1.5 font-display text-base font-bold text-slate-900 dark:text-violet-100">
-                <Database className="h-4 w-4 text-violet-700 dark:text-violet-300" aria-hidden="true" />
-                Area Encounters &amp; Enemy Intel ({intelDone}/{intel.length})
-              </h4>
-              <button
-                type="button"
-                aria-expanded={intelOpen}
-                onClick={() => setIntelOpen((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 text-xs font-semibold text-violet-950 transition hover:bg-violet-500/20 dark:text-violet-200"
-              >
-                {intelOpen ? (
-                  <>
-                    Hide Enemies
-                    <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                  </>
-                ) : (
-                  <>
-                    Show {intel.length} Enemies
-                    <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                  </>
-                )}
-              </button>
-            </div>
-
-            {intelOpen && (
-              <div className="mt-2.5">
-                {visibleIntel.length === 0 ? (
-                  intelDone === intel.length ? (
-                    <p className="text-xs italic text-emerald-800 dark:text-emerald-300">
-                      All Enemy Intel in this area logged!
-                    </p>
-                  ) : (
-                    <p className="text-xs italic text-slate-600 dark:text-slate-400">
-                      No unlogged missable enemies in this area (clear the Missables filter to show remaining enemies).
-                    </p>
-                  )
-                ) : (
-                  <ul className="grid gap-1.5 sm:grid-cols-2">
-                    {visibleIntel.map((entry) => {
-                      const done = isChecked(entry.id);
-                      const safeDisplay = redactSpoilers(
-                        entry.spoilerSafeName ?? entry.name,
-                        true,
-                      );
-                      const isSpoiler = safeDisplay !== entry.name;
-                      const safeVariant = entry.variantLabel
-                        ? redactSpoilers(entry.variantLabel, spoilerSafe)
-                        : undefined;
-                      const ariaName = spoilerSafe ? safeDisplay : entry.name;
-                      return (
-                        <li
-                          key={entry.id}
-                          className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs ${
-                            done
-                              ? 'border-emerald-500/30 bg-emerald-500/8'
-                              : entry.missable
-                                ? 'border-rose-500/30 bg-rose-500/6'
-                                : 'border-violet-500/15 bg-white/70 dark:bg-slate-900/55'
-                          }`}
-                        >
-                          <CrystalCheckbox
-                            id={`chk-sec-${section.id}-${entry.id}`}
-                            checked={done}
-                            onChange={() => toggleChecked(entry.id)}
-                            ariaLabel={`Mark Enemy Intel #${entry.slot} ${ariaName} complete`}
-                            accent={entry.missable ? 'crimson' : 'cyan'}
-                          />
-                          <div className="min-w-0 flex-1 pt-0.5">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono text-[10px] font-bold text-cyan-800 dark:text-cyan-300">
-                                #{String(entry.slot).padStart(3, '0')}
-                              </span>
-                              <span
-                                className={`font-semibold ${
-                                  done
-                                    ? 'line-through text-slate-600 dark:text-slate-300'
-                                    : 'text-slate-950 dark:text-slate-100'
-                                }`}
-                              >
-                                {isSpoiler ? (
-                                  <SpoilerText
-                                    safe={safeDisplay}
-                                    real={entry.name}
-                                    spoilerSafe={spoilerSafe}
-                                  />
-                                ) : (
-                                  entry.name
-                                )}
-                              </span>
-                              {safeVariant && (
-                                <span className="rounded bg-violet-500/15 px-1 py-0.5 font-mono text-[10px] text-violet-900 dark:text-violet-200">
-                                  {safeVariant}
-                                </span>
-                              )}
-                              {entry.missable && (
-                                <span className="rounded border border-rose-500/40 bg-rose-500/12 px-1 py-0.5 font-mono text-[9px] font-bold uppercase text-rose-800 dark:text-rose-200">
-                                  Missable
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-0.5 font-mono text-[10px] text-slate-600 dark:text-slate-400">
-                              HP {entry.hp} · Stagger {entry.staggerPoint} · {entry.commonDrop} /{' '}
-                              {entry.rareDrop}
-                            </p>
-                            {entry.missable && (
-                              <p className="mt-0.5 text-[11px] font-medium text-rose-800 dark:text-rose-300">
-                                {redactSpoilers(entry.cutoffNote, spoilerSafe)}
-                              </p>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Inline Boss / Eidolon Tactics Cards (right where the fight happens!) */}
-        {bosses.map((boss) => (
-          <section
-            key={boss.id}
-            id={boss.id}
-            className="scroll-mt-52 rounded-xl border border-amber-500/40 border-l-4 border-l-amber-500 bg-amber-500/8 p-4 sm:scroll-mt-40 lg:scroll-mt-32"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                  <Swords className="h-3.5 w-3.5" aria-hidden="true" />
-                  Boss / Trial Encounter
-                </p>
-                <h4 className="font-display text-xl font-bold text-slate-950 dark:text-amber-100">
-                  <SpoilerText
-                    safe={boss.name.safe}
-                    real={boss.name.real}
-                    isSpoiler={boss.name.isSpoiler}
-                    spoilerSafe={spoilerSafe}
-                  />
-                </h4>
-                <p className="text-xs text-slate-700 dark:text-slate-300">
-                  {redactSpoilers(boss.location, spoilerSafe)} · Party: {boss.recommendedParty}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-3 space-y-2.5 text-xs">
-              <div className="grid gap-2 sm:grid-cols-2">
-                <p className="rounded-lg bg-white/75 p-2.5 text-slate-800 dark:bg-slate-950/65 dark:text-slate-200">
-                  <strong>Elemental / Status Profile:</strong>{' '}
-                  {redactSpoilers(boss.weaknesses, spoilerSafe)}
-                </p>
-                <p className="rounded-lg bg-white/75 p-2.5 text-slate-800 dark:bg-slate-950/65 dark:text-slate-200">
-                  <strong>Stagger / Gestalt Note:</strong>{' '}
-                  {redactSpoilers(boss.staggerNotes, spoilerSafe)}
-                </p>
-              </div>
-
-              {boss.paradigms.length > 0 && (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {boss.paradigms.map((p) => (
-                    <div
-                      key={`${boss.id}-${p.name}-${p.roles.join('-')}`}
-                      className="rounded-lg border border-cyan-500/25 bg-white/80 p-2 dark:bg-slate-950/70"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900 dark:text-cyan-100">
-                          {p.name}
-                        </span>
-                        <span className="font-mono text-[11px] font-bold text-cyan-800 dark:text-cyan-300">
-                          {p.roles.join(' / ')}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
-                        {p.usage}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <ul className="list-disc space-y-1 pl-5 leading-relaxed text-slate-800 dark:text-slate-200">
-                {boss.strategy.map((line) => (
-                  <li key={line}>{redactSpoilers(line, spoilerSafe)}</li>
-                ))}
-              </ul>
-
-              {boss.dropsAndRewards && (
-                <p className="font-mono text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-                  Reward / Drop: {redactSpoilers(boss.dropsAndRewards, spoilerSafe)}
-                </p>
-              )}
-            </div>
-          </section>
-        ))}
-
-        {/* Inline Story Milestones (backwards-compatible chNN-cp-NN checkboxes!) */}
-        {visibleCheckpoints.length > 0 && (
-          <div className="space-y-2 pt-1">
-            {visibleCheckpoints.map((cp) => {
-              const done = isChecked(cp.id);
-              const isMissable = cp.tags.includes('missable');
-              return (
-                <div
-                  key={cp.id}
-                  id={cp.id}
-                  className={`flex scroll-mt-52 items-start gap-2.5 rounded-xl border p-3 sm:scroll-mt-40 lg:scroll-mt-32 ${
-                    done
-                      ? 'border-emerald-500/35 bg-emerald-500/8'
-                      : isMissable
-                        ? 'border-rose-500/35 bg-rose-500/8'
-                        : 'border-cyan-500/25 bg-cyan-500/6'
-                  }`}
-                >
-                  <CrystalCheckbox
-                    id={`chk-${cp.id}`}
-                    checked={done}
-                    onChange={() => toggleChecked(cp.id)}
-                    ariaLabel={`Mark milestone complete: ${redactSpoilers(cp.label, spoilerSafe)}`}
-                    accent={isMissable ? 'crimson' : 'cyan'}
-                  />
-                  <div className="min-w-0 flex-1 space-y-1 pt-0.5 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300">
-                        Milestone
-                      </span>
-                      <span
-                        className={`text-sm font-semibold ${
-                          done
-                            ? 'line-through text-slate-600 dark:text-slate-300'
-                            : 'text-slate-950 dark:text-slate-100'
-                        }`}
-                      >
-                        {redactSpoilers(cp.label, spoilerSafe)}
-                      </span>
-                      {cp.tags.map((t) => (
-                        <ScopeBadge key={t} tag={t} />
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap gap-3">
-                      {cp.linkedTreasureId && onJumpToTreasure && (
-                        <button
-                          type="button"
-                          onClick={() => onJumpToTreasure(cp.linkedTreasureId!)}
-                          className="font-semibold text-cyan-800 underline hover:text-cyan-950 dark:text-cyan-300 dark:hover:text-cyan-100"
-                        >
-                          Open Treasure Hunter Vault →
-                        </button>
-                      )}
-                      {cp.linkedMissionNumber && onJumpToMission && (
-                        <button
-                          type="button"
-                          onClick={() => onJumpToMission(cp.linkedMissionNumber!)}
-                          className="font-semibold text-emerald-800 underline hover:text-emerald-950 dark:text-emerald-300 dark:hover:text-emerald-100"
-                        >
-                          View Mission {cp.linkedMissionNumber} →
-                        </button>
-                      )}
-                      {cp.linkedAchievementId && onJumpToAchievement && (
-                        <button
-                          type="button"
-                          onClick={() => onJumpToAchievement(cp.linkedAchievementId!)}
-                          className="font-semibold text-amber-800 underline hover:text-amber-950 dark:text-amber-300 dark:hover:text-amber-100"
-                        >
-                          View Achievement →
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Quick Mission / Achievement Links for Postgame & Gran Pulse */}
-        {((section.linkedMissionNumbers && section.linkedMissionNumbers.length > 0) ||
-          (section.linkedAchievementIds && section.linkedAchievementIds.length > 0)) && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-cyan-500/15 pt-3 text-xs">
-            {section.linkedMissionNumbers?.map((num) =>
-              onJumpToMission ? (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => onJumpToMission(num)}
-                  className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono font-semibold text-emerald-900 transition hover:bg-emerald-500/20 dark:text-emerald-200"
-                >
-                  Mission {String(num).padStart(2, '0')} →
-                </button>
-              ) : null,
-            )}
-            {section.linkedAchievementIds?.map((achId) =>
-              onJumpToAchievement ? (
-                <button
-                  key={achId}
-                  type="button"
-                  onClick={() => onJumpToAchievement(achId)}
-                  className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-semibold text-amber-950 transition hover:bg-amber-500/20 dark:text-amber-200"
-                >
-                  View Achievement →
-                </button>
-              ) : null,
-            )}
-          </div>
-        )}
-      </div>
+      {section.cutoffWarning && <p className="mb-3 border-l-2 border-cyan-500/40 pl-3 text-sm text-slate-800 dark:text-slate-200">{clean(section.cutoffWarning)}</p>}
+      {section.optional ? <details data-route-detour className="space-y-3">
+        <summary className="w-fit cursor-pointer py-1 font-semibold text-cyan-800 dark:text-cyan-200">Open optional route</summary>
+        {beats}
+      </details> : beats}
     </article>
   );
 }

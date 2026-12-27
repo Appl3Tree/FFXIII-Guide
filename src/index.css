@@ -117,6 +117,28 @@
   .skip-link:focus {
     top: 1rem;
   }
+
+  .route-anchor {
+    scroll-margin-top: calc(var(--guide-header-h, 8.5rem) + 1rem);
+  }
+
+  .route-index {
+    top: var(--guide-header-h, 8.5rem);
+  }
+
+  @media (max-width: 1023px) {
+    .walkthrough-route .route-anchor {
+      scroll-margin-top: calc(var(--guide-header-h, 8.5rem) + 4rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .route-index {
+      top: calc(var(--guide-header-h, 8.5rem) + 0.75rem);
+      max-height: calc(100dvh - var(--guide-header-h, 8.5rem) - 1.5rem);
+      overflow-y: auto;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

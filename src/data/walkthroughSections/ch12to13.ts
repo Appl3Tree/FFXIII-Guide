@@ -1,1279 +1,842 @@
 import type { WalkthroughAreaSection } from '../../types/guide';
 
+const repeatScan = 'Use Libra for missing details; check Datalog after the fight.';
+const lastScan = 'Use a Librascope for all foes present, or use Libra on incomplete targets and check their battle Intel. One Libra may leave details blank.';
+
 export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
   {
-    "id": "sec-ch12-01-grand-prix-circuit",
-    "chapterId": "ch-12",
-    "order": 1,
-    "title": "Grand Prix Circuit",
-    "safeTitle": "The Capital Assault: Grand Prix Circuit",
-    "party": "Lightning, Snow, Vanille",
-    "cutoffWarning": "The Skywalk cutscene is the permanent cutoff: collect both Circuit spheres before approaching the destination marker; this map never reopens.",
-    "narrative": [
+    id: 'sec-ch12-01-grand-prix-circuit',
+    chapterId: 'ch-12',
+    order: 1,
+    title: 'Grand Prix Circuit',
+    safeTitle: 'The Capital Assault: Grand Prix Circuit',
+    party: 'Lightning, Snow, Vanille',
+    cutoffWarning: 'Approaching the exit marker starts the Skywalk cutscene and closes the Circuit for good. Take both spheres first.',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "After the opening battle, save at the nearby station and reset your party and paradigms if desired; the forced team is Lightning, Snow, and Vanille. The circuit is a looped-looking set of floating paths, but blocked wreckage makes its practical route one-way."
+        kind: 'encounters',
+        zoneLabel: 'Opening cinematic — Anavatapta Warmech',
+        scanRule: 'Victory fills this Intel entry. You start in Odin’s Gestalt Mode, where Libra and items are unavailable.',
+        intelIds: ['intel-071'],
+        notes: {
+          'intel-071': 'Use Autogestalt to build chain, then finish with Zantetsuken at the end of the gauge. If Odin leaves it alive, Omnegator blocks all damage until Stagger; Retry is usually quicker.',
+        },
+      },
+      { kind: 'prose', text: 'After the fight you receive a Tesla Turbine and the Sanctum Labs shop pass. Save at the start of the Circuit. The game puts Lightning, Snow and Vanille in the party, but you can change it now.' },
+      {
+        kind: 'prep',
+        title: 'Rebuild the party at the Circuit Save Station',
+        partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: [
+          'In Crystarium, prioritize Fang’s Commando damage and Launch, Lightning’s Ravager and Medic, and Hope’s Synergist through Haste (Stage 9). Fang’s Saboteur gets Fogga and, at Stage 9, Imperil.',
+          'Keep Hope’s Medic current for Esuna and Raise. This deck uses only primary roles; there is no need to buy secondary roles for Eden.',
+        ],
+        equipment: ['Move shared HP and defense accessories off anyone you benched if the new team needs them. Keep your upgraded weapons rather than buying fresh ones for this stretch.'],
+        deck: [
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], isDefault: true, usage: 'Open ordinary packs, focusing one target until it falls.' },
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'Start hard fights here to debuff and let Hope buff.' },
+          { name: 'Diversity', roles: ['COM', 'RAV', 'MED'], usage: 'Maintain chain while Hope heals.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Use when a heavy attack is announced or HP drops across the party.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'After Stagger, shift here when you need damage more than chain.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Take the left side around the large yellow flower. Defeat the two Varcolaci, then the next group of three. Continue around the far side of the flower to the float-like structure and open the Lionheart sphere."
+        kind: 'encounters', zoneLabel: 'Left path around the yellow flower', intelIds: ['intel-203'],
+        scanRule: repeatScan,
       },
+      { kind: 'prose', text: 'Keep left around the yellow flower. Clear the pair of Varcolaci and then the trio; go behind the flower by the float.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-01'] },
+      { kind: 'encounters', zoneLabel: 'Round platform patrol', intelIds: ['intel-041'], scanRule: 'Scan the lone Bulwarker here if you fight it. The Beacon requires the mixed formation on the Skywalk; there is no Seraph on this platform.' },
+      { kind: 'prose', text: 'Cross the broad round platform. Go around the crashed bike that blocks the direct route. Take the first right onto the catwalks, follow it to the end, then turn right again.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-02'] },
       {
-        "kind": "prose",
-        "text": "Continue onto the broad circular platform with the patrolling Bulwarker, then follow the available path around the crashed bike. At the next branching catwalk take the first right, follow it all the way to the end, then turn right again for the gil sphere. Only after both treasures are collected should you follow the marker toward the Skywalk."
+        kind: 'gate-check', title: 'Grand Prix Circuit exit',
+        trigger: 'Walking up to the destination marker starts the cutscene to the Skywalk. You cannot get back to either Circuit sphere, even from the later Eden portal. Turn back on the catwalk now if you missed one; after the scene you need an earlier save.',
+        requiredSphereIds: ['sph-ch12-01', 'sph-ch12-02'],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Anavatapta Warmech",
-        "body": "The battle starts directly in Odin's Gestalt Mode—there is no normal phase to enter Gestalt. Use Odin's Gestalt attacks until the gauge is nearly empty, then finish with Zantetsuken. If the machine survives and Odin leaves early, Omnegator grants complete damage immunity until Staggered (90 Chain Resistance); restarting is usually faster than forcing a Stagger.",
-        "bullets": [
-          "Techniques (Libra) and Items (Librascope) cannot be used in Gestalt Mode; victory automatically awards 1,000 Libra points and completes Anavatapta Warmech's Enemy Intel.",
-          "The victory gives a Tesla Turbine and the Sanctum Labs retail-network pass.",
-          "Sanctum Labs unlocks higher-end accessories; do not spend heavily on weapons that Eden will hand out."
-        ]
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Circuit loot is permanently missable",
-        "body": "Both physical spheres here disappear forever once you leave for the Skywalk. Lionheart is behind the flower-like float; 9,240 Gil is on the right-hand catwalk beyond the second platform."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Eden travel deck",
-        "note": "A balanced Lightning/Fang/Hope setup is excellent once free party selection returns; retain a defensive option while entering new formations.",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Default chain-building and Stagger damage."
-          },
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Apply debuffs and buffs safely before hard groups."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Catch dangerous focus fire or recover from a bad opening."
-          }
-        ]
-      }
+      { kind: 'prose', text: 'When both spheres are open, follow the marker into the Skywalk scene.' },
     ],
-    "sphereIds": [
-      "sph-ch12-01",
-      "sph-ch12-02"
-    ],
-    "intelIds": [
-      "intel-071"
-    ],
-    "checkpointIds": [
-      "ch12-cp-01"
-    ]
   },
   {
-    "id": "sec-ch12-02-skywalk",
-    "chapterId": "ch-12",
-    "order": 2,
-    "title": "The Skywalk",
-    "safeTitle": "The Capital Assault: Skywalk",
-    "party": "Player-selected party",
-    "cutoffWarning": "Activating the Expressway elevator is the permanent scan cutoff for Bulwarker and Chapter 12's 15,840-HP Targeting Beacon (Sanctum Seraph recurs at the start of Siren Park, but scanning all three together here is optimal).",
-    "narrative": [
+    id: 'sec-ch12-02-skywalk',
+    chapterId: 'ch-12',
+    order: 2,
+    title: 'The Skywalk',
+    safeTitle: 'The Capital Assault: Skywalk',
+    party: 'Player-selected party',
+    cutoffWarning: 'The last mixed formation is the only Chapter 12 Targeting Beacon fight. Scan the Bulwarker and both kinds of supporting target before finishing it.',
+    narrative: [
+      { kind: 'prose', text: 'Save on arrival in a different slot from the Circuit. Sell Credit and Incentive Chips if near the 99-item cap. Keep a Librascope for the battle at the far end if you have one.' },
+      { kind: 'encounters', zoneLabel: 'First Skywalk squad', intelIds: ['intel-033'], scanRule: repeatScan, notes: { 'intel-033': 'Use Fire or area attacks against the clustered squad.' } },
+      { kind: 'prose', text: 'Clear the Corps Defenders and follow the walkway to the next soldiers.' },
+      { kind: 'encounters', zoneLabel: 'Second Skywalk squad', intelIds: ['intel-029', 'intel-012'], scanRule: repeatScan, notes: { 'intel-012': 'If the gunfire keeps interrupting you, focus the Archangel first.' } },
+      { kind: 'prose', text: 'Pass the two Stewards and the Archangel. The next group on the walkway is made up of fast beasts.' },
+      { kind: 'encounters', zoneLabel: 'Skywalk beast pack', intelIds: ['intel-055'], scanRule: repeatScan, notes: { 'intel-055': 'Ice and Water work well. Use Diversity if they all focus the same character.' } },
+      { kind: 'prose', text: 'After the Adamantherons, stop before moving down the final stretch toward the elevator. Set Evened Odds as the starting paradigm so nobody attacks the next group while you wait.' },
       {
-        "kind": "prose",
-        "text": "Save immediately on arrival. If you collected Lionheart, this is a convenient station to upgrade and equip it if its Quick Stagger effect fits your build. Start down the linear walkway through Corps Defenders, then two Corps Stewards with a Sanctum Archangel."
+        kind: 'encounters', zoneLabel: 'Scripted fight before the Expressway lift', intelIds: ['intel-041', 'intel-005', 'intel-007'],
+        scanRule: 'Keep the Bulwarker and at least one Seraph alive until the 15,840-HP Beacon appears. Then use one Librascope while all three types are present, or finish their Intel individually with Libra before attacking.',
+        notes: {
+          'intel-005': 'The Seraph deploys the Beacon. There are more Seraphs in Siren Park, but they cannot replace the Beacon scan.',
+          'intel-041': 'Do not kill the Bulwarker while waiting. This is its final formation.',
+          'intel-007': 'This is a different entry from the 975-HP Chapter 4 Beacon.',
+        },
+      },
+      { kind: 'prose', text: 'Trigger the formation. After the Beacon appears and the scans are in, finish the battle. If you killed the formation without the Beacon, reload the Skywalk Save Station file; the scripted formation is not a repeatable fight.' },
+      { kind: 'milestone', checkpointIds: ['ch12-cp-01'] },
+      {
+        kind: 'prep', title: 'Set a safe opening before the lift', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        deck: [
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], isDefault: true, usage: 'Use this against the forced Behemoth King on arrival; do not count on a preempt.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Shift once buffs and debuffs are on; try to Launch during Stagger before it stands and heals.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Use if the standing Behemoth’s attacks outpace one Medic.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Continue through the Adamantheron formation, keeping an eye on party HP rather than overcommitting to offense. The final mandatory group is the important one: a Bulwarker accompanied by Sanctum Seraphs."
+        kind: 'gate-check', title: 'Skywalk elevator — confirm the two final scans',
+        trigger: 'Activate the elevator to the Expressway only after confirming the Bulwarker and the Chapter 12 Beacon in Datalog. Returning to Eden later will not restore this formation.',
+        requiredSphereIds: [], requiredIntelIds: ['intel-041', 'intel-007'],
       },
-      {
-        "kind": "prose",
-        "text": "Do not burst the formation down. Leave at least one **Sanctum Seraph** alive alongside the **Bulwarker** until the Seraph deploys the separate **15,840-HP Targeting Beacon** for the Bulwarker to use. Scan the Targeting Beacon and confirm Bulwarker’s entry before finishing the fight and riding the elevator to the Expressway."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Permanent Targeting Beacon scan",
-        "body": "The Skywalk elevator is the permanent cutoff for Bulwarker and Chapter 12's 15,840-HP Targeting Beacon. Leave the Bulwarker alive with at least one Sanctum Seraph until the Beacon appears, then use one Librascope to complete all three targets at once (Sanctum Seraph recurs at the start of Siren Park, so scanning all three together here is optimal)."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Skywalk Enemy Intel",
-        "body": "Scan every first encounter before the elevator: Corps Defender, Corps Steward, Sanctum Archangel, Adamantheron, Sanctum Seraph, Bulwarker, and the deployed Targeting Beacon."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Sell military spoils",
-        "body": "Eden's soldiers frequently drop Incentive Chips and Credit Chips. Sell them at a Save Station before reaching 99, since excess drops are discarded."
-      }
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-033",
-      "intel-029",
-      "intel-012",
-      "intel-055",
-      "intel-005",
-      "intel-041",
-      "intel-007"
-    ]
   },
   {
-    "id": "sec-ch12-03-expressway-ramuh-interchange",
-    "chapterId": "ch-12",
-    "order": 3,
-    "title": "Expressway & Ramuh Interchange",
-    "safeTitle": "The Capital Assault: Expressway and Interchange",
-    "party": "Player-selected party",
-    "cutoffWarning": "Collect all Expressway and Ramuh Interchange spheres on the first pass so you do not have to hike all the way back from Chapter 13's Edenhall portal (only Grand Prix Circuit is sealed permanently).",
-    "narrative": [
+    id: 'sec-ch12-03-expressway-ramuh-interchange',
+    chapterId: 'ch-12',
+    order: 3,
+    title: 'Expressway & Ramuh Interchange',
+    safeTitle: 'The Capital Assault: Expressway and Interchange',
+    party: 'Player-selected party',
+    cutoffWarning: 'Take the spheres as you go. The Edenhall return portal in Chapter 13 lets you backtrack through these maps, but does not replay the first Proudclad fight.',
+    narrative: [
+      { kind: 'encounters', zoneLabel: 'Lift arrival — forced Behemoth King', intelIds: ['intel-153'], scanRule: repeatScan, notes: { 'intel-153': 'Buff and debuff before pushing damage. If it stands and heals, stabilize, reapply debuffs and build a new Stagger.' } },
+      { kind: 'prose', text: 'Ride the Skywalk elevator to start the scripted fight. Save on the Expressway once you win.' },
+      { kind: 'encounters', zoneLabel: 'Expressway wrecks', intelIds: ['intel-163', 'intel-153'], scanRule: repeatScan, notes: { 'intel-163': 'In the mixed formation past the first two packs, clear the three Orobons before the Behemoth King.' } },
+      { kind: 'prose', text: 'Clear the Orobon packs and the mixed group. Search the right shoulder behind the overturned car before continuing.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-03'] },
+      { kind: 'encounters', zoneLabel: 'Roof breach', intelIds: ['intel-121'], scanRule: repeatScan, notes: { 'intel-121': 'It drops into the road ahead; heal while building to Stagger if the opening is rough.' } },
+      { kind: 'prose', text: 'Fight the Amphisbaena after it lands. The next two groups are Adamantherons, the second with Corps Defenders.' },
+      { kind: 'encounters', zoneLabel: 'Expressway after the roof breach', intelIds: ['intel-055', 'intel-033'], scanRule: repeatScan },
+      { kind: 'prose', text: 'Clear both groups. Stop short of the barrier when you see a Proto-behemoth jump it.' },
+      { kind: 'encounters', zoneLabel: 'Barrier — weapon sphere guard', intelIds: ['intel-068'], scanRule: repeatScan, notes: { 'intel-068': 'Use Ice. It does not heal to full when it stands.' } },
+      { kind: 'prose', text: 'Defeat the Proto-behemoth. Turn back to where you saw it jump the barrier; take the sphere on the right.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-04'] },
       {
-        "kind": "prose",
-        "text": "The Expressway opens with a forced Behemoth King battle and a Save Station. Clear the Orobon packs, prioritizing the smaller enemies before the Behemoth King, then collect Rebel Heart from the right behind an overturned car."
+        kind: 'prep', title: 'At the Save Station before the rubble jump', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        deck: [
+          { name: 'Protection', roles: ['SEN', 'MED', 'SYN'], isDefault: true, usage: 'Open with Hope buffing while Fang draws fire. The boss ignores Saboteur debuffs.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Push to Stagger after buffs are on.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Use on the Stagger to finish as much HP as you can before recovery.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Shift as Retaliatory Strike appears; switch back after healing.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "After the Amphisbaena drops through the roof, continue to the Proto-behemoth. Defeat it, then turn back toward where it jumped the barrier to collect Otshirvani. Save before the rubble jump and replace any Saboteur-focused support paradigm for the upcoming Proudclad battle."
+        kind: 'encounters', zoneLabel: 'Expressway boss — first Proudclad', intelIds: ['intel-079'],
+        scanRule: 'Victory fills this entry; an opening Libra is useful for battle information, not required for the checkmark.',
+        notes: { 'intel-079': 'Limiters Deactivated and Retaliatory Strike follow its first recovered Stagger. If you cannot win in one Stagger, defend just before recovery. With 3 TP, a summon can absorb the retaliation instead.' },
       },
+      { kind: 'prose', text: 'Save, then jump the rubble to fight. After the mech leaves, use the elevator on the left. Stop at the bottom before walking toward the next marker.' },
       {
-        "kind": "prose",
-        "text": "After Proudclad leaves, ride the left-side elevator down. Equip Earth resistance before entering Ramuh Interchange, defeat the scripted Adamanchelid, and take Punisher by the blue car on the right. Drop through the illuminated circle after the Humbaba, clear the lower combat lanes, collect the five Perfect Conductors from the overhanging bridge and 15,000 Gil from the opposite broken ramp, then descend the left stairway and open Siren Park's gate."
+        kind: 'prep', title: 'Set up for the Interchange cutscene', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        equipment: ['Equip Clay, Siltstone or Gaian Rings you already have to blunt Earth damage.'],
+        deck: [
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], isDefault: true, usage: 'Buff and land Deprotect and Deshell. If survival is tight, manually Daze it with Fang and let buffs go up before attacking.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Use Ice to build chain, then press the Stagger.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Use for Quake, Bay and recovery. Do not stay on offense through repeated stomps.' },
+        ],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Proudclad, first encounter",
-        "body": "Libra it, build party buffs, and use no Saboteur: Proudclad is effectively immune to debuffs. Its danger begins after a recovered Stagger, when Limiters Deactivated and Retaliatory Strike appear. Either defeat it in its first Stagger, summon to absorb Retaliatory Strike, or switch to Sentinel-plus-healing as soon as the attack name appears."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Adamanchelid",
-        "body": "Use Clay Rings or other Earth resistance. Its pattern is stomps, Quake, more stomps, then Bay; heal through Quake and avoid letting Bay strip your setup. Daze buys time for buffs on lower-level teams; Ice damage, Deprotect, and Deshell help end the fight in one Stagger."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Proudclad-safe deck",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Build chain until a Stagger."
-          },
-          {
-            "name": "Protection",
-            "roles": [
-              "SEN",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Prepare buffs while Provoke absorbs pressure."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Use instantly for Retaliatory Strike or recovery."
-          }
-        ]
-      }
+      { kind: 'encounters', zoneLabel: 'Ramuh Interchange — scripted Adamanchelid', intelIds: ['intel-133'], scanRule: repeatScan, notes: { 'intel-133': 'The cycle is stomps, Quake, more stomps, then Bay. Bay inflicts Daze; check your buffs and heal before resuming offense.' } },
+      { kind: 'prose', text: 'Walk out to trigger the fight. After winning, save on the left of the road, then check beside the blue car on the right.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-05'] },
+      { kind: 'encounters', zoneLabel: 'Road above the blue drop circle', intelIds: ['intel-033', 'intel-154'], scanRule: repeatScan, notes: { 'intel-154': 'Buff before pushing it through half HP. Launch during Stagger if you can; standing up lets it recover and attack harder.' } },
+      { kind: 'prose', text: 'Pass the Corps Defenders and the lone Humbaba. Step onto the blue circle at the broken end of the road to drop to the lower level.' },
+      { kind: 'encounters', zoneLabel: 'Lower road — soldiers fighting beasts', intelIds: ['intel-154', 'intel-029', 'intel-012', 'intel-203'], scanRule: repeatScan, notes: { 'intel-154': 'Try to touch a soldier without alerting the beast for a preempt. Use the soldiers’ damage against the Humbaba before turning on them.' } },
+      { kind: 'prose', text: 'Follow the lower road past the two Humbaba skirmishes and the Varcolaci. You can go around the wandering Adamanchelids; for a safe sweep, first take the broken ramp branching off on the right.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-06'] },
+      { kind: 'encounters', zoneLabel: 'Overhanging bridge sphere guard', intelIds: ['intel-033', 'intel-012'], scanRule: repeatScan },
+      { kind: 'prose', text: 'Cross to the opposite side of the road and clear the Defenders and Archangel by the overhang.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-07'] },
+      { kind: 'encounters', zoneLabel: 'Bottom of the ramps', intelIds: ['intel-012', 'intel-068'], scanRule: repeatScan, notes: { 'intel-012': 'Remove both Archangels before focusing the Proto-behemoth.' } },
+      { kind: 'prose', text: 'Take the stairs down to the left of the collapsed road. Clear the last formation and open the gate behind it into Siren Park.' },
     ],
-    "sphereIds": [
-      "sph-ch12-03",
-      "sph-ch12-04",
-      "sph-ch12-05",
-      "sph-ch12-06",
-      "sph-ch12-07"
-    ],
-    "intelIds": [
-      "intel-153",
-      "intel-163",
-      "intel-121",
-      "intel-068",
-      "intel-079",
-      "intel-133",
-      "intel-154"
-    ]
   },
   {
-    "id": "sec-ch12-04-siren-park",
-    "chapterId": "ch-12",
-    "order": 4,
-    "title": "Siren Park",
-    "safeTitle": "The Capital Assault: Siren Park",
-    "party": "Player-selected party",
-    "cutoffWarning": "Collect all four Siren Park spheres on the first pass so you do not have to hike all the way back from Chapter 13's Edenhall portal (only Grand Prix Circuit is sealed permanently).",
-    "narrative": [
+    id: 'sec-ch12-04-siren-park',
+    chapterId: 'ch-12',
+    order: 4,
+    title: 'Siren Park',
+    safeTitle: 'The Capital Assault: Siren Park',
+    party: 'Player-selected party',
+    cutoffWarning: 'Sweep the two park loops before following the exit marker. The park is recoverable via the later Eden portal if you miss a branch.',
+    narrative: [
+      { kind: 'prose', text: 'Save at the entrance. Go up the stairs but stop before joining the fight that is already in progress.' },
+      { kind: 'encounters', zoneLabel: 'Entrance stairs — Vampires and soldiers', intelIds: ['intel-198', 'intel-005'], scanRule: 'If you did not finish the Seraph entry on the Skywalk, scan the Seraphs here. The Skywalk Beacon will not appear.', notes: { 'intel-198': 'Make contact on the soldier side if you can, then focus Vampires first.' } },
+      { kind: 'prose', text: 'After the skirmish, take the right-hand branch at the first fork. In the lower park, take the short first right into a dead end.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-08'], note: 'Open one sphere for both rings. Keep finite elemental rings for their upgrade chains.' },
       {
-        "kind": "prose",
-        "text": "From the entry Save Station, climb the stairs and defeat the three-way battle. Ignore the forward continuation at the first fork and take the right branch into the lower park first; its dead-end sphere contains both Blaze Rings."
+        kind: 'encounters', zoneLabel: 'Lower loop — central building and Tyrant', intelIds: ['intel-198', 'intel-012', 'intel-185', 'intel-186'],
+        scanRule: 'If you need the Tyrant’s Blade entry, let it use Forge Blade and scan the summon while it is up. This is not the Chapter 10 or Chapter 13 Blade.',
+        notes: { 'intel-185': 'Optional. Bait its charge and swing around as it walks back, or use the paved detour beside it.' },
       },
+      { kind: 'prose', text: 'Go back to the lower loop and around the central building. Follow the tunnel up past the Tyrant, then pass the pair of Vampires on the other side.' },
+      { kind: 'encounters', zoneLabel: 'Second circle — Orobon skirmish', intelIds: ['intel-163', 'intel-020'], scanRule: repeatScan, notes: { 'intel-020': 'Engage from the Inquisitrix side if possible and defeat them first to stop their party buffs.' } },
+      { kind: 'prose', text: 'Clear that fight and open the visible sphere just beyond it.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-09'] },
+      { kind: 'prose', text: 'Pass the Adamantherons and follow the path into the next open circle on the upper level.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-10'] },
+      { kind: 'prose', text: 'Go back to the branch you passed on the way up, rather than taking the loop back to the park entrance. Clear the Adamantheron and Inquisitrix group on the way toward the exit marker.' },
       {
-        "kind": "prose",
-        "text": "Continue around the central building, using the paved side route to approach the Tyrant from behind if you want a Preemptive Strike. Pass the Vampires and defeat the Orobon/Inquisitrix group, prioritizing the Inquisitrixes because they buff the whole enemy side. Take the visible Librascope."
+        kind: 'encounters', zoneLabel: 'Exit approach — Vernal Harvester versus Tyrant', intelIds: ['intel-075', 'intel-185', 'intel-186'],
+        scanRule: 'Scan the Harvester early. If you still need the Tyrant’s Blade, wait for Forge Blade before using a Librascope or scanning it separately.',
+        notes: { 'intel-075': 'Go for a preempt while the foes are occupied, then Stagger and Launch the Harvester first.', 'intel-186': 'If forged, take it down after the Harvester before switching to the Tyrant.' },
       },
-      {
-        "kind": "prose",
-        "text": "Follow the loop to the upper-level circular park for six Particle Accelerators. Return to the branch you initially bypassed, clear the Adamantheron/Inquisitrix formation, then approach the Tyrant-versus-Vernal Harvester fight from the Harvester side for a Preemptive Strike. Before leaving, backtrack from the exit door along the right route, climb the stairs past the Orobons, and take the Champion's Badge."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Vernal Harvester and Tyrant",
-        "body": "Preempt the battle if possible and eliminate the Vernal Harvester first; it is the immediate lethal threat. The Tyrant may forge a Centaurion Blade during that time, so kill the Blade before returning to the Tyrant."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "New enemies to scan",
-        "body": "Use Libra on Sanctum Inquisitrix and Vernal Harvester on their first appearance. The park's other groups are useful repeat encounters if their entries need completion."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "One sphere, two Blaze Rings",
-        "body": "The lower-right park branch holds a single sphere containing Blaze Ring ×2. Do not mistake it for two nearby pickups."
-      }
+      { kind: 'prose', text: 'After the three-way fight, don’t enter the exit door yet. Turn right away from it and follow the path past the Vampires. Climb the side stairs past the Orobons to the middle-level sphere.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-11'], note: 'Keep this free copy, particularly if you have not logged Survivalist Catalog.' },
+      { kind: 'prose', text: 'Return to the exit door and approach it to enter Leviathan Plaza.' },
     ],
-    "sphereIds": [
-      "sph-ch12-08",
-      "sph-ch12-09",
-      "sph-ch12-10",
-      "sph-ch12-11"
-    ],
-    "intelIds": [
-      "intel-020",
-      "intel-075"
-    ]
   },
   {
-    "id": "sec-ch12-05-leviathan-plaza",
-    "chapterId": "ch-12",
-    "order": 5,
-    "title": "Leviathan Plaza",
-    "safeTitle": "The Capital Assault: Leviathan Plaza",
-    "party": "Player-selected party",
-    "cutoffWarning": "Neither step onto the glass floor NOR open either glass sphere while the Plaza Adamantoise is alive—doing either triggers the cutscene that smashes the glass and permanently destroys the other sphere. If deferring the turtle, route strictly along the solid outer metal walkways/ramps.",
-    "narrative": [
+    id: 'sec-ch12-05-leviathan-plaza',
+    chapterId: 'ch-12',
+    order: 5,
+    title: 'Leviathan Plaza',
+    safeTitle: 'The Capital Assault: Leviathan Plaza',
+    party: 'Player-selected party',
+    cutoffWarning: 'Leave the glass and both spheres alone while the Plaza Adamantoise is alive. Kill it now or use the solid outside ramps and return later.',
+    narrative: [
+      { kind: 'prose', text: 'Save on the entrance walkway. Follow the curve past the Save Station to its dead end before taking the stairs down.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-12'] },
       {
-        "kind": "prose",
-        "text": "Follow the curved entrance walkway all the way to its end before proceeding; the first sphere, just beyond the Save Station, contains Antares Deluxes. Descend the stairs and advance through the Humbaba and Juggernaut route, saving after the scene near the large open plaza."
+        kind: 'encounters', zoneLabel: 'Street below the stairs', intelIds: ['intel-154', 'intel-193'], scanRule: repeatScan,
+        notes: { 'intel-154': 'Open with buffs and focus one of the pair at a time.', 'intel-193': 'Buff your party. Steam Clean removes its debuffs, but the animation also gives you an opening to attack.' },
+      },
+      { kind: 'prose', text: 'Follow the street past the Humbabas and Juggernauts until the scene by the large plaza. Save at the second station; keep this save until the glass decision is resolved.' },
+      {
+        kind: 'callout', tone: 'missable', title: 'Choose before approaching the building',
+        body: 'The Adamantoise is outside on your left. If it is alive, leave BOTH spheres unopened and stay off the glass. You can finish the story route without touching any of the glass or its spheres.',
+        bullets: [
+          'Bypass now: leave the turtle alone and keep your field deck. Continue to the soldier fights below, then take the solid outer ramp around the glass. Do not mark either glass pickup.',
+          'Collect now: fight and defeat the turtle outside first. Attempt the setup below only if you have the abilities, TP and patience for a chance-based kill; otherwise take the bypass.',
+        ],
       },
       {
-        "kind": "prose",
-        "text": "The enormous Adamantoise to the left is the key decision. A normal story-level party cannot reliably overpower it, but with Vanille's Death (Stage 9 SAB) and Hope's Haste (Stage 9 SYN), you can attempt the Hecatoncheir-and-Death method: let Hope cast Haste, summon Hecatoncheir to topple the turtle, immediately enter Gestalt and execute Gaian Salvo to dismiss Hecatoncheir so Fang and Hope return, then land debuffs and spam Death. Kill it before touching the glass or either sphere if you want the treasures now."
+        kind: 'prep', title: 'Collect now only — attempt the Plaza Adamantoise', partyOrder: ['Vanille', 'Fang', 'Hope'],
+        crystarium: ['Crystarium → Vanille → Saboteur: buy Imperil and the Stage 9 Death node. Hope’s Stage 9 Synergist Haste makes more casts possible. If these are out of reach, bypass and return.'],
+        equipment: ['Equip Belladonna Wand or Malboro Wand on Vanille for landing debuffs. Bring at least 3 TP for Hecatoncheir; equip a Collector Catalog on someone active only if you also want the common drop.'],
+        deck: [
+          { name: 'Espionage', roles: ['SAB', 'SAB', 'SYN'], isDefault: true, usage: 'Let Hope Haste Vanille if you can survive the opening. Summon to remove both legs and topple the target.' },
+          { name: 'Espionage', roles: ['SAB', 'SAB', 'SYN'], usage: 'After dismissing Hecatoncheir, use this duplicate for an ATB refill when about 12 seconds have passed since the last refill.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "After defeating the Adamantoise, cross the intact glass to claim six Particle Accelerators from the left sphere and the Plush Chocobo from the right. Then use the two turnstile-like side rooms for 12 Hellish Talons on the left and 17 on the right. Clear the Archangel/Celebrant groups at the far end and enter Edenhall."
+        kind: 'encounters', zoneLabel: 'Optional outside fight — Plaza Adamantoise', intelIds: ['intel-127', 'intel-128', 'intel-129'],
+        scanRule: 'For the body and both legs together, use a Librascope before summoning, only if you can spare the time. Their Intel also comes from Adamantoise on Gran Pulse; do not delay a survival summon for it.',
+        notes: { 'intel-127': 'After Summon, enter Gestalt and use Gaian Salvo to bring Fang and Hope back. Once they return, let Fang help land debuffs, manually cast Imperil, then repeat Death while the turtle is down. If it stands before Death lands, Retry or bypass.' },
       },
+      { kind: 'prose', text: 'If you chose to fight, approach the turtle from the street and finish the battle there. Restore your usual field party and deck afterward. If bypassing, do not engage it. Both routes now head toward the plaza building.' },
+      { kind: 'encounters', zoneLabel: 'Approach and glass-hall entrance', intelIds: ['intel-012', 'intel-015'], scanRule: repeatScan, notes: { 'intel-015': 'Take out the rocket-wielding Celebrants first. Fight the Archangel pairs from solid ground.' } },
+      { kind: 'prose', text: 'Advance past the soldiers. When you see the clear floor flanked by two solid strips, stop before stepping onto it or interacting with either sphere.' },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Breakable glass: stop here",
-        "body": "Neither step onto the glass platforms NOR open either sphere (Particle Accelerator ×6 or Plush Chocobo) while the plaza Adamantoise is alive—doing either triggers the cutscene that smashes the glass and permanently destroys the other sphere. If deferring the turtle, route strictly along the solid outer metal walkways and ramps into the side turnstile rooms; when returning backward from Chapter 13's Edenhall portal, take those same outer walkways past the glass to defeat the Adamantoise outside before touching the glass or either sphere."
+        kind: 'gate-check', title: 'Glass-floor decision — stop on solid ground',
+        trigger: 'Stepping onto the glass or opening either sphere while the Adamantoise lives triggers the floor-breaking scene. Any sphere not opened is lost; saving and reloading afterward will not restore it. Do not interact unless the turtle is already defeated. The outer ramps do not trigger the scene.',
+        requiredSphereIds: [],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Plaza Adamantoise early kill",
-        "body": "Requires Vanille's Death (Stage 9 SAB) and Hope's Haste (Stage 9 SYN). Use Vanille/Fang/Hope with Belladonna Wand and a Collector Catalog. Start in SAB/SAB/SYN, wait for Haste on Vanille, and summon Hecatoncheir to topple the turtle. Because Paradigm Shift is disabled while an Eidolon is active, immediately enter Gestalt and execute Gaian Salvo to dismiss Hecatoncheir—keeping the turtle toppled while bringing Fang and Hope back for debuffs, Haste, and 12-second Paradigm Shift ATB refreshes while spamming Death (alternatively, spam Death without shifting while Hecatoncheir remains out). If it stands, retry from the Save Station."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Plaza combat notes",
-        "body": "Scan the Adamantoise, Juggernaut, Sanctum Celebrant, and any remaining Sanctum Archangel. Juggernaut periodically removes debuffs; prioritize party buffs rather than trying to maintain every status."
-      }
+      { kind: 'prose', text: 'If the Adamantoise is alive, stay against an outer wall and take the solid metal ramp all the way past the glass. Do not cut across toward a sphere. You can come back for both later.' },
+      { kind: 'route-link', label: 'Taking the solid ramp? Continue at the yellow turnstiles', sectionId: 'sec-ch12-plaza-turnstiles' },
+      { kind: 'prose', text: 'If you defeated the Adamantoise, face Edenhall and take the left sphere beside the intact glass.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-14'], note: 'Leave unopened if the outside Adamantoise is alive.' },
+      { kind: 'prose', text: 'With the outside turtle defeated, cross to the right to open the other glass sphere.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-13'], note: 'Open only after defeating the Adamantoise. The Plush Chocobo can be sold for Gil.' },
     ],
-    "sphereIds": [
-      "sph-ch12-12",
-      "sph-ch12-13",
-      "sph-ch12-14",
-      "sph-ch12-15",
-      "sph-ch12-16"
-    ],
-    "intelIds": [
-      "intel-127",
-      "intel-193",
-      "intel-015"
-    ],
-    "checkpointIds": [
-      "ch12-cp-02"
-    ]
   },
   {
-    "id": "sec-ch12-06-edenhall-grand-foyer-edenhall",
-    "chapterId": "ch-12",
-    "order": 6,
-    "title": "Edenhall Grand Foyer & Edenhall",
-    "safeTitle": "The Capital Assault: Grand Foyer and Inner Hall",
-    "party": "Player-selected party",
-    "cutoffWarning": "The elevator after the Chapter 12 armored-frame battle commits to Chapter 13. Save after the victory; the chapter-end achievement then unlocks.",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "The Grand Foyer is a quiet civilian corridor. Walk straight through it and take Mistilteinn from the sphere halfway down the hall. It is a collection weapon rather than a recommended field weapon, because its benefit depends on allies being KO'd."
-      },
-      {
-        "kind": "prose",
-        "text": "In Edenhall, the Tyrant behind you is optional, while the Juggernaut ahead blocks progress. Defeat the Juggernaut, then the Archangel and Inquisitrix formations. At the second Save Station, run up the stairs before proceeding to collect the Power Glove, then return and save."
-      },
-      {
-        "kind": "prose",
-        "text": "Fight through the Sacrifice groups, using preemptive strikes where possible. Fog or Fogga prevents their Anathema status barrage; their Perfume and Scarletite drops preview a valuable later farming route. Take Ethersol beside the final lone Sacrifice, set a Sentinel defense, then approach the wreckage for the second Proudclad battle."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Proudclad, second encounter",
-        "body": "Libra again; it is a separate entry. Saboteurs are still useless, so use Synergist buffs, Commando/Ravager pressure, and a Sentinel safety paradigm. It alternates Annihilation and Aerial Defense, using Oneiric Maelstrom on each transition. At half health it restores itself via Limiters Deactivated but gains unremovable Deprotect and Deshell; survive Retaliatory Strike after future Staggers and finish aggressively."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Eden Pharmaceuticals",
-        "body": "The victory gives a Royal Armlet and unlocks Eden Pharmaceuticals, the shop for Shrouds. Use it to restock Fortisol, Aegisol, and Deceptisol only when the planned encounter justifies the cost."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Chapter completion",
-        "body": "Ride the elevator after saving to finish Chapter 12 and unlock Instrument of Faith."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Second Proudclad deck",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Build chains and exploit the post-Limiters damage vulnerability."
-          },
-          {
-            "name": "Protection",
-            "roles": [
-              "SEN",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Refresh Protect, Shell, Haste, and healing while absorbing attacks."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Use for Oneiric Maelstrom, Retaliatory Strike, or emergency recovery."
-          }
-        ]
-      }
+    id: 'sec-ch12-plaza-turnstiles',
+    chapterId: 'ch-12',
+    order: 6,
+    title: 'Leviathan Plaza — yellow turnstiles',
+    party: 'Player-selected party',
+    narrative: [
+      { kind: 'prose', text: 'Both routes rejoin at the far end of the ramps. Pass or defeat the lone Humbabas, then enter the yellow room through the left turnstiles as you face Edenhall.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-15'] },
+      { kind: 'prose', text: 'Back out on the solid landing. Take the opposite yellow room through the right turnstiles.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-16'] },
+      { kind: 'prose', text: 'Clear the remaining soldiers and head up to Edenhall’s door. If you bypassed, leave the Plaza sweep milestone incomplete. When the Chapter 13 hub’s right portal opens, return from Edenhall: walk back through the Grand Foyer, use a solid outer ramp in reverse, then defeat the outside turtle before opening both glass spheres. You may also do this from a Clear Save at Stage 10. If the glass already broke, only a save from before the break restores those physical spheres.' },
+      { kind: 'milestone', checkpointIds: ['ch12-cp-02'] },
     ],
-    "sphereIds": [
-      "sph-ch12-17",
-      "sph-ch12-18",
-      "sph-ch12-19"
-    ],
-    "intelIds": [
-      "intel-199",
-      "intel-080"
-    ],
-    "checkpointIds": [
-      "ch12-cp-03"
-    ],
-    "bossIds": [
-      "boss-ch12-proudclad"
-    ]
   },
   {
-    "id": "sec-ch13-01-opening-hub-return-portals",
-    "chapterId": "ch-13",
-    "order": 1,
-    "title": "Opening Hub & Return Portals",
-    "safeTitle": "The Final Approach: Opening Hub",
-    "party": "Player-selected party",
-    "cutoffWarning": "Do not activate the central progression fal'Cie until you have checked the portal layout and completed any desired return trip; later transformations progressively remove Tesseract routes.",
-    "narrative": [
+    id: 'sec-ch12-06-edenhall-grand-foyer-edenhall',
+    chapterId: 'ch-12',
+    order: 7,
+    title: 'Edenhall Grand Foyer & Edenhall',
+    safeTitle: 'The Capital Assault: Grand Foyer and Inner Hall',
+    party: 'Player-selected party',
+    cutoffWarning: 'The elevator after the armored frame begins Chapter 13. Chapter 13’s Eden portal allows a return to the halls; it does not replay the boss.',
+    narrative: [
+      { kind: 'prose', text: 'Open the door and follow the quiet Grand Foyer corridor. Look for the sphere halfway down, before the far end.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-17'] },
+      { kind: 'encounters', zoneLabel: 'Edenhall arrival', intelIds: ['intel-185', 'intel-186', 'intel-193'], scanRule: 'The Tyrant is optional. If you fight it for Intel, wait for Forge Blade before using a Librascope on both.', notes: { 'intel-193': 'The Juggernaut in front is on the way forward; the Tyrant behind is not.' } },
+      { kind: 'prose', text: 'After the entrance scene, follow the walkway past the Juggernaut.' },
+      { kind: 'encounters', zoneLabel: 'Edenhall walkway squads', intelIds: ['intel-012', 'intel-020'], scanRule: repeatScan, notes: { 'intel-020': 'Use a buff-and-heal opening if their Manadrives pressure you. Focus the Inquisitrixes before the Archangels in mixed groups.' } },
+      { kind: 'prose', text: 'After the soldier groups, go up the stairs past the second Save Station for the accessory sphere.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-18'], note: 'Give it to Fang if she is your physical Commando.' },
+      { kind: 'prose', text: 'Go back to the station and save. Keep a Medic and Fang’s Fogga available before advancing beyond it.' },
+      { kind: 'encounters', zoneLabel: 'First Sacrifice pairs', intelIds: ['intel-199'], scanRule: repeatScan, notes: { 'intel-199': 'Preempt if you can. Fogga stops Anathema, and Esuna clears ailments if it slips through. Keep Scarletite for upgrades; Perfume is for selling.' } },
+      { kind: 'prose', text: 'Clear the pairs before climbing to the next skirmish.' },
+      { kind: 'encounters', zoneLabel: 'Last Edenhall groups', intelIds: ['intel-199', 'intel-075'], scanRule: repeatScan, notes: { 'intel-075': 'Take out the Harvester first, then its two opponents.' } },
+      { kind: 'prose', text: 'After the skirmish, fight past the lone Sacrifices. Open the sphere near the last one and stop well short of the wreckage ahead.' },
+      { kind: 'pickup', sphereIds: ['sph-ch12-19'] },
       {
-        "kind": "prose",
-        "text": "Save at the first station and clear the four-Sacrifice group on the left and three-Sacrifice group on the right if you can manage them. A Preemptive Strike is valuable; use Fog/Fogga to stop Anathema and keep a Medic ready for Poison, Slow, and Imperil."
+        kind: 'prep', title: 'Swap out debuffs before approaching the wreck', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        equipment: ['Favor HP and physical resistance here. Spend CP if you are close to 999,999; this fight awards 100,000 before Growth Egg.'],
+        deck: [
+          { name: 'Protection', roles: ['SEN', 'MED', 'SYN'], isDefault: true, usage: 'Open for Haste and Protect. Do not spend a slot on Saboteur for this fight.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Build Stagger; rebuild the chain after the mode switch.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Convert a strong Stagger into damage, especially after Limiters Deactivated.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Defend for Oneiric Maelstrom on mode switches and Retaliatory Strike after Stagger recovery.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Walk to the upper platform near the map marker to make the return portals appear. The left portal returns to Vallis Media on Gran Pulse; the right returns to Eden and can take you back at least as far as Leviathan Plaza, including the Adamantoise-and-glass cleanup if necessary."
+        kind: 'boss', bossId: 'boss-ch12-proudclad', intelIds: ['intel-080'],
+        preFightCheck: [
+          'Approach the wreckage only after setting the deck. This is a separate Intel entry from the first fight; victory fills it. Libra before attacking if you want its info during the battle.',
+          'At half HP, Limiters Deactivated restores its HP and gives it permanent Deprotect and Deshell. Keep your buffs up, defend through the retaliation, then exploit the increased damage it takes.',
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "The inactive-looking fal'Cie back at the hub is the one that advances the dungeon by summoning lifts. Before touching it, you may farm the two nearby Sacrifice packs: approach the central fal'Cie without activating it to make defeated packs respawn, then rotate between them and the Save Station."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Last convenient preparation loop",
-        "body": "Use the portals now for upgrades, Mission 55, accessory purchases, or Chapter 12 glass cleanup. The Narthex portal also returns here after a Clear Save, but later Tesseract branches do not all reopen."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Sacrifice farming preview",
-        "body": "A successful Preemptive Strike, followed by Fog/Fogga and focused kills, makes these packs manageable. They award 1,440 CP each and can drop Perfume or Scarletite; equip a Collector Catalog if farming before the final point of no return."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Sacrifice control deck",
-        "deck": [
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Apply Fog and party buffs while maintaining safe healing."
-          },
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Finish disabled Sacrifices quickly."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Recover if several Anathemas land."
-          }
-        ]
-      }
+      { kind: 'prose', text: 'After the fight, keep the Royal Armlet. The Eden Pharmaceuticals pass now lets you buy shrouds at a Save Station. Save, then use the elevator at the end of the hall to begin Chapter 13.' },
+      { kind: 'milestone', checkpointIds: ['ch12-cp-03'] },
     ],
-    "sphereIds": [],
-    "intelIds": [
-      "intel-199"
-    ],
-    "checkpointIds": [
-      "ch13-cp-01"
-    ]
   },
   {
-    "id": "sec-ch13-02-tesseracts-sections-1-2",
-    "chapterId": "ch-13",
-    "order": 2,
-    "title": "The Tesseracts — Sections 1–2",
-    "safeTitle": "The Final Approach: Tesseracts 1–2",
-    "party": "Player-selected party",
-    "cutoffWarning": "Before activating the first rearrangement statue, collect every Section 1 and Section 2 sphere; each platform layout is lost when the fal'Cie changes it.",
-    "narrative": [
+    id: 'sec-ch13-01-opening-hub-return-portals',
+    chapterId: 'ch-13',
+    order: 1,
+    title: 'Opening Hub & Return Portals',
+    safeTitle: 'The Final Approach: Opening Hub',
+    party: 'Player-selected party',
+    cutoffWarning: 'The side portals are safe detours. Later rearrangements remove side platforms, not the hub’s Eden and Gran Pulse portals.',
+    narrative: [
+      { kind: 'prose', text: 'Save when Chapter 13 starts. At the round Tesseracts hub, use the station before engaging either of the two roaming groups.' },
       {
-        "kind": "prose",
-        "text": "From the hub, first take the optional route opposite the central fal'Cie. Descend to the Aquila Velocycle, scan it, then continue along the lower level to the second Aquila and its Librascope sphere. Climb the blocks back up, defeat the Megrim Thresher, and collect Cherub's Crown on the left and Millerite on the right."
+        kind: 'prep', title: 'Put debuffs back in the deck', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: ['Crystarium → Fang → Saboteur: get Fogga for spellcasting packs and Imperil for tough single targets. On Hope, prioritize Haste and Veil (Synergist), then Medic’s Esuna and Raise. The story cap is still Stage 9.'],
+        deck: [
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], isDefault: true, usage: 'Fang can manually Fogga groups while Hope buffs. Use this if a clean preempt is unlikely.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Open here with a preempt, or shift here after Fogga and focus a kill.' },
+          { name: 'Diversity', roles: ['COM', 'RAV', 'MED'], usage: 'Hold chain and remove statuses without stopping attacks.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Recover after heavy attacks or multiple Anathemas.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Turn chain into damage after a clean Stagger.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "Return to the central fal'Cie and activate it. Take the platform on your left from its perspective—the platform behind your party—not the one your leader initially faces. At the junction, take the right branch first to the dead-end Supercharger ×4 sphere."
-      },
-      {
-        "kind": "prose",
-        "text": "Return to the junction and take the other branch. After the Aquila, take the right fork for Perfect Conductors ×4, proceed down the ramp for Turboprops ×5, then backtrack to the fork and take the left route. Defeat the Megrim Thresher, collect Particle Accelerators ×2, continue to Uraninite, and ride the platform back to the hub."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Aquila and Megrim scans",
-        "body": "Both are permanently missable later. Aquila's charged Plasma Cannon can hit the entire party for roughly 5,000 damage; stagger or shift defensive before it fires. Megrim Thresher is not naturally Ice-weak—it halves Physical, Magic, Fire, and Lightning and takes normal (100%) damage from Ice, Water, Wind, and Earth—so pair Imperil + Deprotect/Deshell with Enfrost/Enwater."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Section 1–2 sweep",
-        "body": "Do not activate the next statue until you have collected Librascope, Millerite, Cherub's Crown, Supercharger ×4, Perfect Conductor ×4, Turboprop ×5, Particle Accelerator ×2, and Uraninite."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Aquila-safe deck",
-        "deck": [
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Stagger Aquilas before Plasma Cannon completes."
-          },
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Pair Imperil + Deprotect/Deshell with Enfrost/Enwater and defensive buffs for Megrim."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Use if Plasma Cannon cannot be interrupted."
-          }
-        ]
-      }
+      { kind: 'encounters', zoneLabel: 'Beside the hub Save Station', intelIds: ['intel-199'], scanRule: repeatScan, notes: { 'intel-199': 'Four on the left, three on the right. Take one pack at a time from behind if possible; if they turn on you, Fogga first.' } },
+      { kind: 'prose', text: 'Fight the packs or pass them on the way to the upper platform. Approach the map marker up the ramp to trigger the portals. On that platform facing the far end, the left portal goes to Vallis Media and the right one to Edenhall. The straight-ahead portal is inactive for now.' },
+      { kind: 'milestone', checkpointIds: ['ch13-cp-01'] },
+      { kind: 'prose', text: 'If you want to finish the Plaza glass now, take the right portal, follow Edenhall back past the Grand Foyer and use the solid ramp in reverse before engaging the outside turtle. Otherwise leave that detour for the Clear Save. If you want Growth Egg or more CP now, take the left portal; Mission 55 can be attempted at Stage 9 once Mission 14 is done. The first postgame section gives the same Gran Pulse route.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [55] },
+      { kind: 'prose', text: 'Back in the hub, approach the central statue without examining it to respawn defeated Sacrifices. If farming, keep a Catalog on an active member: Collector for Perfume, Connoisseur for Scarletite. Buy equipment only if a current fight is blocking you. When ready for the route, leave the statue alone until you have swept the optional side path below.' },
     ],
-    "sphereIds": [
-      "sph-ch13-01",
-      "sph-ch13-02",
-      "sph-ch13-03",
-      "sph-ch13-04",
-      "sph-ch13-05",
-      "sph-ch13-06",
-      "sph-ch13-07",
-      "sph-ch13-08"
-    ],
-    "intelIds": [
-      "intel-045",
-      "intel-047"
-    ]
   },
   {
-    "id": "sec-ch13-03-tesseracts-section-3",
-    "chapterId": "ch-13",
-    "order": 3,
-    "title": "The Tesseracts — Section 3",
-    "safeTitle": "The Final Approach: Tesseract 3",
-    "party": "Player-selected party",
-    "cutoffWarning": "Before activating the first fal'Cie statue at this section's end, collect all five spheres, especially the finite Gale Ring (permanently lost from this section once rearranged; never sell elemental rings).",
-    "narrative": [
+    id: 'sec-ch13-02-tesseracts-sections-1-2',
+    chapterId: 'ch-13',
+    order: 2,
+    title: 'The Tesseracts — Sections 1–2',
+    safeTitle: 'The Final Approach: Tesseracts 1–2',
+    party: 'Player-selected party',
+    cutoffWarning: 'Do these two optional sweeps before the story lift to Section 3. Calling the lifts is not the irreversible rearrangement.',
+    narrative: [
+      { kind: 'prose', text: 'From the hub Save Station, take the long side branch away from the progression statue and yellow marker. Pass the two Sacrifices, but stop before dropping down the steps.' },
       {
-        "kind": "prose",
-        "text": "Ride the other hub lift and take the Seaking's Beard ×20 sphere immediately in front of you. Proceed toward the marker, scan the first Dagonite, then prepare for the pack of three. These are stronger Orobon variants; a Preemptive Strike and focus fire avoid their disruptive attacks."
+        kind: 'encounters', zoneLabel: 'Section 1 — lower branch', intelIds: ['intel-045'], scanRule: lastScan,
+        notes: { 'intel-045': 'The first Aquila is at the drop, and another guards the right dead end. Stagger during the Plasma Cannon charge or shift to Combat Clinic before it fires.' },
       },
-      {
-        "kind": "prose",
-        "text": "From the lift-facing direction, take the ramp on the left to the upper level. Defeat the two Sacrifices and take Aegisol ×2. Cross the same upper platform, defeat the three Sacrifices, then use the left fork for Tears of Woe ×9 and the right fork for the Gale Ring."
-      },
-      {
-        "kind": "prose",
-        "text": "Return to the lower route toward the statue. Just before it, take the short side path that bends away from the fal'Cie; defeat the Dagonites guarding its end to obtain Shamanic Spear. It is also buyable later from Gilgamesh, Inc., but collect this copy now. Save only after every branch is empty, then trigger the first statue."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Finite Gale Ring",
-        "body": "The Gale Ring lies on the right fork of the upper-left ramp network. It is a finite Gale Ring (3 direct copies exist across the game) that is permanently lost from this section once rearranged; never sell elemental rings."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Dagonite",
-        "body": "Scan the lone Dagonite before the first pack. It is permanently missable after the Tesseract progression; its Seaking's Beard drop is also much harder to source later."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Shamanic Spear backup",
-        "body": "Gilgamesh, Inc. eventually sells Shamanic Spear, so its acquisition is recoverable; its physical Strength is poor, so retain it for collection rather than equipping it."
-      }
+      { kind: 'prose', text: 'Drop down and fight the first Aquila. Stay low and take the right branch at the fork to fight the second Aquila.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-01'] },
+      { kind: 'encounters', zoneLabel: 'Section 1 — up the blocks at the fork', intelIds: ['intel-047'], scanRule: lastScan, notes: { 'intel-047': 'Ice and Water are not innate weaknesses. Use Imperil with Enfrost or Enwater and add Deprotect or Deshell to get through its defenses.' } },
+      { kind: 'prose', text: 'Backtrack to the fork and climb the blocks to the upper platform. Defeat the Megrim Thresher; open the sphere on the left and then the one on the right.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-03', 'sph-ch13-02'], note: 'Set the Cherub’s Crown aside for protection from instant KO later.' },
+      { kind: 'prose', text: 'Return to the hub and examine the statue by the marker to summon two lifts. Turn around when the scene leaves you facing one platform. Take the lift behind you first; that is the optional Section 2 lift.' },
+      { kind: 'prose', text: 'At the first junction off that lift, take the right branch all the way to the dead end.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-04'] },
+      { kind: 'encounters', zoneLabel: 'Section 2 — left branch', intelIds: ['intel-045'], scanRule: 'The Aquila here is another chance if either earlier fight left entries incomplete. Keep Combat Clinic available for Plasma Cannon.' },
+      { kind: 'prose', text: 'Go back to the junction and take the left branch this time. Pass the Aquila, drop down from the right fork and follow the short arm across the two platforms.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-05'] },
+      { kind: 'prose', text: 'Take the ramp down from here before returning to the fork.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-06'] },
+      { kind: 'encounters', zoneLabel: 'Section 2 — opposite side of the Aquila fork', intelIds: ['intel-047'], scanRule: lastScan, notes: { 'intel-047': 'Keep healed while building chain; defeat it before continuing to the two dead ends.' } },
+      { kind: 'prose', text: 'Climb back to the Aquila fork. Take the other branch and pass the Megrim Thresher. At the split beyond it, take the left end first.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-07'] },
+      { kind: 'prose', text: 'Double back a few steps and take the right end of that split.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-08'] },
+      { kind: 'prose', text: 'Ride the same lift back to the hub. If you got on the story lift first, you can come back by lift and sweep the optional branch before examining the next story statue.' },
     ],
-    "sphereIds": [
-      "sph-ch13-09",
-      "sph-ch13-10",
-      "sph-ch13-11",
-      "sph-ch13-12",
-      "sph-ch13-13"
-    ],
-    "intelIds": [
-      "intel-162"
-    ]
   },
   {
-    "id": "sec-ch13-04-tesseracts-section-4",
-    "chapterId": "ch-13",
-    "order": 4,
-    "title": "The Tesseracts — Section 4",
-    "safeTitle": "The Final Approach: Tesseract 4",
-    "party": "Player-selected party",
-    "cutoffWarning": "Before examining the statue that begins the Jabberwocky and Bandersnatch transfer, take Tetradic Crown, Starblossom Seeds, Black Mycelia, and Rhodochrosite from every branch.",
-    "narrative": [
+    id: 'sec-ch13-03-tesseracts-section-3',
+    chapterId: 'ch-13',
+    order: 3,
+    title: 'The Tesseracts — Section 3',
+    safeTitle: 'The Final Approach: Tesseract 3',
+    party: 'Player-selected party',
+    cutoffWarning: 'This first rearrangement removes early routes. Sweep the upper branches and the short spear dead end, then save before examining the statue.',
+    narrative: [
+      { kind: 'prose', text: 'From the hub, take the other lift. Open the sphere by the landing before setting off toward the marker.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-09'] },
+      { kind: 'encounters', zoneLabel: 'Section 3 — first Dagonites', intelIds: ['intel-162'], scanRule: 'Scan the lone Dagonite while it is easy to isolate. There are more through Section 5 if the entry remains incomplete.', notes: { 'intel-162': 'Use Lightning, focus one at a time and try to preempt the trio farther down.' } },
+      { kind: 'prose', text: 'Pass the lone Dagonite and then the pack of three. From the four-way junction facing the marker, take the left ramp up.' },
+      { kind: 'encounters', zoneLabel: 'Section 3 — upper ramp', intelIds: ['intel-199'], scanRule: repeatScan },
+      { kind: 'prose', text: 'Defeat the pair of Sacrifices at the top. First follow the right side of the upper path to its end.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-10'] },
+      { kind: 'prose', text: 'Turn back and cross the upper level in the opposite direction. Clear the group of three Sacrifices, then take the left fork.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-11'] },
+      { kind: 'prose', text: 'Return to that upper fork and take the right branch.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-12'], note: 'Keep it for Sylphid Ring. Missing this sphere does not erase the other sources in Taejin’s Tower and Mission 52.' },
+      { kind: 'prose', text: 'Go back down to the junction and continue on the lower route toward the marker.' },
+      { kind: 'encounters', zoneLabel: 'Short branch near the statue', intelIds: ['intel-162'], scanRule: repeatScan },
+      { kind: 'prose', text: 'Defeat the Dagonites before the turn. Where the path bends toward the statue, hook right around the opposite side to the short dead end.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-13'], note: 'If the free sphere is missed, Gilgamesh, Inc. sells the weapon after Mission 46.' },
+      { kind: 'prose', text: 'Save beside the statue in a new slot. If you skipped the earlier sweeps, backtrack via the lift now rather than relying on later return warps.' },
       {
-        "kind": "prose",
-        "text": "After the first rearrangement, defeat the Sacrifice/Aquila pair, then continue along the main level rather than taking the return ramp. Work past the Dagonite/Sacrifice groups, use the drop point at the far end, and clear the final Sacrifice/Aquila formation to take Tetradic Crown."
+        kind: 'gate-check', title: 'First rearrangement — early platform sweep',
+        trigger: 'Examine the statue beside this Save Station to rearrange the platforms. The old Section 2 and 3 lift routes go away; take every early sphere before changing the layout. Aquila, Megrim and Dagonite still have later fights. Reload this save to recover a sphere from a platform that has already disappeared.',
+        requiredSphereIds: ['sph-ch13-01', 'sph-ch13-02', 'sph-ch13-03', 'sph-ch13-04', 'sph-ch13-05', 'sph-ch13-06', 'sph-ch13-07', 'sph-ch13-08', 'sph-ch13-09', 'sph-ch13-10', 'sph-ch13-11', 'sph-ch13-12', 'sph-ch13-13'],
       },
-      {
-        "kind": "prose",
-        "text": "Ride the next lift and save. Take the right path first: clear the Dagonites and Aquila, then the Dagonite/Sanctum Templar group. At the far end, take Starblossom Seed ×6; these are unusually inconvenient to replace, so keep them instead of selling them."
-      },
-      {
-        "kind": "prose",
-        "text": "Return to the Section 4 Save Station—there is no walkable left path. First drop down the illuminated blue circle near the Save Station onto the lower patrolling-Templar platform, then take the next left blue-circle drop for Black Mycelium ×8. Jump back to that lower path, pass the Templar/Sacrifice group to the left branch for Rhodochrosite, jump back up, and drop off the far side past two Sacrifices and a Templar to a second Save Station at the boss statue."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Section 4 before the transfer",
-        "body": "The Jabberwocky and Bandersnatch statue is a hard layout cutoff. Confirm all four Section 4 spheres before examining it."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Sanctum Templar and Woodwraiths",
-        "body": "Scan Sanctum Templar before its later cutoff. For Jabberwocky and Bandersnatch, use a Librascope at the start, buff/debuff, and respect their hard immunities: Jabberwocky is 100% immune to Magic (use physical attackers or -strike Ravagers like Lightning, Fang, Snow, or Sazh; Hope's spells deal 0), while Bandersnatch is 100% immune to Physical (use magic). Kill Jabberwocky first to stop mutual healing and its heavy magic pressure."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Jabberwocky and Bandersnatch deck",
-        "note": "Jabberwocky is 100% immune to Magic (bring physical/-strike attackers) and Bandersnatch is 100% immune to Physical (switch to magic once Jabberwocky falls).",
-        "deck": [
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Establish buffs and debuffs while both bosses are alive."
-          },
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Pressure Jabberwocky to prevent repeated mutual healing."
-          },
-          {
-            "name": "Diversity",
-            "roles": [
-              "COM",
-              "RAV",
-              "MED"
-            ],
-            "usage": "Keep offense active while recovering from Breath of the Wood."
-          }
-        ]
-      }
     ],
-    "sphereIds": [
-      "sph-ch13-14",
-      "sph-ch13-15",
-      "sph-ch13-16",
-      "sph-ch13-17"
-    ],
-    "intelIds": [
-      "intel-025",
-      "intel-126",
-      "intel-125"
-    ]
   },
   {
-    "id": "sec-ch13-05-tesseracts-section-5",
-    "chapterId": "ch-13",
-    "order": 5,
-    "title": "The Tesseracts — Section 5",
-    "safeTitle": "The Final Approach: Tesseract 5",
-    "party": "Player-selected party",
-    "cutoffWarning": "Examining the Wladislaus statue at the end of Section 5 is the permanent cutoff for the four hidden-platform spheres AND for scanning Aquila Velocycle, Megrim Thresher, Dagonite, Immortal, and Immortal's Centaurion Blade.",
-    "narrative": [
+    id: 'sec-ch13-04-tesseracts-section-4',
+    chapterId: 'ch-13',
+    order: 4,
+    title: 'The Tesseracts — Section 4',
+    safeTitle: 'The Final Approach: Tesseract 4',
+    party: 'Player-selected party',
+    cutoffWarning: 'The statue by the second station on the lower route starts the Woodwraith battle and replaces this layout. The moving lift before it is not the cutoff.',
+    narrative: [
+      { kind: 'encounters', zoneLabel: 'Section 4 — first ramp after the change', intelIds: ['intel-199', 'intel-045'], scanRule: lastScan, notes: { 'intel-199': 'Disable or kill the Sacrifice first. Be ready to interrupt or defend against the Aquila’s Plasma Cannon.' } },
+      { kind: 'prose', text: 'Examine the Section 3 statue after the sweep and descend the new ramp. After the first mixed fight, jump up on the right. The side ramp beyond the optional Dagonite and Sacrifice group leads back toward the hub; it is not the way to the crown.' },
+      { kind: 'encounters', zoneLabel: 'Section 4 — below the far blue circle', intelIds: ['intel-162', 'intel-199', 'intel-045'], scanRule: 'If an entry is incomplete, scan it in the group where it appears. A Librascope only scans enemies in the current battle.' },
+      { kind: 'prose', text: 'Stay on the path across the platform and drop at the blue circle at the far end. Pass the Dagonites with Sacrifices, then defeat the two Sacrifices and Aquila guarding the far sphere. Ignore the lift toward the marker until you have opened it.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-14'] },
+      { kind: 'prose', text: 'Retrace your steps to the moving lift by the marker and ride it across. Use the Save Station. Follow the path to the right first, without dropping from a blue circle.' },
+      { kind: 'encounters', zoneLabel: 'Section 4 — right-hand path', intelIds: ['intel-162', 'intel-045', 'intel-025'], scanRule: 'The first group is Dagonites with an Aquila, the next is Dagonites with your first Sanctum Templar. Scan the types still missing in each fight.', notes: { 'intel-025': 'Fogga can stop its spellcasting. It also appears in the final ramps later.' } },
+      { kind: 'prose', text: 'Clear both groups and go to the end of the right path.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-15'] },
+      { kind: 'prose', text: 'Backtrack to the Save Station, then drop at the illuminated blue circle beside it onto the lower path. This jump is the way onto the left route; there is no walkable left fork at station level.' },
+      { kind: 'encounters', zoneLabel: 'Section 4 — lower patrol', intelIds: ['intel-025'], scanRule: repeatScan, notes: { 'intel-025': 'The lone Templar charges when it sees you; you can catch it from behind on patrol.' } },
+      { kind: 'prose', text: 'Pass the patrol. Use the next blue circle off the left edge to jump down to a side spur.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-16'] },
+      { kind: 'encounters', zoneLabel: 'Section 4 — path beyond the first side drop', intelIds: ['intel-025', 'intel-199'], scanRule: repeatScan },
+      { kind: 'prose', text: 'Jump back up from the spur. Pass the Templar and Sacrifice, then take the second left-side spur for the catalyst.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-17'] },
+      { kind: 'encounters', zoneLabel: 'Section 4 — last drop before the boss statue', intelIds: ['intel-199', 'intel-025'], scanRule: repeatScan, notes: { 'intel-199': 'Use Fogga on the two Sacrifices if they are already turning toward you.' } },
+      { kind: 'prose', text: 'Jump back to the main path and drop off the far side toward the marker. Pass the final two Sacrifices and their Templar to reach a second Save Station. Keep a separate save here before using the statue.' },
       {
-        "kind": "prose",
-        "text": "After the paired-boss transfer, save and approach the Immortal. Do not kill it immediately: allow Forge Blade to create its Centaurion Blade, then scan both targets. This is the only Chapter 13 opportunity for the Immortal Blade entry."
+        kind: 'prep', title: 'Set physical and magic options before the paired fight', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: ['Crystarium → Lightning → Ravager: use elemental strike commands if learned; Fang does not need secondary Ravager. Hope can provide Shell and an En-spell from Synergist.'],
+        deck: [
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], isDefault: true, usage: 'Open for Shell and Haste. Manually land Deprotect on Jabberwocky.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Use physical damage on Jabberwocky and spells on Bandersnatch. Fang can manually select Ruin once only Bandersnatch remains.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Use both Commandos against a Staggered Jabberwocky; do not use physical attacks on Bandersnatch.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Use briefly when the pair’s damage forces recovery.' },
+        ],
+      },
+      { kind: 'prose', text: 'If you missed a branch, turn back now: the blue-circle ledges connect the side spurs, and the moving platform returns to the Tetradic Crown detour. A later warp to the hub will not bring this layout back.' },
+      {
+        kind: 'gate-check', title: 'Section 4 statue — four spheres before the Woodwraith transfer',
+        trigger: 'Examining the statue by the second Save Station starts the two-enemy boss battle, after which this layout is gone. Recover anything still unchecked before examining it; if you already won without the spheres, use your Section 4 save.',
+        requiredSphereIds: ['sph-ch13-14', 'sph-ch13-15', 'sph-ch13-16', 'sph-ch13-17'],
       },
       {
-        "kind": "prose",
-        "text": "Once the Immortal is defeated, step just past where the Immortal stood and examine the large central fal'Cie warp to reach the hidden treasure platform. Take Weirding Glyph from the left and Adamant Bangle from the right, then use the far warp to descend."
+        kind: 'encounters', zoneLabel: 'Statue battle — Jabberwocky and Bandersnatch', intelIds: ['intel-126', 'intel-125'],
+        scanRule: 'Use one Librascope with both alive. If you miss a checkmark here, the pair recurs once on the Section 6 ramps.',
+        notes: {
+          'intel-126': 'Take Jabberwocky first to remove the stronger attacks and end mutual healing. It is immune to magic; use Fang’s physical attacks, preferably with an En-spell, and Lightning’s elemental strikes.',
+          'intel-125': 'Bandersnatch is immune to physical damage. After Jabberwocky falls, put Deshell and Imperil on it and use magic.',
+        },
       },
-      {
-        "kind": "prose",
-        "text": "On the lower hidden platform, collect Scarletite from the left and the unique Elixir from the right. Warp back to the main floor, choose either combat lane toward the far Save Station, and complete all Aquila Velocycle, Megrim Thresher, Dagonite, Immortal, and Centaurion Blade scans before examining the Wladislaus statue."
-      },
-      {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Unique Elixir and hidden warp",
-        "body": "The Elixir is the sole direct Elixir sphere in the game. The large central fal'Cie warp just past the Immortal and all four hidden treasures vanish after the Wladislaus-triggered transformation; claim them before touching the statue."
-      },
-      {
-        "kind": "callout",
-        "tone": "intel",
-        "title": "Immortal and Centaurion Blade",
-        "body": "Wait for Forge Blade, then scan Immortal and its summoned Centaurion Blade. This Blade is distinct from earlier Tyrant-created blades and is permanently missable once you examine the Wladislaus statue."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Final pre-Wladislaus scan cutoff",
-        "body": "Examining the Wladislaus statue permanently cuts off Aquila Velocycle, Megrim Thresher, Dagonite, Immortal, and Immortal's Centaurion Blade. The left path holds Aquila Velocycles and a Megrim Thresher with Templar; the right holds Dagonite/Sacrifice groups. Take whichever lane finishes your scans, then meet at the final Sacrifice/Megrim battle and save."
-      }
+      { kind: 'prose', text: 'Examine the statue and win the paired fight to continue.' },
     ],
-    "sphereIds": [
-      "sph-ch13-18",
-      "sph-ch13-19",
-      "sph-ch13-20",
-      "sph-ch13-21"
-    ],
-    "intelIds": [
-      "intel-187",
-      "intel-188"
-    ],
-    "checkpointIds": [
-      "ch13-cp-02",
-      "ch13-cp-03"
-    ]
   },
   {
-    "id": "sec-ch13-06-tesseracts-section-6-narthex-finale",
-    "chapterId": "ch-13",
-    "order": 6,
-    "title": "The Tesseracts — Section 6 & The Narthex Finale",
-    "safeTitle": "The Final Approach: Final Gate and Finale",
-    "party": "Player-selected party",
-    "cutoffWarning": "Examining the Tiamat Eliminator statue is the permanent cutoff for Sanctum Templar and the Section 6 Gil spheres (3,000 + 5,000 Gil). The post-Tiamat Narthex portal permanently ends the fast Tesseracts Sacrifice respawn loop.",
-    "narrative": [
+    id: 'sec-ch13-05-tesseracts-section-5',
+    chapterId: 'ch-13',
+    order: 5,
+    title: 'The Tesseracts — Section 5',
+    safeTitle: 'The Final Approach: Tesseract 5',
+    party: 'Player-selected party',
+    cutoffWarning: 'The far statue starts Wladislaus and removes both combat lanes and the hidden warp behind Immortal. Use the near Save Station before fighting Immortal.',
+    narrative: [
+      { kind: 'prose', text: 'After the paired fight, go forward to the Save Station and save in a fresh slot. Continue down the ramp toward the marker; it leads to the new ring-shaped layout. Ahead in the middle is Immortal, in front of a large floating warp.' },
       {
-        "kind": "prose",
-        "text": "Fight Wladislaus after protecting against Deprotect and Deshell. It has a 999% Stagger threshold, so treat the battle as sustained physical damage: Libra, build buffs, land Deprotect if possible, and use a Sentinel whenever Mounting Contempt is telegraphed. The statue then rearranges the final ramps."
+        kind: 'encounters', zoneLabel: 'Section 5 — Immortal outside the hidden warp', intelIds: ['intel-187', 'intel-188'],
+        scanRule: 'Open defensively. Do not kill or rush a Stagger on Immortal until it uses Forge Blade. Use a Librascope once the Blade is actually targetable, or Libra both until their details are complete.',
+        notes: { 'intel-188': 'This is the only Immortal Blade encounter. If you won without scanning it, reload the save from before the fight rather than waiting for another Blade.' },
+      },
+      { kind: 'prose', text: 'After both entries are logged and you win, continue just past the spot where Immortal stood. Examine the large central warp there, not the statue back by the start that returns to the hub. On the upper hidden platform, open the sphere on the left and the one on the right.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-18', 'sph-ch13-19'], note: 'Weirding Glyph boosts Magic; Adamant Bangle boosts HP.' },
+      { kind: 'prose', text: 'Use the warp at the far end to go down one level, not back to the main floor yet. Open the left and right spheres on the lower platform.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-20', 'sph-ch13-21'], note: 'This is the only Elixir sphere. Dismantling a starred Doctor’s Code is a costly alternative, not a way to recover this pickup.' },
+      { kind: 'prose', text: 'Use the next floating warp to return to the main ring. Facing the far marker, the route splits left and right. Take the lane with any missing scans; if you need both lanes, do not examine the far statue after the first one.' },
+      {
+        kind: 'encounters', zoneLabel: 'Left lane — last Aquilas', intelIds: ['intel-045', 'intel-047', 'intel-025'],
+        scanRule: 'This is the final Aquila formation. Scan before winning if still incomplete. Megrim also appears where the lanes meet; Templar recurs in Section 6.',
+        notes: { 'intel-045': 'Two Aquilas can fire Plasma Cannon back to back. Use Combat Clinic before the first shot if you cannot interrupt it.' },
       },
       {
-        "kind": "prose",
-        "text": "Climb the red ramps on the right, taking 3,000 Gil first and 5,000 Gil higher up. The Wladislaus/Templar pair is optional but useful CP; the next Jabberwocky/Bandersnatch pair can be preempted by hugging the right edge. Take the optional straight-ahead Wladislaus rematch only if you want its CP, then clear the three Sanctum Templars at the marker and confirm Sanctum Templar's scan plus both Section 6 Gil spheres before examining the Tiamat Eliminator statue."
+        kind: 'encounters', zoneLabel: 'Right lane — last Dagonites', intelIds: ['intel-162', 'intel-199'],
+        scanRule: 'Use the Dagonite/Sacrifice groups to finish Dagonite’s entry before leaving the ring. Sacrifice can be found after the story.',
+        notes: { 'intel-199': 'Fogga the Sacrifices before focusing the Dagonites when a preempt is not available.' },
       },
       {
-        "kind": "prose",
-        "text": "Equip Ice resistance, save, and fight Tiamat Eliminator. Its aerial form is status-immune and its ground form can be debuffed and launched; rebuild the chain after Lift-off or Descent resets it. Tiamat always drops an Imperial Armlet. After the final portal, save in the Narthex, collect Ethersol in the hallway, then prepare for the uninterrupted three-battle finale."
+        kind: 'encounters', zoneLabel: 'Where the lanes meet — last Megrim', intelIds: ['intel-047', 'intel-199'],
+        scanRule: 'Scan the Megrim Thresher here if you still need its checkmark. There is no Megrim on the final ramps.',
+        notes: { 'intel-199': 'Silence or kill the two Sacrifices first, then Stagger the Thresher.' },
+      },
+      { kind: 'prose', text: 'Save at the top of the far ramp. If you missed a hidden sphere, retrace a lane to the central warp and make the three-warp loop again. If you need to leave the dungeon to resupply, use the statue near Section 5’s start to reach the hub; it does not restore any earlier layout.' },
+      {
+        kind: 'prep', title: 'Prepare for Wladislaus at the far Save Station', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        equipment: ['Prioritize HP or physical resistance. If Mounting Contempt’s Deprotect or Deshell is causing knockouts, Metal Armband and Serenity Sachet resist them.'],
+        deck: [
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], isDefault: true, usage: 'Have Fang land Deprotect while Hope applies Protect, Haste and an En-spell.' },
+          { name: 'Tireless Charge', roles: ['COM', 'COM', 'MED'], usage: 'Use physical attacks while healing. Do not build the entire fight around a 999% Stagger.' },
+          { name: 'Solidarity', roles: ['SEN', 'COM', 'MED'], usage: 'Keep Fang tanking if even regular swings hit too hard.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Shift as Mounting Contempt appears; remove ailments and rebuff afterward.' },
+        ],
       },
       {
-        "kind": "prose",
-        "text": "Final Form 1 absorbs Ice, Lightning, and Water and nullifies Earth (weak to Fire and Wind)—cast Libra immediately so AI Ravagers do not heal it, and heal right after Thanatosian Laughter so Ultima never lands on a critical party. Final Form 2 opens with Merciless Judgment on Turn 1, on mode shifts (Consummate Light / Consummate Darkness), and upon recovering from Stagger (~96–99% current HP while locking Paradigm Shift); any character afflicted with Poison when Merciless Judgment lands dies immediately on the next tick. It is also vulnerable to your own Poison (1% max HP / 67,800 damage per 3 seconds via Vanille, Lightning, Sazh, or Hope; Fang lacks Poison). Final Form 3 is 100% immune to all damage outside Stagger, casts Temporal Hollow every ~70 seconds while unstaggered (resetting Chain and stripping buffs/debuffs), and becomes vulnerable to Death while Staggered. Choosing Retry on Game Over restarts only the current form (allowing deck and gear edits), not the entire three-fight gauntlet.",
-        "spoilerText": "Barthandelus (Final Form 1) absorbs Ice, Lightning, and Water and nullifies Earth (weak to Fire/Wind)—cast Libra immediately so AI Ravagers do not heal him, and recover after Thanatosian Laughter before Ultima. Orphan Form 1 opens with Merciless Judgment on Turn 1, on Consummate Light/Darkness mode shifts, and upon Stagger recovery (~96–99% current HP while locking Paradigm Shift); any poisoned ally dies on the next tick after Merciless Judgment. Orphan Form 1 is vulnerable to player Poison (67,800 dmg/3s via Vanille, Lightning, Sazh, or Hope; Fang lacks Poison). Orphan Form 2 is 100% immune to all damage outside Stagger, casts Temporal Hollow every ~70s while unstaggered (resetting Chain and stripping buffs/debuffs), and is vulnerable to Death while Staggered. Retry restarts only the current form with full deck/gear editing."
+        kind: 'gate-check', title: 'Wladislaus statue — last access to Section 5',
+        trigger: 'Examining the statue at the far end starts Wladislaus and replaces the ring. The hidden warp and all four spheres go away along with the last Aquila Velocycles, Megrim Threshers, Dagonites, Immortal and its Blade. Use the ring’s other lane now if a scan is missing.',
+        requiredSphereIds: ['sph-ch13-18', 'sph-ch13-19', 'sph-ch13-20', 'sph-ch13-21'],
+        requiredIntelIds: ['intel-045', 'intel-047', 'intel-162', 'intel-187', 'intel-188'],
       },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Section 6 & Narthex portal cutoffs",
-        "body": "Collect both Section 6 Gil spheres (3,000 + 5,000 Gil) and finish scanning Sanctum Templar (plus Jabberwocky, Bandersnatch, and Wladislaus if still incomplete) before examining the Tiamat Eliminator statue. After defeating Tiamat, finish any desired Sacrifice farming before taking the Narthex portal—the fast Tesseracts Sacrifice respawn loop is permanently gone once you enter the Narthex."
+        kind: 'boss', bossId: 'boss-ch13-wladislaus', intelIds: ['intel-216'],
+        preFightCheck: ['Examine the far statue after the sweep. Scan Wladislaus in the fight, not before the transfer; two field encounters follow on the final ramps if the entry remains incomplete.', 'Press physical damage with an En-spell. Use Combat Clinic at Mounting Contempt, then resume offense rather than waiting for a conventional Stagger.'],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Tiamat and final gauntlet",
-        "body": "Use Libra on Tiamat, refresh buffs after Laser Rain and Pinpoint Beam remove them, and exploit ground-phase debuffs. In the final gauntlet, remove Growth Egg and Catalogs because all three battles award 0 CP and no drops; a Cherub's Crown on the leader helps against instant death in Final Form 2. Both Final Form 2 and Final Form 3 award only 30 Libra points on victory, so use 2× Libra or 1 Librascope on each form for complete Enemy Intel ticks."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Clear Save, Stage 10, and replay",
-        "body": "Defeat the three-battle finale, scan Final Form 2 and Final Form 3 manually (2× Libra or 1 Librascope each), and save the Clear Game data. Stage 10 of the Crystarium unlocks, the final gauntlet becomes replayable from the Narthex, and earning 5 stars on Final Form 3 unlocks Superstar."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Final-battle deck",
-        "deck": [
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Open with buffs and Imperil/defense debuffs."
-          },
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "COM",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Build chain and capitalize during Stagger."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Recover from Thanatosian Laughter, Merciless Judgment, or dangerous strings."
-          }
-        ]
-      }
     ],
-    "sphereIds": [
-      "sph-ch13-22",
-      "sph-ch13-23",
-      "sph-ch13-24"
+  },
+  {
+    id: 'sec-ch13-06-tesseracts-section-6-narthex-finale',
+    chapterId: 'ch-13',
+    order: 6,
+    title: 'The Tesseracts — Section 6 & The Narthex Finale',
+    safeTitle: 'The Final Approach: Final Gate and Finale',
+    party: 'Player-selected party',
+    cutoffWarning: 'Take both Gil spheres and finish the final-ramp scans before triggering Tiamat at the last statue. The later Narthex warp ends the convenient Sacrifice respawn loop, not access to the return portals.',
+    narrative: [
+      { kind: 'prose', text: 'After Wladislaus falls, save on the new layout. Follow the marker to the bottom of the red ramps. Take the ramps on the right rather than any shortcut to the top.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-22'], note: 'On the first climb, before the Wladislaus and Templar pair.' },
+      { kind: 'encounters', zoneLabel: 'Section 6 — first optional rematch', intelIds: ['intel-216', 'intel-025'], scanRule: 'Fight this pair if either entry is still incomplete or you want CP. Another Wladislaus and a final Templar trio are still ahead.', notes: { 'intel-025': 'Take the Templar out first. A Deceptisol can make the opening easier.' } },
+      { kind: 'prose', text: 'Pass the enemy pair, fighting or giving it space. Continue up the red ramp to the next sphere.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-23'] },
+      { kind: 'encounters', zoneLabel: 'Section 6 — Woodwraith rematch', intelIds: ['intel-126', 'intel-125'], scanRule: 'This is the last pair. If either entry needs completion, use a Librascope with both present.', notes: { 'intel-126': 'Hug the right edge before jumping up for a chance at a preempt. Use physical on Jabberwocky first, then magic on Bandersnatch.' } },
+      { kind: 'prose', text: 'Clear the pair. At the upper split the side arm away from the marker has an optional lone Wladislaus. There is no sphere on that branch.' },
+      { kind: 'encounters', zoneLabel: 'Section 6 — lone Wladislaus side arm', intelIds: ['intel-216'], scanRule: 'Final chance if you did not log it in either previous fight. Scan before dealing the killing blow.' },
+      { kind: 'prose', text: 'After taking or skipping the side arm, follow the branch toward the marker.' },
+      { kind: 'encounters', zoneLabel: 'Section 6 — last Sanctum Templars', intelIds: ['intel-025'], scanRule: lastScan, notes: { 'intel-025': 'This trio is the last chance. Use Fogga to shut down their spells, then focus one Templar at a time.' } },
+      { kind: 'prose', text: 'Clear the Templars and save. If you missed either Gil sphere, follow the red ramps down before touching the statue. If you want to revisit a ramp fight for Intel or CP, do that now, not after Tiamat.' },
+      {
+        kind: 'prep', title: 'Before the last Tesseracts statue', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        equipment: ['If Ice Grenade is a problem, equip Frost-line rings and keep Esuna available for Slow. Keep your leader’s strongest HP or damage-resistance piece on.'],
+        deck: [
+          { name: 'Protection', roles: ['SEN', 'MED', 'SYN'], isDefault: true, usage: 'Open with buffs in the air phase. Refresh only key buffs when the beams remove them.' },
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'Use after Descent, when Fang can apply Deprotect and Deshell. Do not waste these casts while it flies.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Build to Stagger again when the gauge resets. Launch it while Staggered on the ground.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Do damage once Staggered, especially while it is grounded.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Use for concentrated beam damage or when HP across the party is low.' },
+        ],
+      },
+      {
+        kind: 'gate-check', title: 'Tiamat statue — last access to the final ramps',
+        trigger: 'Examining the statue beyond the three Templars starts Tiamat Eliminator. The two Gil spheres, Templar trio and Woodwraith and Wladislaus rematches are on this side of the transfer. Reload the ramp save if you have already left something on a sealed platform.',
+        requiredSphereIds: ['sph-ch13-22', 'sph-ch13-23'], requiredIntelIds: ['intel-025', 'intel-216', 'intel-126', 'intel-125'],
+      },
+      {
+        kind: 'boss', bossId: 'boss-ch13-tiamat', intelIds: ['intel-078'],
+        preFightCheck: ['Examine the statue when ready. Victory completes this Intel entry; Libra is useful during the fight if you want its information early.', 'Starts in the air: buff, then attack. Descent allows debuffs and Launch during Stagger; Lift-off and Descent reset chain. Reapply key buffs after Laser Rain or Pinpoint Beam removes them.'],
+      },
+      { kind: 'prose', text: 'After winning, keep the guaranteed Imperial Armlet. The portal at the hub now leads to the Narthex. The side portals to Eden and Gran Pulse remain useful. If you want a little more Gil or Scarletite from the fast Sacrifice loop, do it here before leaving.' },
+      { kind: 'milestone', checkpointIds: ['ch13-cp-02'], treasureRewards: [{ id: 'acc-imperial-armlet', name: "Imperial Armlet" }] },
+      {
+        kind: 'gate-check', title: 'Narthex warp — finish any fast farming first', access: 'changed',
+        trigger: 'Using the newly active forward portal to the Narthex ends the convenient Tesseracts Sacrifice respawn loop. The Narthex’s return warp still leads to the hub and its side portals; Sacrifices remain, but reset them by reloading or warping out and back. This warp does not restore the lost ramps.',
+        requiredSphereIds: [],
+      },
+      { kind: 'prose', text: 'Warp into the Narthex and save. Follow the hallway to the sphere, but stop short of the door at its far end.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-24'] },
+      { kind: 'milestone', checkpointIds: ['ch13-cp-03'] },
+      {
+        kind: 'prep', title: 'Prepare for all three fights before the far doorway', partyOrder: ['Vanille', 'Fang', 'Hope'],
+        crystarium: ['Crystarium → Vanille → Saboteur: get Poison and Imperil. Fang’s Saboteur has no Poison. On Hope, finish Haste and Veil on Synergist and keep Esuna and Raise on Medic. Fang’s Commando and Sentinel cover damage and defense. No secondary role is required for this deck.'],
+        equipment: ['Put Cherub’s Crown or Seraph’s Crown on Vanille for instant-KO resistance. Belladonna Wand or Malboro Wand helps her land debuffs. Use HP and damage resistance in free slots; Growth Egg and Catalogs do nothing in these three fights.', 'Bring Antidotes, Phoenix Downs and two Librascopes if you want both later Intel entries without using TP.'],
+        deck: [
+          { name: 'Protection', roles: ['MED', 'SEN', 'SYN'], isDefault: true, usage: 'Open with Haste and defensive buffs. Fang tanks; keep Vanille off the tank role.' },
+          { name: 'Combat Clinic', roles: ['MED', 'SEN', 'MED'], usage: 'Prepare for Thanatosian Laughter and Merciless Judgment, then heal as soon as control returns.' },
+          { name: 'Bully', roles: ['SAB', 'COM', 'SYN'], usage: 'Manually apply needed debuffs, or Poison in the middle fight, while Fang holds chain and Hope buffs.' },
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Build chain and press damage during Stagger. With three distinct roles available to each member, there is no need to buy triple-Ravager or triple-Commando setups for the clear.' },
+          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Keep chain moving when status cleanup or light healing is needed.' },
+        ],
+      },
+      {
+        kind: 'boss', bossId: 'boss-ch13-final', intelIds: ['intel-228'],
+        preFightCheck: ['The far doorway starts the finale; you will not get a field menu between fights on a clean run. Save before stepping through.', 'First fight: open with Libra for affinities or use Fire/Wind when selecting manually. Use Haste and defense debuffs; switch to Combat Clinic for Thanatosian Laughter and heal before the follow-up Ultima.'],
+      },
+      { kind: 'prose', text: 'Step through the far doorway and win the first fight. The next fight starts after the scene, without a field stop.' },
+      {
+        kind: 'encounters', zoneLabel: 'Finale, fight 2 — opening Merciless Judgment', intelIds: ['intel-229'],
+        scanRule: 'Heal first, then use one Librascope. If using Libra instead, use it twice and verify details during battle. The basic victory alone does not fill this entry.',
+        notes: { 'intel-229': 'Recover from the opening Merciless Judgment in Combat Clinic. Switch to healing as Consummate Light/Darkness or recovery from Stagger approaches; you cannot shift during the attack. Cure Poison promptly with Esuna or Antidote: a tick after Judgment can kill. Use Bully to manually land your own Poison with Vanille, then Stagger and attack. Progenitorial Wrath can instantly KO even a healthy leader.' },
+      },
+      { kind: 'prose', text: 'Keep Poison on the boss and save your strongest offensive push for low HP, when its attacks become less predictable. If you lose, choose Retry rather than quitting to your manual save; change gear or the deck if the menu is available.' },
+      {
+        kind: 'encounters', zoneLabel: 'Finale, fight 3 — Doom and the 500% gauge', intelIds: ['intel-230'],
+        scanRule: 'Use a separate Librascope or two uses of Libra and check its details during battle. This is a different entry from fight 2.',
+        notes: { 'intel-230': 'Doom starts on your leader. It takes no damage outside Stagger. Set Haste quickly, then use Relentless Assault to reach 500%. Temporal Hollow resets chain and strips statuses while it is unstaggered, so do not wait for every debuff. During Stagger, keep attacking; heal or clear Fog/Pain only as needed. If it recovers, build another Stagger before Doom runs out.' },
+      },
+      { kind: 'prose', text: 'Win the third fight and let the credits reach the Clear Game save prompt. Write Clear Game data to a new slot and keep your earlier saves. Loading the cleared file opens Stage 10 and puts you back in the Narthex. Only the third fight’s rating counts for Superstar; if you did not earn five stars, you can replay the finale from the cleared file.' },
+      { kind: 'milestone', checkpointIds: ['ch13-cp-04'], linkedAchievementIds: ['ach-superstar'] },
     ],
-    "intelIds": [
-      "intel-216",
-      "intel-078",
-      "intel-228",
-      "intel-229",
-      "intel-230"
-    ],
-    "checkpointIds": [
-      "ch13-cp-04"
-    ],
-    "bossIds": [
-      "boss-ch13-wladislaus",
-      "boss-ch13-tiamat",
-      "boss-ch13-final"
-    ]
-  }
+  },
 ];
 
 export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
   {
-    "id": "sec-postgame-01-clear-save-growth-egg",
-    "chapterId": "postgame",
-    "order": 1,
-    "title": "Postgame Phase 1: Clear Save, Stage 10 & Growth Egg",
-    "party": "Vanille, Fang, Hope",
-    "narrative": [
+    id: 'sec-postgame-01-clear-save-growth-egg',
+    chapterId: 'postgame',
+    order: 1,
+    title: 'Postgame Phase 1: Clear Save, Stage 10 & Growth Egg',
+    party: 'Vanille, Fang, Hope',
+    narrative: [
+      { kind: 'prose', text: 'Load the Clear Game file you wrote after the credits, not the earlier Narthex save. Stage 10 is open at the Narthex Save Station. The finale gives no CP, so spend what you banked on useful HP and primary-role nodes for your next fight; you do not need to max the party before leaving.' },
+      { kind: 'prose', text: 'Take the Narthex return warp back to the round Tesseracts hub. If you bypassed the Plaza glass in Chapter 12, the right portal leads to Edenhall for that cleanup now. Use the solid ramps in reverse, defeat the Adamantoise outside, then follow the Plaza collection route. For missions or development, take the hub’s left portal to Vallis Media on Gran Pulse.' },
+      { kind: 'prose', text: 'Already have the Growth Egg? Equip it and go straight to the navigation or CP section. Otherwise, check Mission 14 first. If it is not unlocked, use the Chapter 11 hunts to complete Missions 5 and 7, then 12 → 13 → 14. That gets you through the Western Benchland paling and unlocks Chocobo riding.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [12, 13, 14] },
+      { kind: 'prose', text: 'Next get to Oerba Village Proper. Use its Waystone if Mission 28 and at least one other Waystone mission are complete; otherwise walk through Mah’habara, Sulyya and the tower to Oerba. Complete Mission 28 while there so the trip back is shorter. At the Deserted Schoolhouse, go up to the roof and accept Mission 55. Stage 9 and Mission 14 are the stone requirements, not Mission 28 or Stage 10.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [28] },
+      { kind: 'prose', text: 'If you are doing Treasure Hunter and have not repaired Bhakti yet, you can collect the five Oerba parts and repair it on this same visit. For the Growth Egg, return to the Steppe, mount a Chocobo and jump up through Eastern Tors to Aggra’s Trough and Aggra’s Pasture. Follow the active mark rather than engaging the roaming Ochu.' },
       {
-        "kind": "prose",
-        "text": "Load the Clear Save—you spawn in The Narthex, and the three-battle finale awards 0 CP, so spend your banked CP first in each character's primary Stage 10 roles. Keep any reserve below the 999,999 CP cap, and hold off on secondary roles until primary Stage 10 development is secure."
+        kind: 'prep', title: 'Mission 55 — choose an early Death attempt or come back stronger', partyOrder: ['Vanille', 'Fang', 'Hope'],
+        crystarium: ['For an early attempt: Crystarium → Vanille → Saboteur → Death (Stage 9). Prioritize Fang’s Sentinel HP and guarding, then Hope’s Medic healing. Death is a chance-based KO, not a quick guaranteed clear.'],
+        equipment: ['Give Vanille a Belladonna Wand or Malboro Wand; give Fang HP/physical resistance. Use Fortisol and Aegisol before touching the mark if the opening is punishing.'],
+        deck: [
+          { name: 'Attrition', roles: ['SAB', 'SEN', 'MED'], isDefault: true, usage: 'Manually land Imperil on Neochu, then keep casting Death while Fang draws attacks and Hope heals.' },
+          { name: 'Attrition', roles: ['SAB', 'SEN', 'MED'], usage: 'Alternate when about 12 seconds have passed for a new ATB refill, not on every cast.' },
+          { name: 'Combat Clinic', roles: ['MED', 'SEN', 'MED'], usage: 'Recover if Fang or the leader is in danger.' },
+          { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'After Neochu falls, whittle down Picochus while healing.' },
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Finish the pack once it is under control; use it for Stagger if doing the hunt with a developed party.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "Take the Narthex warp portal back to the Tesseract hub, then use the hub's left portal to Gran Pulse (Vallis Media). Ensure Mission 14 (Defender of the Flock, which unlocks Chocobos) is complete—Mission 55's Cie'th Stone requires both Stage 9 and Mission 14, and you need a Chocobo to ride up Eastern Tors into Aggra's Pasture. Fast-travel to Oerba Village Proper (via the Mission 28 Waystone if unlocked), climb to the roof/upper floor of the Deserted Schoolhouse to accept Mission 55, then ride to Aggra's Pasture for Neochu and its Picochus."
-      },
-      {
-        "kind": "prose",
-        "text": "For the early clear, make Vanille leader with Fang and Hope. Equip Belladonna Wand, start under Fortisol and Aegisol, use Vanille/Fang/Hope as SAB/SEN/MED, manually land Imperil, and spam Death while Fang provokes and Hope heals. Alternate two identical paradigms after one or two casts for ATB refresh; after Neochu falls, finish the Picochus normally."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Growth Egg priority",
-        "body": "Mission 55 awards Growth Egg, doubling CP from all battles only while it is equipped on an active party member. Equip it immediately after the victory and leave it on during every planned CP farm."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Neochu Death setup",
-        "body": "Fang must remain Sentinel to draw attacks; Hope remains Medic; Vanille manually casts Imperil, then Death. If Neochu uses Screech or drops the leader before Death procs, retry. This is intentionally luck-driven, not a reliable conventional kill at low development."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Mission 55 early-clear deck",
-        "deck": [
-          {
-            "name": "Attrition A",
-            "roles": [
-              "SAB",
-              "SEN",
-              "MED"
-            ],
-            "usage": "Vanille casts Imperil and Death while Fang tanks and Hope heals."
-          },
-          {
-            "name": "Attrition B",
-            "roles": [
-              "SAB",
-              "SEN",
-              "MED"
-            ],
-            "usage": "Alternate with Attrition A for ATB refresh."
-          },
-          {
-            "name": "Relentless Assault",
-            "roles": [
-              "RAV",
-              "COM",
-              "RAV"
-            ],
-            "usage": "Clean up Picochus after Neochu dies."
-          }
-        ]
-      }
+      { kind: 'encounters', zoneLabel: 'Aggra’s Pasture — Mission 55', intelIds: ['intel-166', 'intel-167'], scanRule: 'If you need both entries, use a Librascope while Neochu and the five Picochus are alive. Neither is exclusive to this attempt.', notes: { 'intel-166': 'Focus Neochu first. If Screech kills the team before Death can land, Retry or go gain CP elsewhere and come back. A developed party can instead debuff and Stagger without depending on Death.' } },
+      { kind: 'prose', text: 'After the first clear, equip the Growth Egg on an active character. It doubles battle CP for the entire roster. Keep it on for development, but take it off if you need the slot for a hard fight.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [55], treasureRewards: [{ id: 'acc-growth-egg', name: 'Growth Egg' }] },
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "linkedMissionNumbers": [
-      55
-    ]
   },
   {
-    "id": "sec-postgame-02-chocobo-digging-waystones-palings",
-    "chapterId": "postgame",
-    "order": 2,
-    "title": "Postgame Phase 2: Chocobo Digging, Waystones & Palings",
-    "party": "Exploration party",
-    "narrative": [
-      {
-        "kind": "prose",
-        "text": "Ensure Mission 14 is complete so Chocobos can be ridden on the Archylte Steppe. Mount one, watch for the exclamation mark, stop to see which way it faces, and follow its increasingly rapid alert to brown grass patches."
-      },
-      {
-        "kind": "prose",
-        "text": "Dig repeatedly, leaving and re-entering the Steppe or saving and reloading to refresh treasure locations. The twentieth dig guarantees Ribbon; the same milestone completes the Gysahl Wreath achievement. Keep the Ribbon for later status-heavy encounters rather than selling or dismantling it."
-      },
-      {
-        "kind": "prose",
-        "text": "Then make a clean exploration pass: activate every available Cie'th Waystone for fast travel and open every accessible Cie'th Paling. The goal is all ten Waystones and all three Palings, which turns postgame mission routing from long walks into short warps."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Gysahl Wreath and guaranteed Ribbon",
-        "body": "The twentieth Chocobo excavation awards the guaranteed Ribbon and Gysahl Wreath. Earlier milestone digs also provide guaranteed Gold Nugget, Tetradic gear, and Entite Ring."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Protect Chocobo morale",
-        "body": "The mount has three morale feathers. Contact with enemies costs morale, while giant Oretoises can empty it immediately. Ride around enemy arcs rather than through them while hunting."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Navigation is an investment",
-        "body": "Waystones and Palings are not merely map completion: they cut farming and mission travel time dramatically. Activate them before beginning repeated Mission 24, Faultwarrens, or turtle routes."
-      }
+    id: 'sec-postgame-02-chocobo-digging-waystones-palings',
+    chapterId: 'postgame',
+    order: 2,
+    title: 'Postgame Phase 2: Chocobo Digging, Waystones & Palings',
+    party: 'Exploration party',
+    narrative: [
+      { kind: 'prose', text: 'Choose travel unlocks if the next mission needs them, or keep riding after Mission 55 if you want Ribbon. If Mission 14 is still incomplete, finish it before attempting either Chocobo detour.' },
+      { kind: 'prose', text: 'For Ribbon, ride the Steppe until an exclamation mark appears over the Chocobo. Stop to see which way it turns; ride that way until the alert speeds up and the Dig prompt appears. Avoid enemy contact so you do not lose your mount’s morale.' },
+      { kind: 'prose', text: 'After the local dig spots are used, leave and re-enter the Steppe or save and reload. Count successful excavations: the 20th guarantees Ribbon and Gysahl Wreath. Keep the Ribbon for status-heavy fights and its upgrade.' },
+      { kind: 'milestone', checkpointIds: [], treasureRewards: [{ id: 'acc-ribbon', name: "Ribbon" }], linkedAchievementIds: ['ach-gysahl-wreath'] },
+      { kind: 'prose', text: 'For Gran Pulse travel, open the Waystones you will use next rather than clearing all ten before moving on. From Vallis Media, Mission 8 activates Base Camp and gives a Collector Catalog. Mission 17 opens the Northern Highplain stop near Mah’habara. Finish Mission 18 in Mah’habara, then 19 in Sulyya Springs; Mission 20 opens Taejin’s Tower’s front stop and 28 opens Oerba.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [8, 17, 18, 19, 20, 28] },
+      { kind: 'prose', text: 'For the Faultwarrens, take Mission 30 on Haerii Oldroad before leaving the Steppe. Ride Atomos back from Sulyya Springs toward An Asylum from Light with the mission active, then follow the optional tunnel to Abandoned Dig and defeat Syphax. That removes the paling to Haerii Archaeopolis. Mission 31 activates the Waystone there; take Mission 34 on the Way of the Ancients and return to Haerii for its mark. Winning opens the Faultwarrens.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [30, 31, 34] },
+      { kind: 'prose', text: 'For repeated hunts in Yaschas Massif, finish its Missions 4 and 6 for the Tsubaddran Highlands and Paddraean Archaeopolis Waystones. Mission 9 serves the Steppe’s Central Expanse. There is no need to activate a stop you will not use.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [4, 6, 9] },
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "linkedAchievementIds": [
-      "ach-gysahl-wreath"
-    ]
   },
   {
-    "id": "sec-postgame-03-primary-secondary-crystarium",
-    "chapterId": "postgame",
-    "order": 3,
-    "title": "Postgame Phase 3: Max Primary and Secondary Roles",
-    "party": "Fang, Lightning, Hope",
-    "narrative": [
+    id: 'sec-postgame-03-primary-secondary-crystarium',
+    chapterId: 'postgame',
+    order: 3,
+    title: 'Postgame Phase 3: Max Primary and Secondary Roles',
+    party: 'Fang, Lightning, Hope',
+    narrative: [
       {
-        "kind": "prose",
-        "text": "With Growth Egg equipped, finish Stage 10 in every character's three primary roles before buying secondary-role nodes. This preserves practical party strength and gives the greatest immediate benefit to missions and farming."
+        kind: 'prep', title: 'Develop the roles you use, then choose a farm', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: [
+          'Spend in Crystarium → each character → primary roles. For this party start with Fang’s Commando and Saboteur, Lightning’s Ravager and Commando, and Hope’s Synergist and Medic. Buy nearby HP and role levels before expensive side branches. Do not let unspent CP hit 999,999.',
+          'Do not grind every role before starting hunts. Build secondary roles for a specific job later: Fang’s Ravager for triple Ravager, Lightning or Hope’s Sentinel for Tortoise, or Synergist to supply missing buffs. Fang and Lightning are not primary Synergists, and Hope is not a primary Commando.',
+        ],
+        equipment: ['For development, move Growth Egg to the active party. Keep a Genji Glove for Fang once you have one and can reach the damage cap.'],
+        deck: [
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], isDefault: true, usage: 'Start with this when preempting small packs or the fighting pair on the Steppe.' },
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'Open tough hunts with debuffs and buffs. Reuse it when a large Oretoise falls to debuff the body.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Deal damage once the target is Staggered.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Recover after large attacks before returning to offense.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "For easy CP, repeatedly ambush the Behemoth King/Megistotherian fight near Mah'habara Subterra's Steppe entrance. It grants 6,600 base CP and reliably begins with a Preemptive Strike; launch the weakened Behemoth King, then finish Megistotherian."
-      },
-      {
-        "kind": "prose",
-        "text": "When you want CP plus Gil, repeat Mission 24 in Taejin's Tower: kill the two Yakshinis first (Mushussu absorbs or resists all elements while the Yakshinis spam buffs and debuffs), claim the 6,000 CP and 2 Moonblossom Seeds per repeat clear (6 on first clear), return to the stone, and restart. Once primary roles are complete and a party can reliably defeat turtles, move from CP-only loops into Adamantoise farming."
-      },
-      {
-        "kind": "callout",
-        "tone": "crystarium",
-        "title": "Secondary-role order",
-        "body": "After primaries, start with SAB and SYN secondaries for flexible debuffs and buffs. Build enough secondary Medic and Sentinel access to keep defensive paradigms available across multiple party combinations."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "When to abandon pure CP farms",
-        "body": "If primary Stage 9/10 progress is already strong, Gil farms are more efficient because they also award CP. Do not cap any character at 999,999 unspent CP; spend before a large reward is lost."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Early turtle-development deck",
-        "note": "On Fang/Lightning/Hope, Rapid Growth (SYN/SYN/SYN) requires unlocking secondary SYN on Fang and Lightning, and Tri-Disaster (RAV/RAV/RAV) requires secondary RAV on Fang. Keep a SAB paradigm so Fang can land Imperil and Deprotect on legs and the toppled body.",
-        "deck": [
-          {
-            "name": "Rapid Growth",
-            "roles": [
-              "SYN",
-              "SYN",
-              "SYN"
-            ],
-            "usage": "Build Haste, Protect, Shell, Bravery, and Faith before hard hunts (requires secondary SYN on Fang and Lightning)."
-          },
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Land Imperil and Deprotect on turtle legs and the toppled body while maintaining buffs and healing."
-          },
-          {
-            "name": "Tri-Disaster",
-            "roles": [
-              "RAV",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Rapidly stagger legs or targets with moderate chain resistance (requires secondary RAV on Fang)."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Stabilize after Quake, Roar, or a failed offensive cycle."
-          }
-        ]
-      }
+      { kind: 'encounters', zoneLabel: 'CP-first option — Northern Highplain', intelIds: ['intel-153', 'intel-087'], scanRule: repeatScan, notes: { 'intel-153': 'Touch the fighting pair near the Mah’habara entrance. With the preempt, Stagger and Launch the weakened Behemoth before it stands, then finish Megistotherian.' } },
+      { kind: 'prose', text: 'For cheap CP, take that fight for 6,600 base CP, walk back uphill past the Save Station to reset it, and repeat. Switch farms when you are keeping up with the hunts; this loop is primarily for CP.' },
+      { kind: 'prose', text: 'For CP plus a reliable sale item, use the Fifth Tier Menhirrim to repeat Taejin’s Tower Mission 24. The mark is close to the stone; return to the Menhirrim to restart after each clear.' },
+      { kind: 'encounters', zoneLabel: 'Fifth Tier repeat — Mission 24', intelIds: ['intel-107', 'intel-111'], scanRule: repeatScan, notes: { 'intel-107': 'Kill both buffing Yakshinis first.', 'intel-111': 'Avoid absorbed basic elements; use non-elemental attacks and debuffs. A repeat gives 6,000 base CP and one Moonblossom Seed to sell.' } },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [24] },
+      { kind: 'prose', text: 'If you can already defeat normal Oretoises consistently, skip pure CP farming. Use the endgame farming section before finishing the Circle so you can choose which turtle population to keep. Finish all six roles on all six characters only if going for Master’s Seal.' },
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-masters-seal'] },
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "linkedMissionNumbers": [
-      24
-    ]
   },
   {
-    "id": "sec-postgame-04-faultwarrens-titans-trials",
-    "chapterId": "postgame",
-    "order": 4,
-    "title": "Postgame Phase 4: Faultwarrens — Titan's Trials",
-    "party": "Fang, Lightning, Hope",
-    "narrative": [
+    id: 'sec-postgame-04-faultwarrens-titans-trials',
+    chapterId: 'postgame',
+    order: 4,
+    title: 'Postgame Phase 4: Faultwarrens — Titan’s Trials',
+    party: 'Fang, Lightning, Hope',
+    narrative: [
+      { kind: 'prose', text: 'After Mission 34, climb the wall by Haerii Archaeopolis’s Waystone. Pass the Save Station into Truthseeker’s Rise. Accept Mission 35 here at the start of each run. At each tier, the mission you activate determines the next branch; a return warp stone sends you one way back to Truthseeker’s Rise, not into another tier.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [35] },
+      { kind: 'encounters', zoneLabel: 'A1 — repeated entry trial', intelIds: ['intel-113'], scanRule: repeatScan, notes: { 'intel-113': 'Preempt Gurangatch when possible, then Stagger to break its defenses.' } },
+      { kind: 'prose', text: 'Pick a route for the reward you want. Each line below begins with 35; numbers thereafter are the stones to select and the final trial to defeat. All six routes together cover all the branch missions, including C2 (39). After a terminal fight, return to the entrance and start another run.' },
+      { kind: 'prose', text: 'Start with 35 → 37 → 40 → 44 → 50 if you want Scarletite and a less demanding first terminal fight. Shut down the two Verdelets at 40 before they summon. Use non-Lightning damage on Humbaba in 50.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [37, 40, 44, 50] },
+      { kind: 'prose', text: 'For Mnar Stone, take 35 → 36 → 39 → 42 → 47. This clears the middle C2 path and reaches a single Raktavija. Slow it, use Shell, and break its physical immunity by Staggering with magic.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [36, 39, 42, 47] },
+      { kind: 'prose', text: 'For Twenty-Sided Die, take 35 → 37 → 40 → 43 → 48. Use a preempt or Deceptisol before the four Verdelets in the terminal fight; area attacks can stop the summons. This reward lets you keep your elemental charms intact.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [43, 48], treasureRewards: [{ id: 'acc-twenty-sided-die', name: "Twenty-Sided Die" }] },
+      { kind: 'prose', text: 'For Particle Accelerators, take 35 → 36 → 39 → 43 → 49. At the end, let the Tyrant forge its Blade if that Intel is still incomplete, then scan before finishing the fight.' },
+      { kind: 'encounters', zoneLabel: 'E5 — Mission 49 Tyrant', intelIds: ['intel-185', 'intel-186'], scanRule: 'Use a Librascope after Forge Blade, while both targets are alive, if you need this Blade entry.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [49] },
+      { kind: 'prose', text: 'To open Gilgamesh, Inc., choose 35 → 36 → 38 → 42 → 46. It is worth doing earlier if you can defeat Zirnitra and need missing weapons. Equip Pain/Fog resistance if Feeding Frenzy is shutting down your party; Slow and Stagger before it wears you down.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [38, 46] },
+      { kind: 'prose', text: 'For Hunter’s Friend, take 35 → 36 → 38 → 41 → 45. Preempt the Tonberries if you can and Launch one at a time. Neochu is the terminal mark; use your earlier Death setup if you are still weak, or a developed team for a damage clear. Keep the one Hunter’s Friend from first clear.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [41, 45], treasureRewards: [{ id: 'acc-hunters-friend', name: "Hunter’s Friend" }] },
+      { kind: 'prose', text: 'After all 16 prior trials (35–50) are marked complete, make one more run to any D-tier node. Choose the new Mission 51 stone there instead of that area’s usual terminal trial, for at least seven runs total.' },
       {
-        "kind": "prose",
-        "text": "Enter the Faultwarrens from Haerii Archaeopolis after Mission 34. Truthseeker's Rise is the lobby: save there, take Mission 35 to start, and use each area's one-way return warp stone to Truthseeker's Rise (not Waystones) rather than forcing an unwanted branch."
+        kind: 'prep', title: 'Mission 51 — survive without a normal Stagger', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        equipment: ['Equip physical resistance on the party and bring a defensive opening. Consider Aegisol and Fortisol before fighting if you need them.'],
+        deck: [
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], isDefault: true, usage: 'Apply Slow and Deprotect while Hope buffs. Reapply after it cleanses.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Build a useful chain, not a 999% Stagger.' },
+          { name: 'Tireless Charge', roles: ['COM', 'COM', 'MED'], usage: 'Sustain physical damage after the chain is established.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Defend for Peerless Blade and recover if you take heavy damage.' },
+        ],
       },
-      {
-        "kind": "prose",
-        "text": "The trials form a pyramid: clear Missions 35–50 across six deliberate runs through the A, B, C, D, and E paths—make sure to include C2 (Via Stellarum / Mission 39) on at least one of those six E-tier runs, as it is easy to skip accidentally."
-      },
-      {
-        "kind": "prose",
-        "text": "After Missions 35–50 are complete, make a 7th run through A1→B→C→D to unlock Mission 51 (7 total runs minimum). Defeat Attacus for Genji Glove #1, then visit Gilgamesh, Inc. and buy any collection weapons still missing, including the recoverable Shamanic Spear."
-      },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Attacus: no Stagger plan",
-        "body": "Attacus has 999% Stagger and extreme chain resistance. Apply Slow first and Deprotect second, build a modest chain, then use physical offense. Reapply debuffs after its phase changes and bring a Sentinel in for Meditate or a full defensive setup if underleveled."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Natural Selector and Genji Glove",
-        "body": "Missions 35–51 complete Titan's Trials and earn Natural Selector. Mission 51 grants the first Genji Glove, enabling damage beyond 99,999 and making later turtle damage phases much more practical."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Gilgamesh, Inc.",
-        "body": "Mission 46 unlocks Gilgamesh, Inc. Use it to fill missed weapon collection entries only after preserving your upgrade budget; bought weapons still count toward Treasure Hunter."
-      }
+      { kind: 'encounters', zoneLabel: 'E7 — final trial', intelIds: ['intel-215'], scanRule: repeatScan, notes: { 'intel-215': 'Keep Slow on it and do not let the chain expire while shifting to heal. Reapply debuffs after Concentrate or Meditate.' } },
+      { kind: 'prose', text: 'The first win gives a Genji Glove and completes Titan’s Trials for Natural Selector.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [51], treasureRewards: [{ id: 'acc-genji-glove', name: "Genji Glove" }], linkedAchievementIds: ['ach-natural-selector'] },
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "linkedMissionNumbers": [
-      35,
-      36,
-      37,
-      38,
-      39,
-      40,
-      41,
-      42,
-      43,
-      44,
-      45,
-      46,
-      47,
-      48,
-      49,
-      50,
-      51
-    ],
-    "linkedAchievementIds": [
-      "ach-natural-selector"
-    ]
   },
   {
-    "id": "sec-postgame-05-circle-missions-56-64",
-    "chapterId": "postgame",
-    "order": 5,
-    "title": "Postgame Phase 5: Farming Checklist, Cie'th Stone Circle & Final Missions",
-    "party": "Fang, Lightning, Hope",
-    "narrative": [
+    id: 'sec-postgame-05-circle-missions-56-64',
+    chapterId: 'postgame',
+    order: 5,
+    title: 'Postgame Phase 5: Farming Checklist, Cie’th Stone Circle & Final Missions',
+    party: 'Fang, Lightning, Hope',
+    narrative: [
+      { kind: 'prose', text: 'Decide what you need next. For normal turtle farming, leave any one of Missions 56–62 uncleared until you are done with the normal Steppe population. For a Genji Glove or Gold Watch, you can do Missions 63 and 64 independently of the Circle.' },
+      { kind: 'prose', text: 'If you just reached the Faultwarrens and want a Genji Glove before harder hunts, go to the far side of the Subterranean Lake in Sulyya Springs for Mission 63. Then return to Eastern Tors for the mark. The turtle farming deck in the next section works here: protect against Earth, disable each leg, then debuff and attack the toppled body. You can repeat this hunt even after the Circle conversion.' },
+      { kind: 'encounters', zoneLabel: 'Eastern Tors — Mission 63', intelIds: ['intel-130', 'intel-131', 'intel-132'], scanRule: 'Use a Librascope before destroying the legs if you need all three entries.', notes: { 'intel-130': 'Make the most of each topple. Heal or shield through Quake and Roar rather than taking them in an offensive paradigm.' } },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [63], treasureRewards: [{ id: 'acc-genji-glove', name: "Genji Glove" }] },
+      { kind: 'prose', text: 'If working through the remaining non-Circle hunts, take Mission 52 in Western Benchland for Zirnitra in Eastern Tors and a Gale Ring. Then use Atomos to reach An Asylum from Light for Mission 53; its mark is in the Pass of Paddra, where clearing the Alraunes first makes room to fight Zirnitra. That first clear gives a Blaze Ring.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [52, 53] },
+      { kind: 'prose', text: 'For Mission 54, ride a Chocobo to the cliffs on the Northern Highplain/Eastern Tors side. Use the yellow jump circles to reach the plateau.' },
       {
-        "kind": "prose",
-        "text": "Before finishing the Cie'th Stone Circle, decide whether you still need repeated Steppe Adamantortoise farming. Completing all seven Circle missions (56–62) converts Steppe Adamanchelids into Shaolong Guis AND converts Steppe Adamantortoises plus all Steppe Adamantoises (except the lone Northern Highplain Adamantoise) into Long Guis."
+        kind: 'callout', tone: 'tactics', title: 'Optional Cactuar sighting',
+        body: 'Walking into the middle of the plateau adds roaming Cactuars to the Steppe and activates Mission 54. No pickups or scans are lost.',
       },
+      { kind: 'prose', text: 'Walk into the middle of the plateau to see the scene. Then accept the newly active stone west of the Northern Highplain Save Station and return to the Eastern Tors cliff for the mark.' },
       {
-        "kind": "prose",
-        "text": "Also clean up Missions 52, 53, and 54 (Gigantuar / Floraphobe—trigger the Cactuar cutscene on the Eastern Tors chocobo plateau to activate Stone 54 in Northern Highplain). Note that neither Mission 63 nor Mission 64 requires finishing the Circle: Mission 63 (Sulyya Springs, Genji Glove #3) unlocks as soon as you reach the Faultwarrens after Mission 34, and Mission 64 (Oerba Rust-eaten Bridge) unlocks once Missions 27, 51, and Crystarium Stage 9 are complete. Leave one Circle mission unfinished while farming normal Steppe turtles if desired, then finish Missions 56–62 to unlock Shaolong Guis and Long Guis."
+        kind: 'prep', title: 'Gigantuar — make a safe damage window', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: ['Crystarium → Fang → Saboteur: buy Daze if missing. Raising your defenses and HP is more useful than trying to fill a 777% Stagger by ordinary attacks.'],
+        equipment: ['Resist Pain on your attacker and Fog on your healer if available. If 10,000 Needles is knocking you out, finish more primary nodes before trying again.'],
+        deck: [
+          { name: 'Perseverance', roles: ['SAB', 'MED', 'MED'], isDefault: true, usage: 'Manually queue Daze. Cancel queued casts as soon as it sticks.' },
+          { name: 'Protection', roles: ['SEN', 'MED', 'SYN'], usage: 'Let Hope buff while it is Dazed; avoid breaking Daze before you are ready.' },
+          { name: 'Tireless Charge', roles: ['COM', 'COM', 'MED'], usage: 'Hit hard with both Commandos and maintain healing.' },
+        ],
       },
+      { kind: 'encounters', zoneLabel: 'Eastern Tors plateau — Mission 54', intelIds: ['intel-172'], scanRule: repeatScan, notes: { 'intel-172': 'Keep a Medic ready for the heavy single-target attack. If using Random: Instant Chain gear, still have Daze or a defensive shift to buy time until it triggers.' } },
+      { kind: 'prose', text: 'Defeat Gigantuar to earn the first-clear Cactuar Doll and Floraphobe.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [54], linkedAchievementIds: ['ach-floraphobe'] },
+      { kind: 'prose', text: 'If Missions 27 and 51 are complete and Stage 9 is unlocked, use the Rust-eaten Bridge stone at the far end of Oerba for Mission 64. If 27 is missing, take it at Taejin’s Tower’s apex after connecting the tiers, then ride the central lift directly to Ground Tier for its mark. Travel to Paddraean Archaeopolis for Mission 64; the Circle can wait.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [27] },
       {
-        "kind": "prose",
-        "text": "For Mission 63, use the Adamantortoise fight as a test of a mature turtle strategy: Earth resistance, Sentinel recovery, debuffed legs, then full offense while the body is down. For Mission 64's Vercingetorix, completing the hunt at ANY star rating (0–5 stars) guarantees the Gold Watch (+ Analect XIII) on first clear—a safe Poison-and-Tortoise survival clear is completely valid to claim Gold Watch early, then replay with Gold Watch equipped to 5-star Mission 64 for L'Cie Paragon."
+        kind: 'prep', title: 'Mission 64 — first clear for Gold Watch', partyOrder: ['Vanille', 'Fang', 'Hope'],
+        crystarium: ['Buy Vanille’s primary Saboteur Poison. Before building Tortoise, unlock Sentinel on Vanille and Hope in Crystarium; its damage reduction is the point, not their Provoke. If the party cannot take Wicked Whirl in Tortoise, work on HP and Sentinel role levels before coming back.'],
+        equipment: ['Belladonna-line wand on Vanille; put Royal or Imperial Armlets and HP on the team. Use Fortisol and Aegisol if you need starting buffs.'],
+        deck: [
+          { name: 'Espionage', roles: ['SAB', 'SAB', 'SYN'], isDefault: true, usage: 'Lead with manual Poison, let Fang add Slow and Hope buff.' },
+          { name: 'Tortoise', roles: ['SEN', 'SEN', 'SEN'], usage: 'Shift the instant Wicked Whirl appears, then heal after it ends.' },
+          { name: 'Combat Clinic', roles: ['MED', 'SEN', 'MED'], usage: 'Use during Impenetrable Aura to recover; it is invulnerable and clears its own statuses.' },
+          { name: 'Protection', roles: ['MED', 'SEN', 'SYN'], usage: 'Reapply Haste and protective buffs during Aura.' },
+          { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Use short attack windows once Poison is ticking, then switch to survival on cues.' },
+        ],
       },
+      { kind: 'encounters', zoneLabel: 'Paddraean Archaeopolis — Mission 64', intelIds: ['intel-217'], scanRule: 'Use a Librascope at the start if incomplete. You can repeat the mission for a faster rating later.', notes: { 'intel-217': 'As soon as Impenetrable Aura drops, reapply Poison. Keep healing between bursts and do not try to attack through Wicked Whirl.' } },
+      { kind: 'prose', text: 'A first clear of any rating gives the Gold Watch and Analect XIII. Keep the Watch for longer target times on replays and the finale. Do not turn it into Champion’s Badge for collection if you already logged the park copy. Exorcist also unlocks if this was the last Undying mark you needed.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [64], treasureRewards: [{ id: 'acc-gold-watch', name: 'Gold Watch' }], linkedAchievementIds: ['ach-exorcist'] },
+      { kind: 'prose', text: 'For the Circle, first count the outstanding hunts. Reserve one before taking any others (62 is a convenient one to leave). If there is only one unfinished, skip straight to the conversion decision below. It is the seventh distinct first clear, not a particular mission number, that changes the Steppe.' },
+      { kind: 'prose', text: 'The stones are together in Eastern Tors but the marks are not. Do one hunt and return before accepting the next. Leaving your reserved hunt alone, take 56 for Yaschas Massif and 57 for Vallis Media, then use the Waystones for 58 in Mah’habara and 59 in Sulyya Springs.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [56, 57, 58, 59] },
+      { kind: 'prose', text: 'Take 60 for the tower apex and 61 for Oerba if they are still open and are not the hunt you reserved.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [60, 61] },
+      { kind: 'prose', text: 'Before taking the last unfinished Circle hunt, decide whether to continue farming normal Steppe turtles. If yes, leave this hunt uncompleted and use the farming section now. If you want the Gui fights and Dark Matter, proceed with the conversion; the Northern Highplain Adamantoise and Eden’s turtle are not removed by it.' },
       {
-        "kind": "callout",
-        "tone": "missable",
-        "title": "Do not rush the Circle (and never sell Gold Watch)",
-        "body": "Completing all Missions 56–62 converts Steppe Adamanchelids to Shaolong Guis and converts Adamantortoises + every Steppe Adamantoise except the lone Northern Highplain Adamantoise into Long Guis. Farm normal Adamantortoise drops first, and never sell or dismantle Gold Watch before Treasure Hunter is logged."
+        kind: 'gate-check', title: 'The final unfinished Circle mission changes the Steppe',
+        trigger: 'Defeating the mark to complete the last of Missions 56–62 for the first time permanently converts Steppe Adamanchelids to Shaolong Guis, and Adamantortoises plus all but one Steppe Adamantoise to Long Guis. If you want the old roaming population, leave one clear outstanding. Mission 33 and Mission 63 still supply normal Adamanchelid and Adamantortoise encounters afterward.',
+        requiredSphereIds: [],
       },
-      {
-        "kind": "callout",
-        "tone": "tactics",
-        "title": "Vercingetorix and Gold Watch",
-        "body": "First-clear victory on Mission 64 at ANY star rating (0–5 stars) guarantees Gold Watch (+ Analect XIII), so do not hesitate to use a safe Poison + Tortoise (SEN/SEN/SEN) survival clear to secure it first. Once you have Gold Watch equipped, return with capped roles and strong gear to 5-star Mission 64 for L'Cie Paragon."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Mission finish line",
-        "body": "Missions 52–54 (including Gigantuar for Floraphobe) and 56–64 complete the 64-hunt roster toward Galuf's Grail and L'Cie Paragon. Preserve prior five-star records: later lower-ranked replays do not overwrite an existing five-star result."
-      }
+      { kind: 'prose', text: 'If 62 is your last hunt, accept it here and use a Chocobo to reach the Central Expanse cliff. Equip magic resistance and start with Shell and Haste. If you left a different hunt unfinished, complete that one instead to convert the population.' },
+      { kind: 'encounters', zoneLabel: 'Central Expanse cliff — Mission 62', intelIds: ['intel-208'], scanRule: repeatScan, notes: { 'intel-208': 'Apply Slow to both. Use Imperil and Ravager spells on one, Stagger it to open physical damage, and finish it before switching targets. Heal when their spell volleys overlap.' } },
+      { kind: 'prose', text: 'Mission 62’s first win gives a Genji Glove. After the seventh distinct Circle win, the next visit to the Steppe has the new roaming population.' },
+      { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [62], treasureRewards: [{ id: 'acc-genji-glove', name: "Genji Glove" }] },
+      { kind: 'prose', text: 'Check the mission log: all 64 clears earn Galuf’s Grail, regardless of stars. If chasing L’Cie Paragon, equip Gold Watch and revisit just the entries below five stars, including 1–34 if skipped earlier. Lower ratings on subsequent runs do not erase a best result.' },
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-galufs-grail', 'ach-lcie-paragon'] },
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "linkedMissionNumbers": [
-      52,
-      53,
-      54,
-      56,
-      57,
-      58,
-      59,
-      60,
-      61,
-      62,
-      63,
-      64
-    ],
-    "linkedAchievementIds": [
-      "ach-floraphobe",
-      "ach-galufs-grail",
-      "ach-lcie-paragon"
-    ]
   },
   {
-    "id": "sec-postgame-06-endgame-farming-treasure-hunter-superstar",
-    "chapterId": "postgame",
-    "order": 6,
-    "title": "Postgame Phase 6: Endgame Farming, Treasure Hunter & Superstar",
-    "party": "Fang, Lightning, Hope",
-    "narrative": [
+    id: 'sec-postgame-06-endgame-farming-treasure-hunter-superstar',
+    chapterId: 'postgame',
+    order: 6,
+    title: 'Postgame Phase 6: Endgame Farming, Treasure Hunter & Superstar',
+    party: 'Fang, Lightning, Hope',
+    narrative: [
+      { kind: 'prose', text: 'Pick a farm for the item you actually need. For Scarletite, return to the Tesseracts hub, use a Connoisseur Catalog and fight the remaining Sacrifice packs. Save and reload or warp away and back to reset them. Keep the Scarletite you need for transformations and sell Perfume for 15,000 Gil each.' },
+      { kind: 'prose', text: 'For Gil and Trapezohedrons, look for a normal Adamantoise or Adamantortoise before the Circle conversion. If you already converted, use the remaining Adamantoise in Northern Highplain or return to Eden via the right hub portal. You can repeat Mission 63 for an Adamantortoise. Platinum Ingots sell for 150,000 Gil. Collector Catalog helps with Ingots; Connoisseur Catalog helps with Trapezohedrons. For the rare drops, use Normal, not Easy, on versions that offer the difficulty setting.' },
       {
-        "kind": "prose",
-        "text": "Farm Adamantoise or Adamantortoise for Platinum Ingots and Trapezohedrons with the relevant Catalogs equipped. For lower-development teams, Vanille can use the Eidolon-Death route; for mature teams, debuff and break both legs, then build a high chain on the toppled body and finish with Fang's Highwind and Commando damage."
+        kind: 'prep', title: 'Practice a repeatable turtle kill', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: ['Finish Fang’s primary Commando through Highwind and make sure she has Stage 9 Saboteur Imperil. Keep Hope’s Synergist through Haste. The deck below uses primary roles; replace its chain slot with Tri-disaster only once Fang has bought usable secondary Ravager commands.'],
+        equipment: ['Give Fang Strength and a Genji Glove if available, and use Earth resistance or armlets if stomps and Quake are the bottleneck. Keep only the farming accessories you have room for.'],
+        deck: [
+          { name: 'Protection', roles: ['SEN', 'MED', 'SYN'], isDefault: true, usage: 'Put up Haste and Protect. For the stronger variants, use dedicated Tortoise instead as described below.' },
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'Set Deprotect and Imperil on a leg, and on the body as soon as the legs go down.' },
+          { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Focus the leg you debuffed; do not split the chain between legs.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Use Highwind to finish a leg or late in the body’s Stagger; it spends the chain bonus, so don’t open a Stagger with it.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Shift for Quake and Roar, recover, then resume before the buffs run out.' },
+        ],
       },
+      { kind: 'encounters', zoneLabel: 'Normal Oretoise farm', intelIds: ['intel-127', 'intel-128', 'intel-129', 'intel-130', 'intel-131', 'intel-132'], scanRule: 'These are different body and foreleg entries for the two species. A Librascope before downing the legs records the three targets of the one you are actually fighting.', notes: { 'intel-127': 'Break both forelegs to topple it, then debuff the body, raise the chain and use Commando damage. If doing this at lower development, use the Plaza Vanille/Hecatoncheir setup instead and restore 3 TP between attempts.' } },
+      { kind: 'prose', text: 'Reset a convenient normal turtle at a nearby Save Station if it is faster than walking to the next one. Once you no longer need the roaming normal population, you can clear the last Circle hunt to move on to Gui fights.' },
       {
-        "kind": "prose",
-        "text": "Farm Sacrifices for Scarletite before relying on purchases, and farm Shaolong Gui for Dark Matter after the Circle transformation; also defeat a Long Gui on the evolved Steppe to unlock Adamant Will. Keep Connoisseur Catalog equipped for rare drops, and on PC/International versions remember that Normal Mode is mandatory for Trapezohedron and Dark Matter drops (Easy Mode sets all rare drops to 0%, even though it boosts common Platinum Ingots to ~93% with Collector Catalog). For the 3-Trapezohedron dismantle trick, transform a maxed Tier 2 weapon from a valid line (Belladonna Wand, Mistilteinn, Punisher, Shamanic Spear, or Dragoon Lance) with 1 Trapezohedron into its Tier 3 ultimate weapon (Nirvana or Kain's Lance), level that Tier 3 weapon to Lv. ★, and dismantle the maxed Tier 3 weapon for 3 Trapezohedrons (+2 net). NEVER dismantle at Tier 2—that yields 0 Trapezohedrons and destroys the weapon."
+        kind: 'prep', title: 'After the Circle — Gui setup for a developed party', partyOrder: ['Fang', 'Lightning', 'Hope'],
+        crystarium: ['Buy secondary Sentinel on Lightning and Hope for Tortoise. For more offense, buy Fang’s secondary Ravager spells before using Tri-disaster. If using Poison on a downed Long Gui, buy Lightning’s single-target Poison in her secondary Saboteur tree; Fang cannot cast it.'],
+        equipment: ['Use Royal/Imperial Armlets and Earth resistance while learning the fight. Move Genji Gloves to your hardest hitters. Use Normal with Connoisseur Catalog for Dark Matter; Easy disables rare drops.'],
+        deck: [
+          { name: 'Tortoise', roles: ['SEN', 'SEN', 'SEN'], isDefault: true, usage: 'Take the opening Quake or Ultima, and shift back for later Quake, Ultima, Bay or Roar.' },
+          { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Heal after the big attacks, not during the wind-up.' },
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'Fang lands Slow or applicable damage debuffs while Hope buffs. For optional Long Gui Poison, use Safe Subversion (SAB/SAB/MED) instead of a damage slot until it lands.' },
+          { name: 'Tri-disaster', roles: ['RAV', 'RAV', 'RAV'], usage: 'After Fang buys Ravager spells, use this to build chain fast; use Relentless Assault until then.' },
+          { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Shift once the Stagger chain is high to capitalize with physical hits.' },
+        ],
       },
+      { kind: 'encounters', zoneLabel: 'Evolved Steppe — Dark Matter or Adamant Will', intelIds: ['intel-137', 'intel-134', 'intel-135', 'intel-136'], scanRule: 'Scan the actual turtle you engaged. On Long Gui use a Librascope before taking out its separate forelegs if you need all three entries.', notes: { 'intel-137': 'Shaolong Gui opens with Quake and has no targetable legs. Use Slow and Imperil; Daze can give a pause to rebuff. Guard Ultima and Bay and attack during Stagger for a Dark Matter chance.', 'intel-134': 'Long Gui opens with Ultima. Down both legs or summon once you have survived the opening; while it is down, land defense debuffs and Poison if available, build Stagger and attack. When it gets up, defend and repeat.' } },
+      { kind: 'prose', text: 'Defeat one Long Gui for Adamant Will. Shaolong Gui’s Dark Matter can take repeated wins; use that farm only if you need the catalyst rather than more Gil.' },
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-adamant-will'] },
+      { kind: 'prose', text: 'For Treasure Hunter, compare the Vault against what has entered your inventory on this save: 48 base weapons, their 48 second forms, six distinct ultimate weapon names, and 119 accessories. You do not have to hold them simultaneously or level every ultimate weapon to ★. Buy missing base weapons only after picking up free ones and unlocking Gilgamesh, Inc. with Mission 46.' },
+      { kind: 'prose', text: 'For upgrades, use organic parts to build the EXP multiplier and apply the mechanical parts in a batch. When a gear piece reaches ★, use its listed catalyst to register the next form. Save before changing or dismantling finite gear, especially any elemental Ring or Charm that is still your last way into an unlogged family.' },
       {
-        "kind": "prose",
-        "text": "For Treasure Hunter, obtain every one of the 221 weapon and accessory entries on the same save. Upgrade and transform carefully: an item counts once it has touched the inventory, even if later sold or dismantled. When the collection is complete, inspect repaired Bhakti in Oerba's Dilapidated Dwelling to receive the confirmation and achievement."
+        kind: 'gate-check', title: 'Before dismantling for Trapezohedrons',
+        trigger: 'Dismantle destroys the selected weapon immediately. Only consider it if you have money for the EXP and no longer need that copy in battle. Ensure it is the correct maxed TIER 3 weapon, not a starred Tier 2 weapon; don’t dismantle a finite accessory for this route.',
+        requiredSphereIds: [],
       },
-      {
-        "kind": "prose",
-        "text": "Finally return through the Narthex portal and replay the final gauntlet with a fully developed party. Superstar requires 5 stars ONLY on the final battle against the final boss's true/second form (there is no overall 3-fight average); equipping Gold Watch and lower-stat Tier 1 weapons widens the Target Time window significantly."
-      },
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Catalyst, Easy Mode, and 3-Trap dismantle rules",
-        "body": "Treasure Hunter needs broad catalyst planning: Adamantite, Cobaltite, Dark Matter, Mnar Stone, Perovskite, Scarletite, Rhodochrosite, Trapezohedron, and Uraninite. On PC/International, stay on Normal Mode whenever farming Trapezohedrons or Dark Matter (Easy Mode zeroes all rare drops). When using the 3-Trapezohedron trick, you must upgrade to Tier 3 (Nirvana or Kain's Lance) and max it to Lv. ★ before dismantling—never dismantle at Tier 2."
-      },
-      {
-        "kind": "callout",
-        "tone": "achievement",
-        "title": "Adamant Will, Bhakti, and Superstar",
-        "body": "Defeat one Long Gui for Adamant Will. Treasure Hunter does not require holding all 221 pieces simultaneously, only having acquired each on one save before inspecting Bhakti. Then replay the finale for Superstar: only the final battle (Final Form 3) needs a 5-star rating—Gold Watch and lower-stat Tier 1 weapons widen Target Time."
-      },
-      {
-        "kind": "paradigms",
-        "title": "Mature Adamantoise deck",
-        "note": "On Fang/Lightning/Hope, Rapid Growth (SYN/SYN/SYN) requires secondary SYN on Fang and Lightning, and Tri-Disaster (RAV/RAV/RAV) requires secondary RAV on Fang. Include a SAB paradigm so Fang can apply Imperil and Deprotect before pushing chain and Highwind.",
-        "deck": [
-          {
-            "name": "Rapid Growth",
-            "roles": [
-              "SYN",
-              "SYN",
-              "SYN"
-            ],
-            "usage": "Establish Haste, Protect, Shell, Bravery, and Faith (requires secondary SYN on Fang and Lightning)."
-          },
-          {
-            "name": "Evened Odds",
-            "roles": [
-              "SAB",
-              "MED",
-              "SYN"
-            ],
-            "usage": "Land Imperil and Deprotect on legs and the toppled body while keeping buffs and HP topped up."
-          },
-          {
-            "name": "Tri-Disaster",
-            "roles": [
-              "RAV",
-              "RAV",
-              "RAV"
-            ],
-            "usage": "Stagger each leg and later push the toppled body to a high chain (requires secondary RAV on Fang)."
-          },
-          {
-            "name": "Cerberus",
-            "roles": [
-              "COM",
-              "COM",
-              "COM"
-            ],
-            "usage": "Cash out a high chain on the toppled body with Highwind."
-          },
-          {
-            "name": "Combat Clinic",
-            "roles": [
-              "SEN",
-              "MED",
-              "MED"
-            ],
-            "usage": "Survive Roar, Quake, or a failed one-Stagger finish."
-          }
-        ]
-      }
+      { kind: 'prose', text: 'To turn one Trapezohedron into three, use it on a maxed Tier 2 weapon from a qualifying line, such as a Mistilteinn-line Erinye’s Cane or Shamanic Spear-line Heretic’s Halberd. Max the resulting Nirvana or Kain’s Lance all the way to ★ before dismantling it. This yields three Trapezohedrons (two net); dismantling at Tier 2 yields none. Skip the conversion if your turtle drops already cover your upgrade needs.' },
+      { kind: 'prose', text: 'When the collection is registered, return to the Dilapidated Dwelling in Oerba and talk to repaired Bhakti to confirm it and unlock Treasure Hunter. If Bhakti is not repaired yet, do the five-part repair first; the collection menu alone does not award the trophy.' },
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-treasure-hunter'], treasureRewards: [{ id: 'bhakti-inspect', name: 'Final Treasure Hunter Inspection' }] },
+      { kind: 'prose', text: 'For Superstar, you can skip gear collection and go straight back once your team can win quickly. From the Tesseracts hub take the now-active forward warp to the Narthex. Equip the Gold Watch if you have it, and consider lower-stat weapons if the shorter target time from stronger weapons is hurting your rating. Save and use the same three-fight plan as Chapter 13. Only a five-star win in fight 3 counts.' },
+      { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-superstar'] },
     ],
-    "sphereIds": [],
-    "intelIds": [],
-    "linkedAchievementIds": [
-      "ach-treasure-hunter",
-      "ach-superstar",
-      "ach-adamant-will"
-    ]
-  }
+  },
 ];

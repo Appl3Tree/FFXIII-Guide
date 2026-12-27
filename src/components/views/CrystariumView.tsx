@@ -1,13 +1,15 @@
-import { useEffect } from 'react';
-import { Cpu, Layers, Sparkles, Zap } from 'lucide-react';
+import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import { Users } from 'lucide-react';
 import {
-  CRYSTARIUM_STAGES,
-  MECHANICS_HIGHLIGHTS,
-  PARADIGM_DECKS,
-  ROLE_BONUSES,
-} from '../../data/crystarium';
+  canPlanRole, CHARACTER_BUILDS, PARTY_PLANNING_POINTS, ROLES, ROSTER,
+  type PartyPlanningPoint,
+} from '../../data/characterBuilds';
+import { CRYSTARIUM_STAGES, MECHANICS_HIGHLIGHTS, ROLE_BONUSES } from '../../data/crystarium';
+import { paradigmName } from '../../data/paradigmNames';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
-import { scrollElementIntoView } from '../../lib/spoiler';
+import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
+import type { CharacterId, RoleCode } from '../../types/guide';
+import { RolePill } from '../ui/ParadigmDeck';
 import { SpoilerText } from '../ui/SpoilerText';
 
 export interface CrystariumJumpRequest {
@@ -15,258 +17,200 @@ export interface CrystariumJumpRequest {
   nonce: number;
 }
 
+export interface CombatPlan {
+  pointId?: string;
+  characterId?: CharacterId;
+  party?: readonly CharacterId[];
+  roles?: Partial<Record<number, RoleCode>>;
+}
+
+type UpdatePlan = Dispatch<SetStateAction<CombatPlan>>;
+
 interface CrystariumViewProps {
   jumpRequest?: CrystariumJumpRequest | null;
   onJumpHandled?: (nonce: number) => void;
+  onJumpToTreasure: (treasureId: string, fromId: string) => void;
+  plan: CombatPlan;
+  updatePlan: UpdatePlan;
 }
 
-export function CrystariumView({ jumpRequest, onJumpHandled }: CrystariumViewProps) {
+const CHAPTER_START_POINT: Readonly<Record<string, string>> = {
+  'ch-01': 'rail', 'ch-02': 'rail', 'ch-03': 'lake', 'ch-04': 'scrap-pair',
+  'ch-05': 'whitewood', 'ch-06': 'sunleth', 'ch-07': 'city-entry', 'ch-08': 'nautilus',
+  'ch-09': 'flagship-entry', 'ch-10': 'ark-entry', 'ch-11': 'pulse', 'ch-12': 'capital',
+  'ch-13': 'capital', postgame: 'clear', 'start-here': 'rail',
+};
+
+const SELECT = 'min-h-10 w-full rounded-md border border-cyan-500/40 bg-white px-2.5 py-1.5 text-base text-slate-900 dark:bg-slate-950 dark:text-slate-100';
+const ROLE_NAMES = Object.fromEntries(ROLE_BONUSES.map(({ role, name }) => [role, name]));
+
+function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; plan: CombatPlan; updatePlan: UpdatePlan }) {
+  const members = plan.party ?? point.party;
+  const plannedRoles: RoleCode[] = [];
+
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {members.map((id, slot) => {
+          const profile = CHARACTER_BUILDS[id];
+          const choices = ROLES.filter((role) => canPlanRole(id, role, point));
+          const chosen = plan.roles?.[slot] ?? choices.find((role) => profile.primary[role] !== undefined) ?? choices[0];
+          if (chosen) plannedRoles.push(chosen);
+          const canSwap = point.selection === 'free' || (point.selection === 'members' && slot !== 0);
+          const slotLabel = slot === 0 ? 'Leader' : `Slot ${slot + 1}`;
+          return (
+            <fieldset key={slot} className="min-w-0 space-y-2 rounded-lg border border-cyan-500/25 px-3 pb-3 pt-1">
+              <legend className="px-1 font-semibold text-slate-900 dark:text-slate-100">{slotLabel}</legend>
+              {canSwap ? <select className={SELECT} aria-label={`${slotLabel} character`} value={id} onChange={(event) => {
+                const member = event.target.value as CharacterId;
+                updatePlan((previous) => ({ ...previous, pointId: point.id,
+                  party: members.map((existing, index) => index === slot ? member : existing),
+                  roles: { ...previous.roles, [slot]: undefined },
+                }));
+              }}>
+                {ROSTER.map((member) => <option key={member} value={member} disabled={member !== id && members.includes(member)}>{CHARACTER_BUILDS[member].name}</option>)}
+              </select> : <p className="font-semibold">{profile.name} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">(fixed)</span></p>}
+              {chosen && <label className="block text-sm font-medium">
+                {slotLabel} role
+                <select className={`${SELECT} mt-1`} value={chosen} aria-label={`${slotLabel} role`}
+                  onChange={(event) => {
+                    const role = event.target.value as RoleCode;
+                    updatePlan((previous) => ({ ...previous, pointId: point.id, roles: { ...previous.roles, [slot]: role } }));
+                  }}>
+                  {choices.map((role) => <option key={role} value={role}>{ROLE_NAMES[role]}{profile.primary[role] === undefined ? ' · secondary' : ''}</option>)}
+                </select>
+              </label>}
+              {chosen && profile.primary[chosen] === undefined && <p className="text-xs font-medium text-amber-900 dark:text-amber-200">Learn an ability in this secondary role before equipping it.</p>}
+            </fieldset>
+          );
+        })}
+      </div>
+      {point.stage === 0 ? <p>Roles are not available in the opening chapters. Use the walkthrough’s battle instructions until the Chapter 3 tutorial.</p> : (
+        <div className="space-y-1.5">
+          <p className="flex flex-wrap items-center gap-2"><strong>{paradigmName(plannedRoles)}:</strong> {plannedRoles.map((role, index) => <RolePill key={index} role={role} />)}</p>
+          {!plannedRoles.includes('MED') && <p className="text-sm text-slate-700 dark:text-slate-300">No Medic in this shift. Keep a separate recovery paradigm or use a Potion when needed.</p>}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, plan, updatePlan }: CrystariumViewProps) {
   const { state } = useGuideProgress();
-  const spoilerSafe = state.preferences.spoilerSafe;
+  const { spoilerSafe, activeChapterId } = state.preferences;
+  const pointId = plan.pointId ?? CHAPTER_START_POINT[activeChapterId];
+  const point = PARTY_PLANNING_POINTS.find((option) => option.id === pointId)!;
+  const characterId = plan.characterId ?? point.party[0]!;
+  const profile = CHARACTER_BUILDS[characterId];
+  const canLearn = (role: RoleCode, stage: number) => point.stage >= stage && canPlanRole(characterId, role, point);
+  const ready = profile.abilities.filter((choice) => canLearn(choice.role, choice.stage));
+  const later = profile.abilities.filter((choice) => !canLearn(choice.role, choice.stage));
+  const clean = (text: string) => redactSpoilers(text, spoilerSafe);
 
   useEffect(() => {
     if (!jumpRequest) return;
-    const { anchorId, nonce } = jumpRequest;
-    const timer = window.setTimeout(() => {
-      scrollElementIntoView(document.getElementById(anchorId));
-      onJumpHandled?.(nonce);
-    }, 60);
-    return () => window.clearTimeout(timer);
+    const frame = window.requestAnimationFrame(() => {
+      scrollElementIntoView(document.getElementById(jumpRequest.anchorId));
+      onJumpHandled?.(jumpRequest.nonce);
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [jumpRequest, onJumpHandled]);
 
+  function abilityList(choices: typeof profile.abilities) {
+    return <ul className="divide-y divide-cyan-500/20">
+      {choices.map((choice) => <li key={choice.ability} className="space-y-1 py-2">
+        <span className="flex flex-wrap items-center gap-2"><RolePill role={choice.role} /><strong>{choice.ability}</strong>
+          <span className="text-xs text-slate-600 dark:text-slate-400">Stage {choice.stage} node{profile.primary[choice.role] === undefined ? ' · needs Role Development' : ''}</span></span>
+        <p className="text-slate-700 dark:text-slate-300">{clean(choice.why)}</p>
+      </li>)}
+    </ul>;
+  }
+
   return (
-    <div className="space-y-6">
-      {/* Core Mechanics & Formulas — min-w-0 prevents mobile 390px <pre> clipping (P6-3) */}
-      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {MECHANICS_HIGHLIGHTS.map((m) => (
-          <article
-            key={m.id}
-            id={m.id}
-            className="crystal-panel min-w-0 scroll-mt-52 rounded-2xl p-5 space-y-2.5 sm:scroll-mt-40 lg:scroll-mt-32"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-display text-xl font-bold text-slate-900 dark:text-cyan-100">
-                <Zap className="h-5 w-5 shrink-0 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-                {m.title}
-              </h2>
-              <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-800 dark:text-cyan-200">
-                {m.badge}
-              </span>
-            </div>
-            {m.formula && (
-              <pre className="max-w-full overflow-x-auto rounded-xl border border-cyan-500/25 bg-slate-900 px-3 py-2 font-mono text-xs text-cyan-200">
-                {m.formula}
-              </pre>
-            )}
-            <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-              {m.summary}
-            </p>
-            <ul className="list-disc space-y-1 pl-5 text-xs text-slate-700 dark:text-slate-300">
-              {m.bulletPoints.map((bp) => (
-                <li key={bp}>{bp}</li>
-              ))}
-            </ul>
-            {m.spoilerNote && (
-              <div className="pt-1">
-                <SpoilerText
-                  safe="Endgame / Story Context"
-                  real={m.spoilerNote}
-                  spoilerSafe={spoilerSafe}
-                  className="text-xs"
-                />
-              </div>
-            )}
-          </article>
-        ))}
-      </section>
-
-      {/* Crystarium Stages 1–10 */}
-      <section className="crystal-panel rounded-2xl p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-slate-900 dark:text-cyan-100">
-            <Sparkles className="h-5 w-5 text-violet-500" aria-hidden="true" />
-            Crystarium Stages 1–10 Unlock Timeline
-          </h2>
-          <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
-            No stage expansion in Ch. 8 or Ch. 12 · Stage 10 is Postgame
-          </span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-cyan-500/25 font-mono uppercase text-slate-600 dark:text-slate-400">
-                <th className="py-2 pr-3">Stage</th>
-                <th className="py-2 pr-3">Safe Timing</th>
-                <th className="py-2 pr-3">Exact Unlock Trigger</th>
-                <th className="py-2">Notes</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-cyan-500/15">
-              {CRYSTARIUM_STAGES.map((st) => (
-                <tr key={st.id}>
-                  <td className="py-2.5 pr-3 font-mono font-bold text-cyan-800 dark:text-cyan-300">
-                    Stage {st.stage}
-                  </td>
-                  <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-slate-100">
-                    {st.safeUnlockPoint}
-                  </td>
-                  <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
-                    <SpoilerText
-                      safe={st.trigger.safe}
-                      real={st.trigger.real}
-                      isSpoiler={st.trigger.isSpoiler}
-                      spoilerSafe={spoilerSafe}
-                    />
-                  </td>
-                  <td className="py-2.5 text-slate-600 dark:text-slate-400">{st.notes}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Role Level 1–5 Self & Party Bonus Matrix */}
-      <section className="crystal-panel rounded-2xl p-5 space-y-4">
+    <div className="space-y-6 text-sm">
+      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div>
-          <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-slate-900 dark:text-cyan-100">
-            <Cpu className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            All 6 Roles — Verified Level 1–5 Self &amp; Party Bonuses
-          </h2>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Secondary roles unlock for every character at the start of Chapter 10 (higher CP cost; learn at least 1 node to equip).
-          </p>
+          <h2 className="flex items-center gap-2 font-display text-2xl font-bold"><Users size={20} aria-hidden="true" /> Party and roles</h2>
+          <p className="mt-1 max-w-[76ch] text-slate-700 dark:text-slate-300">Choose where you are in the story. Try one shift with that party’s unlocked roles. Use the walkthrough’s deck at the encounter if you want a ready-to-enter setup.</p>
         </div>
+        <label className="block max-w-xl font-semibold">Story point
+          <select value={pointId} onChange={(event) => updatePlan({ pointId: event.target.value, characterId: plan.characterId })} className={`${SELECT} mt-1`}>
+            {PARTY_PLANNING_POINTS.map((option) => <option key={option.id} value={option.id}>{clean(option.label)}</option>)}
+          </select>
+        </label>
+        <p className="text-slate-700 dark:text-slate-300">
+          {point.stage === 0 ? 'No Crystarium yet.' : `Stage ${point.stage}. ${point.secondary ? 'Secondary trees are open.' : 'Primary roles only.'}`}{' '}
+          {point.selection === 'members' && 'Lightning is still the leader.'}
+        </p>
+        <PartySlots point={point} plan={plan} updatePlan={updatePlan} />
+      </section>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {ROLE_BONUSES.map((rb) => (
-            <div
-              key={rb.role}
-              className="rounded-xl border border-cyan-500/25 bg-white/60 p-4 dark:bg-slate-950/60"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="font-display text-lg font-bold text-slate-900 dark:text-cyan-100">
-                  {rb.name}
-                </h3>
-                <span className="rounded bg-cyan-500/20 px-2 py-0.5 font-mono text-xs font-bold text-cyan-900 dark:text-cyan-200">
-                  {rb.role}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-700 dark:text-slate-300">{rb.identity}</p>
-              <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
-                <strong>Stacking:</strong> {rb.stackingRule}
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                Primary:{' '}
-                <SpoilerText
-                  safe={rb.primaryCharactersSafe}
-                  real={rb.primaryCharactersReal}
-                  spoilerSafe={spoilerSafe}
-                />
-              </p>
-
-              <table className="mt-3 w-full text-left font-mono text-[11px]">
-                <thead>
-                  <tr className="border-b border-cyan-500/20 text-slate-600 dark:text-slate-400">
-                    <th className="py-1">Lv</th>
-                    <th className="py-1">Self ({rb.coreBonusLabel})</th>
-                    <th className="py-1">Party</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-cyan-500/10 text-slate-800 dark:text-slate-200">
-                  {rb.levels.map((lv) => (
-                    <tr key={lv.level}>
-                      <td className="py-1 font-bold text-cyan-800 dark:text-cyan-300">
-                        Lv.{lv.level}
-                      </td>
-                      <td className="py-1">{lv.selfBonus}</td>
-                      <td className="py-1 text-emerald-800 dark:text-emerald-300">
-                        {lv.partyBonus}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ))}
+      <section className="crystal-panel space-y-3 rounded-xl p-4 sm:p-5">
+        <h2 className="font-display text-2xl font-bold">What to learn and equip</h2>
+        <label className="block max-w-xs font-semibold">Character
+          <select className={`${SELECT} mt-1`} value={characterId} onChange={(event) => updatePlan({ ...plan, characterId: event.target.value as CharacterId })}>
+            {ROSTER.map((id) => <option key={id} value={id}>{CHARACTER_BUILDS[id].name}</option>)}
+          </select>
+        </label>
+        <p className="max-w-[76ch] text-slate-700 dark:text-slate-300">{clean(profile.use)}</p>
+        <div className="grid min-w-0 gap-5 lg:grid-cols-2">
+          <div className="min-w-0 space-y-2">
+            <h3 className="font-semibold">Abilities you can learn by this point</h3>
+            <p className="text-xs text-slate-700 dark:text-slate-300">These are CP priorities, not a record of what your save has already learned.</p>
+            {ready.length > 0 ? abilityList(ready) : <p>No listed priorities are available yet.</p>}
+            {later.length > 0 && <details><summary className="min-h-8 cursor-pointer py-1 font-semibold">Later unlocks ({later.length})</summary>{abilityList(later)}</details>}
+          </div>
+          <div className="min-w-0 space-y-2">
+            <h3 className="font-semibold">Weapon choices and where to find them</h3>
+            <ul className="space-y-2">{profile.weapons.map((choice) => <li key={choice.treasureId} id={`weapon-plan-${choice.treasureId}`} className="route-anchor space-y-1 rounded-lg border border-cyan-500/20 px-3 py-2">
+              <span className="text-xs text-slate-600 dark:text-slate-400">{clean(choice.source)}</span>
+              <h4 className="font-semibold">{choice.weapon}</h4>
+              <p className="text-slate-700 dark:text-slate-300">{clean(choice.why)}</p>
+              <button type="button" className="min-h-8 font-semibold text-cyan-800 underline underline-offset-2 dark:text-cyan-200"
+                aria-label={`Weapon & upgrades: ${choice.weapon}`} onClick={() => onJumpToTreasure(choice.treasureId, `weapon-plan-${choice.treasureId}`)}>Weapon &amp; upgrades →</button>
+            </li>)}</ul>
+          </div>
         </div>
       </section>
 
-      {/* Curated Paradigm Deck Templates — now renders recommendedDeck AND stapleParadigms (P2-07 / P1-7) */}
-      <section className="space-y-4">
-        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-slate-900 dark:text-cyan-100">
-          <Layers className="h-5 w-5 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-          Curated Paradigm Deck Templates
-        </h2>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {PARADIGM_DECKS.map((tier) => (
-            <div key={tier.id} className="crystal-panel rounded-2xl p-4 space-y-3">
-              <div>
-                <span className="font-mono text-[11px] font-bold uppercase text-cyan-800 dark:text-cyan-300">
-                  {tier.chapterRange}
-                </span>
-                <h3 className="font-display text-xl font-bold text-slate-900 dark:text-cyan-50">
-                  {tier.era}
-                </h3>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{tier.summary}</p>
-              </div>
+      <section className="crystal-panel rounded-xl p-4 sm:p-5">
+        <h2 className="mb-2 font-display text-2xl font-bold">Crystarium unlocks</h2>
+        <ol className="divide-y divide-cyan-500/25">
+          {CRYSTARIUM_STAGES.map((stage) => <li key={stage.id} id={stage.id} className="route-anchor space-y-1 py-2">
+            <h3 className="font-semibold">Stage {stage.stage} · {stage.safeUnlockPoint}</h3>
+            <SpoilerText safe={stage.trigger.safe} real={stage.trigger.real} isSpoiler={stage.trigger.isSpoiler} spoilerSafe={spoilerSafe} />
+            <p className="text-slate-700 dark:text-slate-300">{clean(stage.notes)}</p>
+          </li>)}
+        </ol>
+      </section>
 
-              {tier.recommendedDeck && tier.recommendedDeck.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                    Recommended 6-Slot Deck
-                  </p>
-                  <ul className="space-y-1.5">
-                    {tier.recommendedDeck.map((p, idx) => (
-                      <li
-                        key={`${tier.id}-rec-${idx}`}
-                        className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-xs"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-900 dark:text-emerald-100">
-                            {idx + 1}. {p.name}
-                          </span>
-                          <span className="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
-                            {p.roles.join(' / ')}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-[11px] text-slate-700 dark:text-slate-300">
-                          {p.usage}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300">
-                  {tier.recommendedDeck ? 'Situational / Flex Swaps' : 'Core Paradigms'}
-                </p>
-                <ul className="space-y-1.5">
-                  {tier.stapleParadigms.map((p) => (
-                    <li
-                      key={`${tier.id}-${p.name}`}
-                      className="rounded-xl border border-cyan-500/20 bg-white/55 p-2.5 text-xs dark:bg-slate-950/50"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900 dark:text-cyan-100">
-                          {p.name}
-                        </span>
-                        <span className="font-mono text-[11px] font-bold text-cyan-800 dark:text-cyan-300">
-                          {p.composition}
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
-                        {p.usage}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))}
+      <section className="crystal-panel rounded-xl p-4 sm:p-5">
+        <h2 className="mb-2 font-display text-2xl font-bold">What each role does</h2>
+        <div className="divide-y divide-cyan-500/25">
+          {ROLE_BONUSES.map((role) => <details key={role.role} className="space-y-2 py-2">
+            <summary className="min-h-8 cursor-pointer py-1 font-semibold">{role.name} ({role.role})</summary>
+            <p>{role.identity}</p>
+            <p className="text-slate-700 dark:text-slate-300">{role.stackingRule}</p>
+            <table className="w-full max-w-xl text-left text-sm">
+              <caption className="sr-only">{role.name} role level bonuses</caption>
+              <thead><tr><th scope="col">Level</th><th scope="col">Self ({role.coreBonusLabel})</th><th scope="col">Party</th></tr></thead>
+              <tbody>{role.levels.map((level) => <tr key={level.level} className="border-t border-cyan-500/20"><th scope="row" className="py-1">{level.level}</th><td>{level.selfBonus}</td><td>{level.partyBonus}</td></tr>)}</tbody>
+            </table>
+          </details>)}
         </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-bold">Battle reference</h2>
+        {MECHANICS_HIGHLIGHTS.map((mechanic) => <article key={mechanic.id} id={mechanic.id} className="route-anchor crystal-panel min-w-0 space-y-2 rounded-xl p-4 sm:p-5">
+          <h3 className="font-display text-xl font-bold">{clean(mechanic.title)}</h3>
+          <p>{clean(mechanic.summary)}</p>
+          {mechanic.formula && <pre className="whitespace-pre-wrap break-words text-xs">{mechanic.formula}</pre>}
+          <ul className="list-disc space-y-1 pl-5 text-slate-700 dark:text-slate-300">
+            {mechanic.bulletPoints.map((line) => <li key={line}>{clean(line)}</li>)}
+          </ul>
+          {mechanic.spoilerNote && <SpoilerText safe="Endgame detail" real={mechanic.spoilerNote} spoilerSafe={spoilerSafe} />}
+        </article>)}
       </section>
     </div>
   );
