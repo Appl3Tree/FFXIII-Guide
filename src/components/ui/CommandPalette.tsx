@@ -151,10 +151,19 @@ export function CommandPalette({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-800 dark:text-cyan-200">
+                      <span
+                        className={
+                          item.kind === 'missable'
+                            ? 'inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200'
+                            : 'rounded border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-800 dark:text-cyan-200'
+                        }
+                      >
+                        {item.kind === 'missable' && (
+                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+                        )}
                         {KIND_LABELS[item.kind]}
                       </span>
-                      {item.isMissable && (
+                      {item.isMissable && item.kind !== 'missable' && (
                         <span className="inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200">
                           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                           Missable

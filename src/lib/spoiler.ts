@@ -17,8 +17,15 @@ const SPOILER_REPLACEMENTS: Readonly<Record<string, string>> = {
 const PROTECTED_NAMES = new RegExp(`\\b(?:${Object.keys(SPOILER_REPLACEMENTS).join('|')})\\b`, 'gi');
 const replacementFor = (name: string) => SPOILER_REPLACEMENTS[name.toLowerCase()]!;
 
+const DUPLICATE_CHAPTER_PREFIX = /\b(Ch\.?\s*(\d+))(:\s*|\s+)(?:Ch\.?|Chapter)\s*\2\b\s*/gi;
+
 export function redactSpoilers(text: string, spoilerSafe: boolean): string {
-  return spoilerSafe ? text.replace(PROTECTED_NAMES, replacementFor) : text;
+  if (!spoilerSafe) return text;
+  return text
+    .replace(PROTECTED_NAMES, replacementFor)
+    .replace(DUPLICATE_CHAPTER_PREFIX, (_, prefix: string, _num: string, sep: string) =>
+      sep.includes(':') ? `${prefix}: ` : `${prefix} `,
+    );
 }
 
 export function prefersReducedMotion(): boolean {

@@ -1,5 +1,5 @@
-import { useEffect, type Dispatch, type SetStateAction } from 'react';
-import { Users } from 'lucide-react';
+import { useEffect, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { ChevronDown, Users } from 'lucide-react';
 import {
   canPlanRole, CHARACTER_BUILDS, PARTY_PLANNING_POINTS, ROLES, ROSTER,
   type PartyPlanningPoint,
@@ -41,8 +41,21 @@ const CHAPTER_START_POINT: Readonly<Record<string, string>> = {
   'ch-13': 'capital', postgame: 'clear', 'start-here': 'rail',
 };
 
-const SELECT = 'min-h-10 w-full rounded-md border border-cyan-500/40 bg-white px-2.5 py-1.5 text-base text-slate-900 dark:bg-slate-950 dark:text-slate-100';
+const SELECT = 'min-h-10 w-full appearance-none rounded-lg border border-cyan-500/40 bg-white py-1.5 pl-3 pr-9 text-base font-medium text-slate-900 transition focus:border-cyan-400 dark:bg-slate-900 dark:text-slate-100';
+const OPTION = 'bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100';
 const ROLE_NAMES = Object.fromEntries(ROLE_BONUSES.map(({ role, name }) => [role, name]));
+
+function SelectWrap({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`relative ${className}`}>
+      {children}
+      <ChevronDown
+        className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-cyan-300"
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
 
 function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; plan: CombatPlan; updatePlan: UpdatePlan }) {
   const members = plan.party ?? point.party;
@@ -61,24 +74,24 @@ function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; pl
           return (
             <fieldset key={slot} className="min-w-0 space-y-2 rounded-lg border border-cyan-500/25 px-3 pb-3 pt-1">
               <legend className="px-1 font-semibold text-slate-900 dark:text-slate-100">{slotLabel}</legend>
-              {canSwap ? <select className={SELECT} aria-label={`${slotLabel} character`} value={id} onChange={(event) => {
+              {canSwap ? <SelectWrap><select className={SELECT} aria-label={`${slotLabel} character`} value={id} onChange={(event) => {
                 const member = event.target.value as CharacterId;
                 updatePlan((previous) => ({ ...previous, pointId: point.id,
                   party: members.map((existing, index) => index === slot ? member : existing),
                   roles: { ...previous.roles, [slot]: undefined },
                 }));
               }}>
-                {ROSTER.map((member) => <option key={member} value={member} disabled={member !== id && members.includes(member)}>{CHARACTER_BUILDS[member].name}</option>)}
-              </select> : <p className="font-semibold">{profile.name} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">(fixed)</span></p>}
+                {ROSTER.map((member) => <option key={member} value={member} className={OPTION} disabled={member !== id && members.includes(member)}>{CHARACTER_BUILDS[member].name}</option>)}
+              </select></SelectWrap> : <p className="font-semibold">{profile.name} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">(fixed)</span></p>}
               {chosen && <label className="block text-sm font-medium">
                 {slotLabel} role
-                <select className={`${SELECT} mt-1`} value={chosen} aria-label={`${slotLabel} role`}
+                <SelectWrap className="mt-1"><select className={SELECT} value={chosen} aria-label={`${slotLabel} role`}
                   onChange={(event) => {
                     const role = event.target.value as RoleCode;
                     updatePlan((previous) => ({ ...previous, pointId: point.id, roles: { ...previous.roles, [slot]: role } }));
                   }}>
-                  {choices.map((role) => <option key={role} value={role}>{ROLE_NAMES[role]}{profile.primary[role] === undefined ? ' · secondary' : ''}</option>)}
-                </select>
+                  {choices.map((role) => <option key={role} value={role} className={OPTION}>{ROLE_NAMES[role]}{profile.primary[role] === undefined ? ' · secondary' : ''}</option>)}
+                </select></SelectWrap>
               </label>}
               {chosen && profile.primary[chosen] === undefined && <p className="text-xs font-medium text-amber-900 dark:text-amber-200">Learn an ability in this secondary role before equipping it.</p>}
             </fieldset>
@@ -134,9 +147,11 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
           <p className="mt-1 max-w-[76ch] text-slate-700 dark:text-slate-300">Choose where you are in the story. Try one shift with that party’s unlocked roles. Use the walkthrough’s deck at the encounter if you want a ready-to-enter setup.</p>
         </div>
         <label className="block max-w-xl font-semibold">Story point
-          <select value={pointId} onChange={(event) => updatePlan({ pointId: event.target.value, characterId: plan.characterId })} className={`${SELECT} mt-1`}>
-            {PARTY_PLANNING_POINTS.map((option) => <option key={option.id} value={option.id}>{clean(option.label)}</option>)}
-          </select>
+          <SelectWrap className="mt-1">
+            <select value={pointId} onChange={(event) => updatePlan({ pointId: event.target.value, characterId: plan.characterId })} className={SELECT}>
+              {PARTY_PLANNING_POINTS.map((option) => <option key={option.id} value={option.id} className={OPTION}>{clean(option.label)}</option>)}
+            </select>
+          </SelectWrap>
         </label>
         <p className="text-slate-700 dark:text-slate-300">
           {point.stage === 0 ? 'No Crystarium yet.' : `Stage ${point.stage}. ${point.secondary ? 'Secondary trees are open.' : 'Primary roles only.'}`}{' '}
@@ -148,9 +163,11 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       <section className="crystal-panel space-y-3 rounded-xl p-4 sm:p-5">
         <h2 className="font-display text-2xl font-bold">What to learn and equip</h2>
         <label className="block max-w-xs font-semibold">Character
-          <select className={`${SELECT} mt-1`} value={characterId} onChange={(event) => updatePlan({ ...plan, characterId: event.target.value as CharacterId })}>
-            {ROSTER.map((id) => <option key={id} value={id}>{CHARACTER_BUILDS[id].name}</option>)}
-          </select>
+          <SelectWrap className="mt-1">
+            <select className={SELECT} value={characterId} onChange={(event) => updatePlan({ ...plan, characterId: event.target.value as CharacterId })}>
+              {ROSTER.map((id) => <option key={id} value={id} className={OPTION}>{CHARACTER_BUILDS[id].name}</option>)}
+            </select>
+          </SelectWrap>
         </label>
         <p className="max-w-[76ch] text-slate-700 dark:text-slate-300">{clean(profile.use)}</p>
         <div className="grid min-w-0 gap-5 lg:grid-cols-2">

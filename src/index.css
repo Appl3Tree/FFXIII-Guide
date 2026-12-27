@@ -19,7 +19,7 @@
   :root {
     color-scheme: light;
     --bg-canvas: #eef5fb;
-    --bg-surface: rgba(255, 255, 255, 0.9);
+    --bg-surface: rgba(255, 255, 255, 0.94);
     --bg-surface-strong: #ffffff;
     --border-crystal: rgba(14, 116, 144, 0.24);
     --text-primary: #0b1628;
@@ -35,8 +35,8 @@
   .dark {
     color-scheme: dark;
     --bg-canvas: #040914;
-    --bg-surface: rgba(9, 20, 39, 0.8);
-    --bg-surface-strong: rgba(13, 28, 54, 0.94);
+    --bg-surface: rgba(9, 20, 39, 0.9);
+    --bg-surface-strong: rgba(13, 28, 54, 0.96);
     --border-crystal: rgba(56, 189, 248, 0.24);
     --text-primary: #e8f4fd;
     --text-secondary: #b9d3e8;
@@ -76,7 +76,6 @@
   .crystal-panel {
     background: var(--bg-surface);
     border: 1px solid var(--border-crystal);
-    backdrop-filter: blur(12px);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.06) inset,
       0 12px 32px -12px rgba(2, 10, 28, 0.35);

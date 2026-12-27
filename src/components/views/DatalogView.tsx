@@ -303,7 +303,7 @@ export function DatalogView({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter by enemy name, drop, location, or trigger…"
                 aria-label="Filter Enemy Intel entries"
-                className="h-10 w-full rounded-xl border border-cyan-500/30 bg-white/80 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none dark:bg-slate-950/75 dark:text-slate-100 sm:text-xs"
+                className="h-10 w-full rounded-xl border border-cyan-500/30 bg-white/80 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-cyan-400 dark:bg-slate-950/75 dark:text-slate-100 sm:text-xs"
               />
             </div>
 
@@ -314,7 +314,7 @@ export function DatalogView({
                 onChange={(e) =>
                   setChapterFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
                 }
-                className="h-10 appearance-none rounded-xl border border-cyan-500/30 bg-white pl-3 pr-8 text-base font-semibold text-slate-900 focus:border-cyan-400 focus:outline-none dark:bg-slate-900 dark:text-slate-100 sm:text-xs"
+                className="h-10 appearance-none rounded-xl border border-cyan-500/30 bg-white pl-3 pr-8 text-base font-semibold text-slate-900 focus:border-cyan-400 dark:bg-slate-900 dark:text-slate-100 sm:text-xs"
               >
                 <option value="ALL" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
                   All Chapters (1–13)

@@ -9,6 +9,7 @@ import {
   getProgressSummary,
 } from '../src/lib/labels';
 import { buildSearchIndex, runSearch } from '../src/lib/search';
+import { redactSpoilers } from '../src/lib/spoiler';
 
 describe('FFXIII dataset integrity, search ranking, and spoiler-safe labels', () => {
   it('enforces exact canonical counts across chapters, Treasure Hunter, missions, and achievements', () => {
@@ -74,5 +75,19 @@ describe('FFXIII dataset integrity, search ranking, and spoiler-safe labels', ()
     expect(summary.achievementsDone).toBe(1);
     expect(summary.achievementsTotal).toBe(36);
     expect(summary.overallDone).toBe(3);
+  });
+
+  it('never produces doubled chapter prefixes when redacting spoiler location names', () => {
+    expect(redactSpoilers('Ch. 11 Oerba / Gilgamesh, Inc.', true)).toBe(
+      'Ch. 11 Terminus Village / Gilgamesh, Inc.',
+    );
+    expect(redactSpoilers('Ch. 11: Oerba', true)).toBe('Ch. 11: Terminus Village');
+    expect(redactSpoilers("Ch. 13: Orphan's Cradle", true)).toBe('Ch. 13: Final Area');
+
+    const safeIdx = buildSearchIndex(true);
+    const doubled = safeIdx.filter((item) =>
+      /\bCh\.?\s*(\d+)[:\s]+(?:Ch\.?|Chapter)\s*\1\b/i.test(`${item.title} ${item.subtitle}`),
+    );
+    expect(doubled).toEqual([]);
   });
 });

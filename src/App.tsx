@@ -103,6 +103,28 @@ export function App() {
   const [combatPlan, updateCombatPlan] = useState<CombatPlan>({});
   const [routeMissablesOnly, setRouteMissablesOnly] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const scrollTopOnSwitchRef = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!scrollTopOnSwitchRef.current) return;
+    scrollTopOnSwitchRef.current = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeView]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const activeBtn = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!activeBtn) return;
+    const left = activeBtn.offsetLeft;
+    const right = left + activeBtn.offsetWidth;
+    if (left < nav.scrollLeft) {
+      nav.scrollLeft = Math.max(0, left - 12);
+    } else if (right > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = right - nav.clientWidth + 12;
+    }
+  }, [activeView]);
 
   useLayoutEffect(() => {
     const el = headerRef.current;
@@ -315,7 +337,7 @@ export function App() {
       {/* Crystalline Telemetry Top Header */}
       <header
         ref={headerRef}
-        className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/90 backdrop-blur-md dark:bg-cocoon-950/95"
+        className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/95 dark:bg-cocoon-950/95"
       >
         <div className="mx-auto max-w-7xl px-3 py-2 sm:px-6 sm:py-3">
           <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
@@ -424,6 +446,7 @@ export function App() {
 
           {/* Primary 6-Tab Workspace Bar */}
           <nav
+            ref={navRef}
             aria-label="Guide sections"
             className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 sm:mt-3"
           >
@@ -440,7 +463,11 @@ export function App() {
                       returnToReferenceOrigin();
                       return;
                     }
-                    if (activeView !== tab.id) setReturnTarget(null);
+                    const switching = activeView !== tab.id;
+                    if (switching) {
+                      setReturnTarget(null);
+                      scrollTopOnSwitchRef.current = true;
+                    }
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
