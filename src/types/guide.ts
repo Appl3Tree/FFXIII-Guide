@@ -223,11 +223,12 @@ export interface SearchResultItem {
     | 'achievement'
     | 'mechanic';
   title: string;
+  titleLower: string;
   subtitle: string;
-  badge?: string;
   isMissable?: boolean;
   targetView: ActiveView;
   targetChapterId?: string;
+  targetSubTab?: 'accessories' | 'weapons' | 'catalysts';
   targetAnchorId?: string;
   keywords: string;
 }

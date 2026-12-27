@@ -2,20 +2,43 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAllowedGuideSlug(slug) {
+      return slug in [
+        'ff13',
+        'ff13-2',
+        'ff13-lr',
+        'ff15',
+        'ff16',
+        'woff',
+        'ff-type-0',
+        'ff7-remake',
+        'ff7-rebirth',
+        'ff7-ever-crisis',
+        'ff8',
+        'ffta',
+        'ffta2'
+      ];
+    }
+
     match /users/{userId}/guides/{guideSlug} {
-      allow read: if request.auth != null
+      allow get: if request.auth != null
         && request.auth.uid == userId
-        && guideSlug.matches('^[a-z0-9-]+$');
+        && isAllowedGuideSlug(guideSlug);
 
       allow create, update: if request.auth != null
         && request.auth.uid == userId
-        && guideSlug.matches('^[a-z0-9-]+$')
+        && isAllowedGuideSlug(guideSlug)
         && request.resource.data.guideSlug == guideSlug
         && request.resource.data.schemaVersion is int
         && request.resource.data.schemaVersion >= 1
         && request.resource.data.schemaVersion <= 2
         && request.resource.data.checked is map
         && request.resource.data.checked.size() <= 5000
+        && request.resource.data.updatedAt == request.time
+        && (!('notes' in request.resource.data)
+            || (request.resource.data.notes is map && request.resource.data.notes.size() <= 500))
+        && (!('preferences' in request.resource.data)
+            || (request.resource.data.preferences is map && request.resource.data.preferences.size() <= 50))
         && request.resource.data.keys().hasOnly([
           'checked',
           'notes',
@@ -29,7 +52,7 @@ service cloud.firestore {
 
       allow delete: if request.auth != null
         && request.auth.uid == userId
-        && guideSlug.matches('^[a-z0-9-]+$');
+        && isAllowedGuideSlug(guideSlug);
     }
 
     match /{document=**} {

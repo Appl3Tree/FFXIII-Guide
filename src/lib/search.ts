@@ -1,0 +1,259 @@
+import { ACHIEVEMENTS } from '../data/achievements';
+import { MECHANICS_HIGHLIGHTS } from '../data/crystarium';
+import { CIETH_MISSIONS } from '../data/missions';
+import {
+  ACCESSORY_CHAINS,
+  BHAKTI_PARTS,
+  CATALYSTS,
+  ULTIMATE_WEAPON_KEYS,
+  WEAPON_FAMILIES,
+} from '../data/treasureHunter';
+import { WALKTHROUGH_CHAPTERS } from '../data/walkthrough';
+import type { SearchResultItem } from '../types/guide';
+import { redactSpoilers } from './spoiler';
+
+function makeItem(
+  base: Omit<SearchResultItem, 'titleLower'>,
+): SearchResultItem {
+  return {
+    ...base,
+    titleLower: base.title.toLowerCase(),
+  };
+}
+
+export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
+  const items: SearchResultItem[] = [];
+  const clean = (s: string) => redactSpoilers(s, spoilerSafe);
+
+  for (const ch of WALKTHROUGH_CHAPTERS) {
+    const title = spoilerSafe && ch.isTitleSpoiler ? ch.safeTitle : ch.realTitle;
+    items.push(
+      makeItem({
+        id: `ch-${ch.id}`,
+        kind: 'chapter',
+        title: `Chapter ${ch.chapterNumber}: ${title}`,
+        subtitle: `${ch.crystariumCap} · ${clean(ch.revisitNote)}`,
+        targetView: 'walkthrough',
+        targetChapterId: ch.id,
+        keywords: `chapter ${ch.chapterNumber} ${ch.safeTitle} ${spoilerSafe ? '' : ch.realTitle} ${ch.regionSummary} ${ch.crystariumCap}`.toLowerCase(),
+      }),
+    );
+
+    for (const cp of ch.checkpoints) {
+      const isMissable = cp.tags.includes('missable');
+      const cpLabel = clean(cp.label);
+      const cpDetail = clean(cp.detail);
+      items.push(
+        makeItem({
+          id: `cp-${cp.id}`,
+          kind: isMissable ? 'missable' : 'checkpoint',
+          title: cpLabel,
+          subtitle: `Ch.${ch.chapterNumber} (${title}) — ${cpDetail}`,
+          isMissable,
+          targetView: 'walkthrough',
+          targetChapterId: ch.id,
+          targetAnchorId: cp.id,
+          keywords: `${cpLabel} ${cpDetail} ${clean(cp.cutoffWarning ?? '')} chapter ${ch.chapterNumber}`.toLowerCase(),
+        }),
+      );
+    }
+
+    for (const b of ch.bosses) {
+      const bName = spoilerSafe && b.name.isSpoiler ? b.name.safe : b.name.real;
+      const weak = clean(b.weaknesses);
+      items.push(
+        makeItem({
+          id: `boss-${b.id}`,
+          kind: 'boss',
+          title: bName,
+          subtitle: `Ch.${ch.chapterNumber} Boss · ${weak}`,
+          targetView: 'walkthrough',
+          targetChapterId: ch.id,
+          targetAnchorId: b.id,
+          keywords: `${bName} ${spoilerSafe ? '' : b.name.real} ${clean(b.location)} ${weak} ${clean(b.staggerNotes)}`.toLowerCase(),
+        }),
+      );
+    }
+  }
+
+  for (const w of WEAPON_FAMILIES) {
+    const src = clean(w.tier1Source);
+    items.push(
+      makeItem({
+        id: `wpn-${w.id}`,
+        kind: 'weapon',
+        title: `${w.tier1Name} → ${w.tier2Name}`,
+        subtitle: `${w.characterName} · ${w.shopName} · Catalyst: ${w.tier1Catalyst} · Ultimate: ${w.tier3Name}`,
+        targetView: 'treasure-hunter',
+        targetSubTab: 'weapons',
+        targetAnchorId: w.id,
+        keywords: `${w.tier1Name} ${w.tier2Name} ${w.tier3Name} ${w.characterName} ${w.tier1Catalyst} ${w.shopName} ${src} ${w.specialProperty}`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const u of ULTIMATE_WEAPON_KEYS) {
+    items.push(
+      makeItem({
+        id: `ult-${u.id}`,
+        kind: 'weapon',
+        title: `${u.name} (Tier 3 Ultimate)`,
+        subtitle: `${u.characterName} · Catalyst: ${u.catalyst} (1 needed per character)`,
+        targetView: 'treasure-hunter',
+        targetSubTab: 'weapons',
+        targetAnchorId: u.id,
+        keywords: `${u.name} ${u.characterName} ${u.catalyst} trapezohedron ultimate tier 3`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const chain of ACCESSORY_CHAINS) {
+    for (const tier of chain.tiers) {
+      const isMissable = chain.trapSeverity === 'fatal' || chain.trapSeverity === 'high-risk';
+      const src = clean(tier.source);
+      items.push(
+        makeItem({
+          id: `acc-${tier.id}`,
+          kind: 'accessory',
+          title: tier.name,
+          subtitle: `${chain.category} · ${src}${tier.catalystToNext ? ` · → ${tier.catalystToNext}` : ''}`,
+          isMissable,
+          targetView: 'treasure-hunter',
+          targetSubTab: 'accessories',
+          targetAnchorId: tier.id,
+          keywords: `${tier.name} ${chain.category} ${src} ${tier.catalystToNext ?? ''} ${chain.trapWarning ?? ''}`.toLowerCase(),
+        }),
+      );
+    }
+  }
+
+  for (const cat of CATALYSTS) {
+    const farm = clean(cat.bestFarmSource);
+    items.push(
+      makeItem({
+        id: `cat-${cat.id}`,
+        kind: 'accessory',
+        title: `${cat.name} (Catalyst)`,
+        subtitle: `${cat.shopPrice ?? ''} · ${farm}`,
+        targetView: 'treasure-hunter',
+        targetSubTab: 'catalysts',
+        targetAnchorId: cat.id,
+        keywords: `${cat.name} catalyst ${cat.shopPrice ?? ''} ${farm} ${cat.usedFor}`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const part of BHAKTI_PARTS) {
+    const loc = clean(part.location);
+    items.push(
+      makeItem({
+        id: `bhakti-${part.id}`,
+        kind: 'checkpoint',
+        title: spoilerSafe ? `Robot Repair: ${part.name}` : `Bhakti: ${part.name}`,
+        subtitle: `${loc} — ${part.note}`,
+        targetView: 'treasure-hunter',
+        targetSubTab: 'catalysts',
+        targetAnchorId: part.id,
+        keywords: `${part.name} ${loc} ${part.note} ${spoilerSafe ? 'robot repair' : 'bhakti oerba'}`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const m of CIETH_MISSIONS) {
+    const target = spoilerSafe && m.targetName.isSpoiler ? m.targetName.safe : m.targetName.real;
+    const mTitle = clean(m.title);
+    const stoneLoc = clean(m.stoneLocation);
+    const targetLoc = clean(m.targetLocation);
+    items.push(
+      makeItem({
+        id: `mis-${m.id}`,
+        kind: 'mission',
+        title: `Mission ${String(m.number).padStart(2, '0')}: ${mTitle}`,
+        subtitle: `Rank ${m.rank} · Target: ${target} · Reward: ${m.firstReward}`,
+        targetView: 'missions',
+        targetAnchorId: String(m.number),
+        keywords: `mission ${m.number} m${m.number} ${mTitle} ${target} ${spoilerSafe ? '' : m.targetName.real} ${stoneLoc} ${targetLoc} ${m.firstReward} ${m.isWaystone ? 'waystone teleport' : ''} ${m.isTitansTrial ? 'titan trial faultwarrens' : ''}`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const a of ACHIEVEMENTS) {
+    const desc = spoilerSafe || !a.conditionReal ? a.conditionSafe : a.conditionReal;
+    const tip = clean(a.guideTip);
+    items.push(
+      makeItem({
+        id: `ach-${a.id}`,
+        kind: 'achievement',
+        title: a.name,
+        subtitle: `${a.grade} · ${desc}`,
+        isMissable: a.isMissable,
+        targetView: 'achievements',
+        targetAnchorId: a.id,
+        keywords: `${a.name} ${desc} ${a.category} ${tip} achievement trophy`.toLowerCase(),
+      }),
+    );
+  }
+
+  for (const mech of MECHANICS_HIGHLIGHTS) {
+    items.push(
+      makeItem({
+        id: `mech-${mech.id}`,
+        kind: 'mechanic',
+        title: mech.title,
+        subtitle: mech.summary,
+        targetView: 'crystarium',
+        targetAnchorId: mech.id,
+        keywords: `${mech.title} ${mech.badge} ${mech.summary} ${mech.bulletPoints.join(' ')}`.toLowerCase(),
+      }),
+    );
+  }
+
+  return items;
+}
+
+export function runSearch(
+  query: string,
+  index: SearchResultItem[],
+  limit = 24,
+): SearchResultItem[] {
+  const q = query.trim().slice(0, 120).toLowerCase();
+  if (!q) {
+    return index
+      .filter((item) => item.isMissable || item.kind === 'chapter')
+      .slice(0, limit);
+  }
+
+  const tokens = Array.from(new Set(q.split(/\s+/).filter(Boolean))).slice(0, 8);
+  const scored: { item: SearchResultItem; score: number }[] = [];
+
+  for (const item of index) {
+    const titleLower = item.titleLower;
+    let score = 0;
+
+    if (titleLower === q) score += 120;
+    else if (titleLower.startsWith(q)) score += 85;
+    else if (titleLower.includes(q)) score += 55;
+    else if (item.keywords.includes(q)) score += 30;
+
+    let allTokensMatch = true;
+    for (const tok of tokens) {
+      if (titleLower.includes(tok)) {
+        score += 18;
+      } else if (item.keywords.includes(tok)) {
+        score += 9;
+      } else {
+        allTokensMatch = false;
+      }
+    }
+
+    if (allTokensMatch && tokens.length > 1) score += 25;
+    if (score > 0 && item.isMissable) score += 4;
+
+    if (score > 0) {
+      scored.push({ item, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.item.title.localeCompare(b.item.title));
+  return scored.slice(0, limit).map((s) => s.item);
+}

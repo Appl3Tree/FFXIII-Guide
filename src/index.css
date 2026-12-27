@@ -1,0 +1,131 @@
+@import '@fontsource/rajdhani/latin-500.css';
+@import '@fontsource/rajdhani/latin-600.css';
+@import '@fontsource/rajdhani/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/inter/latin-ext-400.css';
+@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+@import '@fontsource/jetbrains-mono/latin-600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: #eef5fb;
+    --bg-surface: rgba(255, 255, 255, 0.9);
+    --bg-surface-strong: #ffffff;
+    --border-crystal: rgba(14, 116, 144, 0.24);
+    --text-primary: #0b1628;
+    --text-secondary: #334155;
+    --text-muted: #475569;
+    --accent-cyan: #0369a1;
+    --accent-pulse: #047857;
+    --accent-amber: #b45309;
+    --accent-crimson: #be123c;
+    --accent-violet: #6d28d9;
+  }
+
+  .dark {
+    --bg-canvas: #040914;
+    --bg-surface: rgba(9, 20, 39, 0.8);
+    --bg-surface-strong: rgba(13, 28, 54, 0.94);
+    --border-crystal: rgba(56, 189, 248, 0.24);
+    --text-primary: #e8f4fd;
+    --text-secondary: #b9d3e8;
+    --text-muted: #94a3b8;
+    --accent-cyan: #22d3ee;
+    --accent-pulse: #34d399;
+    --accent-amber: #fbbf24;
+    --accent-crimson: #fb7185;
+    --accent-violet: #a78bfa;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 88% 8%, rgba(167, 139, 250, 0.12), transparent 55%),
+      radial-gradient(ellipse 55% 40% at 50% 105%, rgba(52, 211, 153, 0.09), transparent 60%);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .crystal-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-crystal);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.06) inset,
+      0 12px 32px -12px rgba(2, 10, 28, 0.35);
+  }
+
+  .crystal-panel-strong {
+    background: var(--bg-surface-strong);
+    border: 1px solid var(--border-crystal);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.08) inset,
+      0 18px 40px -14px rgba(2, 10, 28, 0.45);
+  }
+
+  .crystal-cut {
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+
+  .crystal-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: 0.5rem;
+    background: #0369a1;
+    color: #ffffff;
+    font-weight: 600;
+    transition: top 120ms ease;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -6,6 +6,10 @@ import type {
 } from '../types/guide';
 
 export const LOCAL_STORAGE_KEY = 'ff13Guide.state.v2';
+
+export function getLocalStorageKey(uid: string | null): string {
+  return uid ? `${LOCAL_STORAGE_KEY}:uid:${uid}` : `${LOCAL_STORAGE_KEY}:guest`;
+}
 export const EXPORT_FORMAT_ID = 'ff-perfect-guide-backup-v2';
 export const MAX_IMPORT_BYTES = 1_048_576; // 1 MiB
 export const MAX_CHECKED_KEYS = 5_000;
@@ -13,11 +17,7 @@ export const MAX_NOTE_KEYS = 500;
 export const MAX_NOTE_LENGTH = 4_000;
 export const MAX_KEY_LENGTH = 160;
 
-const FORBIDDEN_KEYS: Record<string, true> = {
-  __proto__: true,
-  constructor: true,
-  prototype: true,
-};
+const FORBIDDEN_KEYS: readonly string[] = ['__proto__', 'constructor', 'prototype'];
 const VALID_SCOPES: Record<ScopeTag, true> = {
   base: true,
   missable: true,
@@ -59,17 +59,23 @@ export function isSafeStorageKey(key: string): boolean {
     typeof key === 'string' &&
     key.length > 0 &&
     key.length <= MAX_KEY_LENGTH &&
-    !Object.prototype.hasOwnProperty.call(FORBIDDEN_KEYS, key)
+    !FORBIDDEN_KEYS.includes(key) &&
+    !(key in Object.prototype) &&
+    !/^__.*__$/.test(key)
   );
 }
 
 export function sanitizeCheckedMap(input: unknown): Record<string, true> {
   const result: Record<string, true> = {};
+  let count = 0;
   if (Array.isArray(input)) {
     for (const item of input) {
       if (typeof item === 'string' && isSafeStorageKey(item)) {
-        result[item] = true;
-        if (Object.keys(result).length >= MAX_CHECKED_KEYS) break;
+        if (!Object.prototype.hasOwnProperty.call(result, item)) {
+          if (count >= MAX_CHECKED_KEYS) break;
+          result[item] = true;
+          count += 1;
+        }
       }
     }
     return result;
@@ -78,8 +84,11 @@ export function sanitizeCheckedMap(input: unknown): Record<string, true> {
   for (const [key, val] of Object.entries(input)) {
     if (!isSafeStorageKey(key)) continue;
     if (val === true) {
-      result[key] = true;
-      if (Object.keys(result).length >= MAX_CHECKED_KEYS) break;
+      if (!Object.prototype.hasOwnProperty.call(result, key)) {
+        if (count >= MAX_CHECKED_KEYS) break;
+        result[key] = true;
+        count += 1;
+      }
     }
   }
   return result;
@@ -87,13 +96,17 @@ export function sanitizeCheckedMap(input: unknown): Record<string, true> {
 
 export function sanitizeNotesMap(input: unknown): Record<string, string> {
   const result: Record<string, string> = {};
+  let count = 0;
   if (!isPlainRecord(input)) return result;
   for (const [key, val] of Object.entries(input)) {
     if (!isSafeStorageKey(key) || typeof val !== 'string') continue;
     const trimmed = val.slice(0, MAX_NOTE_LENGTH);
     if (trimmed.trim().length > 0) {
+      if (!Object.prototype.hasOwnProperty.call(result, key)) {
+        if (count >= MAX_NOTE_KEYS) break;
+        count += 1;
+      }
       result[key] = trimmed;
-      if (Object.keys(result).length >= MAX_NOTE_KEYS) break;
     }
   }
   return result;
@@ -200,7 +213,9 @@ export function mergeStates(
   };
   const mergedNotes: Record<string, string> = { ...cloud.notes };
   for (const [key, localVal] of Object.entries(local.notes)) {
-    const cloudVal = cloud.notes[key];
+    const cloudVal = Object.prototype.hasOwnProperty.call(cloud.notes, key)
+      ? cloud.notes[key]
+      : undefined;
     if (!cloudVal || cloudVal.trim() === localVal.trim()) {
       mergedNotes[key] = localVal;
     } else {
@@ -220,14 +235,18 @@ export function buildSyncConflict(
   cloud: GuidePersistedState,
 ): SyncConflict {
   const localOnlyKeys = Object.keys(local.checked)
-    .filter((k) => !cloud.checked[k])
+    .filter((k) => !Object.prototype.hasOwnProperty.call(cloud.checked, k))
     .sort();
   const cloudOnlyKeys = Object.keys(cloud.checked)
-    .filter((k) => !local.checked[k])
+    .filter((k) => !Object.prototype.hasOwnProperty.call(local.checked, k))
     .sort();
   const allNoteKeys = new Set([...Object.keys(local.notes), ...Object.keys(cloud.notes)]);
   const differingNoteKeys = Array.from(allNoteKeys)
-    .filter((k) => (local.notes[k] ?? '') !== (cloud.notes[k] ?? ''))
+    .filter((k) => {
+      const lv = Object.prototype.hasOwnProperty.call(local.notes, k) ? local.notes[k]! : '';
+      const cv = Object.prototype.hasOwnProperty.call(cloud.notes, k) ? cloud.notes[k]! : '';
+      return lv !== cv;
+    })
     .sort();
 
   return {
@@ -289,7 +308,7 @@ export function parseAndValidateBackupJson(
     throw new Error('Backup root must be a JSON object.');
   }
 
-  for (const forbidden of Object.keys(FORBIDDEN_KEYS)) {
+  for (const forbidden of FORBIDDEN_KEYS) {
     if (Object.prototype.hasOwnProperty.call(parsed, forbidden)) {
       throw new Error(`Backup contains disallowed property "${forbidden}".`);
     }
@@ -322,6 +341,17 @@ export function parseAndValidateBackupJson(
     parsed.checked.some((entry) => typeof entry !== 'string' || !isSafeStorageKey(entry))
   ) {
     throw new Error('Backup "checked" array contains invalid item keys.');
+  }
+  if (isPlainRecord(parsed.checked)) {
+    const checkedEntries = Object.entries(parsed.checked);
+    if (checkedEntries.length > MAX_CHECKED_KEYS) {
+      throw new Error(`Backup exceeds maximum ${MAX_CHECKED_KEYS} checked items.`);
+    }
+    for (const [k, v] of checkedEntries) {
+      if (!isSafeStorageKey(k) || typeof v !== 'boolean') {
+        throw new Error('Backup "checked" object contains invalid item keys or values.');
+      }
+    }
   }
 
   if (parsed.notes !== undefined) {

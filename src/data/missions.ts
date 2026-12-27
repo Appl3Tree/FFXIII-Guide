@@ -1,0 +1,169 @@
+import type { CiethMission, ScopeTag } from '../types/guide';
+
+export const WAYSTONE_MISSION_NUMBERS = [4, 6, 8, 9, 17, 18, 19, 20, 28, 31] as const;
+export const PALING_MISSION_NUMBERS = [12, 30, 34] as const;
+export const CIRCLE_MISSION_NUMBERS = [56, 57, 58, 59, 60, 61, 62] as const;
+
+const WAYSTONE_MAP: Record<number, true> = {
+  4: true,
+  6: true,
+  8: true,
+  9: true,
+  17: true,
+  18: true,
+  19: true,
+  20: true,
+  28: true,
+  31: true,
+};
+
+const TITANS_TIER_MAP: Record<number, string> = {
+  35: 'A1',
+  36: 'B1',
+  37: 'B2',
+  38: 'C1',
+  39: 'C2',
+  40: 'C3',
+  41: 'D1',
+  42: 'D2',
+  43: 'D3',
+  44: 'D4',
+  45: 'E1',
+  46: 'E2',
+  47: 'E3',
+  48: 'E4',
+  49: 'E5',
+  50: 'E6',
+  51: 'E7',
+};
+
+type RawMissionRow = [
+  number,
+  string,
+  'D' | 'C' | 'B' | 'A',
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  string?,
+  boolean?,
+];
+
+const RAW_MISSIONS: RawMissionRow[] = [
+  [1, 'Pond Scum', 'D', 'Archylte Steppe – Central Expanse', 'Ectopudding', 'Archylte Steppe – Central Expanse', 'Reach Archylte Steppe (Ch. 11)', 'Energy Sash', 'Bomb Shell ×3', 'Preemptive strike or open in COM/RAV/RAV to stagger quickly.'],
+  [2, 'Goodwill Hunting', 'D', 'Archylte Steppe – Central Expanse', 'Uridimmu (+ 4 Gorgonopsids)', 'Archylte Steppe – Central Expanse', 'Complete M01', 'Cobaltite', 'Bomb Shell ×3', 'Clear the four Gorgonopsids with Blitz/Ruinga, then stagger Uridimmu.'],
+  [3, 'Massif Contamination', 'D', 'Archylte Steppe – Central Expanse', 'Ugallu', 'Yaschas Massif – Tsubaddran Highlands', 'Complete M02', 'Platinum Bangle', 'Bomb Core ×3', 'Debuff with Deprotect/Deshell and stagger in Relentless Assault.'],
+  [4, "A Hero's Charge", 'D', 'Yaschas Massif – Tsubaddran Highlands', 'Adroa (+ 3 Adroa, 2 Verdelet)', 'Yaschas Massif – Ascendant Scarp', 'Complete M02', 'Pearl Necklace', 'Bomb Shell ×3', 'Prioritize the two Verdelets immediately before they call reinforcements.'],
+  [5, 'Joyless Reunion', 'D', 'Yaschas Massif – Ascendant Scarp', 'Edimmu', 'Yaschas Massif – Tsumitran Basin', 'Complete M03', "Sorcerer's Mark", 'Bomb Core ×3', 'Open with Imperil + Dispel or rapid Ravager magic chains to break quickly.'],
+  [6, 'No Place Like Home', 'C', 'Yaschas Massif – Paddraean Archaeopolis', 'Munchkin Maestro (+ 4 Munchkin)', 'Yaschas Massif – Pass of Paddra', 'Complete M03', 'Fulmen Ring', 'Bomb Shell ×3', 'Eliminate the Maestro first with COM/RAV/RAV so it cannot buff allies.'],
+  [7, 'Bituitus, the Pillager', 'C', 'Yaschas Massif – Paddraean Archaeopolis', 'Bituitus', 'Yaschas Massif – Paddraean Archaeopolis', 'Complete M03', 'R&D Depot (Shop Unlock)', 'Bomb Core ×5', 'Unlocks R&D Depot! Equip Shell/Veil and use Deprotect + Imperil for a quick stagger.'],
+  [8, 'The Eleventh Hour', 'C', 'Vallis Media – Base Camp', 'Rakshasa (+ 3 Flan)', 'Vallis Media – Atzilut’s Tears', 'Complete M05', 'Collector Catalog', 'Bomb Shell ×3', 'Unlocks Collector Catalog & Vallis Media Waystone! Burn Rakshasa first so it stops buffing Flans.'],
+  [9, 'Heave-ho', 'C', 'Archylte Steppe – Central Expanse', 'Kaiser Behemoth', 'Archylte Steppe – Central Expanse', 'Complete M04', 'Rhodochrosite', 'Bomb Core ×3', 'Stagger and launch-lock before it stands on hind legs (which fully heals it).'],
+  [10, 'Hollow Hope', 'C', 'Archylte Steppe – Central Expanse', 'Ambling Bellows', 'Archylte Steppe – Northern Highplain', 'Complete M05', 'Superconductor ×4', 'Thrust Bearing ×3', 'Weak to Lightning/Water; sneak behind for an easy Preemptive Strike.'],
+  [11, 'Pride Before a Fall', 'C', 'Archylte Steppe – Northern Highplain', 'Adroa (+ 5 Adroa)', 'Archylte Steppe – Central Expanse', 'Complete M05', 'Frost Ring ×2', 'Bomb Shell ×3', 'AoE Ravager spells (Firaga/Quake/Ruinga) wipe the cluster cleanly for 5★.'],
+  [12, 'Geiseric, the Profane', 'C', 'Archylte Steppe – Arid Strath', 'Geiseric', 'Archylte Steppe – Western Benchland', 'Complete M05 & M07', 'Royal Armlet', 'Bomb Core ×5', 'Paling #1 — removes red barrier to Western Benchland! Use Sentinel during heavy charges and Imperil/Deprotect.'],
+  [13, 'Eternity Unpromised', 'C', 'Archylte Steppe – Central Expanse', 'Goblin Chieftain (+ 3 Goblin)', 'Archylte Steppe – Northern Highplain', 'Complete M12', 'Cobaltite', 'Bomb Shell ×4', 'Preemptive Strike + AoE spells clear the goblins in seconds.'],
+  [14, 'Defender of the Flock', 'C', 'Archylte Steppe – Western Benchland', 'Sahagin (+ 1 Sahagin, 2 Ceratosaur)', 'Archylte Steppe – Font of Namva', 'Complete M13', 'Gysahl Reins (Unlocks Chocobos!)', 'Bomb Shell ×3', 'Unlocks Chocobo riding & buried treasure digging (20th dig guarantees Ribbon!). Focus Sahagins first.'],
+  [15, 'Tribal Warfare', 'C', 'Archylte Steppe – Central Expanse (Chocobo Cliff)', 'Goblin Chieftain (+ 6 Goblin)', 'Archylte Steppe – Northern Highplain', 'Complete M12 + Chocobo jump', 'Survivalist Catalog', 'Bomb Shell ×4', 'Requires Chocobo to reach stone. Wipe the 6 goblins fast with AoE Ravagers, then stagger Chieftain.'],
+  [16, 'Surrogate Slayer', 'B', 'Archylte Steppe – Eastern Tors', 'Sahagin (+ 1 Sahagin, 4 Ceratoraptor)', 'Archylte Steppe – Font of Namva', 'Complete M12', 'Rhodochrosite', 'Bomb Shell ×4', 'Sneak up for a Preemptive Strike and burst the Sahagins with Lightning/Wind.'],
+  [17, "A Widow's Wrath", 'B', 'Archylte Steppe – Northern Highplain', 'Pulsework Champion', 'Archylte Steppe – Northern Highplain', 'Complete M12', 'Perfect Conductor ×3', 'Piezoelectric Element ×4', 'Unlocks Northern Highplain Waystone. Imperil + Deshell + Lightning spells shred its shell.'],
+  [18, 'So Close, Yet So Far', 'C', "Mah'habara – Twilit Cavern", 'Ambling Bellows (+ 4 Hoplite)', "Mah'habara – Twilit Cavern", 'Complete M12 & reach Mah’habara', "Sorcerer's Mark", 'Piezoelectric Element ×4', 'Unlocks Mah’habara Waystone. Use Lightning AoE (Thundaga) to drop the Hoplites before they call reinforcements.'],
+  [19, 'Triangle of Tragedy', 'C', 'Sulyya Springs – Ceiling of Sky', 'Uridimmu (+ 3 Uridimmu)', 'Sulyya Springs – Subterranean Lake', 'Complete M18', 'Cobaltite', 'Bomb Shell ×5', 'Unlocks Sulyya Springs Waystone. Preemptive Strike + Ruinga/COM sweeps all four rapidly.'],
+  [20, 'Words Unspoken', 'C', "Taejin's Tower – The Palisades", 'Goblin Chieftain (+ 2 Goblin, 1 Maestro, 1 Munchkin)', "Taejin's Tower – The Palisades", 'Reach Taejin’s Tower – The Palisades', 'Rhodochrosite', 'Bomb Shell ×5', 'Unlocks Taejin’s Tower Waystone. Eliminate Munchkin Maestro first, then sweep goblins.'],
+  [21, 'A Tremulous Terror', 'C', "Taejin's Tower – Second Tier", 'Gelatitan', "Taejin's Tower – Second Tier", 'Mandatory Story (Taejin’s Tower)', 'Speed Sash', 'Bomb Shell ×4', 'Menhirrim #1. Use Fire/Ice magic and Deshell; avoid pure physical until staggered.'],
+  [22, 'Infernal Machine', 'C', "Taejin's Tower – Second Tier", 'Ambling Bellows (+ 2 Cryptos)', "Taejin's Tower – Second Tier", 'Mandatory Story (Taejin’s Tower)', 'Particle Accelerator ×3', 'Electrode ×3', 'Menhirrim #2. Clear the Cryptos first so they cannot buff or summon.'],
+  [23, 'Natural Defenses', 'B', "Taejin's Tower – Second Tier", 'Gurangatch', "Taejin's Tower – Second Tier", 'Mandatory Story (Taejin’s Tower)', "Warrior's Wristband", 'Bomb Shell ×4', 'Menhirrim #3. Stagger breaks its shell resistance; apply Deprotect + Imperil.'],
+  [24, 'A Potent Sting', 'B', "Taejin's Tower – Fifth Tier", 'Mushussu (+ 2 Yakshini)', "Taejin's Tower – Fifth Tier", 'Complete M21, M22, M23', 'Moonblossom Seed ×6', 'Moonblossom Seed ×1', 'Menhirrim #4. Focus the two Yakshini immediately — they spam buffs on Mushussu.'],
+  [25, 'Spectral Haunt', 'B', "Taejin's Tower – Sixth Tier", 'Vetala', "Taejin's Tower – Fifth Tier", 'Complete M21, M22, M23', 'Cobaltite', 'Bomb Core ×6', 'Menhirrim #5. Physical-immune until staggered! Use Tri-disaster (RAV/RAV/RAV) + Deshell/Imperil.'],
+  [26, 'So Shrill, the Cry', 'B', "Taejin's Tower – Fifth Tier", 'Penanggalan (+ 4 Chonchon)', "Taejin's Tower – Sixth Tier", 'Complete M21, M22, M23', 'Diamond Bangle', 'Bomb Core ×6', 'Menhirrim #6. Clear Chonchons with AoE, then debuff Slow/Imperil on Penanggalan.'],
+  [27, 'Mithridates, the Lone', 'B', "Taejin's Tower – The Cloven Spire (Apex)", 'Mithridates', "Taejin's Tower – Ground Tier (via Apex lift)", 'Defeat Taejin’s Tower story boss', 'Blaze Ring', 'Bomb Core ×6', 'Undying #3 & M64 prerequisite! Equip Spark/Fulmen resistance, debuff Slow/Imperil, and stagger quickly.'],
+  [28, 'Faded Glory', 'C', 'Oerba – Village Proper', 'Ceratosaur (+ 9 Ceratosaur)', 'Oerba – Village Proper', 'Reach Chapter 11 Terminus Village', "Giant's Glove (+ Analect IV)", 'Bomb Shell ×5', 'Unlocks Oerba Waystone! Open with Quake or Ruinga/Firaga AoE to obliterate all 10 Ceratosaurs in seconds.'],
+  [29, 'Faltering Faith', 'B', "Mah'habara – Maw of the Abyss", 'Juggernaut', "Taejin's Tower – The Palisades", 'Complete M20', 'Uraninite', 'Mobius Coil ×3', 'Preemptive Strike (or Deceptisol) lets you stagger before it casts Steam Clean / Wrecking Ball.'],
+  [30, 'Syphax, the Insidious', 'B', 'Archylte Steppe – Haerii Oldroad', 'Syphax (+ 26 Numidia)', "Mah'habara – Abandoned Dig (ride Atomos)", 'Reach Sulyya Springs (ride Atomos back)', 'Uraninite', 'Bomb Core ×6', 'Paling #2 (NOT a Waystone!) — opens Haerii Archaeopolis. Wipe Numidia swarms with Ruinga/Firaga before Syphax enters.'],
+  [31, 'Newfound Purpose', 'B', 'Archylte Steppe – Haerii Archaeopolis', 'Pulsework Champion (+ 2–3 Seekers)', 'Archylte Steppe – Haerii Archaeopolis', 'Complete M30', 'Perfect Conductor ×3', 'Crystal Oscillator ×2', 'Waystone #10 (nearest Waystone to Faultwarrens!). Clear Seekers fast, then Lightning-stagger the Champion.'],
+  [32, 'And Then There Was One', 'B', 'Vallis Media – Earthen Bosom', 'Amam', 'Archylte Steppe – Western Benchland', 'Reach Mah’habara Subterra', 'Glass Buckle', 'Bomb Shell ×5', 'Absorbs Lightning — avoid Sparkstrike! Use Water/Earth/physical COM + Slow/Deprotect.'],
+  [33, "A Parent's Pledge", 'B', 'Archylte Steppe – Haerii Archaeopolis', 'Adamanchelid', 'Archylte Steppe – Eastern Tors', 'Complete M30', 'White Cape', 'Bomb Shell ×5', 'Equip Gaian Ring or Protectra against Quake/Stomp; debuff Slow/Imperil/Deprotect and stagger cleanly.'],
+  [34, 'Zenobia, the Butcher', 'B', 'Archylte Steppe – Way of the Ancients', 'Zenobia (Cutscene → Tonberry)', 'Archylte Steppe – Haerii Archaeopolis', 'Complete M30', 'Hermes Sandals', 'Bomb Core ×7', 'Paling #3 — opens Faultwarrens (Titan’s Trials)! Tonberry takes over; stagger fast before Rancor stacks up.'],
+  [35, 'The Road Less Traveled', 'C', 'Faultwarrens – Truthseeker’s Rise', 'Gurangatch', 'Faultwarrens – Primeval Crossroads (A1)', 'Complete M34 (unlocks Faultwarrens)', "Witch's Bracelet", 'Bomb Shell ×5', 'Trial A1 entry. Preemptive Strike + COM/RAV/RAV clears it effortlessly on every run.'],
+  [36, 'Dark Deliverance', 'C', 'Faultwarrens – Primeval Crossroads (A1)', 'Amam (+ 1 Amam)', 'Faultwarrens – A Dance of Shadow (B1)', 'Complete M35', 'Uraninite', 'Bomb Shell ×6', 'Trial B1. Avoid Lightning (absorbed); debuff Deprotect/Slow and focus one Amam down first.'],
+  [37, 'Dying of the Light', 'C', 'Faultwarrens – Primeval Crossroads (A1)', 'Rafflesia (+ 3–4 Rafflesia)', 'Faultwarrens – A Dance of Light (B2)', 'Complete M35', 'Star Pendant', 'Bomb Shell ×5', 'Trial B2. AoE Fire/Ice + Ruinga melts the flower pack for an easy 5★.'],
+  [38, 'Moonlit Madness', 'B', 'Faultwarrens – A Dance of Shadow (B1)', 'Verdelet (+ 2 Verdelet, 1 Adroa)', 'Faultwarrens – Via Lunae (C1)', 'Complete M36', 'Diamond Bangle', 'Bomb Shell ×5', 'Trial C1. Interrupt Summon ASAP on all 3 Verdelets (plus 1 Adroa) with Blitz/Ruinga/Tri-disaster so they do not call Juggernauts/Tonberries!'],
+  [39, 'Seeing Stars', 'C', 'Faultwarrens – B1 or B2', 'Ochu (+ 2 Microchu)', 'Faultwarrens – Via Stellarum (C2)', 'Complete M36 or M37', 'Siltstone Ring', 'Moonblossom Seed ×2', 'Trial C2 (shared middle node). Use Fire + Imperil/Deprotect to burn Ochu quickly while a Sentinel tanks Screech.'],
+  [40, 'Solar Power', 'B', 'Faultwarrens – A Dance of Light (B2)', 'Verdelet (+ 1 Verdelet)', 'Faultwarrens – Via Solis (C3)', 'Complete M37', "Zealot's Amulet", 'Bomb Shell ×5', 'Trial C3. Kill both Verdelets before Summon completes — use Deceptisol or immediate Tri-disaster.'],
+  [41, 'Gaian Grudge', 'A', 'Faultwarrens – Via Lunae (C1)', 'Tonberry (+ 2 Tonberry)', 'Faultwarrens – The Gaian Path (D1)', 'Complete M38', "Doctor's Code", 'Tonberry Figurine ×1', 'Trial D1. Preemptive Strike is massive here! Stagger and launch-lock one Tonberry at a time before It’s Sharp!'],
+  [42, 'Antihero', 'B', 'Faultwarrens – C1 or C2', 'Borgbear Hero (+ 4 Borgbear)', 'Faultwarrens – The Salamandrine Path (D2)', 'Complete M38 or M39', "Witch's Bracelet", 'Bomb Core ×7', 'Trial D2. Focus Borgbear Hero down first or wipe the four small Borgbears with AoE before Hero buffs them.'],
+  [43, 'The Hero Never Dies', 'B', 'Faultwarrens – C2 or C3', 'Borgbear Hero (+ Goblin/Munchkin squad)', 'Faultwarrens – The Sylphid Path (D3)', 'Complete M39 or M40', 'Speed Sash', 'Bomb Core ×7', 'Trial D3. Valid paths: B1→C2, B2→C2, or B2→C3. Eliminate Munchkin Maestro & Goblin Chieftain first.'],
+  [44, 'The Old Ones Go to Rust', 'A', 'Faultwarrens – Via Solis (C3)', 'Corrosive Custard (+ Monstrous Flan, Hybrid Flora)', 'Faultwarrens – The Nereid Path (D4)', 'Complete M40', "General's Belt", 'Bomb Shell ×7', 'Trial D4. Magic-weak Flans: open with Deshell/Imperil + Tri-disaster; guard against poison/fog.'],
+  [45, 'Emergent Evolution', 'A', 'Faultwarrens – The Gaian Path (D1)', 'Neochu', 'Faultwarrens – Titan’s Throne (E1)', 'Complete M41', "Hunter's Friend (Unique!)", 'Moonblossom Seed ×3', 'Trial E1 — unique Hunter’s Friend reward (keep for Speed/Energy Sash!). Use Vanille Death spam with Malboro Wand OR Stage 10 Fire/Imperil stagger burn.'],
+  [46, 'On Silent Wings', 'A', 'Faultwarrens – The Salamandrine Path (D2)', 'Zirnitra', 'Faultwarrens – Titan’s Throne (E2)', 'Complete M42', 'Gilgamesh, Inc. (Shop Unlock!)', 'Bomb Core ×10', 'Trial E2 — unlocks Gilgamesh, Inc. weapon shop! Equip Pain/Fog resistance, cast Slow + Imperil, and stagger before Feeding Frenzy.'],
+  [47, 'Unfocused Rage', 'B', 'Faultwarrens – The Salamandrine Path (D2)', 'Raktavija', 'Faultwarrens – Titan’s Throne (E3)', 'Complete M42', 'Mnar Stone', 'Bomb Core ×10', 'Trial E3. Single Raktavija: cast Shellra + Slow + Imperil, stagger with magic (drops physical immunity), then Cerberus burn.'],
+  [48, 'The Abyss Stares Back', 'A', 'Faultwarrens – The Sylphid Path (D3)', 'Verdelet (+ 3 Verdelet)', 'Faultwarrens – Titan’s Throne (E4)', 'Complete M43', 'Twenty-Sided Die', 'Bomb Shell ×10', 'Trial E4 — free Twenty-Sided Die (saves your Elemental Charms!). Pop Deceptisol or immediate AoE Quake/Ruinga on all 4 Verdelets before Summon goes off.'],
+  [49, 'Tyrannicide', 'A', 'Faultwarrens – The Sylphid Path (D3)', 'Tyrant', 'Faultwarrens – Titan’s Throne (E5)', 'Complete M43', 'Particle Accelerator ×7', 'Crystal Oscillator ×2', 'Trial E5. Vulnerable to Slow/Deprotect/Deshell; tank heavy slashes with Sentinel, then launch-lock in Stagger.'],
+  [50, 'Road to Predation', 'B', 'Faultwarrens – The Nereid Path (D4)', 'Humbaba', 'Faultwarrens – Titan’s Throne (E6)', 'Complete M44', 'Scarletite', 'Bomb Core ×7', 'Trial E6. Avoid Lightning (absorbed); debuff Slow/Deprotect/Imperil and stagger with Ice/Wind/physical.'],
+  [51, 'Attacus, the Soulless', 'A', 'Faultwarrens – Any Tier D node (D1–D4)', 'Attacus', 'Faultwarrens – Titan’s Throne (E7)', 'Complete ALL 16 Trials (M35–M50)', 'Genji Glove (#1 of 3!)', 'Bomb Core ×10', '9.13M HP, 999% Stagger (effectively unstaggerable) — NEVER let the Chain Gauge drop! Pop Aegisol/Fortisol, reapply Slow/Deprotect/Deshell after each Concentrate/Meditate cleanse, tank Peerless Blade with SEN/MED/MED, push chain in Relentless Assault, and burn in Cerberus.'],
+  [52, 'Head in the Clouds', 'A', 'Archylte Steppe – Western Benchland', 'Zirnitra', 'Archylte Steppe – Eastern Tors', 'Reach Sulyya Springs', 'Gale Ring', 'Bomb Core ×7', 'Sneak up for a Preemptive Strike (or Deceptisol), debuff Slow/Imperil/Deprotect, and burst during Stagger.'],
+  [53, 'Freedom from Fear', 'A', "Mah'habara – An Asylum from Light", 'Zirnitra (+ 4 Alraune)', 'Yaschas Massif – Pass of Paddra', 'Reach Mah’habara optional zone (Atomos)', 'Blaze Ring', 'Bomb Core ×10', 'Wipe the 4 Alraunes fast with AoE, then Slow/Imperil and stagger Zirnitra.'],
+  [54, 'The Bigger They Are...', 'B', 'Archylte Steppe – Northern Highplain', 'Gigantuar', 'Archylte Steppe – Eastern Tors (Plateau)', 'Trigger Cactuar cutscene in Eastern Tors', 'Cactuar Doll', 'Chocobo Plume ×2', 'Verified Class B! Equip Pain/Fog immunity. Method A: Fang SAB manually casts Daze (cancel remaining actions on hit) → buff Protectra/Bravera/Enfire → Cerberus burst. Method B: Equip Random: Instant Chain synthesis (Survivalist Catalog + Speed/Energy Sash or Lionheart) to shatter its 777% Stagger in seconds!'],
+  [55, "Can't We All Just Get Along?", 'A', 'Oerba – Deserted Schoolhouse (Roof)', 'Neochu (+ 5 Picochu)', 'Archylte Steppe – Aggra’s Pasture (Chocobo)', 'Complete M14 + Ch. 11 Finale Boss (Stage 9)', 'Growth Egg (2× CP! + Analect VIII)', 'Moonblossom Seed ×2', 'TOP PRIORITY POST-CH.11! Early Cheese: Lead Vanille with Belladonna/Malboro Wand in Attrition (SAB/SEN/MED) spamming Death until Neochu drops, then AoE the 5 Picochus. Endgame 5★: >10k HP + Aegisol/Fortisol + Gaian Ring; ignore Picochus, debuff & stagger Neochu first.'],
+  [56, 'A Toothy Grin', 'C', 'Archylte Steppe – Eastern Tors (Circle)', 'Ugallu (+ 4 Munchkin)', 'Yaschas Massif – Ascendant Scarp', 'Reach Taejin’s Tower', 'Rhodochrosite', 'Bomb Shell ×5', 'Circle 1/7. Clear Munchkins fast, then stagger Ugallu. (Reminder: farm Steppe Adamantoise Gil BEFORE finishing Circle 7/7 M62!)'],
+  [57, "What's Yours is Brine", 'C', 'Archylte Steppe – Eastern Tors (Circle)', 'Sahagin (+ 2 Sahagin, 2 Alraune)', 'Vallis Media – Atzilut’s Tears', 'Reach Taejin’s Tower', 'Uraninite', 'Bomb Shell ×5', 'Circle 2/7. Lightning/Wind AoE wipes the group swiftly for 5★.'],
+  [58, 'The Culler of Many', 'B', 'Archylte Steppe – Eastern Tors (Circle)', 'Humbaba (+ 1 Pulsework Centurion)', 'Mah’habara – The Earthworks', 'Reach Taejin’s Tower', 'Speed Sash', 'Bomb Shell ×5', 'Circle 3/7. Focus Pulsework Centurion first, then burn Humbaba (avoid Lightning).'],
+  [59, 'Two-faced Fiend', 'A', 'Archylte Steppe – Eastern Tors (Circle)', 'Zirnitra (+ 3 Ceratoraptor)', 'Sulyya Springs – Subterranean Lake', 'Reach Taejin’s Tower', 'Energy Sash', 'Bomb Core ×6', 'Circle 4/7. Preemptive Strike + AoE clears Ceratoraptors, then Slow/Imperil Zirnitra.'],
+  [60, 'Dégelà Vu', 'A', 'Archylte Steppe – Eastern Tors (Circle)', 'Gelatitan (+ 2 Gelatitan)', "Taejin's Tower – The Cloven Spire", 'Reach Chapter 11 Terminus Village', 'Mnar Stone', 'Bomb Core ×7', 'Circle 5/7. Physical-resistant Flans — open with Deshell/Imperil and spam Firaga/Blizzaga in Tri-disaster.'],
+  [61, 'I, Juggernaut', 'A', 'Archylte Steppe – Eastern Tors (Circle)', 'Juggernaut', 'Oerba – Village Proper', 'Reach Chapter 11 Terminus Village', 'Royal Armlet', 'Crystal Oscillator ×2', 'Circle 6/7. Preemptive Strike lets you stagger and launch-lock before it cleanses debuffs.'],
+  [62, 'Indomitable Will', 'A', 'Archylte Steppe – Eastern Tors (Circle)', 'Raktavija (+ 1 Raktavija)', 'Archylte Steppe – Central Expanse (Chocobo Cliff)', 'Reach Taejin’s Tower', 'Genji Glove (#2 of 3!)', 'Bomb Core ×10', 'Circle 7/7 — WARNING: completing all 7 Circle missions permanently upgrades Steppe oretoises to Gui! Equip Witch’s/Royal/Imperial Armlets, pop Aegisol/Fortisol, cast Shellra on all 3 (SYN/SYN/SYN), land Slow on BOTH + Imperil on target #1, stagger one down (drops physical immunity), then finish #2.'],
+  [63, 'Crushed by Doubt', 'A', 'Sulyya Springs – Subterranean Lake', 'Adamantortoise', 'Archylte Steppe – Eastern Tors', 'Reach Faultwarrens', 'Genji Glove (#3 of 3! + Analect XI)', 'Gold Nugget ×1', 'Repeatable Adamantortoise even after M62! Equip Gaian Ring + Genji Glove. Buff Bravera/Faithra/Haste/Protect, Imperil+stagger Left Leg → heal/rebuff → Right Leg. On collapse: Assassination (SAB/SAB/RAV) for Imperil/Deprotect/Deshell → Tri-disaster to 900% → alternate two Cerberus paradigms for a 1-stagger kill.'],
+  [64, 'The Doomherald', 'A', 'Oerba – Rust-eaten Bridge', 'Vercingetorix', 'Yaschas Massif – Paddraean Archaeopolis', 'Complete M27 & M51 + Unlock Crystarium Stage 9', 'Gold Watch (+10% Target Time! + Analect XIII)', 'Bomb Core ×10', '15.84M HP Superboss! Lead Vanille (Malboro Wand/Nirvana) + Fang + Lightning with Royal/Imperial Armlets. Pop Aegisol/Fortisol + Librascope. Immediately land POISON (drains 158k HP every 3s!) + Slow/Deprotect/Deshell in Infiltration (SAB/SAB/SAB). During Impenetrable Aura: heal (Salvation) & rebuff (Rapid Growth), then immediately re-Poison when Aura drops. The instant Wicked Whirl appears: shift to TORTOISE (SEN/SEN/SEN)!'],
+];
+
+export const CIETH_MISSIONS: CiethMission[] = RAW_MISSIONS.map((row) => {
+  const [
+    number,
+    title,
+    rank,
+    stoneLocation,
+    targetReal,
+    targetLocation,
+    unlockCondition,
+    firstReward,
+    secondaryReward,
+    fiveStarTips,
+  ] = row;
+  const isWaystone = Boolean(WAYSTONE_MAP[number]);
+  const titansTier = TITANS_TIER_MAP[number];
+  const isTitansTrial = Boolean(titansTier);
+  const tags: ScopeTag[] = number >= 51 || rank === 'A' ? ['postgame'] : ['base', 'postgame'];
+
+  const isTargetSpoiler = number === 64 || number === 51;
+  const targetSafe =
+    number === 64
+      ? 'Superboss Mark (Mission 64)'
+      : number === 51
+        ? "Secret Titan's Trial Mark (Mission 51)"
+        : targetReal;
+
+  return {
+    number,
+    id: `mission-${String(number).padStart(2, '0')}`,
+    title,
+    rank,
+    stoneLocation,
+    targetName: {
+      safe: targetSafe,
+      real: targetReal,
+      isSpoiler: isTargetSpoiler,
+    },
+    targetLocation,
+    unlockCondition,
+    firstReward,
+    secondaryReward,
+    isWaystone,
+    isTitansTrial,
+    titansTier,
+    tags,
+    fiveStarTips,
+  };
+});

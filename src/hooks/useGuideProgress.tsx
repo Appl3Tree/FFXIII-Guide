@@ -8,20 +8,13 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  createUserWithEmailAndPassword,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut as firebaseSignOut,
-  type User,
-} from 'firebase/auth';
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, db, firebaseEnabled, googleProvider, GUIDE_SLUG } from '../lib/firebase';
+import type { User } from 'firebase/auth';
+import type { FirebaseServices } from '../lib/firebase';
+import { firebaseEnabled, GUIDE_SLUG } from '../lib/firebaseConfig';
 import {
   buildSyncConflict,
   createDefaultState,
+  getLocalStorageKey,
   hashPersistedState,
   hasMeaningfulProgress,
   isSameProgress,
@@ -61,29 +54,40 @@ interface GuideProgressContextValue {
   resetPassword: (email: string) => Promise<void>;
   signInGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  retrySync: () => Promise<void>;
   resolveConflict: (choice: 'local' | 'cloud' | 'merge') => Promise<void>;
   clearSyncError: () => void;
 }
 
 const GuideProgressContext = createContext<GuideProgressContextValue | null>(null);
 
-function readLocalState(): GuidePersistedState {
+function readScopedLocalState(uid: string | null): GuidePersistedState {
   if (typeof window === 'undefined') return createDefaultState();
   try {
-    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return createDefaultState();
-    return parsePersistedState(JSON.parse(raw));
+    const scopedKey = getLocalStorageKey(uid);
+    const raw = window.localStorage.getItem(scopedKey);
+    if (raw) {
+      return parsePersistedState(JSON.parse(raw));
+    }
+    if (uid === null) {
+      const legacy = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (legacy) {
+        return parsePersistedState(JSON.parse(legacy));
+      }
+    }
+    return createDefaultState();
   } catch {
     return createDefaultState();
   }
 }
 
-function writeLocalState(next: GuidePersistedState): void {
-  if (typeof window === 'undefined') return;
+function writeScopedLocalState(uid: string | null, next: GuidePersistedState): boolean {
+  if (typeof window === 'undefined') return true;
   try {
-    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(getLocalStorageKey(uid), JSON.stringify(next));
+    return true;
   } catch {
-    // Storage quota or restricted privacy mode
+    return false;
   }
 }
 
@@ -101,7 +105,7 @@ function formatAuthError(err: unknown): string {
       case 'auth/user-not-found':
         return 'Invalid email or password.';
       case 'auth/email-already-in-use':
-        return 'An account with that email already exists. Try signing in instead.';
+        return 'Unable to complete registration with that email. Try signing in or resetting your password.';
       case 'auth/weak-password':
         return 'Password must be at least 6 characters.';
       case 'auth/invalid-email':
@@ -109,7 +113,7 @@ function formatAuthError(err: unknown): string {
       case 'auth/too-many-requests':
         return 'Too many attempts. Please wait a moment before trying again.';
       case 'auth/network-request-failed':
-        return 'Network error while contacting Firebase. Your progress remains safely saved locally.';
+        return 'Network error while contacting Firebase. Check your connection and try again.';
       default:
         return `Authentication error (${code}).`;
     }
@@ -117,8 +121,15 @@ function formatAuthError(err: unknown): string {
   return err instanceof Error ? err.message : 'Unexpected authentication error.';
 }
 
+async function loadFirebaseServices(): Promise<FirebaseServices | null> {
+  if (!firebaseEnabled) return null;
+  // Intentional code-split: avoids loading Firebase SDK in Local-Only Mode when VITE_FIREBASE_* is unset.
+  const mod = await import('../lib/firebase');
+  return mod.getFirebaseServices();
+}
+
 export function GuideProgressProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<GuidePersistedState>(() => readLocalState());
+  const [state, setState] = useState<GuidePersistedState>(() => readScopedLocalState(null));
   const [user, setUser] = useState<User | null>(null);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(
     firebaseEnabled ? 'signed-out' : 'local-only',
@@ -127,16 +138,44 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   const [conflict, setConflict] = useState<SyncConflict | null>(null);
 
   const latestStateRef = useRef<GuidePersistedState>(state);
+  const activeUidRef = useRef<string | null>(null);
   const userRef = useRef<User | null>(null);
+  const servicesRef = useRef<FirebaseServices | null>(null);
   const cloudReadyRef = useRef<boolean>(false);
-  const lastSyncedHashRef = useRef<string | null>(null);
+  const lastAckHashRef = useRef<string | null>(null);
+  const writeInFlightRef = useRef<boolean>(false);
   const authGenRef = useRef<number>(0);
+  const conflictOwnerGenRef = useRef<number>(0);
   const debounceTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     latestStateRef.current = state;
-    writeLocalState(state);
+    const ok = writeScopedLocalState(activeUidRef.current, state);
+    if (!ok) {
+      setSyncError(
+        'Browser LocalStorage is unavailable or full; export a JSON backup to avoid data loss.',
+      );
+    }
   }, [state]);
+
+  // Cross-tab LocalStorage sync (P1-10)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      const expectedKey = getLocalStorageKey(activeUidRef.current);
+      if (e.key !== expectedKey || !e.newValue) return;
+      try {
+        const external = parsePersistedState(JSON.parse(e.newValue));
+        if (hashPersistedState(external) !== hashPersistedState(latestStateRef.current)) {
+          latestStateRef.current = external;
+          setState(external);
+        }
+      } catch {
+        // Ignore corrupted cross-tab value
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Apply light/dark root class cleanly
   useEffect(() => {
@@ -148,153 +187,197 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [state.preferences.theme]);
 
-  const writeCloudDoc = useCallback(
-    async (uid: string, payload: GuidePersistedState): Promise<void> => {
-      if (!db || !firebaseEnabled) return;
-      const hash = hashPersistedState(payload);
-      setSyncStatus('saving');
-      setSyncError(null);
-      try {
-        const ref = doc(db, 'users', uid, 'guides', GUIDE_SLUG);
-        await setDoc(ref, {
-          checked: payload.checked,
-          notes: payload.notes,
-          preferences: payload.preferences,
-          guideSlug: GUIDE_SLUG,
-          schemaVersion: 2,
-          updatedAt: serverTimestamp(),
-        });
-        lastSyncedHashRef.current = hash;
-        setSyncStatus('saved');
-      } catch (err) {
-        setSyncStatus('error');
-        setSyncError(
-          err instanceof Error ? err.message : 'Failed to sync progress to cloud.',
-        );
+  const drainCloudWrites = useCallback(async (uid: string, gen: number): Promise<void> => {
+    const svc = servicesRef.current ?? (await loadFirebaseServices());
+    if (!svc || !firebaseEnabled) return;
+    servicesRef.current = svc;
+    if (writeInFlightRef.current) return;
+    writeInFlightRef.current = true;
+    try {
+      while (gen === authGenRef.current && userRef.current?.uid === uid && cloudReadyRef.current) {
+        const snapshot = latestStateRef.current;
+        const hash = hashPersistedState(snapshot);
+        if (hash === lastAckHashRef.current) {
+          setSyncStatus('saved');
+          break;
+        }
+        setSyncStatus('saving');
+        setSyncError(null);
+        try {
+          const ref = svc.doc(svc.db, 'users', uid, 'guides', GUIDE_SLUG);
+          await svc.setDoc(ref, {
+            checked: snapshot.checked,
+            notes: snapshot.notes,
+            preferences: snapshot.preferences,
+            guideSlug: GUIDE_SLUG,
+            schemaVersion: 2,
+            updatedAt: svc.serverTimestamp(),
+          });
+          if (gen !== authGenRef.current || userRef.current?.uid !== uid) break;
+          lastAckHashRef.current = hash;
+          if (hashPersistedState(latestStateRef.current) === hash) {
+            setSyncStatus('saved');
+            break;
+          }
+        } catch (err) {
+          if (gen !== authGenRef.current || userRef.current?.uid !== uid) break;
+          setSyncStatus('error');
+          setSyncError(
+            err instanceof Error ? err.message : 'Failed to sync progress to cloud.',
+          );
+          break;
+        }
       }
-    },
-    [],
-  );
+    } finally {
+      writeInFlightRef.current = false;
+    }
+  }, []);
 
-  const flushPendingWrite = useCallback(async (): Promise<void> => {
+  const triggerBestEffortFlush = useCallback((): void => {
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
       debounceTimerRef.current = null;
     }
     const activeUser = userRef.current;
     if (!activeUser || !cloudReadyRef.current || !firebaseEnabled) return;
-    const current = latestStateRef.current;
-    const hash = hashPersistedState(current);
-    if (hash === lastSyncedHashRef.current) return;
-    await writeCloudDoc(activeUser.uid, current);
-  }, [writeCloudDoc]);
+    const hash = hashPersistedState(latestStateRef.current);
+    if (hash === lastAckHashRef.current) return;
+    void drainCloudWrites(activeUser.uid, authGenRef.current);
+  }, [drainCloudWrites]);
 
-  // Auth listener with stale-generation guard and fresh local snapshot after getDoc
+  // Dynamically load Firebase Auth + Firestore Lite ONLY when firebaseEnabled === true (P5-1)
   useEffect(() => {
-    if (!firebaseEnabled || !auth || !db) return;
-    const firestore = db;
+    if (!firebaseEnabled) return;
+    let disposed = false;
+    let unsub: (() => void) | null = null;
 
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      const gen = ++authGenRef.current;
-      userRef.current = nextUser;
-      setUser(nextUser);
-      setSyncError(null);
-      setConflict(null);
+    void loadFirebaseServices().then((svc) => {
+      if (disposed || !svc) return;
+      servicesRef.current = svc;
 
-      if (debounceTimerRef.current !== null) {
-        window.clearTimeout(debounceTimerRef.current);
-        debounceTimerRef.current = null;
-      }
+      unsub = svc.onAuthStateChanged(svc.auth, async (nextUser) => {
+        const gen = ++authGenRef.current;
+        userRef.current = nextUser;
+        setUser(nextUser);
+        setSyncError(null);
+        setConflict(null);
 
-      if (!nextUser) {
+        if (debounceTimerRef.current !== null) {
+          window.clearTimeout(debounceTimerRef.current);
+          debounceTimerRef.current = null;
+        }
+
+        if (!nextUser) {
+          cloudReadyRef.current = false;
+          lastAckHashRef.current = null;
+          activeUidRef.current = null;
+          const guestState = readScopedLocalState(null);
+          latestStateRef.current = guestState;
+          setState(guestState);
+          setSyncStatus('signed-out');
+          return;
+        }
+
+        const prevUid = activeUidRef.current;
+        const guestSnapshot =
+          prevUid === null ? latestStateRef.current : createDefaultState();
+        const uidCachedState = readScopedLocalState(nextUser.uid);
+
+        activeUidRef.current = nextUser.uid;
+        const localCandidate = hasMeaningfulProgress(uidCachedState)
+          ? uidCachedState
+          : guestSnapshot;
+        latestStateRef.current = localCandidate;
+        setState(localCandidate);
+
         cloudReadyRef.current = false;
-        lastSyncedHashRef.current = null;
-        setSyncStatus('signed-out');
-        return;
-      }
+        setSyncStatus('loading-cloud');
 
-      cloudReadyRef.current = false;
-      setSyncStatus('loading-cloud');
+        try {
+          const ref = svc.doc(svc.db, 'users', nextUser.uid, 'guides', GUIDE_SLUG);
+          const snap = await svc.getDoc(ref);
+          if (gen !== authGenRef.current) return;
 
-      try {
-        const ref = doc(firestore, 'users', nextUser.uid, 'guides', GUIDE_SLUG);
-        const snap = await getDoc(ref);
-        if (gen !== authGenRef.current) return; // stale auth event
+          const localNow = latestStateRef.current;
+          const localHas = hasMeaningfulProgress(localNow);
 
-        // Re-read fresh local state AFTER getDoc so in-flight toggles are never dropped
-        const localNow = latestStateRef.current;
-        const localHas = hasMeaningfulProgress(localNow);
-
-        if (!snap.exists()) {
-          cloudReadyRef.current = true;
-          if (localHas) {
-            await writeCloudDoc(nextUser.uid, localNow);
-          } else {
-            lastSyncedHashRef.current = hashPersistedState(localNow);
-            setSyncStatus('saved');
+          if (!snap.exists()) {
+            if (localHas && prevUid === null && !hasMeaningfulProgress(uidCachedState)) {
+              conflictOwnerGenRef.current = gen;
+              setConflict(buildSyncConflict(localNow, createDefaultState()));
+              setSyncStatus('conflict');
+              return;
+            }
+            cloudReadyRef.current = true;
+            if (localHas) {
+              await drainCloudWrites(nextUser.uid, gen);
+            } else {
+              lastAckHashRef.current = hashPersistedState(localNow);
+              setSyncStatus('saved');
+            }
+            return;
           }
-          return;
+
+          const cloudState = parsePersistedState(snap.data());
+          const cloudHas = hasMeaningfulProgress(cloudState);
+
+          if (!localHas && cloudHas) {
+            lastAckHashRef.current = hashPersistedState(cloudState);
+            cloudReadyRef.current = true;
+            latestStateRef.current = cloudState;
+            setState(cloudState);
+            setSyncStatus('saved');
+            return;
+          }
+
+          if (isSameProgress(localNow, cloudState)) {
+            const adopted = !localHas ? cloudState : localNow;
+            lastAckHashRef.current = hashPersistedState(adopted);
+            cloudReadyRef.current = true;
+            if (!localHas) {
+              latestStateRef.current = adopted;
+              setState(adopted);
+            }
+            setSyncStatus('saved');
+            return;
+          }
+
+          conflictOwnerGenRef.current = gen;
+          setConflict(buildSyncConflict(localNow, cloudState));
+          setSyncStatus('conflict');
+        } catch (err) {
+          if (gen !== authGenRef.current) return;
+          setSyncStatus('error');
+          setSyncError(
+            err instanceof Error
+              ? err.message
+              : 'Could not load cloud save. Working with cached local state.',
+          );
         }
-
-        const rawCloud = snap.data();
-        const cloudState = parsePersistedState(rawCloud);
-        const cloudHas = hasMeaningfulProgress(cloudState);
-
-        if (!localHas && cloudHas) {
-          lastSyncedHashRef.current = hashPersistedState(cloudState);
-          cloudReadyRef.current = true;
-          setState(cloudState);
-          setSyncStatus('saved');
-          return;
-        }
-
-        if (localHas && !cloudHas) {
-          cloudReadyRef.current = true;
-          await writeCloudDoc(nextUser.uid, localNow);
-          return;
-        }
-
-        if (isSameProgress(localNow, cloudState)) {
-          lastSyncedHashRef.current = hashPersistedState(localNow);
-          cloudReadyRef.current = true;
-          setSyncStatus('saved');
-          return;
-        }
-
-        // Real conflict — hold cloudReady false until user resolves
-        setConflict(buildSyncConflict(localNow, cloudState));
-        setSyncStatus('conflict');
-      } catch (err) {
-        if (gen !== authGenRef.current) return;
-        setSyncStatus('error');
-        setSyncError(
-          err instanceof Error
-            ? err.message
-            : 'Could not load cloud save. Working locally.',
-        );
-      }
+      });
     });
 
     return () => {
+      disposed = true;
       authGenRef.current += 1;
-      unsub();
+      unsub?.();
     };
-  }, [writeCloudDoc]);
+  }, [drainCloudWrites]);
 
-  // Debounced cloud sync — skips write if hash matches lastSyncedHashRef
+  // Debounced cloud sync
   useEffect(() => {
     if (!firebaseEnabled || !user || !cloudReadyRef.current || conflict) return;
     const hash = hashPersistedState(state);
-    if (hash === lastSyncedHashRef.current) return;
+    if (hash === lastAckHashRef.current && !writeInFlightRef.current) return;
 
     if (debounceTimerRef.current !== null) {
       window.clearTimeout(debounceTimerRef.current);
     }
+    const gen = authGenRef.current;
+    const uid = user.uid;
     debounceTimerRef.current = window.setTimeout(() => {
       debounceTimerRef.current = null;
-      const activeUser = userRef.current;
-      if (!activeUser || !cloudReadyRef.current) return;
-      void writeCloudDoc(activeUser.uid, latestStateRef.current);
+      void drainCloudWrites(uid, gen);
     }, SYNC_DEBOUNCE_MS);
 
     return () => {
@@ -303,16 +386,13 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
         debounceTimerRef.current = null;
       }
     };
-  }, [state, user, conflict, writeCloudDoc]);
+  }, [state, user, conflict, drainCloudWrites]);
 
-  // Flush on pagehide / visibilitychange hidden
   useEffect(() => {
-    const handleFlush = () => {
-      void flushPendingWrite();
-    };
+    const handleFlush = () => triggerBestEffortFlush();
     const handleVisibility = () => {
       if (document.visibilityState === 'hidden') {
-        void flushPendingWrite();
+        triggerBestEffortFlush();
       }
     };
     window.addEventListener('pagehide', handleFlush);
@@ -321,17 +401,17 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('pagehide', handleFlush);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [flushPendingWrite]);
+  }, [triggerBestEffortFlush]);
 
   const isChecked = useCallback(
-    (id: string) => Boolean(state.checked[id]),
+    (id: string) => Object.prototype.hasOwnProperty.call(state.checked, id),
     [state.checked],
   );
 
   const toggleChecked = useCallback((id: string) => {
     setState((prev) => {
       const nextChecked = { ...prev.checked };
-      if (nextChecked[id]) {
+      if (Object.prototype.hasOwnProperty.call(nextChecked, id)) {
         delete nextChecked[id];
       } else {
         nextChecked[id] = true;
@@ -379,7 +459,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       const next = has
         ? prev.preferences.activeScopes.filter((s) => s !== scope)
         : [...prev.preferences.activeScopes, scope];
-      if (next.length === 0) return prev; // Keep at least one scope active
+      if (next.length === 0) return prev;
       return {
         ...prev,
         preferences: { ...prev.preferences, activeScopes: next },
@@ -410,10 +490,12 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInEmail = useCallback(async (email: string, password: string) => {
-    if (!auth) throw new Error('Firebase Auth is not configured.');
+    const svc = servicesRef.current ?? (await loadFirebaseServices());
+    if (!svc) throw new Error('Firebase Auth is not configured.');
+    servicesRef.current = svc;
     setSyncError(null);
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      await svc.signInWithEmailAndPassword(svc.auth, email.trim(), password);
     } catch (err) {
       const msg = formatAuthError(err);
       setSyncError(msg);
@@ -422,10 +504,12 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUpEmail = useCallback(async (email: string, password: string) => {
-    if (!auth) throw new Error('Firebase Auth is not configured.');
+    const svc = servicesRef.current ?? (await loadFirebaseServices());
+    if (!svc) throw new Error('Firebase Auth is not configured.');
+    servicesRef.current = svc;
     setSyncError(null);
     try {
-      await createUserWithEmailAndPassword(auth, email.trim(), password);
+      await svc.createUserWithEmailAndPassword(svc.auth, email.trim(), password);
     } catch (err) {
       const msg = formatAuthError(err);
       setSyncError(msg);
@@ -434,10 +518,12 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
-    if (!auth) throw new Error('Firebase Auth is not configured.');
+    const svc = servicesRef.current ?? (await loadFirebaseServices());
+    if (!svc) throw new Error('Firebase Auth is not configured.');
+    servicesRef.current = svc;
     setSyncError(null);
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      await svc.sendPasswordResetEmail(svc.auth, email.trim());
     } catch (err) {
       const msg = formatAuthError(err);
       setSyncError(msg);
@@ -446,12 +532,12 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInGoogle = useCallback(async () => {
-    if (!auth || !googleProvider) {
-      throw new Error('Firebase Google Sign-In is not configured.');
-    }
+    const svc = servicesRef.current ?? (await loadFirebaseServices());
+    if (!svc) throw new Error('Firebase Google Sign-In is not configured.');
+    servicesRef.current = svc;
     setSyncError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await svc.signInWithPopup(svc.auth, svc.googleProvider);
     } catch (err) {
       const msg = formatAuthError(err);
       setSyncError(msg);
@@ -460,15 +546,34 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    if (!auth) return;
-    await flushPendingWrite();
-    await firebaseSignOut(auth);
-  }, [flushPendingWrite]);
+    const svc = servicesRef.current ?? (await loadFirebaseServices());
+    if (!svc) return;
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
+    }
+    if (activeUidRef.current) {
+      writeScopedLocalState(activeUidRef.current, latestStateRef.current);
+    }
+    await svc.signOut(svc.auth);
+  }, []);
+
+  const retrySync = useCallback(async () => {
+    const activeUser = userRef.current;
+    if (!activeUser || !firebaseEnabled) return;
+    cloudReadyRef.current = true;
+    await drainCloudWrites(activeUser.uid, authGenRef.current);
+  }, [drainCloudWrites]);
 
   const resolveConflict = useCallback(
     async (choice: 'local' | 'cloud' | 'merge') => {
       if (!conflict || !userRef.current) return;
+      if (conflictOwnerGenRef.current !== authGenRef.current) {
+        setConflict(null);
+        return;
+      }
       const uid = userRef.current.uid;
+      const gen = authGenRef.current;
       const chosen =
         choice === 'local'
           ? conflict.local
@@ -478,17 +583,18 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
 
       setConflict(null);
       cloudReadyRef.current = true;
+      latestStateRef.current = chosen;
 
       if (choice === 'cloud') {
-        lastSyncedHashRef.current = hashPersistedState(chosen);
+        lastAckHashRef.current = hashPersistedState(chosen);
         setState(chosen);
         setSyncStatus('saved');
       } else {
         setState(chosen);
-        await writeCloudDoc(uid, chosen);
+        await drainCloudWrites(uid, gen);
       }
     },
-    [conflict, writeCloudDoc],
+    [conflict, drainCloudWrites],
   );
 
   const clearSyncError = useCallback(() => setSyncError(null), []);
@@ -515,6 +621,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       resetPassword,
       signInGoogle,
       signOut,
+      retrySync,
       resolveConflict,
       clearSyncError,
     }),
@@ -538,6 +645,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
       resetPassword,
       signInGoogle,
       signOut,
+      retrySync,
       resolveConflict,
       clearSyncError,
     ],

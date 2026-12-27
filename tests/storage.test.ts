@@ -111,6 +111,22 @@ describe('FFXIII storage, conflict merge, and backup validation', () => {
     });
     expect(() => parseAndValidateBackupJson(pollutedChecked, 'ff13')).toThrow(/invalid item keys/i);
 
+    const protoShadow = JSON.stringify({
+      format: EXPORT_FORMAT_ID,
+      guideSlug: 'ff13',
+      schemaVersion: 2,
+      checked: ['toString'],
+    });
+    expect(() => parseAndValidateBackupJson(protoShadow, 'ff13')).toThrow(/invalid item keys/i);
+
+    const badObjChecked = JSON.stringify({
+      format: EXPORT_FORMAT_ID,
+      guideSlug: 'ff13',
+      schemaVersion: 2,
+      checked: { 'mission-01': 'yes' },
+    });
+    expect(() => parseAndValidateBackupJson(badObjChecked, 'ff13')).toThrow(/invalid item keys or values/i);
+
     const oversize = 'x'.repeat(MAX_IMPORT_BYTES + 10);
     expect(() => parseAndValidateBackupJson(oversize, 'ff13')).toThrow(/maximum allowed size/i);
   });

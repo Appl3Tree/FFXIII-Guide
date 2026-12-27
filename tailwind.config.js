@@ -4,6 +4,11 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      opacity: {
+        8: '0.08',
+        12: '0.12',
+        18: '0.18',
+      },
       fontFamily: {
         display: ['"Rajdhani"', '"Inter"', 'system-ui', 'sans-serif'],
         sans: ['"Inter"', 'system-ui', 'sans-serif'],
