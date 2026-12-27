@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildSyncConflict,
+  createDefaultState,
+  EXPORT_FORMAT_ID,
+  hashPersistedState,
+  isSameProgress,
+  MAX_IMPORT_BYTES,
+  mergeStates,
+  parseAndValidateBackupJson,
+  parsePersistedState,
+  serializeBackupJson,
+} from '../src/lib/storage';
+
+describe('FFXIII storage, conflict merge, and backup validation', () => {
+  it('initializes with Spoiler-Safe Mode ON by default', () => {
+    const state = createDefaultState();
+    expect(state.preferences.spoilerSafe).toBe(true);
+    expect(state.preferences.theme).toBe('dark');
+    expect(state.checked).toEqual({});
+    expect(state.notes).toEqual({});
+  });
+
+  it('produces deterministic hashes regardless of object key insertion order', () => {
+    const a = parsePersistedState({
+      checked: { 'mission-02': true, 'mission-01': true },
+      notes: { 'ch-02': 'Beta', 'ch-01': 'Alpha' },
+      preferences: { spoilerSafe: true, theme: 'dark', activeScopes: ['postgame', 'base'] },
+    });
+    const b = parsePersistedState({
+      checked: { 'mission-01': true, 'mission-02': true },
+      notes: { 'ch-01': 'Alpha', 'ch-02': 'Beta' },
+      preferences: { spoilerSafe: true, theme: 'dark', activeScopes: ['base', 'postgame'] },
+    });
+    expect(hashPersistedState(a)).toBe(hashPersistedState(b));
+    expect(isSameProgress(a, b)).toBe(true);
+  });
+
+  it('detects sync conflicts across both checked items and notes without losing cloud notes', () => {
+    const local = parsePersistedState({
+      checked: { 'wpn-blazefire': true, 'acc-ember-ring': true },
+      notes: { 'ch-11': 'Farming Mahhabara' },
+    });
+    const cloud = parsePersistedState({
+      checked: { 'wpn-blazefire': true, 'mission-07': true },
+      notes: { 'ch-11': 'Unlocked Chocobos', 'ch-13': 'Saved before Orphan' },
+    });
+
+    expect(isSameProgress(local, cloud)).toBe(false);
+    const conflict = buildSyncConflict(local, cloud);
+    expect(conflict.localOnlyKeys).toEqual(['acc-ember-ring']);
+    expect(conflict.cloudOnlyKeys).toEqual(['mission-07']);
+    expect(conflict.differingNoteKeys).toEqual(['ch-11', 'ch-13']);
+
+    // Cloud option preserves full cloud notes & checked items
+    expect(conflict.cloud.notes['ch-13']).toBe('Saved before Orphan');
+    expect(conflict.cloud.checked['mission-07']).toBe(true);
+
+    // Merged option keeps both checked sets and preserves both differing notes
+    const merged = mergeStates(local, cloud);
+    expect(Object.keys(merged.checked).sort()).toEqual([
+      'acc-ember-ring',
+      'mission-07',
+      'wpn-blazefire',
+    ]);
+    expect(merged.notes['ch-13']).toBe('Saved before Orphan');
+    expect(merged.notes['ch-11']).toContain('Farming Mahhabara');
+    expect(merged.notes['ch-11']).toContain('Unlocked Chocobos');
+  });
+
+  it('round-trips valid JSON backups cleanly', () => {
+    const original = parsePersistedState({
+      checked: { 'ach-ultimate-hero': true, 'mission-64': true },
+      notes: { global: 'Keep all 6 elemental charms!' },
+      preferences: {
+        spoilerSafe: false,
+        theme: 'light',
+        activeChapterId: 'ch-11',
+        hideCompleted: true,
+        activeScopes: ['base', 'missable'],
+      },
+    });
+    const json = serializeBackupJson(original, 'ff13');
+    const restored = parseAndValidateBackupJson(json, 'ff13');
+    expect(restored).toEqual(original);
+  });
+
+  it('rejects malformed JSON, wrong guideSlug, oversize payloads, and prototype pollution keys', () => {
+    expect(() => parseAndValidateBackupJson('', 'ff13')).toThrow(/empty/i);
+    expect(() => parseAndValidateBackupJson('{bad json', 'ff13')).toThrow(/not valid JSON/i);
+
+    const wrongSlug = JSON.stringify({
+      format: EXPORT_FORMAT_ID,
+      guideSlug: 'ff13-2',
+      schemaVersion: 2,
+      checked: [],
+    });
+    expect(() => parseAndValidateBackupJson(wrongSlug, 'ff13')).toThrow(/expected "ff13"/i);
+
+    const pollutedRoot =
+      '{"__proto__":{"polluted":true},"format":"' +
+      EXPORT_FORMAT_ID +
+      '","guideSlug":"ff13","schemaVersion":2,"checked":[]}';
+    expect(() => parseAndValidateBackupJson(pollutedRoot, 'ff13')).toThrow(/disallowed/i);
+
+    const pollutedChecked = JSON.stringify({
+      format: EXPORT_FORMAT_ID,
+      guideSlug: 'ff13',
+      schemaVersion: 2,
+      checked: ['constructor'],
+    });
+    expect(() => parseAndValidateBackupJson(pollutedChecked, 'ff13')).toThrow(/invalid item keys/i);
+
+    const oversize = 'x'.repeat(MAX_IMPORT_BYTES + 10);
+    expect(() => parseAndValidateBackupJson(oversize, 'ff13')).toThrow(/maximum allowed size/i);
+  });
+});

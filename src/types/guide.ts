@@ -1,0 +1,233 @@
+export type ScopeTag =
+  | 'base'
+  | 'missable'
+  | 'postgame'
+  | 'dlc'
+  | 'ng-plus'
+  | 'platform-specific';
+
+export type RoleCode = 'COM' | 'RAV' | 'SEN' | 'SAB' | 'SYN' | 'MED';
+
+export type TrapSeverity =
+  | 'fatal'
+  | 'high-risk'
+  | 'limited'
+  | 'buyable';
+
+export type ActiveView =
+  | 'walkthrough'
+  | 'treasure-hunter'
+  | 'missions'
+  | 'crystarium'
+  | 'achievements'
+  | 'platforms';
+
+export interface SpoilerString {
+  safe: string;
+  real: string;
+  isSpoiler?: boolean;
+}
+
+export interface ParadigmSetup {
+  name: string;
+  roles: [RoleCode, RoleCode, RoleCode];
+  usage: string;
+}
+
+export interface BossEncounter {
+  id: string;
+  name: SpoilerString;
+  location: string;
+  weaknesses: string;
+  staggerNotes: string;
+  recommendedParty: string;
+  paradigms: ParadigmSetup[];
+  strategy: string[];
+  spoilerNotes?: string;
+  dropsAndRewards?: string;
+}
+
+export interface WalkthroughCheckpoint {
+  id: string;
+  label: string;
+  detail: string;
+  spoilerDetail?: string;
+  tags: ScopeTag[];
+  cutoffWarning?: string;
+  linkedTreasureId?: string;
+  linkedMissionNumber?: number;
+  linkedAchievementId?: string;
+}
+
+export interface PointOfNoReturnBanner {
+  id: string;
+  severity: 'critical' | 'warning' | 'info';
+  title: string;
+  when: string;
+  consequence: string;
+  checklistBeforeProceeding: string[];
+}
+
+export interface WalkthroughChapter {
+  id: string;
+  chapterNumber: number;
+  safeTitle: string;
+  realTitle: string;
+  isTitleSpoiler?: boolean;
+  regionSummary: string;
+  revisitable: 'never' | 'partial' | 'always-post-ch11';
+  revisitNote: string;
+  crystariumCap: string;
+  leadPartySafe: string;
+  leadPartyReal?: string;
+  overview: string;
+  spoilerContext?: string;
+  ponrBanners: PointOfNoReturnBanner[];
+  checkpoints: WalkthroughCheckpoint[];
+  bosses: BossEncounter[];
+}
+
+export type CharacterId =
+  | 'lightning'
+  | 'sazh'
+  | 'snow'
+  | 'hope'
+  | 'vanille'
+  | 'fang';
+
+export interface WeaponFamily {
+  id: string;
+  character: CharacterId;
+  characterName: string;
+  tier1Name: string;
+  tier1Source: string;
+  shopName: string;
+  tier1Catalyst: string;
+  tier2Name: string;
+  tier2Catalyst: string;
+  tier3Name: string;
+  specialProperty: string;
+  synthesisGroup: string;
+  trapSeverity: TrapSeverity;
+  notes: string;
+}
+
+export interface AccessoryChain {
+  id: string;
+  category:
+    | 'Elemental Rings'
+    | 'Elemental Charms'
+    | 'Status Resistance'
+    | 'Physical & Magic Defense'
+    | 'Stat Boosters'
+    | 'ATB & Battle Utility'
+    | 'Catalogs & Growth'
+    | 'Special & Synthesis';
+  tiers: {
+    id: string;
+    name: string;
+    catalystToNext?: string;
+    source: string;
+    buyableShop?: string;
+  }[];
+  trapSeverity: TrapSeverity;
+  trapWarning?: string;
+  dismantleNote?: string;
+  tags: ScopeTag[];
+}
+
+export interface CatalystInfo {
+  id: string;
+  name: string;
+  shopPrice?: string;
+  shopUnlockedBy?: string;
+  bestFarmSource: string;
+  usedFor: string;
+}
+
+export interface CiethMission {
+  number: number;
+  id: string;
+  title: string;
+  rank: 'D' | 'C' | 'B' | 'A';
+  stoneLocation: string;
+  targetName: SpoilerString;
+  targetLocation: string;
+  unlockCondition: string;
+  firstReward: string;
+  secondaryReward: string;
+  isWaystone: boolean;
+  isTitansTrial: boolean;
+  titansTier?: string;
+  tags: ScopeTag[];
+  fiveStarTips: string;
+}
+
+export interface AchievementEntry {
+  id: string;
+  name: string;
+  grade: 'Platinum' | 'Gold' | 'Silver' | 'Bronze';
+  xboxGamerscore?: number;
+  platforms: ('PS3' | 'Xbox' | 'Steam')[];
+  category: 'Story' | 'Missions' | 'Treasure & Growth' | 'Combat';
+  conditionSafe: string;
+  conditionReal?: string;
+  isMissable: boolean;
+  missableReason?: string;
+  guideTip: string;
+  tags: ScopeTag[];
+}
+
+export interface GuidePreferences {
+  spoilerSafe: boolean;
+  theme: 'dark' | 'light';
+  activeChapterId: string;
+  hideCompleted: boolean;
+  activeScopes: ScopeTag[];
+}
+
+export interface GuidePersistedState {
+  checked: Record<string, true>;
+  notes: Record<string, string>;
+  preferences: GuidePreferences;
+}
+
+export type SyncStatus =
+  | 'local-only'
+  | 'signed-out'
+  | 'loading-cloud'
+  | 'saving'
+  | 'saved'
+  | 'conflict'
+  | 'error';
+
+export interface SyncConflict {
+  local: GuidePersistedState;
+  cloud: GuidePersistedState;
+  merged: GuidePersistedState;
+  localOnlyKeys: string[];
+  cloudOnlyKeys: string[];
+  differingNoteKeys: string[];
+}
+
+export interface SearchResultItem {
+  id: string;
+  kind:
+    | 'chapter'
+    | 'checkpoint'
+    | 'missable'
+    | 'weapon'
+    | 'accessory'
+    | 'mission'
+    | 'boss'
+    | 'achievement'
+    | 'mechanic';
+  title: string;
+  subtitle: string;
+  badge?: string;
+  isMissable?: boolean;
+  targetView: ActiveView;
+  targetChapterId?: string;
+  targetAnchorId?: string;
+  keywords: string;
+}

@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/guides/{guideSlug} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId
+        && guideSlug.matches('^[a-z0-9-]+$');
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && guideSlug.matches('^[a-z0-9-]+$')
+        && request.resource.data.guideSlug == guideSlug
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.schemaVersion >= 1
+        && request.resource.data.schemaVersion <= 2
+        && request.resource.data.checked is map
+        && request.resource.data.checked.size() <= 5000
+        && request.resource.data.keys().hasOnly([
+          'checked',
+          'notes',
+          'preferences',
+          'preferenceUpdatedAt',
+          'state',
+          'guideSlug',
+          'schemaVersion',
+          'updatedAt'
+        ]);
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId
+        && guideSlug.matches('^[a-z0-9-]+$');
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
