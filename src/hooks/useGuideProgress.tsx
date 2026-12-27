@@ -312,10 +312,19 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Debounced cloud sync (skips follower-tab storage echoes to avoid duplicate Firestore transactions)
+  // Debounced cloud sync (skips follower-tab storage echoes & error-state loops)
   useEffect(() => {
     const engine = engineRef.current;
-    if (!firebaseEnabled || !user || !engine || !engine.isCloudReady() || conflict) return;
+    if (
+      !firebaseEnabled ||
+      !user ||
+      !engine ||
+      !engine.isCloudReady() ||
+      conflict ||
+      syncStatus === 'error'
+    ) {
+      return;
+    }
     const hash = hashPersistedState(state);
     if (hash === engine.getLastSyncedHash()) return;
     if (lastExternalHashRef.current === hash) return;

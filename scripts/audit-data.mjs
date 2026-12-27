@@ -27,6 +27,11 @@ const root = process.cwd();
 const errors = [];
 
 const walkthrough = await loadModule(path.join(root, 'src/data/walkthrough.ts'));
+const sec0103 = await loadModule(path.join(root, 'src/data/walkthroughSections/ch01to03.ts'));
+const sec0406 = await loadModule(path.join(root, 'src/data/walkthroughSections/ch04to06.ts'));
+const sec0709 = await loadModule(path.join(root, 'src/data/walkthroughSections/ch07to09.ts'));
+const sec1011 = await loadModule(path.join(root, 'src/data/walkthroughSections/ch10to11.ts'));
+const sec1213 = await loadModule(path.join(root, 'src/data/walkthroughSections/ch12to13.ts'));
 const spheres = await loadModule(path.join(root, 'src/data/treasureSpheres.ts'));
 const datalog = await loadModule(path.join(root, 'src/data/datalog.ts'));
 const treasure = await loadModule(path.join(root, 'src/data/treasureHunter.ts'));
@@ -81,6 +86,82 @@ if (JSON.stringify(actualWaystones) !== JSON.stringify(expectedWaystones)) {
 const trials = missions.CIETH_MISSIONS.filter((m) => m.isTitansTrial).map((m) => m.number);
 if (trials.length !== 17 || trials[0] !== 35 || trials[trials.length - 1] !== 51) {
   errors.push(`Expected 17 Titan's Trials (35..51), got ${trials.length}`);
+}
+
+// 1b. Area-by-area playable walkthrough sections (Ch. 1-13 + Postgame)
+const allSections = [
+  ...sec0103.SECTIONS_CH01_TO_03,
+  ...sec0406.SECTIONS_CH04_TO_06,
+  ...sec0709.SECTIONS_CH07_TO_09,
+  ...sec1011.SECTIONS_CH10_TO_11,
+  ...sec1213.SECTIONS_CH12_TO_13,
+  ...sec1213.SECTIONS_POSTGAME,
+];
+if (allSections.length < 70) {
+  errors.push(`Expected >=70 playable area walkthrough sections, got ${allSections.length}`);
+}
+if (sec1213.SECTIONS_POSTGAME.length < 5) {
+  errors.push(`Expected >=5 Postgame roadmap sections, got ${sec1213.SECTIONS_POSTGAME.length}`);
+}
+const secSphereIds = allSections.flatMap((s) => s.sphereIds);
+if (secSphereIds.length !== 315 || new Set(secSphereIds).size !== 315) {
+  errors.push(`Walkthrough sections must cover all 315 spheres exactly once (got ${secSphereIds.length} / ${new Set(secSphereIds).size} unique)`);
+}
+const secCpIds = allSections.flatMap((s) => s.checkpointIds ?? []);
+const allCpIds = walkthrough.WALKTHROUGH_CHAPTERS.flatMap((c) => c.checkpoints.map((cp) => cp.id));
+if (new Set(secCpIds).size !== allCpIds.length) {
+  errors.push(`Walkthrough sections must cover all ${allCpIds.length} checkpoints (got ${new Set(secCpIds).size})`);
+}
+const secBossIds = allSections.flatMap((s) => s.bossIds ?? []);
+const allBossIds = walkthrough.WALKTHROUGH_CHAPTERS.flatMap((c) => c.bosses.map((b) => b.id));
+if (new Set(secBossIds).size !== allBossIds.length) {
+  errors.push(`Walkthrough sections must cover all ${allBossIds.length} bosses (got ${new Set(secBossIds).size})`);
+}
+const secIntelSet = new Set(allSections.flatMap((s) => s.intelIds));
+const validIntelIds = new Set(datalog.ENEMY_INTEL.map((e) => e.id));
+const validAchIds = new Set(achievements.ACHIEVEMENTS.map((a) => a.id));
+const validTreasureIds = new Set(treasure.ALL_TREASURE_IDS);
+const seenSectionIds = new Set();
+const ordersByChapter = new Map();
+for (const sec of allSections) {
+  if (seenSectionIds.has(sec.id)) {
+    errors.push(`Duplicate walkthrough section ID: ${sec.id}`);
+  }
+  seenSectionIds.add(sec.id);
+  const arr = ordersByChapter.get(sec.chapterId) ?? [];
+  arr.push(sec.order);
+  ordersByChapter.set(sec.chapterId, arr);
+  for (const id of sec.intelIds) {
+    if (!validIntelIds.has(id)) {
+      errors.push(`Section ${sec.id} references unknown intelId: ${id}`);
+    }
+  }
+  for (const id of sec.linkedAchievementIds ?? []) {
+    if (!validAchIds.has(id)) {
+      errors.push(`Section ${sec.id} references unknown linkedAchievementId: ${id}`);
+    }
+  }
+  for (const num of sec.linkedMissionNumbers ?? []) {
+    if (num < 1 || num > 64) {
+      errors.push(`Section ${sec.id} references invalid mission number: ${num}`);
+    }
+  }
+  for (const id of sec.linkedTreasureIds ?? []) {
+    if (!validTreasureIds.has(id)) {
+      errors.push(`Section ${sec.id} references unknown linkedTreasureId: ${id}`);
+    }
+  }
+}
+for (const [chId, orders] of ordersByChapter.entries()) {
+  const sorted = [...orders].sort((a, b) => a - b);
+  const expected = sorted.map((_, idx) => idx + 1);
+  if (JSON.stringify(sorted) !== JSON.stringify(expected)) {
+    errors.push(`Chapter ${chId} section orders must be contiguous 1..${orders.length}, got ${JSON.stringify(orders)}`);
+  }
+}
+const missingMissableIntel = datalog.ENEMY_INTEL.filter((e) => e.missable && !secIntelSet.has(e.id));
+if (missingMissableIntel.length > 0) {
+  errors.push(`Walkthrough sections missed ${missingMissableIntel.length} missable Enemy Intel IDs`);
 }
 
 // 3b. Physical Treasure Spheres (315 verified field spheres across Ch. 1–13)
@@ -152,6 +233,7 @@ for (const id of labels.ALL_TRACKABLE_IDS) {
 
 const serialized = JSON.stringify({
   chapters: walkthrough.WALKTHROUGH_CHAPTERS,
+  sections: allSections,
   weapons: treasure.WEAPON_FAMILIES,
   accessories: treasure.ACCESSORY_CHAINS,
   missions: missions.CIETH_MISSIONS,
@@ -168,5 +250,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `AUDIT:DATA PASSED — 13 chapters, 315 physical spheres, 221 Treasure Hunter items, 64 missions (10 Waystones), 238 Enemy Intel + 13 Analects, 36 achievements, ${labels.ALL_TRACKABLE_IDS.length} unique trackable IDs.`,
+  `AUDIT:DATA PASSED — 13 chapters + Postgame (${allSections.length} area sections), 315 physical spheres, 221 Treasure Hunter items, 64 missions (10 Waystones), 238 Enemy Intel + 13 Analects, 36 achievements, ${labels.ALL_TRACKABLE_IDS.length} unique trackable IDs.`,
 );

@@ -126,7 +126,7 @@ export function sanitizePreferences(input: unknown): GuidePreferences {
   const theme = input.theme === 'light' || input.theme === 'dark' ? input.theme : 'dark';
   const activeChapterId =
     typeof input.activeChapterId === 'string' &&
-    /^ch-(0[1-9]|1[0-3])$/.test(input.activeChapterId)
+    (/^ch-(0[1-9]|1[0-3])$/.test(input.activeChapterId) || input.activeChapterId === 'postgame')
       ? input.activeChapterId
       : DEFAULT_PREFERENCES.activeChapterId;
   const hideCompleted =

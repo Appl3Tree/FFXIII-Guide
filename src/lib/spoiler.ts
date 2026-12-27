@@ -40,4 +40,8 @@ export function scrollElementIntoView(el: HTMLElement | null): void {
     behavior: prefersReducedMotion() ? 'auto' : 'smooth',
     block: 'start',
   });
+  if (!el.hasAttribute('tabindex')) {
+    el.setAttribute('tabindex', '-1');
+  }
+  el.focus({ preventScroll: true });
 }

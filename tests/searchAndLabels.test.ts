@@ -37,6 +37,18 @@ describe('FFXIII dataset integrity, search ranking, and spoiler-safe labels', ()
 
     const trapRes = runSearch('Fire Charm', safeIdx, 5);
     expect(trapRes.some((r) => /Fire Charm/i.test(r.title))).toBe(true);
+
+    // Full-text playable walkthrough sections are searchable without leaking spoiler names
+    const growthEggHits = runSearch('Growth Egg', safeIdx, 10);
+    expect(
+      growthEggHits.some(
+        (r) => r.targetView === 'walkthrough' && r.targetChapterId === 'postgame',
+      ),
+    ).toBe(true);
+    const barthandelusSafeHits = runSearch('Barthandelus', safeIdx, 10);
+    expect(
+      barthandelusSafeHits.some((r) => r.id.startsWith('area-')),
+    ).toBe(false);
   });
 
   it('resolves human-readable labels and computes accurate progress summaries', () => {

@@ -44,3 +44,12 @@ Tested against the production build across all 3 required viewports and all 7 wo
 1. **`TreasureUpgradeTreeSvg` (Desktop & Mobile):** Verified updated `Charm★ OR T3 Ring★ / Either recovers T1!` box, crisp padding, zero text clipping, spoiler-safe subtitle.
 2. **`GranPulseSchematicSvg` (Desktop & Mobile):** All 8 regions, `M30 → Haerii`, `M34 → Trials`, `M12`/`M14`, all 10 Waystone chips, and spoiler-safe `Ch. 11 Terminus Village` verified.
 3. **`TitansTrialsSvg` (Desktop & Mobile):** All 17 nodes (`A1–E6` + `SECRET E7 · M51: FINAL TRIAL`), symmetrical outer-gutter gold unlock rails, and `→M51` badges verified.
+
+---
+
+## 3. Full Playable Walkthrough Overhaul Verification (v2 — 79 Area Sections + Postgame Roadmap)
+- **Automated Checks (post-overhaul):** `typecheck` PASS, `lint` PASS, `vitest` 17/17 PASS (including full-text walkthrough section search & spoiler-redaction regression test), `audit:data` PASS (**79 area sections** across Chapters 1–13 + Postgame, all 315 physical spheres mapped once, all checkpoints/bosses/missable Intel/achievement IDs validated with contiguous section ordering), `audit:missables` PASS, `audit:search` PASS (16/16 queries in top 5 across 1,016 indexed entries), `build` PASS with lazy-loaded chapter bundles (`ch01to03.js` 11.69 kB gz, `ch04to06.js` 12.18 kB gz, `ch07to09.js` 15.37 kB gz, `ch10to11.js` 11.27 kB gz, `ch12to13.js` 16.45 kB gz) and `dist/404.html`.
+- **Independent 3-Slice Factual Route Audits:** Chapters 1–6, 7–10, and 11–13 + Postgame independently verified against Jegged, bover_87 (GameFAQs #78046), Gamer Corner extracted tables, Battle Mechanics (#59246), Lost_Nemo10 (#80345), Piggyback official pages, and Akizakki JP missables verification; all P0/P1/P2 findings remediated and re-audited.
+- **Headless Chromium QA (`1440×900`, `768×1024`, `390×844`):**
+  - **0** console errors, **0** uncaught page errors, **0** failed requests, **0px** horizontal overflow across Desktop (`1440/1440`), Tablet (`768/768`), and Mobile (`390/390`).
+  - Verified inline sphere checkbox persistence across reload, `Ctrl+K` full-text walkthrough search (`Growth Egg` → Postgame Phase 1), working `ach-` linked achievement focus jumps (`#ach-treasure-hunter`), interleaved 7-section Chapter 2 Pulse Vestige order, accurate `Missables only` empty states, and visual inspection of Desktop, Tablet, and Mobile layouts (catching and fixing a 390px flex-row header squeeze on the chapter card).

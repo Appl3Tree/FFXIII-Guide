@@ -78,7 +78,7 @@ export interface SpoilerString {
 
 export interface ParadigmSetup {
   name: string;
-  roles: [RoleCode, RoleCode, RoleCode];
+  roles: RoleCode[];
   usage: string;
 }
 
@@ -93,6 +93,53 @@ export interface BossEncounter {
   strategy: string[];
   spoilerNotes?: string;
   dropsAndRewards?: string;
+}
+
+export type WalkthroughCalloutTone =
+  | 'missable'
+  | 'tactics'
+  | 'crystarium'
+  | 'shop'
+  | 'intel'
+  | 'achievement'
+  | 'spoiler';
+
+export type WalkthroughBlock =
+  | {
+      kind: 'prose';
+      text: string;
+      spoilerText?: string;
+    }
+  | {
+      kind: 'callout';
+      tone: WalkthroughCalloutTone;
+      title: string;
+      body: string;
+      bullets?: string[];
+    }
+  | {
+      kind: 'paradigms';
+      title: string;
+      note?: string;
+      deck: ParadigmSetup[];
+    };
+
+export interface WalkthroughAreaSection {
+  id: string;
+  chapterId: string;
+  order: number;
+  title: string;
+  safeTitle?: string;
+  party: string;
+  partyReal?: string;
+  cutoffWarning?: string;
+  narrative: WalkthroughBlock[];
+  sphereIds: string[];
+  intelIds: string[];
+  checkpointIds?: string[];
+  bossIds?: string[];
+  linkedMissionNumbers?: number[];
+  linkedAchievementIds?: string[];
 }
 
 export interface WalkthroughCheckpoint {

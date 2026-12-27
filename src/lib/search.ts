@@ -11,6 +11,14 @@ import {
 } from '../data/treasureHunter';
 import { TREASURE_SPHERES } from '../data/treasureSpheres';
 import { WALKTHROUGH_CHAPTERS } from '../data/walkthrough';
+import { SECTIONS_CH01_TO_03 } from '../data/walkthroughSections/ch01to03';
+import { SECTIONS_CH04_TO_06 } from '../data/walkthroughSections/ch04to06';
+import { SECTIONS_CH07_TO_09 } from '../data/walkthroughSections/ch07to09';
+import { SECTIONS_CH10_TO_11 } from '../data/walkthroughSections/ch10to11';
+import {
+  SECTIONS_CH12_TO_13,
+  SECTIONS_POSTGAME,
+} from '../data/walkthroughSections/ch12to13';
 import type { SearchResultItem } from '../types/guide';
 import { redactSpoilers } from './spoiler';
 
@@ -250,6 +258,53 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         targetView: 'datalog',
         targetAnchorId: an.id,
         keywords: `analect ${an.numeral} ${an.title} datalog ${acq} ${an.linkedMissionNumber ? `m${an.linkedMissionNumber} mission ${an.linkedMissionNumber}` : ''}`.toLowerCase(),
+      }),
+    );
+  }
+
+  const allAreaSections = [
+    ...SECTIONS_CH01_TO_03,
+    ...SECTIONS_CH04_TO_06,
+    ...SECTIONS_CH07_TO_09,
+    ...SECTIONS_CH10_TO_11,
+    ...SECTIONS_CH12_TO_13,
+    ...SECTIONS_POSTGAME,
+  ];
+  for (const sec of allAreaSections) {
+    const title =
+      spoilerSafe && sec.safeTitle ? sec.safeTitle : clean(sec.title);
+    const chLabel =
+      sec.chapterId === 'postgame'
+        ? 'Postgame: The New Dawn'
+        : `Ch.${Number(sec.chapterId.replace('ch-', ''))}`;
+    const firstProse = sec.narrative.find((b) => b.kind === 'prose');
+    const preview =
+      firstProse && firstProse.kind === 'prose'
+        ? clean(firstProse.text).slice(0, 140)
+        : clean(sec.party);
+    const fullSafeNarrative = sec.narrative
+      .map((b) => {
+        if (b.kind === 'prose') {
+          return clean(b.text) + (!spoilerSafe && b.spoilerText ? ` ${b.spoilerText}` : '');
+        }
+        if (b.kind === 'callout') {
+          if (b.tone === 'spoiler' && spoilerSafe) return '';
+          return `${clean(b.title)} ${clean(b.body)} ${(b.bullets ?? []).map(clean).join(' ')}`;
+        }
+        return `${clean(b.title)} ${b.deck.map((d) => `${d.name} ${d.roles.join(' ')}`).join(' ')}`;
+      })
+      .join(' ');
+    items.push(
+      makeItem({
+        id: `area-${sec.id}`,
+        kind: 'chapter',
+        title: `${chLabel} · ${title}`,
+        subtitle: preview,
+        isMissable: Boolean(sec.cutoffWarning),
+        targetView: 'walkthrough',
+        targetChapterId: sec.chapterId,
+        targetAnchorId: sec.id,
+        keywords: `walkthrough area section ${chLabel} ${title} ${spoilerSafe ? '' : sec.title} ${clean(sec.party)} ${clean(sec.cutoffWarning ?? '')} ${fullSafeNarrative}`.toLowerCase(),
       }),
     );
   }

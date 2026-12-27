@@ -1505,15 +1505,13 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "rareDrop": "None",
     "firstChapter": 5,
     "chapters": [
-      5,
-      6
+      5
     ],
     "locations": [
-      "Ch. 5: The Gapra Whitewood",
-      "Ch. 6: The Sunleth Waterscape"
+      "Ch. 5: The Gapra Whitewood"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 6 (The Sunleth Waterscape). Scan with Libra before advancing."
+    "cutoffNote": "Only encountered as the Chapter 5 boss (The Gapra Whitewood). Scan with Libra before defeating it."
   },
   {
     "id": "intel-075",
