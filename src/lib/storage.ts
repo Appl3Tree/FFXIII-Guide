@@ -191,7 +191,11 @@ export function parsePersistedState(raw: unknown): GuidePersistedState {
 }
 
 export function hasMeaningfulProgress(state: GuidePersistedState): boolean {
-  return Object.keys(state.checked).length > 0 || Object.keys(state.notes).length > 0;
+  return (
+    Object.keys(state.checked).length > 0 ||
+    Object.keys(state.notes).length > 0 ||
+    (state.preferences.reviewedCutoffs?.length ?? 0) > 0
+  );
 }
 
 export function hashPersistedState(state: GuidePersistedState): string {
@@ -230,7 +234,9 @@ export function isSameProgress(a: GuidePersistedState, b: GuidePersistedState): 
     const key = aNotes[i]!;
     if (key !== bNotes[i] || a.notes[key] !== b.notes[key]) return false;
   }
-  return true;
+  const aReviewed = a.preferences.reviewedCutoffs ?? [];
+  const bReviewed = b.preferences.reviewedCutoffs ?? [];
+  return aReviewed.length === bReviewed.length && aReviewed.every((id) => bReviewed.includes(id));
 }
 
 export function mergeStates(
@@ -321,10 +327,23 @@ export function mergeStates(
     }
   }
 
+  const localReviewed = local.preferences.reviewedCutoffs ?? [];
+  const cloudReviewed = cloud.preferences.reviewedCutoffs ?? [];
+  const mergedReviewed = new Set(localReviewed);
+  for (const id of cloudReviewed) mergedReviewed.add(id);
+  // Only undo a review that was present in the common save. Otherwise keep either side's review.
+  for (const id of base?.preferences.reviewedCutoffs ?? []) {
+    if (!localReviewed.includes(id) || !cloudReviewed.includes(id)) mergedReviewed.delete(id);
+  }
+
   return {
     checked: sanitizeCheckedMap(mergedChecked),
     notes: sanitizeNotesMap(mergedNotes),
-    preferences: sanitizePreferences(local.preferences),
+    preferences: sanitizePreferences({
+      ...local.preferences,
+      platform: local.preferences.platform ?? cloud.preferences.platform,
+      reviewedCutoffs: [...mergedReviewed].sort(),
+    }),
   };
 }
 

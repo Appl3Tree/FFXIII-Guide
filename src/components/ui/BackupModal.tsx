@@ -88,11 +88,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
     importGenRef.current += 1;
     resetProgress();
     setConfirmReset(false);
-    setStatusMsg(
-      user
-        ? 'All checklist progress and notes have been cleared on this device and your synced account.'
-        : 'All checklist progress and notes have been cleared.',
-    );
+    setStatusMsg('Cleared your checklist, warning reviews, and notes.');
   };
 
   const checkedCount = Object.keys(state.checked).length;
@@ -178,9 +174,8 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
           ) : (
             <div className="callout-danger flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs font-medium text-rose-900 dark:text-rose-200">
-                {user
-                  ? 'Clear every checked item and note from this device and your synced account? Download a backup first if you might want them back.'
-                  : 'Clear every checked item and note? Download a backup first if you might want them back.'}
+                Clear your checklist, reviewed warnings, and notes{user ? ' on this device and in your synced save' : ''}?
+                Your bookmark and settings will stay. Download a backup if you might want to restore your progress.
               </p>
               <div className="flex gap-2">
                 <button

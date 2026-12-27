@@ -48,6 +48,12 @@ export function SyncConflictModal() {
   };
 
   const formattedNoteSections = conflict.differingNoteKeys.map(formatNoteSectionName);
+  const localReviewedCount = conflict.local.preferences.reviewedCutoffs?.length ?? 0;
+  const cloudReviewedCount = conflict.cloud.preferences.reviewedCutoffs?.length ?? 0;
+  const localReviewedSet = new Set(conflict.local.preferences.reviewedCutoffs ?? []);
+  const cloudReviewedSet = new Set(conflict.cloud.preferences.reviewedCutoffs ?? []);
+  const localOnlyReviewedCount = [...localReviewedSet].filter((id) => !cloudReviewedSet.has(id)).length;
+  const cloudOnlyReviewedCount = [...cloudReviewedSet].filter((id) => !localReviewedSet.has(id)).length;
 
   return (
     <ModalShell
@@ -59,7 +65,7 @@ export function SyncConflictModal() {
         conflict.reason === 'concurrent-write'
           ? 'Your progress was also updated on another tab or device. Saving paused automatically so nothing is lost.'
           : isEmptyCloudMigration
-            ? 'This account has no saved guide progress yet, while this browser already has items checked off. Choose what you want to keep.'
+            ? 'This browser has progress, but your account has no progress saved for this guide. Choose what you want to keep.'
             : 'This device and your account have different progress saved. Pick which version to keep, or combine them.'
       }
       maxWidthClass="max-w-2xl"
@@ -70,8 +76,8 @@ export function SyncConflictModal() {
           <p>
             <strong>Recommended:</strong> Combine Both{' '}
             {conflict.base
-              ? 'keeps new checkmarks and notes from both devices while honoring items you unchecked.'
-              : 'keeps every completed item and note from both saves.'}
+              ? 'keeps new checkmarks, warning reviews, and notes from both devices without bringing back items you unchecked or warnings you marked unread.'
+              : 'keeps the checkmarks, reviewed warnings, and notes from both saves.'}
           </p>
         </div>
 
@@ -84,6 +90,8 @@ export function SyncConflictModal() {
             <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
               {Object.keys(conflict.local.checked).length} checked ·{' '}
               {Object.keys(conflict.local.notes).length} notes
+              {(localReviewedCount > 0 || cloudReviewedCount > 0) &&
+                ` · ${localReviewedCount} warnings reviewed`}
             </p>
             <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-400">
               Only on this device ({conflict.localOnlyKeys.length}):
@@ -114,6 +122,8 @@ export function SyncConflictModal() {
             <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
               {Object.keys(conflict.cloud.checked).length} checked ·{' '}
               {Object.keys(conflict.cloud.notes).length} notes
+              {(localReviewedCount > 0 || cloudReviewedCount > 0) &&
+                ` · ${cloudReviewedCount} warnings reviewed`}
             </p>
             <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-400">
               Only in cloud save ({conflict.cloudOnlyKeys.length}):
@@ -144,6 +154,16 @@ export function SyncConflictModal() {
             <span className="font-medium text-slate-800 dark:text-slate-200">
               {formattedNoteSections.join(', ')}
             </span>
+          </p>
+        )}
+
+        {(localOnlyReviewedCount > 0 || cloudOnlyReviewedCount > 0) && (
+          <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
+            Reviewed cutoff warnings differ:{' '}
+            <span className="font-medium text-slate-800 dark:text-slate-200">
+              {localOnlyReviewedCount} only on this device, {cloudOnlyReviewedCount} only in cloud save
+            </span>
+            .
           </p>
         )}
 

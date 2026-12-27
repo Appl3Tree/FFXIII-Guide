@@ -355,4 +355,53 @@ describe('GuideSyncEngine conflict safety & optimistic concurrency', () => {
     expect(h.getStatus()).toBe('saved');
     expect(h.cloudStore.get('user-pref')?.preferences.activeChapterId).toBe('ch-03');
   });
+
+  it('detects and merges differing reviewedCutoffs and preserves cloud platform during conflict resolution', async () => {
+    const cloudSave = parsePersistedState({
+      preferences: { platform: 'ps3', reviewedCutoffs: ['ponr-ch04'] },
+    });
+    const h = createHarness({ 'user-1': cloudSave });
+
+    const guestState = parsePersistedState({
+      preferences: { reviewedCutoffs: ['ponr-ch01'] },
+    });
+    h.engine.setLocalState(guestState, true);
+
+    await h.engine.handleAuthChange('user-1');
+    expect(h.getStatus()).toBe('conflict');
+    expect(h.getConflict()?.merged.preferences.platform).toBe('ps3');
+    expect(h.getConflict()?.merged.preferences.reviewedCutoffs).toEqual([
+      'ponr-ch01',
+      'ponr-ch04',
+    ]);
+
+    await h.engine.resolveConflict('merge');
+    expect(h.getStatus()).toBe('saved');
+    expect(h.cloudStore.get('user-1')?.preferences.platform).toBe('ps3');
+    expect(h.cloudStore.get('user-1')?.preferences.reviewedCutoffs).toEqual([
+      'ponr-ch01',
+      'ponr-ch04',
+    ]);
+  });
+
+  it('keeps a new review and an undo of the last review when two devices save concurrently', async () => {
+    const h = createHarness({
+      'user-1': parsePersistedState({ preferences: { reviewedCutoffs: ['ponr-ch01'] } }),
+    });
+    await h.engine.handleAuthChange('user-1');
+
+    h.cloudStore.set('user-1', parsePersistedState({
+      preferences: { platform: 'ps3', reviewedCutoffs: ['ponr-ch01', 'ponr-ch02'] },
+    }));
+    h.engine.setLocalState(parsePersistedState({ preferences: { reviewedCutoffs: [] } }));
+    await h.engine.drainCloudWrites();
+    expect(h.getStatus()).toBe('conflict');
+
+    await h.engine.resolveConflict('merge');
+    expect(h.getStatus()).toBe('saved');
+    expect(h.cloudStore.get('user-1')?.preferences).toMatchObject({
+      platform: 'ps3',
+      reviewedCutoffs: ['ponr-ch02'],
+    });
+  });
 });

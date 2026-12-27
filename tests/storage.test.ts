@@ -3,6 +3,7 @@ import {
   buildSyncConflict,
   createDefaultState,
   EXPORT_FORMAT_ID,
+  hasMeaningfulProgress,
   hashPersistedState,
   isSameProgress,
   MAX_IMPORT_BYTES,
@@ -164,5 +165,67 @@ describe('FFXIII storage, conflict merge, and backup validation', () => {
     }); // upgraded 01 to 5-star
     const merged = mergeStates(deviceA, deviceB, base);
     expect(merged.checked['mission-01']).toBe(true);
+  });
+
+  it('round-trips, compares, and 3-way merges reviewedCutoffs and platform fallback without losing cloud data', () => {
+    const reviewedOnly = parsePersistedState({
+      preferences: {
+        platform: 'ps3',
+        reviewedCutoffs: ['ponr-ch04', 'ponr-ch01'],
+      },
+    });
+    expect(hasMeaningfulProgress(reviewedOnly)).toBe(true);
+    expect(hasMeaningfulProgress(createDefaultState())).toBe(false);
+
+    // Order-independent equality for reviewedCutoffs
+    const sameDifferentOrder = parsePersistedState({
+      preferences: {
+        platform: 'pc',
+        reviewedCutoffs: ['ponr-ch01', 'ponr-ch04'],
+      },
+    });
+    expect(isSameProgress(reviewedOnly, sameDifferentOrder)).toBe(true);
+    expect(isSameProgress(reviewedOnly, createDefaultState())).toBe(false);
+
+    // JSON backup round-trip preserves platform and reviewedCutoffs
+    const raw = serializeBackupJson(reviewedOnly, 'ff13');
+    const restored = parseAndValidateBackupJson(raw, 'ff13');
+    expect(restored.preferences.platform).toBe('ps3');
+    expect(restored.preferences.reviewedCutoffs).toEqual(['ponr-ch04', 'ponr-ch01']);
+
+    // Initial guest -> cloud merge (no base) unions reviewedCutoffs and falls back to cloud platform
+    const guestLocal = parsePersistedState({
+      preferences: { reviewedCutoffs: ['ponr-ch01'] },
+    });
+    const cloudSave = parsePersistedState({
+      preferences: { platform: 'ps3', reviewedCutoffs: ['ponr-ch04', 'trap-elemental-rings-charms'] },
+    });
+    const combinedInitial = mergeStates(guestLocal, cloudSave, null);
+    expect(combinedInitial.preferences.platform).toBe('ps3');
+    expect(combinedInitial.preferences.reviewedCutoffs).toEqual([
+      'ponr-ch01',
+      'ponr-ch04',
+      'trap-elemental-rings-charms',
+    ]);
+
+    // Explicit local platform wins over cloud platform
+    const localWithPlatform = parsePersistedState({
+      preferences: { platform: 'xbox', reviewedCutoffs: ['ponr-ch01'] },
+    });
+    expect(mergeStates(localWithPlatform, cloudSave, null).preferences.platform).toBe('xbox');
+
+    // 3-way merge honors intentional un-review while preserving new reviews from both devices
+    const base = parsePersistedState({
+      preferences: { platform: 'ps3', reviewedCutoffs: ['ponr-ch01', 'ponr-ch02', 'ponr-ch03'] },
+    });
+    const deviceA = parsePersistedState({
+      preferences: { reviewedCutoffs: ['ponr-ch01', 'ponr-ch03', 'ponr-ch04'] }, // un-reviewed ch02, added ch04
+    });
+    const deviceB = parsePersistedState({
+      preferences: { platform: 'ps3', reviewedCutoffs: ['ponr-ch01', 'ponr-ch02', 'ponr-ch05'] }, // un-reviewed ch03, added ch05
+    });
+    const merged3Way = mergeStates(deviceA, deviceB, base);
+    expect(merged3Way.preferences.platform).toBe('ps3');
+    expect(merged3Way.preferences.reviewedCutoffs).toEqual(['ponr-ch01', 'ponr-ch04', 'ponr-ch05']);
   });
 });

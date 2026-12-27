@@ -478,11 +478,11 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   );
 
   const resetProgress = useCallback(() => {
-    applyUserMutation((prev) => ({
-      checked: {},
-      notes: {},
-      preferences: prev.preferences,
-    }));
+    applyUserMutation((prev) => {
+      const preferences = { ...prev.preferences };
+      delete preferences.reviewedCutoffs;
+      return { checked: {}, notes: {}, preferences };
+    });
   }, [applyUserMutation]);
 
   const exportBackup = useCallback(
