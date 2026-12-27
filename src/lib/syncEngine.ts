@@ -190,7 +190,7 @@ export class GuideSyncEngine {
       const code = String((err as { code?: unknown }).code ?? '');
       switch (code) {
         case 'permission-denied':
-          return 'Cloud sync was rejected by Firestore security rules. Please sign in again or export a backup.';
+          return 'Could not sync your save right now. Try signing in again or downloading a backup.';
         case 'unauthenticated':
           return 'Your session expired. Sign in again to resume cloud sync.';
         case 'unavailable':

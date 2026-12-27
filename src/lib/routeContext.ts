@@ -110,11 +110,11 @@ const SUMMON_ONLY_INTEL_IDS = new Set([
  * Keeps warnings accurate per item instead of flagging buyable catalog/scarf rows in the same chain.
  */
 const FINITE_UNIQUE_ACCESSORY_WARNINGS: Readonly<Record<string, string>> = {
-  'acc-doctors-code': 'Keep — only 3 copies exist (not sold in shops).',
-  'acc-gold-watch': 'Keep — 1-of-1 unique reward (+10% Target Time). Do not sell or upgrade unless Champion’s Badge was missed in Ch. 12.',
-  'acc-hunters-friend': 'Keep — 1-of-1 unique Mission 45 reward (not sold in shops; upgrades with Uraninite → Speed Sash).',
-  'acc-growth-egg': 'Keep — 1-of-1 unique Mission 55 reward (2× CP for the whole roster; not sold in shops).',
-  'acc-genji-glove': 'Keep — finite (3 max across M51, M62, M63; uncapped damage; not sold in shops).',
+  'acc-doctors-code': 'Keep — only 3 in the game and not sold in shops.',
+  'acc-gold-watch': 'Keep — only one in the game (+10% Target Time). Hang onto it unless you missed Champion’s Badge in Ch. 12.',
+  'acc-hunters-friend': 'Keep — only one in the game (Mission 45 reward). Upgrades into Speed Sash with Uraninite.',
+  'acc-growth-egg': 'Keep — only one in the game (Mission 55 reward). Doubles CP for the whole party.',
+  'acc-genji-glove': 'Keep — only 3 in the game (Missions 51, 62, and 63). Uncaps your damage past 99,999.',
 };
 
 export function formatEnemyTelemetry(enemy: EnemyIntelEntry): string {
@@ -149,15 +149,17 @@ export function enemyAvailabilityCue(
   if (!enemy.missable || enemy.chapters.length === 0) return undefined;
   const lastChapter = Math.max(...enemy.chapters);
   if (currentChapterNumber === undefined) {
-    return `Missable · last chance in Ch. ${lastChapter}`;
+    return `Missable — last chance in Ch. ${lastChapter}.`;
   }
   if (currentChapterNumber === lastChapter) {
-    return `Last chapter for this entry (Ch. ${lastChapter}) — confirm white Datalog tick before leaving`;
+    return lastChapter <= 2
+      ? `Last chance in Ch. ${lastChapter} — finish the entry before leaving.`
+      : `Last chance in Ch. ${lastChapter} — scan before leaving.`;
   }
   if (currentChapterNumber > lastChapter) {
     return undefined;
   }
-  return `Missable later · returns through Ch. ${lastChapter}`;
+  return `Returns through Ch. ${lastChapter} — missable after that.`;
 }
 
 export function buildAccessoryLookup(
@@ -188,7 +190,7 @@ export function getInlineGearInfo(
   const weapon = weaponsById.get(gearId);
   if (weapon) {
     return {
-      summary: `${weapon.characterName} weapon · ${clean(weapon.specialProperty)} · Synth: ${weapon.synthesisGroup}`,
+      summary: `${weapon.characterName} weapon · ${clean(weapon.specialProperty)} · ${weapon.synthesisGroup}`,
       upgradeLine: `Upgrade: ${weapon.tier1Name} → (${weapon.tier1Catalyst}) ${weapon.tier2Name} → (${weapon.tier2Catalyst}) ${weapon.tier3Name}`,
     };
   }
@@ -199,7 +201,7 @@ export function getInlineGearInfo(
   const { tier, chain, nextTierName } = acc;
   const summaryParts: string[] = [chain.category];
   if (tier.buyableShop) {
-    summaryParts.push(`Shop: ${tier.buyableShop}`);
+    summaryParts.push(`Sold at ${tier.buyableShop}`);
   } else if (chain.trapSeverity === 'fatal' || FINITE_UNIQUE_ACCESSORY_WARNINGS[tier.id]) {
     summaryParts.push('Not sold in shops');
   }
@@ -213,10 +215,10 @@ export function getInlineGearInfo(
   let keepWarning: string | undefined;
   if (chain.id === 'chain-elemental-rings') {
     keepWarning =
-      'Keep — Elemental Rings are not sold in shops. Never sell your last Ring or matching Charm route before registering all 3 tiers.';
+      'Keep — Elemental Rings aren’t sold in shops. Upgrade through all tiers before selling your last copy.';
   } else if (chain.id === 'chain-elemental-charms' && tier.id !== 'acc-twenty-sided-die') {
     keepWarning =
-      'Keep — finite Charm (dismantling ★ recovers its Tier-1 Ring). Do not sell or convert your last backup Charm with Mnar Stone until that element’s Ring line is complete.';
+      'Keep — finite Charm; save to upgrade or dismantle at ★ to recover a missed Elemental Ring.';
   } else if (FINITE_UNIQUE_ACCESSORY_WARNINGS[tier.id]) {
     keepWarning = FINITE_UNIQUE_ACCESSORY_WARNINGS[tier.id];
   }

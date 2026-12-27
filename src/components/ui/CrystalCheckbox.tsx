@@ -10,12 +10,13 @@ interface CrystalCheckboxProps {
 }
 
 const ACCENT_STYLES: Record<'cyan' | 'amber' | 'crimson' | 'emerald', string> = {
-  cyan: 'border-cyan-500/60 peer-checked:border-cyan-400 peer-checked:bg-cyan-500 text-slate-950',
-  amber: 'border-amber-500/60 peer-checked:border-amber-400 peer-checked:bg-amber-500 text-slate-950',
+  cyan: 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900 peer-checked:border-sky-600 peer-checked:bg-sky-600 dark:peer-checked:border-sky-400 dark:peer-checked:bg-sky-400 text-white dark:text-slate-950',
+  amber:
+    'border-amber-400 bg-amber-50/70 dark:border-amber-500/70 dark:bg-amber-500/10 peer-checked:border-amber-600 peer-checked:bg-amber-600 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-400 text-white dark:text-slate-950',
   crimson:
-    'border-rose-500/60 peer-checked:border-rose-400 peer-checked:bg-rose-500 text-white',
+    'border-amber-400 bg-amber-50/70 dark:border-amber-500/70 dark:bg-amber-500/10 peer-checked:border-amber-600 peer-checked:bg-amber-600 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-400 text-white dark:text-slate-950',
   emerald:
-    'border-emerald-500/60 peer-checked:border-emerald-400 peer-checked:bg-emerald-500 text-slate-950',
+    'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900 peer-checked:border-emerald-600 peer-checked:bg-emerald-600 dark:peer-checked:border-emerald-400 dark:peer-checked:bg-emerald-400 text-white dark:text-slate-950',
 };
 
 export function CrystalCheckbox({
@@ -29,7 +30,7 @@ export function CrystalCheckbox({
   return (
     <label
       htmlFor={id}
-      className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-cyan-500/10"
+      className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70"
     >
       <input
         id={id}
@@ -42,7 +43,7 @@ export function CrystalCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`flex h-5 w-5 items-center justify-center rounded border-2 bg-white/80 transition dark:bg-slate-950/75 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-700 dark:peer-focus-visible:ring-cyan-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-offset-slate-950 ${ACCENT_STYLES[accent]}`}
+        className={`flex h-5 w-5 items-center justify-center rounded border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-600 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-sky-400 dark:peer-focus-visible:ring-offset-[#111827] ${ACCENT_STYLES[accent]}`}
       >
         {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
       </span>

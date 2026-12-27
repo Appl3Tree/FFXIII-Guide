@@ -58,27 +58,27 @@ function ensureLabelMaps(): void {
 
   for (const ch of WALKTHROUGH_CHAPTERS) {
     for (const cp of ch.checkpoints) {
-      safe[cp.id] = `Ch.${ch.chapterNumber}: ${redactSpoilers(cp.label, true)}`;
-      full[cp.id] = `Ch.${ch.chapterNumber} (${ch.realTitle}): ${cp.label}`;
+      safe[cp.id] = `Chapter ${ch.chapterNumber}: ${redactSpoilers(cp.label, true)}`;
+      full[cp.id] = `Chapter ${ch.chapterNumber} (${ch.realTitle}): ${cp.label}`;
     }
   }
 
   for (const sp of TREASURE_SPHERES) {
     const safeMap = redactSpoilers(sp.map, true);
-    safe[sp.id] = `Ch.${sp.chapterNumber} Sphere: ${sp.item} (${safeMap})`;
-    full[sp.id] = `Ch.${sp.chapterNumber} Sphere: ${sp.item} (${sp.location} — ${sp.map})`;
+    safe[sp.id] = `Chapter ${sp.chapterNumber} Treasure: ${redactSpoilers(sp.item, true)} (${safeMap})`;
+    full[sp.id] = `Chapter ${sp.chapterNumber} Treasure: ${sp.item} (${sp.location} — ${sp.map})`;
   }
 
   for (const w of WEAPON_FAMILIES) {
-    safe[`wpn-t1-${w.id}`] = `Weapon T1: ${w.tier1Name} (${w.characterName})`;
-    full[`wpn-t1-${w.id}`] = `Weapon T1: ${w.tier1Name} (${w.characterName})`;
-    safe[`wpn-t2-${w.id}`] = `Weapon T2: ${w.tier2Name} (${w.characterName})`;
-    full[`wpn-t2-${w.id}`] = `Weapon T2: ${w.tier2Name} (${w.characterName})`;
+    safe[`wpn-t1-${w.id}`] = `Weapon (Base): ${w.tier1Name} (${w.characterName})`;
+    full[`wpn-t1-${w.id}`] = `Weapon (Base): ${w.tier1Name} (${w.characterName})`;
+    safe[`wpn-t2-${w.id}`] = `Weapon (Upgraded): ${w.tier2Name} (${w.characterName})`;
+    full[`wpn-t2-${w.id}`] = `Weapon (Upgraded): ${w.tier2Name} (${w.characterName})`;
   }
 
   for (const u of ULTIMATE_WEAPON_KEYS) {
-    safe[u.id] = `Weapon T3: ${u.name} (${u.characterName})`;
-    full[u.id] = `Weapon T3: ${u.name} (${u.characterName})`;
+    safe[u.id] = `Ultimate Weapon: ${u.name} (${u.characterName})`;
+    full[u.id] = `Ultimate Weapon: ${u.name} (${u.characterName})`;
   }
 
   for (const chain of ACCESSORY_CHAINS) {
@@ -89,7 +89,7 @@ function ensureLabelMaps(): void {
   }
 
   for (const part of BHAKTI_PARTS) {
-    safe[part.id] = `Robot Repair: ${part.name}`;
+    safe[part.id] = `Robot Repair: ${redactSpoilers(part.name, true)}`;
     full[part.id] = `Bhakti (Oerba): ${part.name}`;
   }
 
@@ -103,21 +103,21 @@ function ensureLabelMaps(): void {
   }
 
   for (const e of ENEMY_INTEL) {
-    const safeVariant = e.variantLabel ? ` [${redactSpoilers(e.variantLabel, true)}]` : '';
-    const fullVariant = e.variantLabel ? ` [${e.variantLabel}]` : '';
+    const safeVariant = e.variantLabel ? ` (${redactSpoilers(e.variantLabel, true)})` : '';
+    const fullVariant = e.variantLabel ? ` (${e.variantLabel})` : '';
     const safeName = redactSpoilers(e.spoilerSafeName ?? e.name, true);
-    safe[e.id] = `Intel #${String(e.slot).padStart(3, '0')}: ${safeName}${safeVariant}`;
-    full[e.id] = `Intel #${String(e.slot).padStart(3, '0')}: ${e.name}${fullVariant}`;
+    safe[e.id] = `Bestiary #${String(e.slot).padStart(3, '0')}: ${safeName}${safeVariant}`;
+    full[e.id] = `Bestiary #${String(e.slot).padStart(3, '0')}: ${e.name}${fullVariant}`;
   }
 
   for (const an of ANALECTS) {
-    safe[an.id] = `Analect ${an.numeral}: ${an.title}`;
+    safe[an.id] = `Analect ${an.numeral}: ${redactSpoilers(an.title, true)}`;
     full[an.id] = `Analect ${an.numeral}: ${an.title}`;
   }
 
   for (const a of ACHIEVEMENTS) {
-    safe[a.id] = `Achievement: ${a.name}`;
-    full[a.id] = `Achievement: ${a.name}`;
+    safe[a.id] = `Trophy: ${redactSpoilers(a.name, true)}`;
+    full[a.id] = `Trophy: ${a.name}`;
   }
 
   labelMapSafe = safe;

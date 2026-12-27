@@ -1,14 +1,47 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Cloud, CloudOff, KeyRound, LogIn, LogOut, Mail, ShieldCheck, UserPlus } from 'lucide-react';
+import { Cloud, Download, KeyRound, LogIn, LogOut, Mail, ShieldCheck, UserPlus } from 'lucide-react';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
+import type { SyncStatus } from '../../types/guide';
 import { ModalShell } from './ModalShell';
 
 interface AuthSyncModalProps {
   open: boolean;
   onClose: () => void;
+  onOpenBackup?: () => void;
 }
 
-export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
+function getFriendlySyncStatus(status: SyncStatus): string {
+  switch (status) {
+    case 'saved':
+      return 'Synced';
+    case 'saving':
+      return 'Saving…';
+    case 'loading-cloud':
+      return 'Loading your save…';
+    case 'conflict':
+      return 'Choose which save to keep';
+    case 'error':
+      return "Couldn't sync — saved on this device";
+    case 'local-only':
+    case 'signed-out':
+    default:
+      return 'Saved on this device';
+  }
+}
+
+function toFriendlyAuthError(err: unknown, fallback: string): string {
+  const raw = err instanceof Error ? err.message : '';
+  if (!raw) return fallback;
+  if (/network/i.test(raw)) {
+    return "Couldn't connect right now. Check your internet connection and try again.";
+  }
+  if (/^Authentication error/i.test(raw)) {
+    return fallback;
+  }
+  return raw;
+}
+
+export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProps) {
   const {
     user,
     firebaseEnabled,
@@ -30,7 +63,7 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  // P4-01: Always scrub credentials on close or account transition
+  // Always scrub credentials on close or account transition
   useEffect(() => {
     if (!open || user) {
       setPassword('');
@@ -74,7 +107,7 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
         setFeedback('If an account exists for that email, a reset link has been sent.');
       }
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Authentication failed.');
+      setLocalError(toFriendlyAuthError(err, "Couldn't sign in. Please check your details and try again."));
     } finally {
       setBusy(false);
     }
@@ -89,7 +122,7 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
       await signInGoogle();
       onClose();
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+      setLocalError(toFriendlyAuthError(err, "Couldn't sign in with Google. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -104,48 +137,64 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
       setPassword('');
       onClose();
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Sign-out failed.');
+      setLocalError(toFriendlyAuthError(err, "Couldn't sign out right now. Please try again."));
     } finally {
       setBusy(false);
     }
   };
+
+  const activeError =
+    localError ??
+    (syncError ? "Couldn't sync right now — your progress is still saved on this device." : null);
 
   return (
     <ModalShell
       open={open}
       onClose={onClose}
       titleId="auth-sync-modal-title"
-      title="Cloud Sync & Account"
-      subtitle="Sync your 100% progress across devices via Firebase, or play seamlessly offline."
+      title={firebaseEnabled ? 'Account & Sync' : 'Save & Sync'}
+      subtitle={
+        firebaseEnabled
+          ? 'Sign in to keep your checklist synced across your devices.'
+          : 'Your checklist and personal notes save automatically on this device.'
+      }
     >
       {!firebaseEnabled ? (
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4">
-            <CloudOff className="mt-0.5 h-5 w-5 shrink-0 text-cyan-600 dark:text-cyan-300" aria-hidden="true" />
-            <div className="space-y-1 text-sm">
-              <p className="font-semibold text-slate-900 dark:text-cyan-100">
-                Running in Local-Only Mode
-              </p>
-              <p className="text-slate-700 dark:text-slate-300">
-                Firebase environment variables (<code className="font-mono text-xs">VITE_FIREBASE_*</code>) are not configured for this build. Every checklist toggle, spoiler preference, and scratchpad note is automatically saved to your browser&apos;s LocalStorage.
-              </p>
-              <p className="text-slate-600 dark:text-slate-400">
-                Use <strong>Backup / Restore JSON</strong> in the header anytime to move saves between devices.
-              </p>
-            </div>
+          <div className="callout-info space-y-1.5 text-sm">
+            <p className="font-semibold text-slate-900 dark:text-slate-100">
+              Your progress saves automatically in this browser
+            </p>
+            <p className="text-slate-700 dark:text-slate-300">
+              Cloud sign-in isn&apos;t turned on for this site yet. To keep a copy or move your
+              checklist to another device, download a backup file anytime.
+            </p>
           </div>
+          {onOpenBackup && (
+            <button
+              type="button"
+              onClick={onOpenBackup}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Open Backup &amp; Restore
+            </button>
+          )}
         </div>
       ) : user ? (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4">
-            <div className="flex items-center gap-3 min-w-0">
-              <Cloud className="h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+            <div className="flex min-w-0 items-center gap-3">
+              <Cloud
+                className="h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400"
+                aria-hidden="true"
+              />
               <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900 dark:text-emerald-100">
-                  {user.email ?? user.displayName ?? 'Signed-in Player'}
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  {user.email ?? user.displayName ?? 'Signed in'}
                 </p>
-                <p className="font-mono text-xs text-slate-600 dark:text-slate-300">
-                  Status: {syncStatus} · Path: /users/…/guides/ff13
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  {getFriendlySyncStatus(syncStatus)}
                 </p>
               </div>
             </div>
@@ -153,18 +202,19 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
               type="button"
               disabled={busy}
               onClick={handleSignOut}
-              className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 text-sm font-semibold text-rose-800 transition hover:bg-rose-500/20 disabled:opacity-50 dark:text-rose-200"
+              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              Sign Out
+              Sign out
             </button>
           </div>
-          {(localError || syncError) && (
+
+          {activeError && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-900 dark:text-rose-200"
+              className="callout-danger flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-rose-800 dark:text-rose-200"
             >
-              <span>{localError ?? syncError}</span>
+              <span>{activeError}</span>
               <button
                 type="button"
                 disabled={busy}
@@ -172,15 +222,16 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
                   setBusy(true);
                   void retrySync().finally(() => setBusy(false));
                 }}
-                className="rounded bg-cyan-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-cyan-800 disabled:opacity-50"
+                className="rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
               >
-                {busy ? 'Retrying…' : 'Retry Sync'}
+                {busy ? 'Trying again…' : 'Try again'}
               </button>
             </div>
           )}
-          <p className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <ShieldCheck className="h-4 w-4 text-cyan-500 shrink-0" aria-hidden="true" />
-            Firestore security rules isolate your save strictly to your authenticated UID.
+
+          <p className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+            Your saved progress is private to your account.
           </p>
         </div>
       ) : (
@@ -189,24 +240,28 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
             type="button"
             disabled={busy}
             onClick={handleGoogle}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 font-semibold text-slate-900 transition hover:bg-cyan-500/25 disabled:opacity-50 dark:text-cyan-100"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             Continue with Google
           </button>
 
-          <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            <span className="h-px flex-1 bg-cyan-500/20" />
-            <span>or email</span>
-            <span className="h-px flex-1 bg-cyan-500/20" />
+          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+            <span>or use email</span>
+            <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
           </div>
 
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Email authentication mode">
+          <div
+            className="flex flex-wrap gap-1.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/80"
+            role="tablist"
+            aria-label="Email sign-in options"
+          >
             {(
               [
-                { id: 'signin', label: 'Sign In', icon: LogIn },
-                { id: 'signup', label: 'Create Account', icon: UserPlus },
-                { id: 'reset', label: 'Reset Password', icon: KeyRound },
+                { id: 'signin', label: 'Sign in', icon: LogIn },
+                { id: 'signup', label: 'Create account', icon: UserPlus },
+                { id: 'reset', label: 'Reset password', icon: KeyRound },
               ] as const
             ).map((tab, idx, arr) => {
               const Icon = tab.icon;
@@ -241,10 +296,10 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
                     setLocalError(null);
                     setFeedback(null);
                   }}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-xs font-semibold transition ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium ${
                     active
-                      ? 'border-cyan-400 bg-cyan-500/20 text-slate-900 dark:text-cyan-100'
-                      : 'border-cyan-500/20 text-slate-600 hover:bg-cyan-500/10 dark:text-slate-300'
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-slate-100'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -264,7 +319,7 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
             <div>
               <label
                 htmlFor="auth-email"
-                className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
+                className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
                 Email
               </label>
@@ -275,7 +330,7 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-11 w-full rounded-lg border border-cyan-500/30 bg-white/90 px-3 text-base text-slate-900 dark:bg-slate-950/75 dark:text-slate-100 sm:text-sm"
+                className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:border-sky-600 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
               />
             </div>
 
@@ -283,9 +338,9 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
               <div>
                 <label
                   htmlFor="auth-password"
-                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-700 dark:text-slate-300"
+                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
-                  Password (min. 6 characters)
+                  Password <span className="font-normal text-slate-500 dark:text-slate-400">(at least 6 characters)</span>
                 </label>
                 <input
                   id="auth-password"
@@ -295,24 +350,24 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-cyan-500/30 bg-white/90 px-3 text-base text-slate-900 dark:bg-slate-950/75 dark:text-slate-100 sm:text-sm"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:border-sky-600 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
                 />
               </div>
             )}
 
-            {(localError || syncError) && (
+            {activeError && (
               <p
                 role="alert"
-                className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-800 dark:text-rose-200"
+                className="callout-danger text-xs font-medium text-rose-800 dark:text-rose-200"
               >
-                {localError ?? syncError}
+                {activeError}
               </p>
             )}
 
             {feedback && (
               <p
                 role="status"
-                className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-emerald-200"
+                className="callout-info text-xs font-medium text-slate-800 dark:text-slate-200"
               >
                 {feedback}
               </p>
@@ -321,14 +376,14 @@ export function AuthSyncModal({ open, onClose }: AuthSyncModalProps) {
             <button
               type="submit"
               disabled={busy}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-cyan-700 px-4 font-semibold text-white transition hover:bg-cyan-800 disabled:opacity-50"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               {mode === 'signin'
-                ? 'Sign In with Email'
+                ? 'Sign in with email'
                 : mode === 'signup'
-                  ? 'Create Account'
-                  : 'Send Password Reset'}
+                  ? 'Create account'
+                  : 'Send reset link'}
             </button>
           </form>
         </div>

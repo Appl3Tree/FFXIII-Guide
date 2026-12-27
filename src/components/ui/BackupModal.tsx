@@ -9,6 +9,23 @@ interface BackupModalProps {
   onClose: () => void;
 }
 
+function toFriendlyImportError(err: unknown): string {
+  const msg = err instanceof Error ? err.message : '';
+  if (/empty/i.test(msg)) {
+    return 'That file is empty.';
+  }
+  if (/exceeds|size|1 MB/i.test(msg)) {
+    return 'That file is too large to be a guide backup.';
+  }
+  if (/different guide|guideSlug|slug/i.test(msg)) {
+    return 'That backup file is for a different guide.';
+  }
+  if (/JSON|format|schema|object|version/i.test(msg)) {
+    return "That file doesn't look like a Final Fantasy XIII guide backup.";
+  }
+  return "Couldn't restore that file. Make sure you chose a backup downloaded from this guide.";
+}
+
 export function BackupModal({ open, onClose }: BackupModalProps) {
   const { exportBackup, importBackup, resetProgress, state, user } = useGuideProgress();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -36,7 +53,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
     a.download = `ff13-guide-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusMsg('Backup JSON downloaded successfully.');
+    setStatusMsg('Backup file downloaded.');
   };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -46,7 +63,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > MAX_IMPORT_BYTES) {
-      setErrorMsg('Backup file exceeds maximum allowed size (1 MB).');
+      setErrorMsg('That file is too large to be a guide backup.');
       e.target.value = '';
       return;
     }
@@ -54,12 +71,14 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
       const text = await file.text();
       if (gen !== importGenRef.current) return;
       const result = importBackup(text);
+      const itemsLabel = result.checkedCount === 1 ? 'item' : 'items';
+      const notesLabel = result.notesCount === 1 ? 'note' : 'notes';
       setStatusMsg(
-        `Restored ${result.checkedCount} checked items and ${result.notesCount} note(s).`,
+        `Restored ${result.checkedCount} completed ${itemsLabel} and ${result.notesCount} ${notesLabel}.`,
       );
     } catch (err) {
       if (gen !== importGenRef.current) return;
-      setErrorMsg(err instanceof Error ? err.message : 'Invalid backup file.');
+      setErrorMsg(toFriendlyImportError(err));
     } finally {
       e.target.value = '';
     }
@@ -71,49 +90,52 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
     setConfirmReset(false);
     setStatusMsg(
       user
-        ? 'All checklist progress and notes have been cleared locally and queued for Cloud Sync.'
-        : 'All local checklist progress and scratchpad notes have been cleared.',
+        ? 'All checklist progress and notes have been cleared on this device and your synced account.'
+        : 'All checklist progress and notes have been cleared.',
     );
   };
+
+  const checkedCount = Object.keys(state.checked).length;
+  const notesCount = Object.keys(state.notes).length;
 
   return (
     <ModalShell
       open={open}
       onClose={onClose}
       titleId="backup-modal-title"
-      title="Backup & Restore Progress"
-      subtitle="Export a validated JSON backup or restore a previous FFXIII guide snapshot."
+      title="Save & Restore Progress"
+      subtitle="Download a copy of your checklist and notes, or restore from a saved file."
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-3.5 text-sm text-slate-700 dark:text-slate-300">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
           Currently tracking{' '}
-          <strong className="font-mono text-slate-900 dark:text-cyan-200">
-            {Object.keys(state.checked).length}
+          <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+            {checkedCount}
           </strong>{' '}
-          completed items and{' '}
-          <strong className="font-mono text-slate-900 dark:text-cyan-200">
-            {Object.keys(state.notes).length}
+          completed {checkedCount === 1 ? 'item' : 'items'} and{' '}
+          <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+            {notesCount}
           </strong>{' '}
-          personal notes.
+          personal {notesCount === 1 ? 'note' : 'notes'}.
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <button
             type="button"
             onClick={handleExport}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-cyan-700 px-4 text-sm font-semibold text-white transition hover:bg-cyan-800"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            Export JSON Backup
+            Download Backup
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 text-sm font-semibold text-slate-900 transition hover:bg-cyan-500/25 dark:text-cyan-100"
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
-            Import JSON Backup
+            Restore from File
           </button>
           <input
             ref={fileInputRef}
@@ -121,14 +143,14 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
             accept="application/json,.json"
             onChange={handleFileChange}
             className="sr-only"
-            aria-label="Import FFXIII backup JSON file"
+            aria-label="Choose a guide backup file"
           />
         </div>
 
         {statusMsg && (
           <p
             role="status"
-            className="rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-medium text-emerald-800 dark:text-emerald-200"
+            className="callout-info text-xs font-medium text-slate-800 dark:text-slate-200"
           >
             {statusMsg}
           </p>
@@ -137,41 +159,41 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
         {errorMsg && (
           <p
             role="alert"
-            className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-800 dark:text-rose-200"
+            className="callout-danger text-xs font-medium text-rose-800 dark:text-rose-200"
           >
             {errorMsg}
           </p>
         )}
 
-        <div className="border-t border-cyan-500/20 pt-4">
+        <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
           {!confirmReset ? (
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-rose-500/35 px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-500/15 dark:text-rose-300"
+              className="inline-flex h-10 items-center gap-2 rounded-lg border border-rose-200 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              {user ? 'Reset All Progress (Local + Cloud)' : 'Reset All Local Progress'}
+              Reset All Progress
             </button>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/45 bg-rose-500/10 p-3">
-              <p className="text-xs font-semibold text-rose-800 dark:text-rose-200">
+            <div className="callout-danger flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-medium text-rose-900 dark:text-rose-200">
                 {user
-                  ? 'Clear all checked items & notes locally AND in your Cloud Save? (Export a backup first!)'
-                  : 'Clear all checked items & notes? (Export a backup first!)'}
+                  ? 'Clear every checked item and note from this device and your synced account? Download a backup first if you might want them back.'
+                  : 'Clear every checked item and note? Download a backup first if you might want them back.'}
               </p>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="rounded-lg border border-slate-400/40 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500"
+                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
                 >
                   Confirm Reset
                 </button>

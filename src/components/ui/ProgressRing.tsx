@@ -19,7 +19,7 @@ export function ProgressRing({
 
   return (
     <div
-      className="relative inline-flex items-center justify-center shrink-0"
+      className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
       role="progressbar"
       aria-label={label}
@@ -36,27 +36,25 @@ export function ProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-slate-300/70 dark:text-slate-700/70"
+          className="text-slate-200 dark:text-slate-800"
         />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="url(#ff13RingGrad)"
+          stroke="currentColor"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           strokeLinecap="round"
+          className="text-sky-600 dark:text-sky-400"
         />
-        <defs>
-          <linearGradient id="ff13RingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#22d3ee" />
-            <stop offset="100%" stopColor="#34d399" />
-          </linearGradient>
-        </defs>
       </svg>
-      <span className="absolute font-mono text-xs font-bold text-slate-900 dark:text-cyan-100">
+      <span
+        className="absolute font-semibold tabular-nums text-slate-900 dark:text-slate-100"
+        style={{ fontSize: size <= 42 ? '10px' : '12px' }}
+      >
         {displayPct}%
       </span>
     </div>

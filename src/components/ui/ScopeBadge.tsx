@@ -2,28 +2,28 @@ import type { ScopeTag, TrapSeverity } from '../../types/guide';
 
 const SCOPE_META: Record<ScopeTag, { label: string; cls: string }> = {
   base: {
-    label: 'Base Story',
-    cls: 'border-sky-500/35 bg-sky-500/10 text-sky-800 dark:text-sky-200',
+    label: 'Story',
+    cls: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
   },
   missable: {
-    label: 'Missable / Trap',
-    cls: 'border-rose-500/45 bg-rose-500/15 text-rose-800 dark:text-rose-200',
+    label: 'Missable',
+    cls: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   },
   postgame: {
     label: 'Postgame',
-    cls: 'border-emerald-500/40 bg-emerald-500/12 text-emerald-800 dark:text-emerald-200',
+    cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
   },
   dlc: {
     label: 'DLC',
-    cls: 'border-violet-500/40 bg-violet-500/12 text-violet-800 dark:text-violet-200',
+    cls: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
   },
   'ng-plus': {
-    label: 'NG+',
-    cls: 'border-amber-500/40 bg-amber-500/12 text-amber-800 dark:text-amber-200',
+    label: 'New Game+',
+    cls: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
   },
   'platform-specific': {
-    label: 'Platform Note',
-    cls: 'border-cyan-500/40 bg-cyan-500/12 text-cyan-800 dark:text-cyan-200',
+    label: 'Version note',
+    cls: 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300',
   },
 };
 
@@ -31,7 +31,7 @@ export function ScopeBadge({ tag }: { tag: ScopeTag }) {
   const meta = SCOPE_META[tag];
   return (
     <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide ${meta.cls}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.cls}`}
     >
       {meta.label}
     </span>
@@ -40,20 +40,20 @@ export function ScopeBadge({ tag }: { tag: ScopeTag }) {
 
 const TRAP_META: Record<TrapSeverity, { label: string; cls: string }> = {
   fatal: {
-    label: 'DO NOT SELL / DISMANTLE',
-    cls: 'border-rose-500/60 bg-rose-500/20 text-rose-900 dark:text-rose-200',
+    label: 'Do not sell',
+    cls: 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
   },
   'high-risk': {
-    label: 'FINITE — KEEP PATH',
-    cls: 'border-amber-500/60 bg-amber-500/20 text-amber-900 dark:text-amber-200',
+    label: 'Keep to upgrade',
+    cls: 'bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
   },
   limited: {
-    label: 'LIMITED SOURCE',
-    cls: 'border-violet-500/50 bg-violet-500/15 text-violet-900 dark:text-violet-200',
+    label: 'Limited',
+    cls: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
   },
   buyable: {
-    label: 'SHOP / FARMABLE',
-    cls: 'border-emerald-500/40 bg-emerald-500/12 text-emerald-900 dark:text-emerald-200',
+    label: 'Buyable',
+    cls: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
   },
 };
 
@@ -61,7 +61,7 @@ export function TrapBadge({ severity }: { severity: TrapSeverity }) {
   const meta = TRAP_META[severity];
   return (
     <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide ${meta.cls}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.cls}`}
     >
       {meta.label}
     </span>

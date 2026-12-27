@@ -62,46 +62,46 @@ export function TitansTrialsSvg({
   onSelectMission,
   spoilerSafe,
 }: TitansTrialsSvgProps) {
-  const isTrialDone = (num: number) => {
+  const isTrialFiveStar = (num: number) => {
+    const pad = String(num).padStart(2, '0');
+    return Boolean(checked[`mission-${pad}`]);
+  };
+  const isTrialCleared = (num: number) => {
     const pad = String(num).padStart(2, '0');
     return Boolean(checked[`mission-${pad}`] || checked[`mission-clear-${pad}`]);
   };
-  const completedTrials = TRIAL_NODES.filter((n) => isTrialDone(n.mission)).length;
-  const m51Done = isTrialDone(51);
+
+  const completedTrials = TRIAL_NODES.filter((n) => isTrialCleared(n.mission)).length;
+  const m51Cleared = isTrialCleared(51);
+  const m51FiveStar = isTrialFiveStar(51);
 
   const m51Label = spoilerSafe
-    ? 'SECRET E7 · M51: FINAL TRIAL (GENJI GLOVE)'
-    : 'SECRET E7 · M51: ATTACUS (GENJI GLOVE)';
+    ? 'E7 · M51: Secret Final Trial (Genji Glove)'
+    : 'E7 · M51: Attacus (Genji Glove)';
   const m51Aria = spoilerSafe
-    ? `Jump to Mission 51 Secret Final Trial (${m51Done ? 'completed' : 'incomplete'})`
-    : `Jump to Mission 51: Attacus, the Soulless (${m51Done ? 'completed' : 'incomplete'})`;
+    ? `Jump to Mission 51 Secret Final Trial (${m51FiveStar ? '5-starred' : m51Cleared ? 'cleared' : 'not cleared'})`
+    : `Jump to Mission 51: Attacus, the Soulless (${m51FiveStar ? '5-starred' : m51Cleared ? 'cleared' : 'not cleared'})`;
 
   return (
-    <div className="crystal-panel rounded-2xl p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3
-            id="titans-trials-svg-title"
-            className="font-display text-lg font-bold tracking-wide text-slate-900 dark:text-cyan-100"
-          >
-            Titan&apos;s Trials (Faultwarrens) — Verified Missions 35–51 Tree
-          </h3>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="space-y-0.5">
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Minimum 7 runs total: clear all 16 trials (M35–M50) to unlock secret{' '}
-            <strong className="text-amber-800 dark:text-amber-300">
+            Choose one path through the Faultwarrens per run; repeat to clear all 17 trials.
+            Clearing M35–M50 unlocks{' '}
+            <strong className="text-slate-900 dark:text-slate-100">
               {spoilerSafe
-                ? 'M51 Secret Final Trial (Genji Glove #1)'
-                : 'M51 Attacus (Genji Glove #1)'}
+                ? 'M51 Secret Final Trial (Genji Glove)'
+                : 'M51 Attacus (Genji Glove)'}
             </strong>{' '}
-            at any Tier D node (D1–D4). Click any node to jump to its 5-Star strategy.
+            at any Tier D stone (D1–D4). Click any node to jump to its strategy.
           </p>
         </div>
-        <span className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-bold text-emerald-800 dark:text-emerald-200">
-          Trials: {completedTrials + (m51Done ? 1 : 0)}/17
+        <span className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-300">
+          {completedTrials + (m51Cleared ? 1 : 0)}/17 cleared
         </span>
       </div>
 
-      <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-300 md:hidden">Swipe across the diagram to see the right-hand branches.</p>
       <div
         role="region"
         tabIndex={0}
@@ -111,16 +111,17 @@ export function TitansTrialsSvg({
         <svg
           viewBox="0 0 960 478"
           role="group"
-          aria-labelledby="titans-trials-svg-title"
-          className="h-auto w-full min-w-[680px] rounded-xl border border-cyan-500/25 bg-slate-950/95"
+          aria-label="Titan's Trials Route Map (Missions 35–51)"
+          className="h-auto w-full min-w-[680px] rounded-lg border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
         >
-          <title>Titan&apos;s Trials Faultwarrens Branching Tree (Missions 35–51)</title>
+          <title>Titan&apos;s Trials Route Map (Missions 35–51)</title>
 
           {/* Standard Tier Edges */}
           {TRIAL_EDGES.map(([from, to]) => {
             const a = NODE_BY_TIER[from]!;
             const b = NODE_BY_TIER[to]!;
-            const bothDone = isTrialDone(a.mission) && isTrialDone(b.mission);
+            const bothFiveStar = isTrialFiveStar(a.mission) && isTrialFiveStar(b.mission);
+            const bothCleared = isTrialCleared(a.mission) && isTrialCleared(b.mission);
             return (
               <line
                 key={`${from}-${to}`}
@@ -128,45 +129,59 @@ export function TitansTrialsSvg({
                 y1={a.y + 24}
                 x2={b.x}
                 y2={b.y - 24}
-                stroke={bothDone ? '#34d399' : '#38bdf8'}
-                strokeOpacity={bothDone ? 0.92 : 0.55}
-                strokeWidth={bothDone ? 2.4 : 1.6}
+                strokeWidth={bothCleared ? 2.2 : 1.5}
+                className={
+                  bothFiveStar
+                    ? 'stroke-emerald-500 dark:stroke-emerald-400'
+                    : bothCleared
+                      ? 'stroke-sky-500 dark:stroke-sky-400'
+                      : 'stroke-slate-300 dark:stroke-slate-700'
+                }
               />
             );
           })}
 
-          {/* P2-03: Clean outer-gutter unlock paths from Tier D (left & right rails, never cutting behind Tier E) */}
+          {/* Outer-gutter unlock paths from Tier D (left & right rails) */}
           <path
             d="M 69 278 L 16 278 L 16 440 L 320 440"
             fill="none"
-            stroke="#fbbf24"
-            strokeOpacity={completedTrials === 16 ? 0.92 : 0.58}
             strokeWidth="1.6"
             strokeDasharray="6 4"
+            className={
+              completedTrials === 16
+                ? 'stroke-amber-500 dark:stroke-amber-400'
+                : 'stroke-amber-400/70 dark:stroke-amber-500/60'
+            }
           />
           <path
             d="M 891 278 L 944 278 L 944 440 L 640 440"
             fill="none"
-            stroke="#fbbf24"
-            strokeOpacity={completedTrials === 16 ? 0.92 : 0.58}
             strokeWidth="1.6"
             strokeDasharray="6 4"
+            className={
+              completedTrials === 16
+                ? 'stroke-amber-500 dark:stroke-amber-400'
+                : 'stroke-amber-400/70 dark:stroke-amber-500/60'
+            }
           />
 
           {/* Nodes A1..E6 */}
           {TRIAL_NODES.map((node) => {
-            const done = isTrialDone(node.mission);
-            const isKeyShop = node.mission === 46 || node.mission === 45;
+            const fiveStar = isTrialFiveStar(node.mission);
+            const cleared = isTrialCleared(node.mission);
+            const isKeyReward = node.mission === 46 || node.mission === 45;
             const isTierD = node.tier.startsWith('D');
+            const stateLabel = fiveStar ? '5-starred' : cleared ? 'cleared' : 'not cleared';
+
             return (
               <g
                 key={node.tier}
                 transform={`translate(${node.x - 66}, ${node.y - 24})`}
                 onClick={() => onSelectMission(node.mission)}
-                className="cursor-pointer focus:outline-none [&:focus-visible>rect]:stroke-white [&:focus-visible>rect]:stroke-[3px]"
+                className="cursor-pointer focus:outline-none [&:focus-visible>rect]:stroke-sky-600 [&:focus-visible>rect]:stroke-[3px] dark:[&:focus-visible>rect]:stroke-sky-300"
                 role="button"
                 tabIndex={0}
-                aria-label={`Jump to Mission ${node.mission}: ${node.mark} (${done ? 'completed' : 'incomplete'})`}
+                aria-label={`Jump to Mission ${node.mission}: ${node.mark} (${stateLabel})`}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -177,18 +192,30 @@ export function TitansTrialsSvg({
                 <rect
                   width="132"
                   height="48"
-                  rx="9"
-                  fill={done ? '#064e3b' : isKeyShop ? '#2e1065' : '#0b1931'}
-                  stroke={done ? '#34d399' : isKeyShop ? '#fbbf24' : '#38bdf8'}
-                  strokeWidth={done ? '2.2' : '1.4'}
+                  rx="8"
+                  strokeWidth={cleared ? '2' : '1.4'}
+                  className={
+                    fiveStar
+                      ? 'fill-emerald-50 stroke-emerald-500 dark:fill-emerald-950/70 dark:stroke-emerald-400'
+                      : cleared
+                        ? 'fill-sky-50 stroke-sky-500 dark:fill-sky-950/70 dark:stroke-sky-400'
+                        : isKeyReward
+                          ? 'fill-amber-50/80 stroke-amber-400 dark:fill-amber-950/45 dark:stroke-amber-400/80'
+                          : 'fill-white stroke-slate-300 dark:fill-slate-900 dark:stroke-slate-700'
+                  }
                 />
                 <text
                   x="8"
-                  y="17"
-                  fill={done ? '#6ee7b7' : '#7dd3fc'}
+                  y="16.5"
                   fontSize="10.5"
                   fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
+                  className={`tabular-nums ${
+                    fiveStar
+                      ? 'fill-emerald-800 dark:fill-emerald-300'
+                      : cleared
+                        ? 'fill-sky-800 dark:fill-sky-300'
+                        : 'fill-sky-700 dark:fill-sky-300'
+                  }`}
                 >
                   {node.tier} · M{node.mission}
                 </text>
@@ -197,30 +224,31 @@ export function TitansTrialsSvg({
                     x="124"
                     y="16"
                     textAnchor="end"
-                    fill="#fbbf24"
                     fontSize="8.5"
-                    fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
+                    fontWeight="600"
+                    className="fill-amber-700 tabular-nums dark:fill-amber-300"
                   >
                     →M51
                   </text>
                 )}
                 <text
                   x="8"
-                  y="31"
-                  fill="#f8fafc"
+                  y="30.5"
                   fontSize="10"
                   fontWeight="600"
-                  fontFamily="Inter, sans-serif"
+                  className="fill-slate-900 dark:fill-slate-100"
                 >
                   {node.mark}
                 </text>
                 <text
                   x="8"
-                  y="42.5"
-                  fill={isKeyShop ? '#fde68a' : '#94a3b8'}
-                  fontSize="9"
-                  fontFamily="JetBrains Mono, monospace"
+                  y="42"
+                  fontSize="9.2"
+                  className={
+                    isKeyReward && !cleared
+                      ? 'fill-amber-800 font-medium dark:fill-amber-200'
+                      : 'fill-slate-600 dark:fill-slate-400'
+                  }
                 >
                   {node.reward}
                 </text>
@@ -232,7 +260,7 @@ export function TitansTrialsSvg({
           <g
             transform="translate(320, 416)"
             onClick={() => onSelectMission(51)}
-            className="cursor-pointer focus:outline-none [&:focus-visible>rect]:stroke-white [&:focus-visible>rect]:stroke-[3px]"
+            className="cursor-pointer focus:outline-none [&:focus-visible>rect]:stroke-sky-600 [&:focus-visible>rect]:stroke-[3px] dark:[&:focus-visible>rect]:stroke-sky-300"
             role="button"
             tabIndex={0}
             aria-label={m51Aria}
@@ -246,37 +274,52 @@ export function TitansTrialsSvg({
             <rect
               width="320"
               height="48"
-              rx="10"
-              fill={m51Done ? '#064e3b' : '#451a03'}
-              stroke={m51Done ? '#34d399' : '#fbbf24'}
-              strokeWidth="2.2"
+              rx="9"
+              strokeWidth="2"
+              className={
+                m51FiveStar
+                  ? 'fill-emerald-50 stroke-emerald-500 dark:fill-emerald-950/75 dark:stroke-emerald-400'
+                  : m51Cleared
+                    ? 'fill-sky-50 stroke-sky-500 dark:fill-sky-950/75 dark:stroke-sky-400'
+                    : 'fill-amber-50 stroke-amber-500 dark:fill-amber-950/65 dark:stroke-amber-400'
+              }
             />
             <text
               x="160"
               y="20"
               textAnchor="middle"
-              fill={m51Done ? '#a7f3d0' : '#fef3c7'}
               fontSize="12"
               fontWeight="700"
-              fontFamily="JetBrains Mono, monospace"
+              className={`tabular-nums ${
+                m51FiveStar
+                  ? 'fill-emerald-900 dark:fill-emerald-200'
+                  : m51Cleared
+                    ? 'fill-sky-900 dark:fill-sky-200'
+                    : 'fill-amber-950 dark:fill-amber-100'
+              }`}
             >
               {m51Label}
             </text>
             <text
               x="160"
-              y="37"
+              y="36.5"
               textAnchor="middle"
-              fill="#fde68a"
               fontSize="10"
-              fontFamily="Inter, sans-serif"
+              className={
+                m51FiveStar
+                  ? 'fill-emerald-700 dark:fill-emerald-300'
+                  : m51Cleared
+                    ? 'fill-sky-700 dark:fill-sky-300'
+                    : 'fill-amber-800 dark:fill-amber-200'
+              }
             >
-              Spawns at D1, D2, D3, or D4 after clearing all 16 trials (M35–M50)
+              Spawns at D1, D2, D3, or D4 after clearing M35–M50
             </text>
           </g>
         </svg>
       </div>
-      <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400 sm:hidden">
-        Swipe horizontally to inspect full Titan&apos;s Trials tree.
+      <p className="text-xs text-slate-500 dark:text-slate-400 md:hidden">
+        Scroll sideways to view the full diagram
       </p>
     </div>
   );

@@ -158,7 +158,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
     category: 'Elemental Rings',
     trapSeverity: 'fatal',
     trapWarning:
-      'FATAL TREASURE HUNTER TRAP: Zero Elemental Rings are sold in shops! Never sell your last Ring or Charm route for an unfinished element. Tier-1 Rings can be recovered by dismantling EITHER the matching Elemental Charm★ OR the matching Tier-3 Ring★ (so even a surviving Tier-2 Ring can upgrade → Tier-3★ → dismantle → Tier-1!).',
+      'No Elemental Rings are sold in shops. Never sell your last Ring or Charm for an unfinished element — Tier-1 Rings can be recovered by dismantling either the matching Elemental Charm★ or the matching Tier-3 Ring★ (so a surviving Tier-2 Ring can still upgrade to Tier-3★ and dismantle back to Tier-1).',
     dismantleNote:
       'Dual backup recovery: Dismantle matching Elemental Charm★ OR Tier-3 Ring★ → Tier-1 Ring (then Cobaltite → Tier 2, Uraninite → Tier 3).',
     tags: ['base', 'missable'],
@@ -195,7 +195,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
     category: 'Elemental Charms',
     trapSeverity: 'fatal',
     trapWarning:
-      'FINITE RECOVERY ITEMS: Only 1–2 copies of each Charm exist in the entire game! Register pickup, NEVER sell them, and NEVER upgrade your last backup Charm with Mnar Stone → Twenty-Sided Die until its Elemental Ring line is 100% finished!',
+      'Only 1–2 copies of each Elemental Charm exist in the game. Never sell them, and wait to turn your last backup Charm into a Twenty-Sided Die until its matching Elemental Ring family is finished.',
     dismantleNote:
       'Dismantling a ★ Charm yields its matching Tier-1 Ring. Only ONE Charm (or Mission 48 reward) is needed for Twenty-Sided Die.',
     tags: ['base', 'missable', 'postgame'],

@@ -16,7 +16,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       {
         kind: 'encounters',
         zoneLabel: 'Opening cinematic — Anavatapta Warmech',
-        scanRule: 'Victory fills this Intel entry. You start in Odin’s Gestalt Mode, where Libra and items are unavailable.',
+        scanRule: 'Winning completes this Bestiary entry automatically. You start in Odin’s Gestalt Mode, where Libra and items are unavailable.',
         intelIds: ['intel-071'],
         notes: {
           'intel-071': 'Use Autogestalt to build chain, then finish with Zantetsuken at the end of the gauge. If Odin leaves it alive, Omnegator blocks all damage until Stagger; Retry is usually quicker.',
@@ -212,7 +212,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       { kind: 'prose', text: 'Follow the street past the Humbabas and Juggernauts until the scene by the large plaza. Save at the second station; keep this save until the glass decision is resolved.' },
       {
         kind: 'callout', tone: 'missable', title: 'Choose before approaching the building',
-        body: 'The Adamantoise is outside on your left. If it is alive, leave BOTH spheres unopened and stay off the glass. You can finish the story route without touching any of the glass or its spheres.',
+        body: 'The Adamantoise is outside on your left. If it is alive, leave both spheres unopened and stay off the glass. You can finish the story route without touching any of the glass or its spheres.',
         bullets: [
           'Bypass now: leave the turtle alone and keep your field deck. Continue to the soldier fights below, then take the solid outer ramp around the glass. Do not mark either glass pickup.',
           'Collect now: fight and defeat the turtle outside first. Attempt the setup below only if you have the abilities, TP and patience for a chance-based kill; otherwise take the bypass.',
@@ -259,7 +259,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       { kind: 'pickup', sphereIds: ['sph-ch12-15'] },
       { kind: 'prose', text: 'Back out on the solid landing. Take the opposite yellow room through the right turnstiles.' },
       { kind: 'pickup', sphereIds: ['sph-ch12-16'] },
-      { kind: 'prose', text: 'Clear the remaining soldiers and head up to Edenhall’s door. If you bypassed, leave the Plaza sweep milestone incomplete. When the Chapter 13 hub’s right portal opens, return from Edenhall: walk back through the Grand Foyer, use a solid outer ramp in reverse, then defeat the outside turtle before opening both glass spheres. You may also do this from a Clear Save at Stage 10. If the glass already broke, only a save from before the break restores those physical spheres.' },
+      { kind: 'prose', text: 'Clear the remaining soldiers and head up to Edenhall’s door. If you took the bypass, leave the Plaza sweep unchecked until you return. When the Chapter 13 hub’s right portal opens, return from Edenhall: walk back through the Grand Foyer, use a solid outer ramp in reverse, then defeat the outside turtle before opening both glass spheres. You may also do this from a Clear Save at Stage 10. If the glass already broke, only a save from before the break restores those physical spheres.' },
       { kind: 'milestone', checkpointIds: ['ch12-cp-02'] },
     ],
   },
@@ -298,7 +298,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       {
         kind: 'boss', bossId: 'boss-ch12-proudclad', intelIds: ['intel-080'],
         preFightCheck: [
-          'Approach the wreckage only after setting the deck. This is a separate Intel entry from the first fight; victory fills it. Libra before attacking if you want its info during the battle.',
+          'Approach the wreckage only after setting the deck. This is a separate Bestiary entry from the first fight, and winning completes it automatically. Libra before attacking if you want its info during the battle.',
           'At half HP, Limiters Deactivated restores its HP and gives it permanent Deprotect and Deshell. Keep your buffs up, defend through the retaliation, then exploit the increased damage it takes.',
         ],
       },
@@ -330,7 +330,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       { kind: 'encounters', zoneLabel: 'Beside the hub Save Station', intelIds: ['intel-199'], scanRule: repeatScan, notes: { 'intel-199': 'Four on the left, three on the right. Take one pack at a time from behind if possible; if they turn on you, Fogga first.' } },
       { kind: 'prose', text: 'Fight the packs or pass them on the way to the upper platform. Approach the map marker up the ramp to trigger the portals. On that platform facing the far end, the left portal goes to Vallis Media and the right one to Edenhall. The straight-ahead portal is inactive for now.' },
       { kind: 'milestone', checkpointIds: ['ch13-cp-01'] },
-      { kind: 'prose', text: 'If you want to finish the Plaza glass now, take the right portal, follow Edenhall back past the Grand Foyer and use the solid ramp in reverse before engaging the outside turtle. Otherwise leave that detour for the Clear Save. If you want Growth Egg or more CP now, take the left portal; Mission 55 can be attempted at Stage 9 once Mission 14 is done (tracked with full prep and encounter steps in Postgame Phase 1).' },
+      { kind: 'prose', text: 'If you want to finish the Plaza glass now, take the right portal, follow Edenhall back past the Grand Foyer and use the solid ramp in reverse before engaging the outside turtle. Otherwise leave that detour for the Clear Save. If you want Growth Egg or more CP now, take the left portal; Mission 55 can be attempted at Stage 9 once Mission 14 is done (covered in detail in the first Postgame section).' },
       { kind: 'prose', text: 'Back in the hub, approach the central statue without examining it to respawn defeated Sacrifices. If farming, keep a Catalog on an active member: Collector for Perfume, Connoisseur for Scarletite. Buy equipment only if a current fight is blocking you. When ready for the route, leave the statue alone until you have swept the optional side path below.' },
     ],
   },
@@ -551,7 +551,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       },
       {
         kind: 'boss', bossId: 'boss-ch13-tiamat', intelIds: ['intel-078'],
-        preFightCheck: ['Examine the statue when ready. Victory completes this Intel entry; Libra is useful during the fight if you want its information early.', 'Starts in the air: buff, then attack. Descent allows debuffs and Launch during Stagger; Lift-off and Descent reset chain. Reapply key buffs after Laser Rain or Pinpoint Beam removes them.'],
+        preFightCheck: ['Examine the statue when ready. Winning completes this Bestiary entry automatically; Libra is useful during the fight if you want its information early.', 'Starts in the air: buff, then attack. Descent allows debuffs and Launch during Stagger; Lift-off and Descent reset chain. Reapply key buffs after Laser Rain or Pinpoint Beam removes them.'],
       },
       { kind: 'prose', text: 'After winning, keep the guaranteed Imperial Armlet. The portal at the hub now leads to the Narthex. The side portals to Eden and Gran Pulse remain useful. If you want a little more Gil or Scarletite from the fast Sacrifice loop, do it here before leaving.' },
       { kind: 'milestone', checkpointIds: ['ch13-cp-02'], treasureRewards: [{ id: 'acc-imperial-armlet', name: "Imperial Armlet" }] },
@@ -582,13 +582,13 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       { kind: 'prose', text: 'Step through the far doorway and win the first fight. The next fight starts after the scene, without a field stop.' },
       {
         kind: 'encounters', zoneLabel: 'Finale, fight 2 — opening Merciless Judgment', intelIds: ['intel-229'],
-        scanRule: 'Heal first, then use one Librascope. If using Libra instead, use it twice and verify details during battle. The basic victory alone does not fill this entry.',
+        scanRule: 'Heal first, then use one Librascope. If using Libra instead, use it twice and verify details during battle. Winning alone does not complete this Bestiary entry.',
         notes: { 'intel-229': 'Recover from the opening Merciless Judgment in Combat Clinic. Switch to healing as Consummate Light/Darkness or recovery from Stagger approaches; you cannot shift during the attack. Cure Poison promptly with Esuna or Antidote: a tick after Judgment can kill. Use Bully to manually land your own Poison with Vanille, then Stagger and attack. Progenitorial Wrath can instantly KO even a healthy leader.' },
       },
       { kind: 'prose', text: 'Keep Poison on the boss and save your strongest offensive push for low HP, when its attacks become less predictable. If you lose, choose Retry rather than quitting to your manual save; change gear or the deck if the menu is available.' },
       {
         kind: 'encounters', zoneLabel: 'Finale, fight 3 — Doom and the 500% gauge', intelIds: ['intel-230'],
-        scanRule: 'Use a separate Librascope or two uses of Libra and check its details during battle. This is a different entry from fight 2.',
+        scanRule: 'Use a separate Librascope or two uses of Libra and check its details during battle. This is a separate Bestiary entry from fight 2.',
         notes: { 'intel-230': 'Doom starts on your leader. It takes no damage outside Stagger and can still attack even if launched. Set Haste quickly, then use Relentless Assault to reach 500%. Temporal Hollow resets chain and strips statuses while it is unstaggered, so do not wait for every debuff. During Stagger, keep attacking; heal or clear Fog/Pain only as needed. If it recovers, build another Stagger before Doom runs out.' },
       },
       { kind: 'prose', text: 'Win the third fight and let the credits reach the Clear Game save prompt. Write Clear Game data to a new slot and keep your earlier saves. Loading the cleared file opens Stage 10 and puts you back in the Narthex. Only the third fight’s rating counts for Superstar; if you did not earn five stars, you can replay the finale from the cleared file.' },
@@ -602,7 +602,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
     id: 'sec-postgame-01-clear-save-growth-egg',
     chapterId: 'postgame',
     order: 1,
-    title: 'Postgame Phase 1: Clear Save, Stage 10 & Growth Egg',
+    title: 'Postgame 1: Clear Save, Stage 10 & Growth Egg',
     party: 'Vanille, Fang, Hope',
     narrative: [
       { kind: 'prose', text: 'Load the Clear Game file you wrote after the credits, not the earlier Narthex save. Stage 10 is open at the Narthex Save Station. The finale gives no CP, so spend what you banked on useful HP and primary-role nodes for your next fight; you do not need to max the party before leaving.' },
@@ -636,7 +636,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
     id: 'sec-postgame-02-chocobo-digging-waystones-palings',
     chapterId: 'postgame',
     order: 2,
-    title: 'Postgame Phase 2: Chocobo Digging, Waystones & Palings',
+    title: 'Postgame 2: Chocobo Digging, Waystones & Palings',
     party: 'Exploration party',
     narrative: [
       { kind: 'prose', text: 'Choose travel unlocks if the next mission needs them, or keep riding after Mission 55 if you want Ribbon. If Mission 14 is still incomplete, finish it before attempting either Chocobo detour.' },
@@ -658,7 +658,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
     id: 'sec-postgame-03-primary-secondary-crystarium',
     chapterId: 'postgame',
     order: 3,
-    title: 'Postgame Phase 3: Max Primary and Secondary Roles',
+    title: 'Postgame 3: Max Primary and Secondary Roles',
     party: 'Fang, Lightning, Hope',
     narrative: [
       {
@@ -689,7 +689,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
     id: 'sec-postgame-04-faultwarrens-titans-trials',
     chapterId: 'postgame',
     order: 4,
-    title: 'Postgame Phase 4: Faultwarrens — Titan’s Trials',
+    title: 'Postgame 4: Faultwarrens — Titan’s Trials',
     party: 'Fang, Lightning, Hope',
     narrative: [
       { kind: 'hunt-plan', missionNumbers: [35] },
@@ -737,7 +737,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
     id: 'sec-postgame-05-circle-missions-56-64',
     chapterId: 'postgame',
     order: 5,
-    title: 'Postgame Phase 5: Farming Checklist, Cie’th Stone Circle & Final Missions',
+    title: 'Postgame 5: Farming Checklist, Cie’th Stone Circle & Final Missions',
     party: 'Fang, Lightning, Hope',
     narrative: [
       { kind: 'prose', text: 'Decide what you need next. For normal turtle farming, leave any one of Missions 56–62 uncleared until you are done with the normal Steppe population. For a Genji Glove or Gold Watch, you can do Missions 63 and 64 independently of the Circle.' },
@@ -817,7 +817,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
     id: 'sec-postgame-06-endgame-farming-treasure-hunter-superstar',
     chapterId: 'postgame',
     order: 6,
-    title: 'Postgame Phase 6: Endgame Farming, Treasure Hunter & Superstar',
+    title: 'Postgame 6: Endgame Farming, Treasure Hunter & Superstar',
     party: 'Fang, Lightning, Hope',
     narrative: [
       { kind: 'prose', text: 'Pick a farm for the item you actually need. For Scarletite, return to the Tesseracts hub, use a Connoisseur Catalog and fight the remaining Sacrifice packs. Save and reload or warp away and back to reset them. Keep the Scarletite you need for transformations and sell Perfume for 15,000 Gil each.' },
@@ -855,7 +855,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
       { kind: 'prose', text: 'For upgrades, use organic parts to build the EXP multiplier and apply the mechanical parts in a batch. When a gear piece reaches ★, use its listed catalyst to register the next form. Save before changing or dismantling finite gear, especially any elemental Ring or Charm that is still your last way into an unlogged family.' },
       {
         kind: 'gate-check', title: 'Before dismantling for Trapezohedrons',
-        trigger: 'Dismantle destroys the selected weapon immediately. Only consider it if you have money for the EXP and no longer need that copy in battle. Ensure it is the correct maxed TIER 3 weapon, not a starred Tier 2 weapon; don’t dismantle a finite accessory for this route.',
+        trigger: 'Dismantle destroys the selected weapon immediately. Only consider it if you have money for the EXP and no longer need that copy in battle. Make sure it’s the right maxed Tier 3 weapon, not a starred Tier 2 weapon, and never dismantle a finite accessory for this route.',
         requiredSphereIds: [],
       },
       { kind: 'prose', text: 'To turn one Trapezohedron into three, use it on a maxed Tier 2 weapon from a qualifying line, such as a Mistilteinn-line Erinye’s Cane or Shamanic Spear-line Heretic’s Halberd. Max the resulting Nirvana or Kain’s Lance all the way to ★ before dismantling it. This yields three Trapezohedrons (two net); dismantling at Tier 2 yields none. Skip the conversion if your turtle drops already cover your upgrade needs.' },

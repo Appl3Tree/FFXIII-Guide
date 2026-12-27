@@ -256,7 +256,8 @@ describe('GuideSyncEngine conflict safety & optimistic concurrency', () => {
     await engine.handleAuthChange('secret-uid-999');
     expect(errorMsg).toBeTruthy();
     expect(errorMsg).not.toContain('secret-uid-999');
-    expect(errorMsg).toContain('Firestore security rules');
+    expect(errorMsg).not.toMatch(/Firestore/i);
+    expect(errorMsg).toContain('Could not sync your save right now.');
     // Keep harness referenced so unused lint stays clean
     expect(h.getWriteCalls()).toBe(0);
   });

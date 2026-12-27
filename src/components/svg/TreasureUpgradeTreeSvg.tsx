@@ -4,33 +4,30 @@ interface TreasureUpgradeTreeSvgProps {
 
 export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgProps) {
   return (
-    <div className="crystal-panel rounded-2xl p-4">
-      <div className="mb-3">
-        <h3 className="font-display text-lg font-bold tracking-wide text-slate-900 dark:text-cyan-100">
-          Treasure Hunter — Verified Weapon Convergence &amp; Elemental Ring Safety Schematic
-        </h3>
+    <div className="space-y-3">
+      <div className="space-y-0.5">
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Total required: <strong className="font-mono">221 items</strong> (102 Weapons + 119 Accessories). Owned-once history counts;{' '}
+          Total needed: <strong className="tabular-nums text-slate-900 dark:text-slate-100">221 items</strong>{' '}
+          (102 weapons and 119 accessories). Holding an item once counts permanently;{' '}
           {spoilerSafe
-            ? 'inspect the repaired Ch. 11 village robot after collecting all 221.'
-            : 'inspect Bhakti in Oerba after collecting all 221.'}
+            ? 'check in with the repaired Chapter 11 village robot once you have held all 221.'
+            : 'check in with Bhakti in Oerba once you have held all 221.'}
         </p>
       </div>
 
-      <p className="mb-2 text-xs font-medium text-slate-700 dark:text-slate-300 md:hidden">Swipe across the diagram to see both upgrade paths.</p>
       <div
         role="region"
         tabIndex={0}
-        aria-label="Scrollable Treasure Hunter upgrade and ring safety schematic"
+        aria-label="Scrollable Weapon Upgrades and Elemental Rings diagram"
         className="overflow-x-auto pb-1"
       >
         <svg
           viewBox="0 0 980 340"
           role="img"
-          aria-label="Verified Treasure Hunter weapon 3-tier convergence schematic and elemental charm to ring recovery flow"
-          className="h-auto w-full min-w-[680px] rounded-xl border border-cyan-500/25 bg-slate-950/95"
+          aria-label="Weapon 3-tier upgrade flow and elemental charm to ring recovery guide"
+          className="h-auto w-full min-w-[680px] rounded-lg border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
         >
-          <title>Treasure Hunter Weapon Promotion and Elemental Ring Safety Schematic</title>
+          <title>Weapon Upgrades and Elemental Rings</title>
 
           {/* Left panel: Weapons */}
           <rect
@@ -38,52 +35,126 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
             y="16"
             width="464"
             height="308"
-            rx="12"
-            fill="rgba(15, 31, 58, 0.72)"
-            stroke="rgba(56, 189, 248, 0.45)"
-            strokeWidth="1.5"
+            rx="10"
+            strokeWidth="1.4"
+            className="fill-white stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700/80"
           />
           <text
             x="32"
             y="42"
-            fill="#7dd3fc"
             fontSize="14"
             fontWeight="700"
-            fontFamily="Rajdhani, Inter, sans-serif"
+            className="fill-slate-900 dark:fill-slate-100"
           >
-            1. WEAPON PROMOTION RULE (102 ENTRIES)
+            Weapon Upgrades (102 items)
           </text>
-          <text x="32" y="59" fill="#94a3b8" fontSize="10.5" fontFamily="Inter, sans-serif">
-            Per character: collect all 8 Tier-1 &amp; 8 Tier-2, then ONLY ONE Tier-3!
+          <text
+            x="32"
+            y="60"
+            fontSize="10.5"
+            className="fill-slate-600 dark:fill-slate-400"
+          >
+            Per character: collect all 8 Tier-1 and 8 Tier-2 weapons, then only one Tier-3.
           </text>
 
-          <rect x="32" y="80" width="122" height="58" rx="8" fill="#082f49" stroke="#38bdf8" />
-          <text x="93" y="102" textAnchor="middle" fill="#e0f2fe" fontSize="11.5" fontWeight="700">
+          <rect
+            x="32"
+            y="80"
+            width="122"
+            height="58"
+            rx="8"
+            strokeWidth="1.4"
+            className="fill-sky-50 stroke-sky-300 dark:fill-sky-950/60 dark:stroke-sky-500/70"
+          />
+          <text
+            x="93"
+            y="102"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="700"
+            className="fill-slate-900 dark:fill-sky-100"
+          >
             8× Tier 1
           </text>
-          <text x="93" y="118" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
+          <text
+            x="93"
+            y="118"
+            textAnchor="middle"
+            fontSize="9.5"
+            className="fill-slate-600 dark:fill-slate-400"
+          >
             All 48 buyable
           </text>
-          <text x="93" y="131" textAnchor="middle" fill="#7dd3fc" fontSize="9">
-            (Retail Network)
+          <text
+            x="93"
+            y="131"
+            textAnchor="middle"
+            fontSize="9"
+            className="fill-sky-700 font-medium dark:fill-sky-300"
+          >
+            Available in shops
           </text>
 
-          <line x1="154" y1="109" x2="188" y2="109" stroke="#38bdf8" strokeWidth="2" />
-          <polygon points="188,104 198,109 188,114" fill="#38bdf8" />
+          <line
+            x1="154"
+            y1="109"
+            x2="188"
+            y2="109"
+            strokeWidth="2"
+            className="stroke-sky-500 dark:stroke-sky-400"
+          />
+          <polygon points="188,104 198,109 188,114" className="fill-sky-500 dark:fill-sky-400" />
 
-          <rect x="200" y="80" width="122" height="58" rx="8" fill="#0f172a" stroke="#22d3ee" />
-          <text x="261" y="102" textAnchor="middle" fill="#cffafe" fontSize="11.5" fontWeight="700">
+          <rect
+            x="200"
+            y="80"
+            width="122"
+            height="58"
+            rx="8"
+            strokeWidth="1.4"
+            className="fill-slate-50 stroke-sky-400 dark:fill-slate-800/90 dark:stroke-sky-400/75"
+          />
+          <text
+            x="261"
+            y="102"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="700"
+            className="fill-slate-900 dark:fill-sky-100"
+          >
             8× Tier 2
           </text>
-          <text x="261" y="118" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
+          <text
+            x="261"
+            y="118"
+            textAnchor="middle"
+            fontSize="9.5"
+            className="fill-slate-600 dark:fill-slate-400"
+          >
             48 unique names
           </text>
-          <text x="261" y="131" textAnchor="middle" fill="#67e8f9" fontSize="9">
+          <text
+            x="261"
+            y="131"
+            textAnchor="middle"
+            fontSize="9"
+            className="fill-sky-700 font-medium dark:fill-sky-300"
+          >
             Via T1 Catalyst
           </text>
 
-          <line x1="322" y1="109" x2="352" y2="109" stroke="#34d399" strokeWidth="2" />
-          <polygon points="352,104 362,109 352,114" fill="#34d399" />
+          <line
+            x1="322"
+            y1="109"
+            x2="352"
+            y2="109"
+            strokeWidth="2"
+            className="stroke-emerald-500 dark:stroke-emerald-400"
+          />
+          <polygon
+            points="352,104 362,109 352,114"
+            className="fill-emerald-500 dark:fill-emerald-400"
+          />
 
           <rect
             x="364"
@@ -91,49 +162,89 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
             width="100"
             height="66"
             rx="8"
-            fill="#064e3b"
-            stroke="#34d399"
-            strokeWidth="2"
+            strokeWidth="1.8"
+            className="fill-emerald-50 stroke-emerald-500 dark:fill-emerald-950/65 dark:stroke-emerald-400"
           />
-          <text x="414" y="99" textAnchor="middle" fill="#d1fae5" fontSize="11.5" fontWeight="700">
+          <text
+            x="414"
+            y="99"
+            textAnchor="middle"
+            fontSize="11.5"
+            fontWeight="700"
+            className="fill-emerald-900 dark:fill-emerald-100"
+          >
             1× Tier 3
           </text>
-          <text x="414" y="115" textAnchor="middle" fill="#a7f3d0" fontSize="9.5">
-            Shared Name
+          <text
+            x="414"
+            y="115"
+            textAnchor="middle"
+            fontSize="9.5"
+            className="fill-emerald-700 dark:fill-emerald-300"
+          >
+            Shared name
           </text>
-          <text x="414" y="130" textAnchor="middle" fill="#fde68a" fontSize="9">
+          <text
+            x="414"
+            y="130"
+            textAnchor="middle"
+            fontSize="9"
+            className="fill-amber-700 font-medium dark:fill-amber-300"
+          >
             Trapezohedron
           </text>
 
           {/* Upgrade loop box */}
-          <rect x="32" y="164" width="432" height="140" rx="10" fill="#091529" stroke="#1e3a5f" />
+          <rect
+            x="32"
+            y="164"
+            width="432"
+            height="140"
+            rx="8"
+            strokeWidth="1.2"
+            className="fill-slate-50 stroke-slate-200 dark:fill-slate-950/70 dark:stroke-slate-800"
+          />
           <text
             x="48"
             y="188"
-            fill="#34d399"
-            fontSize="11.5"
+            fontSize="12"
             fontWeight="700"
-            fontFamily="JetBrains Mono, monospace"
+            className="fill-emerald-800 dark:fill-emerald-300"
           >
-            OPTIMAL 3× EXP UPGRADE LOOP
+            3× EXP Upgrade Loop
           </text>
-          <text x="48" y="211" fill="#e2e8f0" fontSize="10.5">
-            1. Feed 36× Sturdy Bone / Barbed Tail / Vibrant Ooze → 3× Bonus
+          <text
+            x="48"
+            y="211"
+            fontSize="10.5"
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            1. Use 36× Sturdy Bone / Barbed Tail / Vibrant Ooze for a 3× bonus
           </text>
-          <text x="48" y="233" fill="#e2e8f0" fontSize="10.5">
-            2. Dump ALL Mechanical XP in ONE batch (Superconductors / Reactors)
+          <text
+            x="48"
+            y="233"
+            fontSize="10.5"
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            2. Apply all mechanical EXP in one batch (Superconductors / Reactors)
           </text>
-          <text x="48" y="255" fill="#e2e8f0" fontSize="10.5">
-            3. At ★ level, apply Catalyst (0 XP &amp; ignores multiplier)
+          <text
+            x="48"
+            y="255"
+            fontSize="10.5"
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            3. At ★ level, apply the catalyst (0 EXP, ignores multiplier)
           </text>
           <text
             x="48"
             y="284"
-            fill="#fde68a"
             fontSize="10"
-            fontFamily="JetBrains Mono, monospace"
+            fontWeight="600"
+            className="fill-slate-600 tabular-nums dark:fill-slate-400"
           >
-            6 Min Trapezohedra · 6 shared Ultimate names = 102 weapons
+            6 Trapezohedra minimum · 6 shared ultimate names = 102 weapons total
           </text>
 
           {/* Right panel: Elemental Rings & Charms */}
@@ -142,55 +253,144 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
             y="16"
             width="464"
             height="308"
-            rx="12"
-            fill="rgba(48, 12, 26, 0.45)"
-            stroke="rgba(251, 113, 133, 0.55)"
-            strokeWidth="1.5"
+            rx="10"
+            strokeWidth="1.4"
+            className="fill-white stroke-rose-200 dark:fill-slate-900 dark:stroke-rose-500/45"
           />
           <text
             x="516"
             y="42"
-            fill="#fda4af"
             fontSize="14"
             fontWeight="700"
-            fontFamily="Rajdhani, Inter, sans-serif"
+            className="fill-rose-800 dark:fill-rose-300"
           >
-            2. ELEMENTAL RING &amp; CHARM FATAL TRAP GUARD
+            Elemental Rings &amp; Charms — Do Not Sell
           </text>
-          <text x="516" y="59" fill="#fecdd3" fontSize="10.5" fontFamily="Inter, sans-serif">
-            No Elemental Ring is sold in shops! Keep ≥1 Ring/Charm path per element.
-          </text>
-
-          <rect x="516" y="80" width="122" height="54" rx="8" fill="#1e1b4b" stroke="#a78bfa" />
-          <text x="577" y="100" textAnchor="middle" fill="#ede9fe" fontSize="10.5" fontWeight="700">
-            Charm★ OR T3 Ring★
-          </text>
-          <text x="577" y="118" textAnchor="middle" fill="#c4b5fd" fontSize="9.2">
-            Either recovers T1!
+          <text
+            x="516"
+            y="60"
+            fontSize="10.5"
+            className="fill-slate-600 dark:fill-slate-400"
+          >
+            No Elemental Ring is sold in shops. Keep at least one Ring or Charm per element.
           </text>
 
-          <line x1="638" y1="107" x2="670" y2="107" stroke="#34d399" strokeWidth="2" />
-          <polygon points="670,102 680,107 670,112" fill="#34d399" />
-
-          <rect x="682" y="80" width="98" height="54" rx="8" fill="#064e3b" stroke="#34d399" />
-          <text x="731" y="101" textAnchor="middle" fill="#d1fae5" fontSize="10.5" fontWeight="700">
-            DISMANTLE
+          <rect
+            x="516"
+            y="80"
+            width="122"
+            height="54"
+            rx="8"
+            strokeWidth="1.4"
+            className="fill-violet-50 stroke-violet-300 dark:fill-violet-950/60 dark:stroke-violet-400/75"
+          />
+          <text
+            x="577"
+            y="100"
+            textAnchor="middle"
+            fontSize="10.5"
+            fontWeight="700"
+            className="fill-violet-900 dark:fill-violet-100"
+          >
+            Charm★ or T3 Ring★
           </text>
-          <text x="731" y="118" textAnchor="middle" fill="#a7f3d0" fontSize="9.5">
+          <text
+            x="577"
+            y="118"
+            textAnchor="middle"
+            fontSize="9.2"
+            className="fill-violet-700 dark:fill-violet-300"
+          >
+            Either recovers T1
+          </text>
+
+          <line
+            x1="638"
+            y1="107"
+            x2="670"
+            y2="107"
+            strokeWidth="2"
+            className="stroke-emerald-500 dark:stroke-emerald-400"
+          />
+          <polygon
+            points="670,102 680,107 670,112"
+            className="fill-emerald-500 dark:fill-emerald-400"
+          />
+
+          <rect
+            x="682"
+            y="80"
+            width="98"
+            height="54"
+            rx="8"
+            strokeWidth="1.4"
+            className="fill-emerald-50 stroke-emerald-400 dark:fill-emerald-950/65 dark:stroke-emerald-400/80"
+          />
+          <text
+            x="731"
+            y="101"
+            textAnchor="middle"
+            fontSize="10.5"
+            fontWeight="700"
+            className="fill-emerald-900 dark:fill-emerald-100"
+          >
+            Dismantle
+          </text>
+          <text
+            x="731"
+            y="118"
+            textAnchor="middle"
+            fontSize="9.5"
+            className="fill-emerald-700 dark:fill-emerald-300"
+          >
             → Tier 1 Ring
           </text>
 
-          <line x1="780" y1="107" x2="808" y2="107" stroke="#38bdf8" strokeWidth="2" />
-          <polygon points="808,102 818,107 808,112" fill="#38bdf8" />
+          <line
+            x1="780"
+            y1="107"
+            x2="808"
+            y2="107"
+            strokeWidth="2"
+            className="stroke-sky-500 dark:stroke-sky-400"
+          />
+          <polygon points="808,102 818,107 808,112" className="fill-sky-500 dark:fill-sky-400" />
 
-          <rect x="820" y="76" width="128" height="62" rx="8" fill="#082f49" stroke="#38bdf8" />
-          <text x="884" y="96" textAnchor="middle" fill="#e0f2fe" fontSize="10.5" fontWeight="700">
+          <rect
+            x="820"
+            y="76"
+            width="128"
+            height="62"
+            rx="8"
+            strokeWidth="1.4"
+            className="fill-sky-50 stroke-sky-300 dark:fill-sky-950/60 dark:stroke-sky-500/70"
+          />
+          <text
+            x="884"
+            y="96"
+            textAnchor="middle"
+            fontSize="10.5"
+            fontWeight="700"
+            className="fill-slate-900 dark:fill-sky-100"
+          >
             T1 → T2 → T3
           </text>
-          <text x="884" y="112" textAnchor="middle" fill="#7dd3fc" fontSize="9.5">
+          <text
+            x="884"
+            y="112"
+            textAnchor="middle"
+            fontSize="9.5"
+            className="fill-sky-700 dark:fill-sky-300"
+          >
             Cobaltite → T2
           </text>
-          <text x="884" y="126" textAnchor="middle" fill="#7dd3fc" fontSize="9.5">
+          <text
+            x="884"
+            y="126"
+            textAnchor="middle"
+            fontSize="9.5"
+            className="fill-sky-700 dark:fill-sky-300"
+          >
             Uraninite → T3
           </text>
 
@@ -199,51 +399,59 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
             y1="134"
             x2="577"
             y2="176"
-            stroke="#fb7185"
             strokeWidth="2"
             strokeDasharray="4 3"
+            className="stroke-rose-500 dark:stroke-rose-400"
           />
-          <polygon points="572,176 577,186 582,176" fill="#fb7185" />
+          <polygon points="572,176 577,186 582,176" className="fill-rose-500 dark:fill-rose-400" />
 
           <rect
             x="516"
             y="188"
             width="432"
             height="116"
-            rx="10"
-            fill="#4c0519"
-            stroke="#fb7185"
-            strokeWidth="1.5"
+            rx="8"
+            strokeWidth="1.4"
+            className="fill-rose-50 stroke-rose-300 dark:fill-rose-950/55 dark:stroke-rose-500/60"
           />
           <text
             x="532"
             y="212"
-            fill="#fecdd3"
-            fontSize="11.5"
+            fontSize="12"
             fontWeight="700"
-            fontFamily="JetBrains Mono, monospace"
+            className="fill-rose-900 dark:fill-rose-200"
           >
-            TRAP: PREMATURE TWENTY-SIDED DIE UPGRADE
+            Wait before upgrading Twenty-Sided Die
           </text>
-          <text x="532" y="235" fill="#ffe4e6" fontSize="10.5">
-            • Upgrading a Charm with Mnar Stone turns it into Twenty-Sided Die —
+          <text
+            x="532"
+            y="235"
+            fontSize="10.5"
+            className="fill-rose-950 dark:fill-rose-100"
+          >
+            • Upgrading a Charm with Mnar Stone turns it into Twenty-Sided Die,
           </text>
-          <text x="532" y="253" fill="#ffe4e6" fontSize="10.5">
-            destroying its backup Ring dismantle route!
+          <text
+            x="532"
+            y="253"
+            fontSize="10.5"
+            className="fill-rose-950 dark:fill-rose-100"
+          >
+            removing your backup way to recover its Tier-1 Ring.
           </text>
           <text
             x="532"
             y="282"
-            fill="#fde68a"
             fontSize="10"
-            fontFamily="JetBrains Mono, monospace"
+            fontWeight="600"
+            className="fill-amber-800 dark:fill-amber-300"
           >
-            Safe rule: Secure all 18 Rings first, OR get Die from M48/M64.
+            Safe rule: Finish all 18 Rings first, or earn Twenty-Sided Die from M48 / M64.
           </text>
         </svg>
       </div>
-      <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400 sm:hidden">
-        Swipe horizontally to inspect full Upgrade &amp; Ring Safety schematic.
+      <p className="text-xs text-slate-500 dark:text-slate-400 md:hidden">
+        Scroll sideways to view the full diagram
       </p>
     </div>
   );

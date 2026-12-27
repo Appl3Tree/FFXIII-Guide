@@ -1410,7 +1410,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 1: The Hanging Edge"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 1 story boss (360- & 990-HP rounds share this single Datalog row). Pre-Libra chapter."
+    "cutoffNote": "Chapter 1 story boss (both rounds share one Bestiary entry)."
   },
   {
     "id": "intel-070",

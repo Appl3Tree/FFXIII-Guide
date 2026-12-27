@@ -13,17 +13,17 @@ interface CommandPaletteProps {
 
 const KIND_LABELS: Record<SearchResultItem['kind'], string> = {
   chapter: 'Chapter',
-  checkpoint: 'Step',
-  sphere: 'Sphere',
+  checkpoint: 'Area',
+  sphere: 'Treasure',
   missable: 'Missable',
   weapon: 'Weapon',
   accessory: 'Accessory',
   mission: 'Mission',
-  intel: 'Intel',
+  intel: 'Bestiary',
   analect: 'Analect',
   boss: 'Boss',
   achievement: 'Trophy',
-  mechanic: 'Mechanic',
+  mechanic: 'Guide',
 };
 
 export function CommandPalette({
@@ -46,7 +46,7 @@ export function CommandPalette({
     }
   }, [open]);
 
-  // P5-3: Only build search index after CommandPalette is opened
+  // Only build search index after CommandPalette is opened
   const index = useMemo(
     () => (open || hasOpened ? buildSearchIndex(spoilerSafe) : []),
     [open, hasOpened, spoilerSafe],
@@ -57,7 +57,7 @@ export function CommandPalette({
     setActiveIndex(0);
   }, [query]);
 
-  // P6-5 / P2-09: Keep keyboard-highlighted option scrolled into view
+  // Keep keyboard-highlighted option scrolled into view
   useEffect(() => {
     if (!open || results.length === 0) return;
     const active = results[activeIndex];
@@ -89,14 +89,13 @@ export function CommandPalette({
       open={open}
       onClose={onClose}
       titleId="command-palette-title"
-      title="Global Search"
-      subtitle="Search walkthrough steps, missables, all 221 weapons/accessories, 64 missions, bosses & achievements."
+      title="Search Guide"
       maxWidthClass="max-w-2xl"
     >
       <div className="space-y-3">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-cyan-700 dark:text-cyan-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
             aria-hidden="true"
           />
           <input
@@ -109,18 +108,18 @@ export function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Try: Growth Egg, Ember Ring, Mission 64, Belladonna Wand, Trapezohedron, Genji Glove..."
-            aria-label="Search FFXIII guide"
+            placeholder="Search chapters, treasures, enemies, missions, bosses, trophies…"
+            aria-label="Search guide"
             aria-controls="command-palette-results"
             aria-activedescendant={
               results[activeIndex] ? `cmd-res-${results[activeIndex]!.id}` : undefined
             }
-            className="h-12 w-full rounded-xl border border-cyan-500/35 bg-white/95 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-500 dark:bg-slate-950/85 dark:text-slate-100 dark:placeholder:text-slate-400 sm:text-sm"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white dark:border-slate-700/80 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
           />
         </div>
 
         {results.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-cyan-500/25 p-6 text-center text-sm text-slate-600 dark:text-slate-400">
+          <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
             No matching entries for &ldquo;{query}&rdquo;.
           </p>
         ) : (
@@ -128,7 +127,7 @@ export function CommandPalette({
             id="command-palette-results"
             role="listbox"
             aria-label="Search results"
-            className="max-h-80 space-y-1.5 overflow-y-auto pr-1"
+            className="max-h-80 space-y-1 overflow-y-auto pr-1"
           >
             {results.map((item, idx) => {
               const selected = idx === activeIndex;
@@ -143,19 +142,19 @@ export function CommandPalette({
                     onSelectResult(item);
                     onClose();
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left ${
                     selected
-                      ? 'border-cyan-400 bg-cyan-500/15 text-slate-950 dark:text-cyan-50'
-                      : 'border-cyan-500/15 bg-white/55 text-slate-800 hover:bg-cyan-500/10 dark:bg-slate-950/45 dark:text-slate-200'
+                      ? 'bg-sky-50 text-slate-900 dark:bg-sky-500/15 dark:text-slate-100'
+                      : 'text-slate-800 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={
                           item.kind === 'missable'
-                            ? 'inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200'
-                            : 'rounded border border-cyan-500/35 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-800 dark:text-cyan-200'
+                            ? 'inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
+                            : 'rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                         }
                       >
                         {item.kind === 'missable' && (
@@ -164,20 +163,20 @@ export function CommandPalette({
                         {KIND_LABELS[item.kind]}
                       </span>
                       {item.isMissable && item.kind !== 'missable' && (
-                        <span className="inline-flex items-center gap-1 rounded border border-rose-500/45 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
                           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                           Missable
                         </span>
                       )}
-                      <span className="truncate text-sm font-semibold">{item.title}</span>
+                      <span className="truncate text-sm font-medium">{item.title}</span>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
                       {item.subtitle}
                     </p>
                   </div>
                   {selected && (
                     <CornerDownLeft
-                      className="h-4 w-4 shrink-0 text-cyan-700 dark:text-cyan-300"
+                      className="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400"
                       aria-hidden="true"
                     />
                   )}
@@ -187,10 +186,10 @@ export function CommandPalette({
           </ul>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-cyan-500/20 pt-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-          <span>↑↓ Navigate · ↵ Jump · Esc Close</span>
-          <span role="status" aria-live="polite">
-            {results.length} results shown
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-2.5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <span>↑↓ Move · Enter Open · Esc Close</span>
+          <span role="status" aria-live="polite" className="tabular-nums">
+            {results.length} {results.length === 1 ? 'result' : 'results'}
           </span>
         </div>
       </div>

@@ -150,7 +150,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Save at the opening station. Despite the story dialogue about sneaking past patrols, fight the soldiers for CP and Credit Chip drops.'),
       fight(
         'The Metrostile: street patrols',
-        'Scan a Corps Tranquifex to reveal its Lightning weakness. Fight the pair, then the three by the truck. Kills add Intel; check the Datalog tick before marking the row complete.',
+        'Scan a Corps Tranquifex to reveal its Lightning weakness. Fight the pair, then the three by the truck — check its white checkmark before marking the Bestiary entry complete.',
         ['intel-032'],
         {
           'intel-032': 'Weak to Lightning; group them with Blitz if clustered.',
@@ -179,14 +179,14 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         ['sph-ch07-01', 'sph-ch07-02', 'sph-ch07-03'],
       ),
       walk('Jump down into Nutriculture Complex. Turn around to use the Save Station (top up Potions at Unicorn Mart if low), walk forward for the brief scene, then activate the device on the right to summon the first floating platform and ride it across.'),
-      walk('At the landing, climb the short stairs to the pair of control consoles. Activate the LEFT console, then step back onto the floating platform you just rode to reach the first secret platform.'),
+      walk('At the landing, climb the short stairs to the pair of control consoles. Activate the left console, then step back onto the floating platform you just rode to reach the first secret platform.'),
       pickup('sph-ch07-04', 'Left sphere on the first secret platform.'),
       pickup('sph-ch07-05', 'Right sphere on the first secret platform.'),
       walk('Ride the platform back to the stairwell landing, step off, ignore both landing consoles (reboarding without switching rides backward toward the entrance), and follow the main catwalk forward on foot.'),
       fight('Nutriculture catwalk: first pair of Flanitors', 'Use Libra early and focus on one at a time, or their Rescue heals will undo your progress.', ['intel-063']),
       fight('Next walkway: first Lucidon', 'Scan before attacking. Try approaching from behind after it charges and turns away. Otherwise open in Supersoldier for Protect and Shell, then push to Stagger in Dualcasting to break its shell. Top up HP before Photon Burst.', ['intel-061']),
       walk('At the circular overlook, approach Hope for a short scene. Climb the stairs, clear two more Flanitors, then stop at the second pair of lift consoles.'),
-      walk('Activate the LEFT console first and board the floating platform to reach the second secret platform.'),
+      walk('Activate the left console first and board the floating platform to reach the second secret platform.'),
       fight(
         'Second secret platform: Flanitor + Lucidon guard',
         'Kill the Flanitor first in Slash & Burn / Supersoldier while Hope sets Protect, then stagger and finish the Lucidon. Use Libra again if Lucidon’s Datalog checkmark is not yet complete.',
@@ -197,8 +197,8 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         'sph-ch07-07',
         'Right sphere on the second secret platform — one of only two field Aqua Rings in the game; never sell it.',
       ),
-      walk('Ride the floating platform back to the circular switch landing, activate the RIGHT console, and ride the platform onward to the upper walkway.'),
-      fight('Far walkway: last Lucidon', 'Scan again if the row is still incomplete. This is the last Lucidon; use a second Libra or a Librascope if needed rather than assuming a single cast fills the entry.', ['intel-061']),
+      walk('Ride the floating platform back to the circular switch landing, activate the right console, and ride the platform onward to the upper walkway.'),
+      fight('Far walkway: last Lucidon', 'Scan again if its Bestiary entry is still incomplete. This is the last Lucidon, so use a second Libra or a Librascope rather than assuming a single cast finishes the entry.', ['intel-061']),
       fight('Around the far corner: three Flanitors', 'Continue past the scene. Keep attacks on one Flanitor until it falls, then target the next. Do not spread damage across all three.', ['intel-063']),
       pickup('sph-ch07-08', 'In the corner immediately past the three Flanitors.'),
       milestone(['ch07-cp-01']),
@@ -259,7 +259,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         'Climb the ice ramp from the Agora. Scan the PSICOM specialist in each group and take it out before the Pacifexes. The first specialist is a Scavenger; watch for Curse from the Predator farther on.',
         ['intel-003', 'intel-010', 'intel-028'],
       ),
-      walk('When you reach the glowing blue drop circle by the ice slide on the right, DO NOT descend yet. Set Building Block as your default paradigm and continue straight to the end of the upper balcony.'),
+      walk('When you reach the glowing blue drop circle by the ice slide on the right, hold off on dropping down. Set Building Block as your default paradigm and continue straight to the end of the upper balcony.'),
       fight(
         'Upper balcony dead end: first PSICOM Warlord',
         'Open in Building Block so Hope sets Protect and Shell, cast Libra on the PSICOM Warlord, then shift to Slash & Burn to clear the two Corps Pacifexes first. Watch for Charging Manadrive (followed by Fira, Blizzara, Thundara); heal or guard if HP is low.',
@@ -329,7 +329,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       fight('Back Alleys: first Corps patrol', 'Fight the two Pacifexes and two Tranquifex. Scan anything not yet complete.', ['intel-028', 'intel-032']),
       fight('Farther up the alley: lone Orion', 'Scan Orion if the Gestalt fight ended before you could. Use Undermine until Slow sticks; time Fang’s attacks after Orion hops back.', ['intel-038']),
       fight('Exit patrol: Predator and three Pacifexes', 'Scan the Predator if needed and take it down first so its Curse does not interrupt your attacks.', ['intel-010', 'intel-028']),
-      gate('Before approaching the Back Alleys exit marker', 'The marker after the third patrol ends this short pass. There are no spheres here; all four enemy types appear again.', [], { unequipReminder: 'Return any accessories you borrowed from Snow or Hope before you walk to the marker.' }),
+      gate('Before approaching the Back Alleys exit marker', 'The marker after the third patrol wraps up this brief detour; all four enemy types appear again later.', [], { unequipReminder: 'Return any accessories you borrowed from Snow or Hope before you walk to the marker.' }),
       walk('Approach the marker to resume Snow and Hope’s route.'),
     ],
   },
@@ -372,10 +372,10 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       pickup('sph-ch07-15', 'Behind your landing spot at the bottom of the first Rivera Towers ledges; strong +50 Magic boost for Hope.'),
       fight(
         'Rivera Towers: Velocycle & twin sniper walkways',
-        'Scan an incomplete row on this Velocycle or the two sniper pairs that follow. Open in Building Block for Protect. On Gatling Gun, switch to Lifeguard, have Snow use Provoke and then Steelguard, and stay in it until the volley ends.',
+        'Finish any incomplete Bestiary entry on this Velocycle or the two sniper pairs that follow. Open in Building Block for Protect. On Gatling Gun, switch to Lifeguard, have Snow use Provoke and then Steelguard, and stay in it until the volley ends.',
         ['intel-043', 'intel-017'],
       ),
-      walk('Past the second pair of snipers, stop at the catwalk split between buildings and check BOTH branches before advancing.'),
+      walk('Past the second pair of snipers, stop at the catwalk split between buildings and check both branches before advancing.'),
       pickup(
         'sph-ch07-16',
         'Follow the narrow catwalk right in front of the screens onto the scaffolding. This extends Hope’s defensive buffs; Hawkeye offers more Magic.',
@@ -491,7 +491,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Climb the ladder to the upper level and save at the Save Station on the left.'),
       fight(
         'Western Promenade: lower-branch Gae Bolg route',
-        'Defeat 1 PSICOM Bombardier + 3 Corps Tranquifex (Bombardier first), then a solo Orion up the steps. Where the path splits, stay on the LOWER right-hand path and defeat 1 PSICOM Scavenger + 1 Orion (Scavenger first).',
+        'Defeat 1 PSICOM Bombardier + 3 Corps Tranquifex (Bombardier first), then a solo Orion up the steps. Where the path splits, stay on the lower right-hand path and defeat 1 PSICOM Scavenger + 1 Orion (Scavenger first).',
         ['intel-013', 'intel-032', 'intel-038', 'intel-003'],
       ),
       pickup(
@@ -510,7 +510,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Continue into Central Arcade for a cutscene, then descend the stairs into two final encounters.'),
       fight(
         'Central Arcade: final Corps Tranquifex & twin Orions',
-        'First patrol (2 Corps Tranquifex + 1 Corps Pacifex) is the FINAL Corps Tranquifex encounter in the game—confirm its white Datalog checkmark before advancing. Next, open in Undermine against the 2 Orions so Fang applies Slow to both before their Sparkstorm volleys overlap.',
+        'The first patrol (2 Corps Tranquifex + 1 Corps Pacifex) is the final Corps Tranquifex encounter in the game — confirm its white Bestiary checkmark before moving on. Next, open in Undermine against the 2 Orions so Fang applies Slow to both before their Sparkstorm volleys overlap.',
         ['intel-032', 'intel-028', 'intel-038'],
       ),
       walk('Climb the stairs past the two Orions and check the right side at the top before rounding the corner.'),
@@ -549,7 +549,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       walk('Where the two stairways descend, take the one on the left into the L-shaped side hall.'),
       fight(
         'L-shaped side hall: final Corps Pacifex encounter',
-        'Defeat the 2 Corps Pacifexes guarding the alcove—this is the FINAL Corps Pacifex encounter in the game, so verify its Datalog checkmark.',
+        'Defeat the 2 Corps Pacifexes guarding the alcove — this is the last Corps Pacifex encounter in the game, so verify its Bestiary checkmark.',
         ['intel-028'],
       ),
       pickup('sph-ch07-24', 'Dead end of the L-shaped lower hallway; keep all Black Belts for physical resistance upgrades.'),
@@ -625,7 +625,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
     cutoffWarning:
       'Speaking to Hope on the porch closes the front garden; examining the marked escape door after the house raid starts Havoc Skytank and ends Chapter 7 permanently.',
     narrative: [
-      walk('You regain control of Fang outside on the garden path. Walk up the lawn and open the sphere on the left BEFORE speaking to Hope by the door.'),
+      walk('You regain control of Fang outside on the garden path. Walk up the lawn and open the sphere on the left before speaking to Hope by the door.'),
       pickup('sph-ch07-25', 'Left side of the front lawn before talking to Hope.'),
       gate(
         'Before speaking to Hope at the front door',
@@ -634,7 +634,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       ),
       walk('Speak to Hope to enter the house. Save at the indoor station, then stop in front of the living-room TV.'),
       fight(
-        'Living room raid: FINAL PSICOM Aerial Sniper appearance',
+        'Living room raid: final PSICOM Aerial Sniper appearance',
         'Examine the TV to start the scene, then fight as Lightning / Fang / Hope in the preset deck. Use Libra or a Librascope before the last Sniper falls if its tick is still missing. Shoot down the two Snipers before the two Scavengers; use a healing shift if needed.',
         ['intel-017', 'intel-003'],
       ),
@@ -819,7 +819,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         bossId: 'boss-ch08-midlight-reaper',
         intelIds: ['intel-046'],
         preFightCheck: [
-          'Use Techniques → Libra early to expose the elemental weaknesses for your ally. Victory fills the Intel entry automatically; save the Librascope.',
+          'Use Techniques → Libra early to expose the elemental weaknesses for your ally. Winning completes this Bestiary entry automatically, so save your Librascope.',
           'Once ready, go uphill from the Save Station toward the marker.',
         ],
       },
@@ -858,7 +858,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         bossId: 'boss-ch08-brynhildr',
         intelIds: ['intel-235'],
         preFightCheck: [
-          'Victory fills this Enemy Intel entry. Focus on building the Gestalt Gauge; Libra is optional for affinity information.',
+          'Winning completes this Bestiary entry automatically. Focus on building the Gestalt Gauge; Libra is optional for affinity information.',
           'Use the two-person Tide Turner deck from before Midlight Reaper. Use Enfrost, not Enfire. If you need to change Vanille’s gear, pause → Retry after she has rejoined in the trial.',
         ],
       },
@@ -907,7 +907,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       fight('First raised dock: Dragoon guard', 'Defeat the lone Dragoon at the right end. This is another chance to finish its Intel.', ['intel-018']),
       pickup('sph-ch09-03', 'At the right-hand end of the first high dock.'),
       walk('Continue through the Dragoon pair and the next Deckdrones. Cross the bridge, clear the mixed Dragoon/Deckdrone patrol, and climb to the next high dock. Turn left as soon as you step up.'),
-      pickup('sph-ch09-04', 'On the left of the second high ledge; contains four Silicone Oils.'),
+      pickup('sph-ch09-04', 'On the left of the second high ledge; holds 4 Silicone Oils.'),
       fight('External Berths exit: two Dragoons and three Deckdrones', 'The two Deckdrones off to the side are optional. On the final mixed patrol, wait for the Dragoons to turn back before approaching if you want a preemptive strike.', ['intel-018', 'intel-035']),
       walk('Enter through the door past that patrol. After the scenes, save as you enter Crew Corridors. Sell Credit Chips and Incentive Chips when you need Gil; do not use them for upgrades.'),
       fight('Crew Corridors entrance: Infiltrators and Raiders', 'Finish any unfinished entries before the patrol thins out. The next room has a new enemy.', ['intel-011', 'intel-004']),
@@ -1056,7 +1056,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Before the marker: gear for both rounds',
         partyOrder: ['Lightning', 'Hope', 'Fang'],
         equipment: ['Equip Spark Ring or Fulmen Ring on Lightning and anyone else who needs Lightning resistance. Keep an HP accessory on the leader if possible. Both rounds use this party.'],
-        crystarium: ['Confirm Fang has Slow and Curse and Hope has Protect and Barthunder. Set Evened Odds as the opening row of your existing deck; keep Relentless Assault, Diversity and Combat Clinic ready.'],
+        crystarium: ['Confirm Fang has Slow and Curse and Hope has Protect and Barthunder. Make Evened Odds the default paradigm in your deck, and keep Relentless Assault, Diversity, and Combat Clinic ready.'],
       },
       {
         kind: 'gate-check',
@@ -1127,7 +1127,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       fight('Left 5: Thermadon with Destroyer and Infiltrators', 'Take down the Destroyer first, then the less durable Infiltrators, then the Thermadon. Finish your Infiltrator and Thermadon checks here if needed.', ['intel-014', 'intel-011', 'intel-062']),
       walk('Extend the forward bridge again from Left 5 to the dead-end Left 6.'),
       pickup('sph-ch09-26', 'On Left 6. Equip it on Hope when he needs more HP, or on Lightning if your leader is going down first.'),
-      fight('Center 5: Reaver with four Dragoons', 'Return to Left 5 and go right to Center 5. Take out the Dragoons first and shift to Diversity as soon as they concentrate fire; use Combat Clinic if HP drops sharply. Check both Intel rows before leaving this platform.', ['intel-018', 'intel-024']),
+      fight('Center 5: Reaver with four Dragoons', 'Return to Left 5 and go right to Center 5. Take out the Dragoons first and shift to Diversity as soon as they concentrate fire; use Combat Clinic if HP drops sharply. Confirm both Bestiary entries before leaving this platform.', ['intel-018', 'intel-024']),
       fight('Right 5: two Destroyers and a Huntress', 'From Center 5 extend the right bridge, not the one straight to the last station. Take out the Destroyers first. Fill their and the Huntress’s Intel before going farther.', ['intel-014', 'intel-019']),
       walk('Use the forward console on Right 5 and cross to Right 6.'),
       pickup('sph-ch09-27', 'At the unguarded dead end on Right 6.'),
@@ -1169,7 +1169,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
       {
         kind: 'gate-check',
         title: 'Before going through the Bridge door',
-        trigger: 'Go through the door directly beyond the Center 6 Save Station to start the finale. Winning leaves the flagship for good. Finish Bridge Access spheres and ordinary scans first; the five boss rows are only available during the fight.',
+        trigger: 'Go through the door directly beyond the Center 6 Save Station to start the finale. Winning leaves the flagship for good. Finish Bridge Access spheres and ordinary scans first; the five boss Bestiary entries are only available during the fight.',
         requiredSphereIds: ['sph-ch09-21', 'sph-ch09-22', 'sph-ch09-23', 'sph-ch09-24', 'sph-ch09-25', 'sph-ch09-26', 'sph-ch09-27', 'sph-ch09-28'],
         requiredIntelIds: ['intel-004', 'intel-011', 'intel-014', 'intel-018', 'intel-019', 'intel-024', 'intel-062', 'intel-073'],
       },

@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   BookMarked,
-  CheckCircle2,
   ChevronDown,
   Database,
   Search,
@@ -29,7 +27,11 @@ interface DatalogViewProps {
   onJumpToMission?: (missionNum: number) => void;
 }
 
-// Pass 5: Precompute static category counts & spoiler-safe/full search haystacks once at module load
+const FILTER_ACTIVE =
+  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+const FILTER_IDLE =
+  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+
 const CATEGORY_COUNTS: Record<string, number> = ENEMY_INTEL_CATEGORIES.reduce(
   (acc, cat) => {
     acc[cat] = ENEMY_INTEL.filter((e) => e.category === cat).length;
@@ -136,6 +138,7 @@ export function DatalogView({
   }, [category, chapterFilter, onlyMissable, checkedForFilter, query, spoilerSafe]);
 
   const loremasterPct = Math.min(100, Math.round((intelCheckedCount / 100) * 100));
+  const missableRemaining = MISSABLE_INTEL_TOTAL - missableIntelDone;
 
   const switchSubTab = (next: 'intel' | 'analects', shouldFocus = false) => {
     setSubTab(next);
@@ -145,95 +148,43 @@ export function DatalogView({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Header & Telemetry */}
-      <section className="crystal-panel crystal-grid-bg rounded-2xl p-5">
+    <div className="space-y-4">
+      {/* Header & Progress */}
+      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-xs font-bold uppercase text-cyan-900 dark:text-cyan-200">
-                Datalog Codex
-              </span>
-              <span className="rounded-md border border-rose-500/45 bg-rose-500/15 px-2.5 py-0.5 font-mono text-xs font-bold text-rose-800 dark:text-rose-200">
-                {MISSABLE_INTEL_TOTAL - missableIntelDone} Missable Scans Remaining
-              </span>
-            </div>
-            <h2 className="font-display text-3xl font-bold tracking-wide text-slate-950 dark:text-cyan-50">
-              Enemy Intel (238) &amp; Analects (13)
+          <div className="max-w-3xl space-y-1">
+            <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+              Enemy Bestiary &amp; Analects
             </h2>
-            <p className="text-sm text-slate-700 dark:text-slate-300">
-              Exact in-game Datalog slot order (#001–#238, excluding 3 dummied rows).{' '}
-              <strong>Loremaster</strong> requires <strong>100 fully completed entries</strong>; a
-              100% Perfect Datalog tracks all 238 live rows plus all 13 Analects.
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              All 238 enemies in in-game Bestiary order plus all 13 Analects. Loremaster unlocks at
+              100 fully scanned enemies.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <div className="crystal-cut border border-cyan-500/30 bg-white/75 px-3.5 py-2 text-right dark:bg-slate-950/75">
-              <span className="block font-mono text-[10px] uppercase text-slate-600 dark:text-slate-400">
-                Loremaster
-              </span>
-              <span className="font-mono text-lg font-bold text-emerald-700 dark:text-emerald-300">
-                {Math.min(intelCheckedCount, 100)}/100
-              </span>
-              <span className="block font-mono text-[10px] text-slate-600 dark:text-slate-400">
-                {loremasterPct}%
-              </span>
-            </div>
-            <div className="crystal-cut border border-cyan-500/30 bg-white/75 px-3.5 py-2 text-right dark:bg-slate-950/75">
-              <span className="block font-mono text-[10px] uppercase text-slate-600 dark:text-slate-400">
-                Full Intel
-              </span>
-              <span className="font-mono text-lg font-bold text-cyan-800 dark:text-cyan-300">
-                {intelCheckedCount}/238
-              </span>
-              <span className="block font-mono text-[10px] text-slate-600 dark:text-slate-400">
-                {missableIntelDone}/{MISSABLE_INTEL_TOTAL} missable
-              </span>
-            </div>
-            <div className="crystal-cut col-span-2 border border-violet-500/30 bg-white/75 px-3.5 py-2 text-right dark:bg-slate-950/75 sm:col-span-1">
-              <span className="block font-mono text-[10px] uppercase text-slate-600 dark:text-slate-400">
-                Analects
-              </span>
-              <span className="font-mono text-lg font-bold text-violet-800 dark:text-violet-300">
-                {analectsDone}/13
-              </span>
-              <span className="block font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
-                0 Missable
-              </span>
-            </div>
+          <div className="text-right tabular-nums">
+            <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+              {Math.min(intelCheckedCount, 100)}/100 Loremaster ({loremasterPct}%)
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {intelCheckedCount}/238 enemies · {missableRemaining} missable left · {analectsDone}
+              /13 Analects
+            </p>
           </div>
         </div>
 
-        {/* Critical Intel Gotchas */}
-        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/45 bg-rose-500/10 p-3 text-xs text-rose-950 dark:text-rose-100">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold">
-              Verified 100% Intel Gotchas (Chapters 1–2, 4, 10, 12, 13):
-            </p>
-            <ul className="list-disc space-y-0.5 pl-4">
-              <li>
-                <strong>Pre-Libra Chapters 1–2:</strong> Libra unlocks at Ch. 3 Alpha Behemoth —
-                fight Ch. 1 Aerial Recon and Ch. 2 Zwerg Scandroid / Myrmidon thoroughly and confirm
-                ticks before exiting.
-              </li>
-              <li>
-                <strong>Two Separate Targeting Beacons:</strong> Ch. 4 Scavenger’s Trail (975 HP,
-                deployed by PSICOM Tracker with Uhlan) and Ch. 12 Skywalk (15,840 HP, deployed by
-                Sanctum Seraph with Bulwarker) are <strong>two distinct missable entries</strong>.
-              </li>
-              <li>
-                <strong>Three Separate Centaurion Blades:</strong> Ch. 10 Berserker (missable),
-                Ch. 11/M49 Tyrant (repeatable), and Ch. 13 Immortal (missable) are{' '}
-                <strong>three distinct Datalog rows</strong>.
-              </li>
-            </ul>
-          </div>
+        <div
+          className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-emerald-500 transition-all dark:bg-emerald-400"
+            style={{ width: `${loremasterPct}%` }}
+          />
         </div>
 
         {/* WAI-ARIA Compliant Sub-tab Switcher */}
-        <div role="tablist" aria-label="Datalog sections" className="mt-4 flex flex-wrap gap-2">
+        <div role="tablist" aria-label="Bestiary sections" className="flex flex-wrap gap-1.5">
           <button
             id="datalog-tab-intel"
             type="button"
@@ -248,14 +199,12 @@ export function DatalogView({
               }
             }}
             onClick={() => switchSubTab('intel')}
-            className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-bold transition ${
-              subTab === 'intel'
-                ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-50'
-                : 'border-cyan-500/25 bg-white/60 text-slate-700 hover:bg-cyan-500/10 dark:bg-slate-950/50 dark:text-slate-300'
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+              subTab === 'intel' ? FILTER_ACTIVE : FILTER_IDLE
             }`}
           >
             <Database className="h-4 w-4" aria-hidden="true" />
-            Enemy Intel ({intelCheckedCount}/238)
+            Enemy Bestiary ({intelCheckedCount}/238)
           </button>
           <button
             id="datalog-tab-analects"
@@ -271,10 +220,8 @@ export function DatalogView({
               }
             }}
             onClick={() => switchSubTab('analects')}
-            className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-xs font-bold transition ${
-              subTab === 'analects'
-                ? 'border-violet-400 bg-violet-500/20 text-slate-950 dark:text-violet-100'
-                : 'border-cyan-500/25 bg-white/60 text-slate-700 hover:bg-cyan-500/10 dark:bg-slate-950/50 dark:text-slate-300'
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+              subTab === 'analects' ? FILTER_ACTIVE : FILTER_IDLE
             }`}
           >
             <BookMarked className="h-4 w-4" aria-hidden="true" />
@@ -284,242 +231,293 @@ export function DatalogView({
       </section>
 
       {subTab === 'intel' ? (
-        <section
+        <div
           id="datalog-panel-intel"
           role="tabpanel"
           aria-labelledby="datalog-tab-intel"
-          className="crystal-panel rounded-2xl p-4 sm:p-5 space-y-4"
+          className="space-y-4"
         >
-          {/* Filters — text-base sm:text-xs prevents iOS Safari auto-zoom on mobile focus */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[220px] flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter by enemy name, drop, location, or trigger…"
-                aria-label="Filter Enemy Intel entries"
-                className="h-10 w-full rounded-xl border border-cyan-500/30 bg-white/80 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-500 focus:border-cyan-400 dark:bg-slate-950/75 dark:text-slate-100 sm:text-xs"
-              />
+          {/* Collapsible Missable Tips */}
+          <details className="group crystal-panel rounded-xl">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
+              <span>Missable enemies to watch for</span>
+              <span className="flex items-center gap-2 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                <span>{missableRemaining} remaining</span>
+                <ChevronDown
+                  className="h-4 w-4 transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </span>
+            </summary>
+            <div className="border-t border-slate-200/70 p-4 dark:border-slate-800/80">
+              <div className="callout-warn space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  Key missable scans across the story (Chapters 1–2, 4, 10, 12, and 13):
+                </p>
+                <ul className="list-disc space-y-1 pl-4 leading-relaxed">
+                  <li>
+                    <strong className="text-slate-900 dark:text-slate-100">
+                      Before Libra unlocks (Chapters 1–2):
+                    </strong>{' '}
+                    Libra unlocks at the Chapter 3 Alpha Behemoth. Fight Chapter 1 Aerial Recon and
+                    Chapter 2 Zwerg Scandroid / Myrmidon thoroughly and confirm their checkmarks
+                    before moving on.
+                  </li>
+                  <li>
+                    <strong className="text-slate-900 dark:text-slate-100">
+                      Two separate Targeting Beacons:
+                    </strong>{' '}
+                    Chapter 4 Scavenger&apos;s Trail (975 HP, deployed by PSICOM Tracker with Uhlan)
+                    and Chapter 12 Skywalk (15,840 HP, deployed by Sanctum Seraph with Bulwarker)
+                    are two separate missable entries.
+                  </li>
+                  <li>
+                    <strong className="text-slate-900 dark:text-slate-100">
+                      Three separate Centaurion Blades:
+                    </strong>{' '}
+                    Chapter 10 Berserker (missable), Chapter 11 / Mission 49 Tyrant (repeatable),
+                    and Chapter 13 Immortal (missable) each have their own Bestiary entry.
+                  </li>
+                </ul>
+              </div>
             </div>
+          </details>
 
-            <div className="relative">
-              <select
-                aria-label="Filter by chapter"
-                value={String(chapterFilter)}
-                onChange={(e) =>
-                  setChapterFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
-                }
-                className="h-10 appearance-none rounded-xl border border-cyan-500/30 bg-white pl-3 pr-8 text-base font-semibold text-slate-900 focus:border-cyan-400 dark:bg-slate-900 dark:text-slate-100 sm:text-xs"
-              >
-                <option value="ALL" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-                  All Chapters (1–13)
-                </option>
-                {Array.from({ length: 13 }, (_, i) => i + 1).map((ch) => (
-                  <option
-                    key={ch}
-                    value={ch}
-                    className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+          {/* Filters + Compact Hairline List */}
+          <section className="crystal-panel overflow-hidden rounded-xl">
+            <div className="space-y-3 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative min-w-[220px] flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Filter by enemy name, drop, or location..."
+                    aria-label="Filter Enemy Bestiary entries"
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+                  />
+                </div>
+
+                <div className="relative">
+                  <select
+                    aria-label="Filter by chapter"
+                    value={String(chapterFilter)}
+                    onChange={(e) =>
+                      setChapterFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
+                    }
+                    className="h-10 appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-base font-medium text-slate-900 transition focus:border-sky-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
                   >
-                    Chapter {ch}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600 dark:text-cyan-300"
-                aria-hidden="true"
-              />
-            </div>
+                    <option
+                      value="ALL"
+                      className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                    >
+                      All Chapters (1–13)
+                    </option>
+                    {Array.from({ length: 13 }, (_, i) => i + 1).map((ch) => (
+                      <option
+                        key={ch}
+                        value={ch}
+                        className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        Chapter {ch}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+                    aria-hidden="true"
+                  />
+                </div>
 
-            <button
-              type="button"
-              aria-pressed={onlyMissable}
-              onClick={() => setOnlyMissable((v) => !v)}
-              className={`h-10 rounded-xl border px-3 text-xs font-bold transition ${
-                onlyMissable
-                  ? 'border-rose-500 bg-rose-500/20 text-rose-900 dark:text-rose-200'
-                  : 'border-cyan-500/30 bg-white/70 text-slate-700 dark:bg-slate-950/60 dark:text-slate-300'
-              }`}
-            >
-              Missable Only ({MISSABLE_INTEL_TOTAL})
-            </button>
+                <button
+                  type="button"
+                  aria-pressed={onlyMissable}
+                  onClick={() => setOnlyMissable((v) => !v)}
+                  className={`h-10 rounded-lg border px-3 text-xs font-medium tabular-nums transition ${
+                    onlyMissable
+                      ? 'border-rose-500/70 bg-rose-50 text-rose-800 dark:border-rose-400/60 dark:bg-rose-500/15 dark:text-rose-200'
+                      : FILTER_IDLE
+                  }`}
+                >
+                  Missable only ({MISSABLE_INTEL_TOTAL})
+                </button>
 
-            <button
-              type="button"
-              aria-pressed={onlyUnchecked}
-              onClick={() => setOnlyUnchecked((v) => !v)}
-              className={`h-10 rounded-xl border px-3 text-xs font-bold transition ${
-                onlyUnchecked
-                  ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-100'
-                  : 'border-cyan-500/30 bg-white/70 text-slate-700 dark:bg-slate-950/60 dark:text-slate-300'
-              }`}
-            >
-              Unchecked Only
-            </button>
-          </div>
+                <button
+                  type="button"
+                  aria-pressed={onlyUnchecked}
+                  onClick={() => setOnlyUnchecked((v) => !v)}
+                  className={`h-10 rounded-lg border px-3 text-xs font-medium transition ${
+                    onlyUnchecked ? FILTER_ACTIVE : FILTER_IDLE
+                  }`}
+                >
+                  Unchecked only
+                </button>
+              </div>
 
-          {/* Category pills */}
-          <div role="group" aria-label="Filter by Enemy Intel category" className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              aria-pressed={category === 'ALL'}
-              onClick={() => setCategory('ALL')}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                category === 'ALL'
-                  ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-100'
-                  : 'border-cyan-500/20 text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              All (238)
-            </button>
-            {ENEMY_INTEL_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={category === cat}
-                onClick={() => setCategory(cat)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                  category === cat
-                    ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-100'
-                    : 'border-cyan-500/20 text-slate-600 dark:text-slate-400'
-                }`}
+              {/* Category pills */}
+              <div
+                role="group"
+                aria-label="Filter by enemy category"
+                className="flex flex-wrap gap-1.5"
               >
-                {cat} ({CATEGORY_COUNTS[cat] ?? 0})
-              </button>
-            ))}
-          </div>
-
-          <p className="font-mono text-xs text-slate-600 dark:text-slate-400">
-            Showing {filteredIntel.length} of 238 Enemy Intel entries
-          </p>
-
-          {filteredIntel.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-cyan-500/30 p-6 text-center text-sm text-slate-600 dark:text-slate-400">
-              No Enemy Intel rows match your current filters.
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {filteredIntel.map((entry) => {
-                const done = isChecked(entry.id);
-                const safeDisplayName = redactSpoilers(
-                  entry.spoilerSafeName ?? entry.name,
-                  true,
-                );
-                const ariaName = spoilerSafe ? safeDisplayName : entry.name;
-                const safeVariant = entry.variantLabel
-                  ? redactSpoilers(entry.variantLabel, spoilerSafe)
-                  : undefined;
-                const isSpoilerName = safeDisplayName !== entry.name;
-                return (
-                  <li
-                    key={entry.id}
-                    id={entry.id}
-                    className={`route-anchor flex items-start gap-2.5 rounded-xl border p-3 transition ${
-                      done
-                        ? 'border-emerald-500/30 bg-emerald-500/8 opacity-85'
-                        : entry.missable
-                          ? 'border-rose-500/35 bg-rose-500/8'
-                          : 'border-cyan-500/20 bg-white/50 dark:bg-slate-950/45'
+                <button
+                  type="button"
+                  aria-pressed={category === 'ALL'}
+                  onClick={() => setCategory('ALL')}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                    category === 'ALL' ? FILTER_ACTIVE : FILTER_IDLE
+                  }`}
+                >
+                  All (238)
+                </button>
+                {ENEMY_INTEL_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={category === cat}
+                    onClick={() => setCategory(cat)}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                      category === cat ? FILTER_ACTIVE : FILTER_IDLE
                     }`}
                   >
-                    <CrystalCheckbox
-                      id={`chk-${entry.id}`}
-                      checked={done}
-                      onChange={() => toggleChecked(entry.id)}
-                      ariaLabel={`Mark Enemy Intel #${entry.slot} ${ariaName}${safeVariant ? ` (${safeVariant})` : ''} complete`}
-                      accent={entry.missable ? 'crimson' : 'cyan'}
-                    />
-                    <div className="min-w-0 flex-1 space-y-1 pt-0.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-cyan-800 dark:text-cyan-300">
-                          #{String(entry.slot).padStart(3, '0')}
-                        </span>
-                        <span
-                          className={`text-sm font-bold ${
-                            done
-                              ? 'line-through text-slate-500 dark:text-slate-400'
-                              : 'text-slate-900 dark:text-slate-100'
-                          }`}
-                        >
-                          {isSpoilerName ? (
-                            <SpoilerText
-                              safe={safeDisplayName}
-                              real={entry.name}
-                              spoilerSafe={spoilerSafe}
-                            />
-                          ) : (
-                            entry.name
+                    {cat} ({CATEGORY_COUNTS[cat] ?? 0})
+                  </button>
+                ))}
+              </div>
+
+              <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                Showing {filteredIntel.length} of 238 enemies
+              </p>
+            </div>
+
+            {filteredIntel.length === 0 ? (
+              <p
+                role="status"
+                className="border-t border-slate-200/70 p-6 text-center text-sm text-slate-500 dark:border-slate-800/80 dark:text-slate-400"
+              >
+                No enemies match your current filters.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-200/70 border-t border-slate-200/70 dark:divide-slate-800/80 dark:border-slate-800/80">
+                {filteredIntel.map((entry) => {
+                  const done = isChecked(entry.id);
+                  const safeDisplayName = redactSpoilers(entry.spoilerSafeName ?? entry.name, true);
+                  const ariaName = spoilerSafe ? safeDisplayName : entry.name;
+                  const safeVariant = entry.variantLabel
+                    ? redactSpoilers(entry.variantLabel, spoilerSafe)
+                    : undefined;
+                  const isSpoilerName = safeDisplayName !== entry.name;
+
+                  return (
+                    <li
+                      key={entry.id}
+                      id={entry.id}
+                      className={`route-anchor flex items-start gap-2.5 px-3 py-2.5 sm:px-4 ${
+                        done
+                          ? 'bg-emerald-50/35 opacity-80 dark:bg-emerald-500/[0.04]'
+                          : entry.missable
+                            ? 'bg-amber-50/40 dark:bg-amber-500/[0.05]'
+                            : ''
+                      }`}
+                    >
+                      <CrystalCheckbox
+                        id={`chk-${entry.id}`}
+                        checked={done}
+                        onChange={() => toggleChecked(entry.id)}
+                        ariaLabel={`Mark Enemy #${entry.slot} ${ariaName}${safeVariant ? ` (${safeVariant})` : ''} complete`}
+                        accent={entry.missable ? 'crimson' : 'cyan'}
+                      />
+                      <div className="min-w-0 flex-1 space-y-1 py-1">
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                            #{String(entry.slot).padStart(3, '0')}
+                          </span>
+                          <span
+                            className={`text-sm font-semibold ${
+                              done
+                                ? 'text-slate-500 line-through dark:text-slate-400'
+                                : 'text-slate-900 dark:text-slate-100'
+                            }`}
+                          >
+                            {isSpoilerName ? (
+                              <SpoilerText
+                                safe={safeDisplayName}
+                                real={entry.name}
+                                spoilerSafe={spoilerSafe}
+                              />
+                            ) : (
+                              entry.name
+                            )}
+                          </span>
+                          {safeVariant && (
+                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                              ({safeVariant})
+                            </span>
                           )}
-                        </span>
-                        {safeVariant && (
-                          <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-violet-900 dark:text-violet-200">
-                            {safeVariant}
-                          </span>
-                        )}
-                        <span className="rounded bg-cyan-500/12 px-1.5 py-0.5 font-mono text-[10px] text-slate-700 dark:text-slate-300">
-                          {entry.category} · {entry.subcategory}
-                        </span>
-                        {entry.missable && (
-                          <span className="rounded border border-rose-500/50 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-rose-800 dark:text-rose-200">
-                            Missable
-                          </span>
+                          {entry.missable && (
+                            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                              Missable
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
+                          {entry.category} · HP {entry.hp} · Stagger {entry.staggerPoint} · Drops:{' '}
+                          {entry.commonDrop} / {entry.rareDrop}
+                        </p>
+
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          {entry.locations.map((l) => redactSpoilers(l, spoilerSafe)).join(' · ')}
+                        </p>
+
+                        {entry.missable ? (
+                          <p className="flex items-start gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+                            <ShieldAlert
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{redactSpoilers(entry.cutoffNote, spoilerSafe)}</span>
+                          </p>
+                        ) : (
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            {redactSpoilers(entry.cutoffNote, spoilerSafe)}
+                          </p>
                         )}
                       </div>
-
-                      <div className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        <span>HP: {entry.hp}</span>
-                        <span>Stagger: {entry.staggerPoint}</span>
-                        <span>Common: {entry.commonDrop}</span>
-                        <span>Rare: {entry.rareDrop}</span>
-                      </div>
-
-                      <p className="text-xs text-slate-700 dark:text-slate-300">
-                        <strong>Locations:</strong>{' '}
-                        {entry.locations.map((l) => redactSpoilers(l, spoilerSafe)).join(' · ')}
-                      </p>
-
-                      {entry.missable ? (
-                        <p className="flex items-start gap-1.5 text-xs font-semibold text-rose-800 dark:text-rose-300">
-                          <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                          <span>{redactSpoilers(entry.cutoffNote, spoilerSafe)}</span>
-                        </p>
-                      ) : (
-                        <p className="text-[11px] text-emerald-800 dark:text-emerald-300">
-                          {redactSpoilers(entry.cutoffNote, spoilerSafe)}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
       ) : (
         <section
           id="datalog-panel-analects"
           role="tabpanel"
           aria-labelledby="datalog-tab-analects"
-          className="crystal-panel rounded-2xl p-4 sm:p-5 space-y-3"
+          className="crystal-panel overflow-hidden rounded-xl"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-display text-xl font-bold text-slate-900 dark:text-cyan-100">
-              All 13 Analects (Zero Permanent Missables)
-            </h3>
-            <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/12 px-2.5 py-1 font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">
-              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-              {analectsDone}/13 Collected
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
+            <div className="space-y-0.5">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                All 13 Analects (none missable)
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Analects aren&apos;t awarded in numerical order. XII comes from a Chapter 11 story
+                boss; the other 12 are first-clear rewards from Cie&apos;th Stone Missions.
+              </p>
+            </div>
+            <span className="text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
+              {analectsDone}/13 collected
             </span>
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            Analects are NOT awarded in numerical order. XII is a mandatory Chapter 11 story boss
-            victory; all other 12 are first-clear rewards from repeatable Cie’th Stone Missions.
-          </p>
-          <ul className="grid gap-2.5 sm:grid-cols-2">
+
+          <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
             {ANALECTS.map((an) => {
               const done = isChecked(an.id);
               const acq =
@@ -530,10 +528,8 @@ export function DatalogView({
                 <li
                   key={an.id}
                   id={an.id}
-                  className={`route-anchor flex items-start gap-2.5 rounded-xl border p-3 transition ${
-                    done
-                      ? 'border-emerald-500/35 bg-emerald-500/8 opacity-85'
-                      : 'border-violet-500/25 bg-white/55 dark:bg-slate-950/50'
+                  className={`route-anchor flex items-start gap-2.5 px-3 py-3 sm:px-4 ${
+                    done ? 'bg-emerald-50/35 opacity-80 dark:bg-emerald-500/[0.04]' : ''
                   }`}
                 >
                   <CrystalCheckbox
@@ -543,27 +539,27 @@ export function DatalogView({
                     ariaLabel={`Mark Analect ${an.numeral} ${an.title} collected`}
                     accent="cyan"
                   />
-                  <div className="min-w-0 flex-1 space-y-1 pt-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-violet-500/20 px-1.5 py-0.5 font-mono text-xs font-bold text-violet-900 dark:text-violet-200">
+                  <div className="min-w-0 flex-1 space-y-1 py-1">
+                    <div className="flex flex-wrap items-baseline gap-2">
+                      <span className="text-xs font-semibold text-violet-700 dark:text-violet-300">
                         {an.numeral}
                       </span>
                       <span
-                        className={`text-sm font-bold ${
+                        className={`text-sm font-semibold ${
                           done
-                            ? 'line-through text-slate-500 dark:text-slate-400'
+                            ? 'text-slate-500 line-through dark:text-slate-400'
                             : 'text-slate-900 dark:text-slate-100'
                         }`}
                       >
                         {an.title}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-700 dark:text-slate-300">{acq}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{acq}</p>
                     {an.linkedMissionNumber && onJumpToMission && (
                       <button
                         type="button"
                         onClick={() => onJumpToMission(an.linkedMissionNumber!)}
-                        className="text-xs font-semibold text-cyan-800 underline hover:text-cyan-950 dark:text-cyan-300 dark:hover:text-cyan-100"
+                        className="inline-flex min-h-8 items-center text-xs font-medium text-sky-700 underline decoration-sky-500/40 underline-offset-2 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200"
                       >
                         Open Mission {String(an.linkedMissionNumber).padStart(2, '0')} →
                       </button>

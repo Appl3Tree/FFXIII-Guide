@@ -83,19 +83,19 @@ describe('inline route player context and verified sequence guards', () => {
     expect(formatEnemyTelemetry(intelById.get('intel-097')!)).not.toContain('Drop');
 
     const ch1EnforcerCue = enemyAvailabilityCue(intelById.get('intel-001')!, 1);
-    expect(ch1EnforcerCue).toBe('Missable later · returns through Ch. 3');
+    expect(ch1EnforcerCue).toBe('Returns through Ch. 3 — missable after that.');
     expect(ch1EnforcerCue).not.toMatch(/Libra/i);
 
     const ch3EnforcerCue = enemyAvailabilityCue(intelById.get('intel-001')!, 3);
-    expect(ch3EnforcerCue).toContain('Last chapter for this entry (Ch. 3)');
+    expect(ch3EnforcerCue).toContain('Last chance in Ch. 3');
     expect(ch3EnforcerCue).not.toMatch(/Libra/i);
   });
 
   it('flags finite/unique gear keep warnings per item without falsely warning on buyable items', () => {
     expect(getInlineGearInfo('acc-ember-ring', weaponsById, accessoriesById, true)?.keepWarning).toContain('Elemental Rings');
     expect(getInlineGearInfo('acc-fire-charm', weaponsById, accessoriesById, true)?.keepWarning).toContain('finite Charm');
-    expect(getInlineGearInfo('acc-doctors-code', weaponsById, accessoriesById, true)?.keepWarning).toContain('only 3 copies');
-    expect(getInlineGearInfo('acc-gold-watch', weaponsById, accessoriesById, true)?.keepWarning).toContain('1-of-1 unique');
+    expect(getInlineGearInfo('acc-doctors-code', weaponsById, accessoriesById, true)?.keepWarning).toContain('only 3 in the game');
+    expect(getInlineGearInfo('acc-gold-watch', weaponsById, accessoriesById, true)?.keepWarning).toContain('only one in the game');
     expect(getInlineGearInfo('acc-collector-catalog', weaponsById, accessoriesById, true)?.keepWarning).toBeUndefined();
     expect(getInlineGearInfo('acc-iron-bangle', weaponsById, accessoriesById, true)?.keepWarning).toBeUndefined();
     expect(getInlineGearInfo('snow-power-circle', weaponsById, accessoriesById, true)?.upgradeLine).toContain('Scarletite');
@@ -184,9 +184,9 @@ describe('inline route player context and verified sequence guards', () => {
     };
 
     const html = renderToStaticMarkup(createElement(WalkthroughSectionCard, props));
-    const planPos = html.indexOf('Hunt Plan · Mission 1: Pond Scum');
+    const planPos = html.indexOf('Before you accept — Mission 1: Pond Scum');
     const enemyPos = html.indexOf('Ectopudding');
-    const clearCtrlPos = html.indexOf('Cleared (unlocks reward)');
+    const clearCtrlPos = html.indexOf('First clear — unlocks the mission reward');
     expect(planPos).toBeGreaterThan(-1);
     expect(enemyPos).toBeGreaterThan(planPos);
     expect(clearCtrlPos).toBeGreaterThan(enemyPos);
@@ -194,9 +194,9 @@ describe('inline route player context and verified sequence guards', () => {
     const filteredHtml = renderToStaticMarkup(
       createElement(WalkthroughSectionCard, { ...props, missablesOnly: true }),
     );
-    expect(filteredHtml).toContain('Hunt Plan · Mission 1: Pond Scum');
+    expect(filteredHtml).toContain('Before you accept — Mission 1: Pond Scum');
     expect(filteredHtml).toContain('Keep — finite Charm');
-    expect(filteredHtml).not.toContain('Cleared (unlocks reward)');
+    expect(filteredHtml).not.toContain('First clear — unlocks the mission reward');
   });
 
   it('places Mission 53 hunt-plan after Mission 30 (not on the Tyrant stone guard) and renders grouped postgame hunt-plans cleanly', () => {
@@ -237,10 +237,10 @@ describe('inline route player context and verified sequence guards', () => {
         targetsByGate: indexRoute([optSec]).targetsByGate,
       }),
     );
-    const m30PlanPos = optHtml.indexOf('Hunt Plan · Mission 30');
+    const m30PlanPos = optHtml.indexOf('Before you accept — Mission 30');
     const guardPos = optHtml.indexOf('stone guard');
     const m30ResultPos = optHtml.indexOf('>Mission 30:');
-    const m53PlanPos = optHtml.indexOf('Hunt Plan · Mission 53');
+    const m53PlanPos = optHtml.indexOf('Before you accept — Mission 53');
     const m53MarkPos = optHtml.indexOf('Zirnitra');
     expect(m30PlanPos).toBeGreaterThan(-1);
     expect(guardPos).toBeGreaterThan(m30PlanPos);
@@ -258,7 +258,7 @@ describe('inline route player context and verified sequence guards', () => {
         targetsByGate: indexRoute([trialsSec]).targetsByGate,
       }),
     );
-    const groupPos = trialsHtml.indexOf('Hunt Plans · Missions 37, 40, 44, 50');
+    const groupPos = trialsHtml.indexOf('Before you start — Missions 37, 40, 44, 50');
     const m37ResultPos = trialsHtml.indexOf('>Mission 37:');
     expect(groupPos).toBeGreaterThan(-1);
     expect(trialsHtml).toContain('<details');

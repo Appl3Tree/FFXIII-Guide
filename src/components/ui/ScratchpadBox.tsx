@@ -3,7 +3,7 @@ import { NotebookPen } from 'lucide-react';
 
 interface ScratchpadBoxProps {
   noteKey: string;
-  title: string;
+  title?: string;
   value: string;
   onChange: (key: string, value: string) => void;
   placeholder?: string;
@@ -14,7 +14,7 @@ export function ScratchpadBox({
   title,
   value,
   onChange,
-  placeholder = 'Track your current farm counts, missing catalysts, paradigm tweaks, or party build notes...',
+  placeholder = 'Jot down farming targets, upgrade plans, or reminders for this section…',
 }: ScratchpadBoxProps) {
   const [draft, setDraft] = useState(value);
   const inputId = `scratchpad-${noteKey}`;
@@ -23,7 +23,7 @@ export function ScratchpadBox({
     setDraft(value);
   }, [noteKey, value]);
 
-  // P5-2: Buffer keystrokes locally and commit on 250ms debounce to avoid re-rendering whole app per character
+  // Buffer keystrokes locally and commit on 250ms debounce to avoid re-rendering whole app per character
   useEffect(() => {
     if (draft === value) return;
     const timer = window.setTimeout(() => {
@@ -32,19 +32,32 @@ export function ScratchpadBox({
     return () => window.clearTimeout(timer);
   }, [draft, noteKey, value, onChange]);
 
+  const contextLabel = title
+    ? title.replace(/\s*notes$/i, '').trim()
+    : '';
+  const showContext =
+    contextLabel.length > 0 && contextLabel.toLowerCase() !== 'personal';
+
   return (
-    <div className="crystal-panel rounded-xl p-4">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111827]">
       <div className="mb-2 flex items-center justify-between gap-2">
         <label
           htmlFor={inputId}
-          className="flex items-center gap-2 font-display text-base font-bold tracking-wide text-slate-900 dark:text-cyan-100"
+          className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200"
         >
-          <NotebookPen className="h-4 w-4 text-cyan-700 dark:text-cyan-300" aria-hidden="true" />
-          {title}
+          <NotebookPen className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <span>Personal notes</span>
+          {showContext && (
+            <span className="font-normal text-slate-500 dark:text-slate-400">
+              · {contextLabel}
+            </span>
+          )}
         </label>
-        <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
-          {draft.length}/4000
-        </span>
+        {draft.length > 3500 && (
+          <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+            {draft.length} / 4000
+          </span>
+        )}
       </div>
       <textarea
         id={inputId}
@@ -56,7 +69,7 @@ export function ScratchpadBox({
           if (draft !== value) onChange(noteKey, draft);
         }}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-cyan-500/30 bg-white/85 px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 focus:border-cyan-500 dark:bg-slate-950/75 dark:text-slate-100 dark:placeholder:text-slate-400 sm:text-sm"
+        className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-900 sm:text-sm"
       />
     </div>
   );

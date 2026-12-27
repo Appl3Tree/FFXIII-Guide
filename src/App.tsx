@@ -1,22 +1,13 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowLeft,
-  BookOpen,
   Cloud,
-  CloudOff,
-  Compass,
-  Cpu,
-  Database,
   Download,
   Eye,
   EyeOff,
-  Gem,
-  Monitor,
   Moon,
   Search,
   Sun,
-  Trophy,
 } from 'lucide-react';
 import { ProgressRing } from './components/ui/ProgressRing';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
@@ -32,7 +23,7 @@ import { getProgressSummary } from './data/progressIds';
 import { useGuideProgress } from './hooks/useGuideProgress';
 import type { ActiveView, SearchResultItem, WalkthroughReference } from './types/guide';
 
-// Pass 5: Lazy-load modals so search.ts, labels.ts, datalog.ts, treasureSpheres.ts, and heavy datasets stay OUT of the initial entry chunk
+// Lazy-load modals so search.ts, labels.ts, datalog.ts, treasureSpheres.ts, and heavy datasets stay OUT of the initial entry chunk
 const CommandPalette = lazy(() =>
   import('./components/ui/CommandPalette').then((m) => ({ default: m.CommandPalette })),
 );
@@ -46,7 +37,7 @@ const SyncConflictModal = lazy(() =>
   import('./components/ui/SyncConflictModal').then((m) => ({ default: m.SyncConflictModal })),
 );
 
-// P5-4: Code-split non-default views for snappy initial load
+// Code-split non-default views for snappy initial load
 const TreasureHunterView = lazy(() =>
   import('./components/views/TreasureHunterView').then((m) => ({
     default: m.TreasureHunterView,
@@ -73,16 +64,14 @@ const PlatformsView = lazy(() =>
 const NAV_TABS: {
   id: ActiveView;
   label: string;
-  shortLabel: string;
-  icon: typeof BookOpen;
 }[] = [
-  { id: 'walkthrough', label: 'Walkthrough', shortLabel: 'Story', icon: BookOpen },
-  { id: 'treasure-hunter', label: 'Treasure Hunter', shortLabel: 'Treasure', icon: Gem },
-  { id: 'missions', label: "Cie'th Missions", shortLabel: 'Missions', icon: Compass },
-  { id: 'datalog', label: 'Datalog', shortLabel: 'Datalog', icon: Database },
-  { id: 'crystarium', label: 'Crystarium & Decks', shortLabel: 'Combat', icon: Cpu },
-  { id: 'achievements', label: 'Achievements', shortLabel: 'Trophies', icon: Trophy },
-  { id: 'platforms', label: 'Platforms & Farming', shortLabel: 'Farming', icon: Monitor },
+  { id: 'walkthrough', label: 'Walkthrough' },
+  { id: 'treasure-hunter', label: 'Treasure' },
+  { id: 'missions', label: 'Missions' },
+  { id: 'datalog', label: 'Bestiary' },
+  { id: 'crystarium', label: 'Combat' },
+  { id: 'achievements', label: 'Trophies' },
+  { id: 'platforms', label: 'Farming' },
 ];
 
 type ReferenceOrigin =
@@ -102,7 +91,7 @@ export function App() {
   const [returnTarget, setReturnTarget] = useState<ReferenceOrigin | null>(null);
   const [combatPlan, updateCombatPlan] = useState<CombatPlan>({});
   const [routeMissablesOnly, setRouteMissablesOnly] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const scrollTopOnSwitchRef = useRef(false);
 
@@ -161,13 +150,15 @@ export function App() {
   const summary = useMemo(() => getProgressSummary(state.checked), [state.checked]);
   const spoilerSafe = state.preferences.spoilerSafe;
   const theme = state.preferences.theme;
+  const overallPct =
+    summary.overallPercent >= 100 ? 100 : Math.floor(Math.max(0, summary.overallPercent));
 
   const nextNonce = () => {
     jumpNonceRef.current += 1;
     return jumpNonceRef.current;
   };
 
-  // Global Ctrl/Cmd+K shortcut — disabled while mandatory sync conflict is active, closes other modals (P6-1)
+  // Global Ctrl/Cmd+K shortcut — disabled while mandatory sync conflict is active, closes other modals
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -205,7 +196,11 @@ export function App() {
   const handleWalkthroughReference = useCallback(
     (reference: WalkthroughReference, fromId: string) => {
       clearAllJumps();
-      setReturnTarget({ view: 'walkthrough', chapterId: state.preferences.activeChapterId, anchorId: fromId });
+      setReturnTarget({
+        view: 'walkthrough',
+        chapterId: state.preferences.activeChapterId,
+        anchorId: fromId,
+      });
       if (reference.kind === 'mission') {
         jumpToMissionNum(reference.number);
       } else if (reference.kind === 'treasure') {
@@ -226,11 +221,14 @@ export function App() {
     ],
   );
 
-  const handleCombatReference = useCallback((treasureId: string, fromId: string) => {
-    clearAllJumps();
-    setReturnTarget({ view: 'crystarium', anchorId: fromId });
-    jumpToTreasureId(treasureId);
-  }, [clearAllJumps, jumpToTreasureId]);
+  const handleCombatReference = useCallback(
+    (treasureId: string, fromId: string) => {
+      clearAllJumps();
+      setReturnTarget({ view: 'crystarium', anchorId: fromId });
+      jumpToTreasureId(treasureId);
+    },
+    [clearAllJumps, jumpToTreasureId],
+  );
 
   const returnToReferenceOrigin = useCallback(() => {
     if (!returnTarget) return;
@@ -306,27 +304,27 @@ export function App() {
   );
 
   const syncLabel = !firebaseEnabled
-    ? 'Local Mode'
+    ? 'Save & Sync'
     : !user
-      ? 'Sign In'
+      ? 'Sign in'
       : syncStatus === 'saving'
         ? 'Saving…'
         : syncStatus === 'loading-cloud'
           ? 'Loading…'
           : syncStatus === 'conflict'
-            ? 'Conflict!'
+            ? 'Resolve sync'
             : syncStatus === 'error'
-              ? 'Sync Error'
+              ? 'Sync paused'
               : 'Synced';
 
   const syncBtnClass =
     syncStatus === 'error'
-      ? 'border-rose-500/50 bg-rose-500/15 text-rose-900 dark:text-rose-200'
+      ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20'
       : syncStatus === 'conflict' || syncStatus === 'loading-cloud'
-        ? 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200'
+        ? 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20'
         : user
-          ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200'
-          : 'border-cyan-500/35 bg-cyan-500/10 text-slate-900 dark:text-cyan-100';
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20'
+          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800';
 
   return (
     <div className="flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
@@ -334,124 +332,114 @@ export function App() {
         Skip to main content
       </a>
 
-      {/* Crystalline Telemetry Top Header */}
-      <header
-        ref={headerRef}
-        className="sticky top-0 z-30 border-b border-cyan-500/25 bg-white/95 dark:bg-cocoon-950/95"
-      >
-        <div className="mx-auto max-w-7xl px-3 py-2 sm:px-6 sm:py-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-            {/* Brand + Ring */}
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="hidden sm:block"><ProgressRing
-                percent={summary.overallPercent}
-                size={48}
-                strokeWidth={4.5}
-                label="Overall FFXIII 100% completion"
-              /></div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <h1 className="font-display text-base font-bold leading-none tracking-wide text-slate-950 dark:text-cyan-50 sm:text-2xl sm:tracking-wider">
-                    FINAL FANTASY XIII
-                  </h1>
-                  <span className="hidden rounded border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-cyan-900 dark:text-cyan-200 sm:inline-block">
-                    100% Companion
-                  </span>
-                </div>
-                <p className="mt-0.5 font-mono text-[11px] text-slate-700 dark:text-slate-300 sm:hidden">{Math.floor(summary.overallPercent)}% complete</p>
-                <p className="hidden font-mono text-[11px] text-slate-600 dark:text-slate-400 sm:block">
-                  Spheres {summary.spheresDone}/315 · Treasure {summary.treasureDone}/221 ·
-                  Missions {summary.missionsDone}/64 · Intel {summary.intelDone}/238 · Awards {summary.achievementsDone}
-                </p>
-              </div>
-            </div>
-
-            {/* Utility Controls */}
-            <div className="flex flex-wrap items-center gap-1 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="inline-flex h-9 items-center gap-2 rounded-lg border border-cyan-500/35 bg-white/80 px-2 text-xs font-semibold text-slate-800 hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
-                aria-label="Open Global Search (Ctrl+K)"
-              >
-                <Search className="h-4 w-4 text-cyan-700 dark:text-cyan-400" aria-hidden="true" />
-                <span className="hidden sm:inline">Search</span>
-                <kbd className="hidden rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-700 dark:bg-slate-800 dark:text-cyan-300 md:inline">
-                  Ctrl K
-                </kbd>
-              </button>
-
-              <button
-                type="button"
-                aria-pressed={spoilerSafe}
-                onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
-                className={`inline-flex h-9 items-center gap-1 rounded-lg border px-2 text-xs font-bold sm:h-10 sm:px-3 ${
-                  spoilerSafe
-                    ? 'border-violet-500/50 bg-violet-500/15 text-violet-900 dark:text-violet-200'
-                    : 'border-amber-500/50 bg-amber-500/15 text-amber-900 dark:text-amber-200'
-                }`}
-                title="Toggle Spoiler-Safe Mode (missable warnings always remain visible)"
-              >
-                {spoilerSafe ? (
-                  <EyeOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-                <span className="hidden md:inline">
-                  {spoilerSafe ? 'Spoiler-Safe: ON' : 'Spoilers: SHOWN'}
-                </span>
-                <span className="md:hidden">{spoilerSafe ? 'Safe' : 'Full'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  updatePreferences({ theme: theme === 'dark' ? 'light' : 'dark' })
-                }
-                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-cyan-500/30 bg-white/80 text-slate-800 hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:size-10"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBackupOpen(true)}
-                aria-label="Export or Import JSON Backup"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-white/80 px-2 text-xs font-semibold text-slate-800 hover:bg-cyan-500/15 dark:bg-slate-900/80 dark:text-cyan-100 sm:h-10 sm:px-3"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden lg:inline">Backup</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAuthOpen(true)}
-                aria-label={`Cloud Sync & Account (${syncLabel})`}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold sm:h-10 sm:px-3 ${syncBtnClass}`}
-              >
-                {firebaseEnabled && user ? (
-                  <Cloud className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <CloudOff className="h-4 w-4" aria-hidden="true" />
-                )}
-                <span className="hidden sm:inline">{syncLabel}</span>
-              </button>
+      {/* Non-sticky Brand & Utility Top Bar */}
+      <header className="border-b border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#111827]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6">
+          {/* Brand + Compact Progress Ring */}
+          <div className="flex min-w-0 items-center gap-3">
+            <ProgressRing
+              percent={summary.overallPercent}
+              size={38}
+              strokeWidth={3.5}
+              label="Overall Final Fantasy XIII completion"
+            />
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg">
+                Final Fantasy XIII
+              </h1>
+              <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+                {overallPct}% complete
+              </p>
             </div>
           </div>
 
-          {/* Primary 6-Tab Workspace Bar */}
+          {/* Utility Controls */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="hidden h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex sm:px-3"
+              aria-label="Search guide (Ctrl+K)"
+            >
+              <Search className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+              <span className="hidden sm:inline">Search</span>
+              <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 md:inline">
+                Ctrl K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={spoilerSafe}
+              onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium sm:px-3 ${
+                spoilerSafe
+                  ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
+                  : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20'
+              }`}
+              title="Toggle story spoilers (missable warnings always remain visible)"
+            >
+              {spoilerSafe ? (
+                <EyeOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">
+                {spoilerSafe ? 'Spoilers: Hidden' : 'Spoilers: Shown'}
+              </span>
+              <span className="sm:hidden">{spoilerSafe ? 'Spoilers off' : 'Spoilers on'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                updatePreferences({ theme: theme === 'dark' ? 'light' : 'dark' })
+              }
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setBackupOpen(true)}
+              aria-label="Save or restore backup"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3"
+            >
+              <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+              <span className="hidden lg:inline">Backup</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              aria-label={`Account & Sync (${syncLabel})`}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium sm:px-3 ${syncBtnClass}`}
+            >
+              <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden sm:inline">{syncLabel}</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Single Slim Sticky Navigation Bar */}
+      <div
+        ref={headerRef}
+        className="sticky top-0 z-30 border-b border-slate-200 bg-[#f8fafc]/95 backdrop-blur-sm dark:border-slate-800 dark:bg-[#0b111c]/95"
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
           <nav
             ref={navRef}
             aria-label="Guide sections"
-            className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1 sm:mt-3"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden"
           >
             {NAV_TABS.map((tab) => {
-              const Icon = tab.icon;
               const active = activeView === tab.id;
               return (
                 <button
@@ -471,39 +459,55 @@ export function App() {
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
-                  className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-bold tracking-wide sm:text-sm ${
+                  className={`-mb-px inline-flex h-11 shrink-0 items-center border-b-2 px-2.5 text-sm sm:px-3 ${
                     active
-                      ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 shadow-sm dark:text-cyan-50'
-                      : 'border-transparent text-slate-700 hover:border-cyan-500/25 hover:bg-cyan-500/10 dark:text-slate-300'
+                      ? 'border-sky-600 font-semibold text-sky-700 dark:border-sky-400 dark:text-sky-300'
+                      : 'border-transparent font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  {tab.label}
                 </button>
               );
             })}
           </nav>
-          {returnTarget && activeView !== returnTarget.view && (
-            <button type="button" onClick={returnToReferenceOrigin}
-              className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-cyan-500/35 px-2.5 text-xs font-semibold text-cyan-900 dark:text-cyan-100">
-              <ArrowLeft className="size-3.5" aria-hidden="true" /> {returnTarget.view === 'walkthrough' ? 'Back to your route' : 'Back to combat plan'}
-            </button>
-          )}
-        </div>
-      </header>
 
-      {/* Compact Missables-Remaining Telemetry Ribbon */}
-      {(summary.missablesRemaining > 0 ||
-        summary.missableSpheresRemaining > 0 ||
-        summary.missableIntelRemaining > 0) && (
-        <div className="border-b border-rose-500/25 bg-rose-500/10 px-4 py-1.5 text-center font-mono text-xs text-rose-900 dark:text-rose-200">
-          <AlertTriangle className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5" aria-hidden="true" />
-          Missables left: <strong>{summary.missableSpheresRemaining}</strong> spheres ·{' '}
-          <strong>{summary.missableIntelRemaining}</strong> Intel ·{' '}
-          <strong>{summary.missablesRemaining}</strong> milestones
+          <div className="flex shrink-0 items-center gap-1.5">
+            {returnTarget && activeView !== returnTarget.view && (
+              <button
+                type="button"
+                onClick={returnToReferenceOrigin}
+                className="hidden h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-sky-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-800 md:inline-flex"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                {returnTarget.view === 'walkthrough' ? 'Back to your route' : 'Back to combat plan'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search guide (Ctrl+K)"
+              title="Search guide (Ctrl+K)"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-      )}
+
+        {returnTarget && activeView !== returnTarget.view && (
+          <div className="border-t border-slate-200/80 px-3 py-1.5 dark:border-slate-800/80 md:hidden">
+            <button
+              type="button"
+              onClick={returnToReferenceOrigin}
+              className="inline-flex h-7 items-center gap-1.5 text-xs font-medium text-sky-700 hover:underline dark:text-sky-300"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              {returnTarget.view === 'walkthrough' ? 'Back to your route' : 'Back to combat plan'}
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Main Content */}
       <main
@@ -522,8 +526,8 @@ export function App() {
         )}
         <Suspense
           fallback={
-            <div className="crystal-panel rounded-2xl p-8 text-center font-mono text-sm text-slate-600 dark:text-cyan-200">
-              Loading guide section…
+            <div className="crystal-panel rounded-xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              Loading…
             </div>
           }
         >
@@ -579,24 +583,23 @@ export function App() {
         </Suspense>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-cyan-500/20 bg-white/70 px-4 py-5 text-center text-xs text-slate-600 dark:bg-cocoon-950/75 dark:text-slate-400">
+      {/* Quiet Footer */}
+      <footer className="border-t border-slate-200 px-4 py-5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
           <p>
-            Final Fantasy XIII completion guide · PC / PS3 / Xbox 360 / Xbox BC
+            Final Fantasy XIII 100% Guide · Progress saves automatically in this browser.
           </p>
-          <a
-            href="https://github.com/Appl3Tree/FFXIII-Guide"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono font-semibold text-cyan-800 underline hover:text-cyan-950 dark:text-cyan-300 dark:hover:text-cyan-100"
+          <button
+            type="button"
+            onClick={() => setBackupOpen(true)}
+            className="font-medium text-sky-700 hover:underline dark:text-sky-400"
           >
-            GitHub: Appl3Tree/FFXIII-Guide
-          </a>
+            Backup &amp; Restore
+          </button>
         </div>
       </footer>
 
-      {/* Lazy-Loaded Modals (mounted only when needed so search/labels stay out of entry bundle) */}
+      {/* Lazy-Loaded Modals */}
       <Suspense fallback={null}>
         {searchOpen && (
           <CommandPalette
@@ -607,7 +610,14 @@ export function App() {
           />
         )}
         {authOpen && (
-          <AuthSyncModal open={authOpen} onClose={() => setAuthOpen(false)} />
+          <AuthSyncModal
+            open={authOpen}
+            onClose={() => setAuthOpen(false)}
+            onOpenBackup={() => {
+              setAuthOpen(false);
+              setBackupOpen(true);
+            }}
+          />
         )}
         {backupOpen && (
           <BackupModal open={backupOpen} onClose={() => setBackupOpen(false)} />

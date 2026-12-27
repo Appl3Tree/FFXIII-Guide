@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertOctagon, Gem, Search, ShieldAlert, Wrench } from 'lucide-react';
+import { ChevronDown, Gem, Search, ShieldAlert, Wrench } from 'lucide-react';
 import {
   ACCESSORY_CHAINS,
   ALL_TREASURE_IDS,
@@ -10,7 +10,7 @@ import {
 } from '../../data/treasureHunter';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
-import type { CharacterId, TrapSeverity } from '../../types/guide';
+import type { CharacterId } from '../../types/guide';
 import { TreasureUpgradeTreeSvg } from '../svg/TreasureUpgradeTreeSvg';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { TrapBadge } from '../ui/ScopeBadge';
@@ -27,6 +27,8 @@ interface TreasureHunterViewProps {
   onJumpHandled?: (nonce: number) => void;
 }
 
+type AccessoryFilter = 'all' | 'fatal' | 'limited' | 'buyable';
+
 const CHARACTER_TABS: { id: 'all' | CharacterId; label: string }[] = [
   { id: 'all', label: 'All 6' },
   { id: 'lightning', label: 'Lightning' },
@@ -36,6 +38,11 @@ const CHARACTER_TABS: { id: 'all' | CharacterId; label: string }[] = [
   { id: 'vanille', label: 'Vanille' },
   { id: 'fang', label: 'Fang' },
 ];
+
+const FILTER_ACTIVE =
+  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+const FILTER_IDLE =
+  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
 
 const WEAPON_IDS = ALL_TREASURE_IDS.filter((id) => id.startsWith('wpn-'));
 const ACCESSORY_IDS = ALL_TREASURE_IDS.filter((id) => id.startsWith('acc-'));
@@ -47,21 +54,22 @@ const WEAPON_HAYSTACK = new Map(
   ]),
 );
 
-const CHAIN_HAYSTACK = new Map(ACCESSORY_CHAINS.map((chain) => {
-  const text = `${chain.category} ${chain.tiers.map((tier) => `${tier.name} ${tier.source}`).join(' ')} ${chain.trapWarning ?? ''}`;
-  return [chain.id, { safe: redactSpoilers(text, true).toLowerCase(), full: text.toLowerCase() }];
-}));
+const CHAIN_HAYSTACK = new Map(
+  ACCESSORY_CHAINS.map((chain) => {
+    const text = `${chain.category} ${chain.tiers.map((tier) => `${tier.name} ${tier.source}`).join(' ')} ${chain.trapWarning ?? ''}`;
+    return [chain.id, { safe: redactSpoilers(text, true).toLowerCase(), full: text.toLowerCase() }];
+  }),
+);
 
 export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunterViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany } = useGuideProgress();
   const [subTab, setSubTab] = useState<'accessories' | 'weapons' | 'catalysts'>('accessories');
   const [charFilter, setCharFilter] = useState<'all' | CharacterId>('all');
-  const [trapFilter, setTrapFilter] = useState<'all' | TrapSeverity>('all');
+  const [trapFilter, setTrapFilter] = useState<AccessoryFilter>('all');
   const [query, setQuery] = useState('');
 
   const spoilerSafe = state.preferences.spoilerSafe;
 
-  // P1-1: Switch subTab, clear active filters, and scroll cleanly to target weapon/accessory/catalyst/part
   useEffect(() => {
     if (!jumpRequest) return;
     setSubTab(jumpRequest.subTab);
@@ -88,6 +96,8 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
     return { heldTotal: w + a, heldWeapons: w, heldAccessories: a };
   }, [isChecked]);
 
+  const pct = Math.round((heldTotal / ALL_TREASURE_IDS.length) * 100);
+
   const filteredWeapons = useMemo(() => {
     const q = query.trim().toLowerCase();
     return WEAPON_FAMILIES.filter((w) => {
@@ -100,8 +110,18 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
   const filteredChains = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ACCESSORY_CHAINS.filter((chain) => {
-      if (trapFilter !== 'all' && chain.trapSeverity !== trapFilter) return false;
-      if (q && !CHAIN_HAYSTACK.get(chain.id)![spoilerSafe ? 'safe' : 'full'].includes(q)) return false;
+      if (trapFilter === 'fatal' && chain.trapSeverity !== 'fatal') return false;
+      if (
+        trapFilter === 'limited' &&
+        chain.trapSeverity !== 'limited' &&
+        chain.trapSeverity !== 'high-risk'
+      ) {
+        return false;
+      }
+      if (trapFilter === 'buyable' && chain.trapSeverity !== 'buyable') return false;
+      if (q && !CHAIN_HAYSTACK.get(chain.id)![spoilerSafe ? 'safe' : 'full'].includes(q)) {
+        return false;
+      }
       return true;
     });
   }, [trapFilter, query, spoilerSafe]);
@@ -109,63 +129,97 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
   const subTabs = [
     { id: 'accessories' as const, label: `Accessories (${heldAccessories}/119)`, icon: ShieldAlert },
     { id: 'weapons' as const, label: `Weapons (${heldWeapons}/102)`, icon: Gem },
-    { id: 'catalysts' as const, label: 'Catalysts & Verification Trigger', icon: Wrench },
+    {
+      id: 'catalysts' as const,
+      label: spoilerSafe ? 'Catalysts & Progress Check' : 'Catalysts & Bhakti',
+      icon: Wrench,
+    },
   ];
 
+  const switchSubTab = (next: 'accessories' | 'weapons' | 'catalysts', shouldFocus = false) => {
+    setSubTab(next);
+    if (shouldFocus) {
+      document.getElementById(`th-tab-${next}`)?.focus();
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* ALWAYS-VISIBLE Golden Safety Rule */}
-      <section className="rounded-2xl border-2 border-rose-500/60 bg-rose-500/12 p-5 text-rose-950 dark:text-rose-100">
+    <div className="space-y-4">
+      {/* Header & Golden Safety Rule */}
+      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex max-w-3xl items-start gap-3">
-            <AlertOctagon
-              className="mt-0.5 h-6 w-6 shrink-0 text-rose-600 dark:text-rose-400"
-              aria-hidden="true"
-            />
-            <div className="space-y-1.5 text-sm">
-              <h2 className="font-display text-2xl font-bold tracking-wide">
-                Treasure Hunter Vault — The ONLY Missable Trophy/Achievement
-              </h2>
-              <p>
-                <strong>Golden Rule:</strong> Never sell or dismantle ANY weapon or accessory until every upgrade form reachable from it has been registered. You do <strong>not</strong> need to hold all 221 items simultaneously — holding each once registers it permanently.
-              </p>
-              <p className="text-xs">
-                <strong>Highest Fatal Risk:</strong> All 18 <strong>Elemental Rings</strong> (never sold in shops) and the 6 finite <strong>Elemental Charms</strong>. Level a Charm to ★ and <strong>dismantle</strong> it to recover its Tier-1 Ring; NEVER transmute your last backup Charm into a Twenty-Sided Die until its Ring family is done.
-              </p>
-            </div>
+          <div className="max-w-3xl space-y-1">
+            <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+              Treasure Hunter
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Hold all 221 items at least once — you don&apos;t need them in your inventory at the
+              same time. Never sell or dismantle any weapon or accessory until you&apos;ve upgraded
+              through every form it leads to.
+            </p>
           </div>
 
-          <div className="crystal-cut flex flex-col items-end border border-rose-500/40 bg-white/80 px-4 py-3 dark:bg-slate-950/80">
-            <span className="font-mono text-xs uppercase text-slate-600 dark:text-slate-400">
-              Registered History
-            </span>
-            <span className="font-mono text-3xl font-bold text-slate-950 dark:text-cyan-200">
+          <div className="text-right tabular-nums">
+            <p className="text-2xl font-semibold text-slate-950 dark:text-slate-50">
               {heldTotal}/{ALL_TREASURE_IDS.length}
-            </span>
-            <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">
-              {heldWeapons}/102 Weapons · {heldAccessories}/119 Accessories
-            </span>
+            </p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {heldWeapons}/102 weapons · {heldAccessories}/119 accessories
+            </p>
           </div>
+        </div>
+
+        <div
+          className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-sky-600 transition-all dark:bg-sky-400"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+
+        <div className="callout-danger space-y-1 text-xs text-slate-700 dark:text-slate-300">
+          <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            Do not sell Elemental Rings or Charms
+          </p>
+          <p className="leading-relaxed">
+            None of the 18 <strong>Elemental Rings</strong> are sold in shops, and only 6{' '}
+            <strong>Elemental Charms</strong> exist. Level a Charm to ★ and dismantle it to recover
+            its Tier-1 Ring; wait to turn a Charm into a Twenty-Sided Die until its Ring family is
+            finished.
+          </p>
         </div>
       </section>
 
-      {/* Verified Upgrade & Elemental Ring Recovery SVG */}
-      <TreasureUpgradeTreeSvg spoilerSafe={spoilerSafe} />
+      {/* Collapsible Upgrade Diagram */}
+      <details className="group crystal-panel rounded-xl">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
+          <span>How Weapon Upgrades &amp; Elemental Rings Work</span>
+          <ChevronDown
+            className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400"
+            aria-hidden="true"
+          />
+        </summary>
+        <div className="border-t border-slate-200/70 p-4 dark:border-slate-800/80">
+          <TreasureUpgradeTreeSvg spoilerSafe={spoilerSafe} />
+        </div>
+      </details>
 
-      {/* Sub-navigation + search with full ARIA tablist semantics (P6-5) */}
-      <div className="crystal-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5">
+      {/* Sub-navigation + search with full ARIA tablist semantics */}
+      <div className="crystal-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5">
         <div
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-1.5"
           role="tablist"
           aria-label="Treasure Hunter catalog section"
           onKeyDown={(e) => {
             const idx = subTabs.findIndex((t) => t.id === subTab);
             if (e.key === 'ArrowRight') {
               e.preventDefault();
-              setSubTab(subTabs[(idx + 1) % subTabs.length]!.id);
+              switchSubTab(subTabs[(idx + 1) % subTabs.length]!.id, true);
             } else if (e.key === 'ArrowLeft') {
               e.preventDefault();
-              setSubTab(subTabs[(idx - 1 + subTabs.length) % subTabs.length]!.id);
+              switchSubTab(subTabs[(idx - 1 + subTabs.length) % subTabs.length]!.id, true);
             }
           }}
         >
@@ -181,11 +235,9 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 tabIndex={active ? 0 : -1}
                 aria-selected={active}
                 aria-controls={`th-panel-${tab.id}`}
-                onClick={() => setSubTab(tab.id)}
-                className={`inline-flex h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition ${
-                  active
-                    ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-50'
-                    : 'border-cyan-500/20 text-slate-700 hover:bg-cyan-500/10 dark:text-slate-300'
+                onClick={() => switchSubTab(tab.id)}
+                className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+                  active ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
@@ -197,7 +249,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
 
         <div className="relative min-w-[230px] flex-1 sm:max-w-xs">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-cyan-700 dark:text-cyan-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
           <input
@@ -206,7 +258,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter weapons, rings, charms..."
             aria-label="Filter Treasure Hunter catalog"
-            className="h-10 w-full rounded-xl border border-cyan-500/30 bg-white/90 pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-500 dark:bg-slate-950/80 dark:text-slate-100 dark:placeholder:text-slate-400 sm:text-sm"
+            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
           />
         </div>
       </div>
@@ -219,13 +271,12 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           aria-labelledby="th-tab-accessories"
           className="space-y-4"
         >
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: 'all', label: 'All Risk Levels' },
-                { id: 'fatal', label: 'Fatal Traps (Rings/Charms)' },
-                { id: 'high-risk', label: 'Finite — Keep Path' },
-                { id: 'limited', label: 'Limited Source' },
+                { id: 'all', label: 'All items' },
+                { id: 'fatal', label: 'Do not sell (Rings & Charms)' },
+                { id: 'limited', label: 'Limited items' },
                 { id: 'buyable', label: 'Shop / Farmable' },
               ] as const
             ).map((f) => (
@@ -234,10 +285,8 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 type="button"
                 aria-pressed={trapFilter === f.id}
                 onClick={() => setTrapFilter(f.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  trapFilter === f.id
-                    ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-100'
-                    : 'border-cyan-500/20 text-slate-700 hover:bg-cyan-500/10 dark:text-slate-300'
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  trapFilter === f.id ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
                 {f.label}
@@ -245,60 +294,61 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             ))}
           </div>
 
-          <div className="grid gap-4">
-            {filteredChains.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No accessories match these filters.</p>}
+          <div className="space-y-4">
+            {filteredChains.length === 0 && (
+              <p
+                role="status"
+                className="crystal-panel rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+              >
+                No accessories match these filters.
+              </p>
+            )}
             {filteredChains.map((chain) => {
               const tierIds = chain.tiers.map((t) => t.id);
               const doneCount = tierIds.filter((id) => isChecked(id)).length;
               const allDone = doneCount === tierIds.length;
               return (
-                <div
-                  key={chain.id}
-                  id={chain.id}
-                  className={`crystal-panel rounded-2xl p-4 ${
-                    chain.trapSeverity === 'fatal'
-                      ? 'border-rose-500/50'
-                      : chain.trapSeverity === 'high-risk'
-                        ? 'border-amber-500/45'
-                        : ''
-                  }`}
-                >
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div key={chain.id} id={chain.id} className="crystal-panel overflow-hidden rounded-xl">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-display text-lg font-bold text-slate-900 dark:text-cyan-100">
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                         {chain.category}
                       </h3>
                       <TrapBadge severity={chain.trapSeverity} />
-                      <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
+                      <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
                         {doneCount}/{tierIds.length} held
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setCheckedMany(tierIds, !allDone)}
-                      className="rounded-lg border border-cyan-500/30 px-2.5 py-1 text-xs font-semibold text-cyan-800 hover:bg-cyan-500/15 dark:text-cyan-200"
+                      className="inline-flex min-h-8 items-center rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
-                      {allDone ? 'Uncheck Family' : 'Check Entire Family'}
+                      {allDone ? 'Clear group' : 'Mark all'}
                     </button>
                   </div>
 
                   {chain.trapWarning && (
-                    <p className="mb-3 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-900 dark:text-rose-200">
-                      {chain.trapWarning}
-                    </p>
+                    <div className="border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
+                      <p
+                        className={`${
+                          chain.trapSeverity === 'fatal' ? 'callout-danger' : 'callout-warn'
+                        } text-xs leading-relaxed text-slate-800 dark:text-slate-200`}
+                      >
+                        {redactSpoilers(chain.trapWarning, spoilerSafe)}
+                      </p>
+                    </div>
                   )}
 
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
                     {chain.tiers.map((tier) => {
                       const done = isChecked(tier.id);
                       return (
-                        <div
+                        <li
                           key={tier.id}
                           id={tier.id}
-                          className={`route-anchor flex items-start gap-2 rounded-xl border p-2.5 ${
-                            done
-                              ? 'border-emerald-500/35 bg-emerald-500/8'
-                              : 'border-cyan-500/20 bg-white/55 dark:bg-slate-950/50'
+                          className={`route-anchor flex items-start gap-2 px-3 py-2 sm:px-4 ${
+                            done ? 'bg-emerald-50/35 dark:bg-emerald-500/[0.04]' : ''
                           }`}
                         >
                           <CrystalCheckbox
@@ -308,33 +358,38 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                             ariaLabel={`Mark accessory held: ${tier.name}`}
                             accent={chain.trapSeverity === 'fatal' ? 'crimson' : 'cyan'}
                           />
-                          <div className="min-w-0 pt-1">
-                            <p
-                              className={`text-sm font-semibold ${
-                                done
-                                  ? 'line-through text-slate-500 dark:text-slate-400'
-                                  : 'text-slate-900 dark:text-slate-100'
-                              }`}
-                            >
-                              {tier.name}
-                            </p>
-                            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                          <div className="min-w-0 flex-1 py-1.5">
+                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                              <span
+                                className={`text-sm font-semibold ${
+                                  done
+                                    ? 'text-slate-500 line-through dark:text-slate-400'
+                                    : 'text-slate-900 dark:text-slate-100'
+                                }`}
+                              >
+                                {tier.name}
+                              </span>
+                              {tier.catalystToNext && (
+                                <span className="text-xs font-medium text-sky-700 dark:text-sky-300">
+                                  → {tier.catalystToNext}
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                               {redactSpoilers(tier.source, spoilerSafe)}
                             </p>
-                            {tier.catalystToNext && (
-                              <p className="mt-0.5 font-mono text-[10px] font-semibold text-cyan-800 dark:text-cyan-300">
-                                → {tier.catalystToNext}
-                              </p>
-                            )}
                           </div>
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
 
                   {chain.dismantleNote && (
-                    <p className="mt-2.5 font-mono text-[11px] text-emerald-800 dark:text-emerald-300">
-                      Dismantle / Recovery Note: {chain.dismantleNote}
+                    <p className="border-t border-slate-200/70 bg-slate-50/70 px-4 py-2.5 text-xs text-slate-600 dark:border-slate-800/80 dark:bg-slate-900/50 dark:text-slate-300">
+                      <strong className="font-medium text-slate-800 dark:text-slate-200">
+                        Dismantle note:
+                      </strong>{' '}
+                      {redactSpoilers(chain.dismantleNote, spoilerSafe)}
                     </p>
                   )}
                 </div>
@@ -352,24 +407,25 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           aria-labelledby="th-tab-weapons"
           className="space-y-4"
         >
-          <div className="crystal-panel rounded-2xl p-4">
-            <h3 className="font-display text-lg font-bold text-slate-900 dark:text-cyan-100">
-              6 Required Tier-3 Ultimate Weapon Names (1 Trapezohedron Each)
-            </h3>
-            <p className="mb-3 text-xs text-slate-600 dark:text-slate-400">
-              All 8 Tier-2 weapons for a character transform into the same Tier-3 Ultimate name. You only need to forge <strong>one</strong> Tier-3 per character for Treasure Hunter!
-            </p>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="crystal-panel overflow-hidden rounded-xl">
+            <div className="border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
+              <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                Tier-3 Ultimate Weapons (6 total · 1 Trapezohedron each)
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                All 8 Tier-2 weapons for a character upgrade into the same Tier-3 weapon name, so
+                you only need to forge <strong>one</strong> per character.
+              </p>
+            </div>
+            <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
               {ULTIMATE_WEAPON_KEYS.map((u) => {
                 const done = isChecked(u.id);
                 return (
-                  <div
+                  <li
                     key={u.id}
                     id={u.id}
-                    className={`route-anchor flex items-center gap-2 rounded-xl border p-2.5 ${
-                      done
-                        ? 'border-emerald-500/40 bg-emerald-500/10'
-                        : 'border-amber-500/35 bg-amber-500/8'
+                    className={`route-anchor flex items-center gap-2 px-3 py-2 sm:px-4 ${
+                      done ? 'bg-emerald-50/35 dark:bg-emerald-500/[0.04]' : ''
                     }`}
                   >
                     <CrystalCheckbox
@@ -379,31 +435,35 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                       ariaLabel={`Mark Tier-3 weapon held: ${u.name} (${u.characterName})`}
                       accent="emerald"
                     />
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 dark:text-amber-200">
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`text-sm font-semibold ${
+                          done
+                            ? 'text-slate-500 line-through dark:text-slate-400'
+                            : 'text-slate-900 dark:text-slate-100'
+                        }`}
+                      >
                         {u.name}
-                      </p>
-                      <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
-                        {u.characterName} · Catalyst: {u.catalyst}
-                      </p>
+                      </span>
+                      <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">
+                        {u.characterName} · {u.catalyst}
+                      </span>
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {CHARACTER_TABS.map((c) => (
               <button
                 key={c.id}
                 type="button"
                 aria-pressed={charFilter === c.id}
                 onClick={() => setCharFilter(c.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
-                  charFilter === c.id
-                    ? 'border-cyan-400 bg-cyan-500/20 text-slate-950 dark:text-cyan-100'
-                    : 'border-cyan-500/20 text-slate-700 hover:bg-cyan-500/10 dark:text-slate-300'
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                  charFilter === c.id ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
                 {c.label}
@@ -411,123 +471,142 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {filteredWeapons.length === 0 && <p role="status" className="rounded-xl border border-dashed border-slate-400/40 p-4">No weapons match these filters.</p>}
-            {filteredWeapons.map((w) => {
-              const t1Id = `wpn-t1-${w.id}`;
-              const t2Id = `wpn-t2-${w.id}`;
-              const t1Done = isChecked(t1Id);
-              const t2Done = isChecked(t2Id);
-              return (
-                <div
-                  key={w.id}
-                  id={w.id}
-                  className="crystal-panel route-anchor space-y-2.5 rounded-2xl p-4"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold uppercase text-cyan-800 dark:text-cyan-300">
-                      {w.characterName} → {w.tier3Name}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] text-violet-900 dark:text-violet-200">
-                        Synth: {w.synthesisGroup}
-                      </span>
-                      <span className="rounded border border-cyan-500/25 bg-cyan-500/10 px-2 py-0.5 font-mono text-[10px] text-slate-700 dark:text-cyan-200">
-                        {w.shopName}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <div
-                      id={t1Id}
-                      className={`flex items-center gap-1.5 rounded-xl border p-2 ${
-                        t1Done
-                          ? 'border-emerald-500/35 bg-emerald-500/8'
-                          : 'border-cyan-500/20 bg-white/55 dark:bg-slate-950/50'
-                      }`}
+          <div className="crystal-panel overflow-hidden rounded-xl">
+            {filteredWeapons.length === 0 ? (
+              <p
+                role="status"
+                className="p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+              >
+                No weapons match these filters.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+                {filteredWeapons.map((w) => {
+                  const t1Id = `wpn-t1-${w.id}`;
+                  const t2Id = `wpn-t2-${w.id}`;
+                  const t1Done = isChecked(t1Id);
+                  const t2Done = isChecked(t2Id);
+                  return (
+                    <li
+                      key={w.id}
+                      id={w.id}
+                      className="route-anchor space-y-2 px-3 py-3 sm:px-4"
                     >
-                      <CrystalCheckbox
-                        id={`chk-${t1Id}`}
-                        checked={t1Done}
-                        onChange={() => toggleChecked(t1Id)}
-                        ariaLabel={`Mark Tier-1 weapon held: ${w.tier1Name}`}
-                      />
-                      <div className="min-w-0">
-                        <p className="font-mono text-[10px] uppercase text-slate-600 dark:text-slate-400">
-                          Tier 1
-                        </p>
-                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                          {w.tier1Name}
-                        </p>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-300">
+                          {w.characterName} → {w.tier3Name}
+                        </span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          {w.shopName} · Synth: {w.synthesisGroup}
+                        </span>
                       </div>
-                    </div>
 
-                    <div
-                      id={t2Id}
-                      className={`flex items-center gap-1.5 rounded-xl border p-2 ${
-                        t2Done
-                          ? 'border-emerald-500/35 bg-emerald-500/8'
-                          : 'border-cyan-500/20 bg-white/55 dark:bg-slate-950/50'
-                      }`}
-                    >
-                      <CrystalCheckbox
-                        id={`chk-${t2Id}`}
-                        checked={t2Done}
-                        onChange={() => toggleChecked(t2Id)}
-                        ariaLabel={`Mark Tier-2 weapon held: ${w.tier2Name}`}
-                      />
-                      <div className="min-w-0">
-                        <p className="font-mono text-[10px] uppercase text-cyan-800 dark:text-cyan-300">
-                          Tier 2 ({w.tier1Catalyst})
-                        </p>
-                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                          {w.tier2Name}
-                        </p>
+                      <div className="grid gap-1.5 sm:grid-cols-2">
+                        <div
+                          id={t1Id}
+                          className={`route-anchor flex items-center gap-1.5 rounded-lg px-1 py-1 ${
+                            t1Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : ''
+                          }`}
+                        >
+                          <CrystalCheckbox
+                            id={`chk-${t1Id}`}
+                            checked={t1Done}
+                            onChange={() => toggleChecked(t1Id)}
+                            ariaLabel={`Mark Tier-1 weapon held: ${w.tier1Name}`}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                              Tier 1
+                            </p>
+                            <p
+                              className={`truncate text-sm font-semibold ${
+                                t1Done
+                                  ? 'text-slate-500 line-through dark:text-slate-400'
+                                  : 'text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              {w.tier1Name}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div
+                          id={t2Id}
+                          className={`route-anchor flex items-center gap-1.5 rounded-lg px-1 py-1 ${
+                            t2Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : ''
+                          }`}
+                        >
+                          <CrystalCheckbox
+                            id={`chk-${t2Id}`}
+                            checked={t2Done}
+                            onChange={() => toggleChecked(t2Id)}
+                            ariaLabel={`Mark Tier-2 weapon held: ${w.tier2Name}`}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-sky-700 dark:text-sky-300">
+                              Tier 2 · {w.tier1Catalyst}
+                            </p>
+                            <p
+                              className={`truncate text-sm font-semibold ${
+                                t2Done
+                                  ? 'text-slate-500 line-through dark:text-slate-400'
+                                  : 'text-slate-900 dark:text-slate-100'
+                              }`}
+                            >
+                              {w.tier2Name}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
 
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                    <strong>Source:</strong> {redactSpoilers(w.tier1Source, spoilerSafe)} ·{' '}
-                    <strong>Passive:</strong> {w.specialProperty}
-                  </p>
-                </div>
-              );
-            })}
+                      <p className="px-1 text-xs text-slate-600 dark:text-slate-400">
+                        <strong className="font-medium text-slate-800 dark:text-slate-200">
+                          Source:
+                        </strong>{' '}
+                        {redactSpoilers(w.tier1Source, spoilerSafe)} ·{' '}
+                        <strong className="font-medium text-slate-800 dark:text-slate-200">
+                          Passive:
+                        </strong>{' '}
+                        {w.specialProperty}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </section>
       )}
 
-      {/* Catalysts & Verification Trigger TabPanel */}
+      {/* Catalysts & Bhakti TabPanel */}
       {subTab === 'catalysts' && (
         <section
           id="th-panel-catalysts"
           role="tabpanel"
           aria-labelledby="th-tab-catalysts"
-          className="space-y-5"
+          className="space-y-4"
         >
-          <div className="crystal-panel rounded-2xl p-5">
-            <h3 className="font-display text-xl font-bold text-slate-900 dark:text-cyan-100">
-              All 10 Transformation Catalysts (Verified Retail Network Prices)
+          <div className="crystal-panel rounded-xl p-4 sm:p-5">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              Transformation Catalysts &amp; Shop Prices
             </h3>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-cyan-500/25 font-mono uppercase text-slate-600 dark:text-slate-400">
-                    <th className="py-2 pr-3">Catalyst</th>
-                    <th className="py-2 pr-3">Shop &amp; Price</th>
-                    <th className="py-2 pr-3">Best Farm Source</th>
-                    <th className="py-2">Primary Usage</th>
+                  <tr className="border-b border-slate-200/80 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <th className="py-2 pr-3 font-medium">Catalyst</th>
+                    <th className="py-2 pr-3 font-medium">Shop &amp; price</th>
+                    <th className="py-2 pr-3 font-medium">Best farm source</th>
+                    <th className="py-2 font-medium">Used for</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-cyan-500/15">
+                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
                   {CATALYSTS.map((cat) => (
                     <tr key={cat.id} id={cat.id} className="route-anchor">
-                      <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-cyan-100">
+                      <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-slate-100">
                         {cat.name}
                       </td>
-                      <td className="py-2.5 pr-3 font-mono text-slate-700 dark:text-slate-300">
+                      <td className="py-2.5 pr-3 tabular-nums text-slate-700 dark:text-slate-300">
                         {cat.shopPrice}
                       </td>
                       <td className="py-2.5 pr-3 text-slate-700 dark:text-slate-300">
@@ -543,28 +622,30 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             </div>
           </div>
 
-          <div className="crystal-panel rounded-2xl p-5 space-y-3">
-            <h3 className="font-display text-xl font-bold text-slate-900 dark:text-amber-200">
-              <SpoilerText
-                safe="Final Treasure Hunter Verification Robot Checklist (Late Chapter 11)"
-                real="Bhakti Repair & Treasure Hunter Inspection Checklist (Oerba)"
-                spoilerSafe={spoilerSafe}
-              />
-            </h3>
-            <p className="text-xs text-slate-700 dark:text-slate-300">
-              Treasure Hunter does <strong>not</strong> pop automatically upon acquiring item #221. You must collect all 5 spare parts to repair the robot in the late Chapter 11 village, then inspect it again once all 221 items have been held.
-            </p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+          <div className="crystal-panel overflow-hidden rounded-xl">
+            <div className="space-y-1 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <SpoilerText
+                  safe="Checking your progress (Late Chapter 11)"
+                  real="Checking your progress with Bhakti"
+                  spoilerSafe={spoilerSafe}
+                />
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Treasure Hunter does <strong>not</strong> unlock automatically when you collect item
+                #221. Gather all 5 spare parts to repair the robot in the late Chapter 11 village,
+                then inspect it again after holding every item.
+              </p>
+            </div>
+            <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
               {BHAKTI_PARTS.map((part) => {
                 const done = isChecked(part.id);
                 return (
                   <li
                     key={part.id}
                     id={part.id}
-                    className={`route-anchor flex items-start gap-2 rounded-xl border p-3 ${
-                      done
-                        ? 'border-emerald-500/35 bg-emerald-500/10'
-                        : 'border-cyan-500/20 bg-white/55 dark:bg-slate-950/50'
+                    className={`route-anchor flex items-start gap-2 px-3 py-2.5 sm:px-4 ${
+                      done ? 'bg-emerald-50/35 dark:bg-emerald-500/[0.04]' : ''
                     }`}
                   >
                     <CrystalCheckbox
@@ -574,8 +655,14 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                       ariaLabel={`Mark complete: ${part.name}`}
                       accent="emerald"
                     />
-                    <div className="pt-1 text-xs">
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">
+                    <div className="py-1 text-xs">
+                      <p
+                        className={`text-sm font-semibold ${
+                          done
+                            ? 'text-slate-500 line-through dark:text-slate-400'
+                            : 'text-slate-900 dark:text-slate-100'
+                        }`}
+                      >
                         {part.name}
                       </p>
                       <p className="text-slate-600 dark:text-slate-400">

@@ -21,7 +21,7 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
       id: 'boss-ch07-ushumgal-2',
       name: { safe: 'Felix Heights Pursuer', real: 'Ushumgal Subjugator (second fight)', isSpoiler: true },
       location: 'Felix Heights',
-      weaknesses: 'Weak to Lightning and susceptible to Slow. This is a separate Enemy Intel entry from the Rivera Towers fight.',
+      weaknesses: 'Weak to Lightning and susceptible to Slow. This is a separate Bestiary entry from the Rivera Towers fight.',
       staggerNotes: 'After recovering from Stagger it uses Targeting, followed by repeated Pinpoint Beam fire and then Photon Blaster.',
       recommendedParty: 'Hope solo, then Fang / Lightning / Hope (fixed)',
       paradigms: [],
@@ -104,7 +104,7 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
       recommendedParty: 'Lightning / Hope / Fang (fixed)',
       paradigms: [],
       strategy: [
-        'If Intel is unfinished, scan again now; this is the last chance for the shared entry. Reapply Slow, Curse, Protect and Barthunder in Evened Odds.',
+        'If its Bestiary entry is still unfinished, scan again now — this is your last chance for the shared entry. Reapply Slow, Curse, Protect, and Barthunder in Evened Odds.',
         'Then return to Relentless Assault and Diversity. Heal before Hellstorm Bolt; use Combat Clinic if the party needs a stronger recovery shift.',
       ],
       dropsAndRewards: 'Blessed Talisman; battle-team selection next at Bridge Access',

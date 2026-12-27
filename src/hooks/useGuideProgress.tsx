@@ -237,7 +237,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
         const ok = engineRef.current?.setLocalState(next, true) ?? true;
         if (!ok) {
           setSyncError(
-            'Browser LocalStorage is unavailable or full; export a JSON backup to avoid data loss.',
+            'Browser storage is full or unavailable — download a backup to keep your progress safe.',
           );
         }
         return next;

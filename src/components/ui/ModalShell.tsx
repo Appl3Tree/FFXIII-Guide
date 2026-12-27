@@ -33,7 +33,7 @@ export function ModalShell({
   onCloseRef.current = onClose;
   dismissibleRef.current = dismissible;
 
-  // P6-1: Depend strictly on [open] so parent re-renders never steal focus or clobber previousFocusRef
+  // Depend strictly on [open] so parent re-renders never steal focus or clobber previousFocusRef
   useEffect(() => {
     if (!open) return;
     previousFocusRef.current =
@@ -95,7 +95,7 @@ export function ModalShell({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[2px]"
       onClick={(e) => {
         if (e.target === e.currentTarget && dismissible && onClose) {
           onClose();
@@ -109,18 +109,18 @@ export function ModalShell({
         aria-labelledby={titleId}
         aria-describedby={descId}
         tabIndex={-1}
-        className={`crystal-panel-strong relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl ${maxWidthClass}`}
+        className={`relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-slate-900 ${maxWidthClass}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-cyan-500/20 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
           <div>
             <h2
               id={titleId}
-              className="font-display text-2xl font-bold tracking-wide text-slate-900 dark:text-cyan-100"
+              className="text-lg font-semibold leading-snug text-slate-900 dark:text-slate-100"
             >
               {title}
             </h2>
             {subtitle && (
-              <p id={descId} className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+              <p id={descId} className="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {subtitle}
               </p>
             )}
@@ -130,7 +130,7 @@ export function ModalShell({
               type="button"
               onClick={onClose}
               aria-label={`Close ${title}`}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-cyan-500/25 text-slate-700 transition hover:bg-cyan-500/10 dark:text-cyan-200"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
