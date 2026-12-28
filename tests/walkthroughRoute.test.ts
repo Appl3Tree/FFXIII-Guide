@@ -2,24 +2,45 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { WalkthroughSectionCard } from '../src/components/ui/WalkthroughSectionCard';
+import {
+  AchievementInlineDossier,
+  AnalectInlineDossier,
+  EnemyInlineDossier,
+  GearInlineDossier,
+  MissionInlineDossier,
+  PrepBuildInlineDossier,
+} from '../src/components/ui/WalkthroughInlineDossier';
 import { ACHIEVEMENTS } from '../src/data/achievements';
-import { ANALECTS } from '../src/data/datalog';
+import { FF13_BESTIARY_PROFILES, FF13_EXTRA_ENCOUNTERS } from '../src/data/bestiaryProfiles';
+import { ANALECTS, ENEMY_INTEL } from '../src/data/datalog';
+import { CRYSTARIUM_STAGES, ROLE_BONUSES } from '../src/data/crystarium';
 import { TREASURE_SPHERES } from '../src/data/treasureSpheres';
 import { WALKTHROUGH_CHAPTERS } from '../src/data/walkthrough';
 import { SECTIONS_CH10_TO_11 } from '../src/data/walkthroughSections/ch10to11';
 import { SECTIONS_POSTGAME } from '../src/data/walkthroughSections/ch12to13';
 import { getProgressItemLabel } from '../src/lib/labels';
-import { canPlanRole, PARTY_PLANNING_POINTS, ROLES } from '../src/data/characterBuilds';
+import {
+  canPlanRole,
+  CHARACTER_BUILDS,
+  PARTY_PLANNING_POINTS,
+  ROLES,
+  ROSTER,
+} from '../src/data/characterBuilds';
 import { paradigmName } from '../src/data/paradigmNames';
-import { ENEMY_INTEL } from '../src/data/datalog';
 import { CIETH_MISSIONS } from '../src/data/missions';
-import { ACCESSORY_CHAINS, WEAPON_FAMILIES } from '../src/data/treasureHunter';
+import {
+  ACCESSORY_CHAINS,
+  BHAKTI_PARTS,
+  CATALYSTS,
+  WEAPON_FAMILIES,
+} from '../src/data/treasureHunter';
 import { SECTIONS_CH01_TO_03 } from '../src/data/walkthroughSections/ch01to03';
 import { SECTIONS_CH07_TO_09 } from '../src/data/walkthroughSections/ch07to09';
 import {
   buildAccessoryLookup,
   enemyAvailabilityCue,
   formatEnemyTelemetry,
+  getAccessoryUpgradeLine,
   getInlineGearInfo,
   applyMissionResultToChecked,
   isMissionCleared,
@@ -74,6 +95,9 @@ describe('inline route player context and verified sequence guards', () => {
   const intelById = new Map(ENEMY_INTEL.map((entry) => [entry.id, entry]));
   const weaponsById = new Map(WEAPON_FAMILIES.map((weapon) => [weapon.id, weapon]));
   const accessoriesById = buildAccessoryLookup(ACCESSORY_CHAINS);
+  const catalystsById = new Map(CATALYSTS.map((cat) => [cat.id, cat]));
+  const catalystsByName = new Map(CATALYSTS.map((cat) => [cat.name.toLowerCase(), cat]));
+  const bhaktiPartsById = new Map(BHAKTI_PARTS.map((part) => [part.id, part]));
 
   it('formats all four two-round boss HPs accurately and suppresses summon-only spoils and early Libra hints', () => {
     expect(formatEnemyTelemetry(intelById.get('intel-069')!)).toContain('HP 360 → 990 (2 rounds)');
@@ -169,6 +193,10 @@ describe('inline route player context and verified sequence guards', () => {
       analectsByMission: new Map(ANALECTS.flatMap((a) => (a.linkedMissionNumber ? [[a.linkedMissionNumber, a.id] as const] : []))),
       weaponsById,
       accessoriesById,
+      catalystsById,
+      catalystsByName,
+      bhaktiPartsById,
+      allBhaktiParts: BHAKTI_PARTS,
       missionsByNumber: new Map(CIETH_MISSIONS.map((m) => [m.number, m])),
       achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
       checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
@@ -177,10 +205,10 @@ describe('inline route player context and verified sequence guards', () => {
       isChecked: () => false,
       onTrackerChange: () => {},
       onTrackerBlur: () => {},
+      onToggleGear: () => {},
       onMissionClearChange: () => {},
       onMissionFiveStarChange: () => {},
       onJump: () => {},
-      onReference: () => {},
     };
 
     const html = renderToStaticMarkup(createElement(WalkthroughSectionCard, props));
@@ -215,15 +243,19 @@ describe('inline route player context and verified sequence guards', () => {
       analectsByMission: new Map(ANALECTS.flatMap((a) => (a.linkedMissionNumber ? [[a.linkedMissionNumber, a.id] as const] : []))),
       weaponsById,
       accessoriesById,
+      catalystsById,
+      catalystsByName,
+      bhaktiPartsById,
+      allBhaktiParts: BHAKTI_PARTS,
       missionsByNumber: new Map(CIETH_MISSIONS.map((m) => [m.number, m])),
       achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
       isChecked: () => false,
       onTrackerChange: () => {},
       onTrackerBlur: () => {},
+      onToggleGear: () => {},
       onMissionClearChange: () => {},
       onMissionFiveStarChange: () => {},
       onJump: () => {},
-      onReference: () => {},
     };
 
     const optSec = SECTIONS_CH10_TO_11.find((s) => s.id === 'sec-ch11-08-optional-endgame-side-regions')!;
@@ -263,5 +295,225 @@ describe('inline route player context and verified sequence guards', () => {
     expect(groupPos).toBeGreaterThan(-1);
     expect(trialsHtml).toContain('<details');
     expect(m37ResultPos).toBeGreaterThan(groupPos);
+  });
+
+  it('replaces every cross-view redirect inside WalkthroughSectionCard with accessible inline collapsible dossier controls', () => {
+    const ch11 = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'ch-11')!;
+    const steppe = SECTIONS_CH10_TO_11.find((s) => s.id === 'sec-ch11-02-archylte-steppe')!;
+    const oerba = SECTIONS_CH10_TO_11.find((s) => s.id === 'sec-ch11-07-oerba')!;
+    const commonProps = {
+      chapterNumber: 11,
+      spoilerSafe: true,
+      hideCompleted: false,
+      missablesOnly: false,
+      bookmarked: false,
+      onBookmark: () => {},
+      spheresById: new Map(TREASURE_SPHERES.map((s) => [s.id, s])),
+      intelById,
+      analectsById: new Map(ANALECTS.map((a) => [a.id, a])),
+      analectsByMission: new Map(ANALECTS.flatMap((a) => (a.linkedMissionNumber ? [[a.linkedMissionNumber, a.id] as const] : []))),
+      weaponsById,
+      accessoriesById,
+      catalystsById,
+      catalystsByName,
+      bhaktiPartsById,
+      allBhaktiParts: BHAKTI_PARTS,
+      missionsByNumber: new Map(CIETH_MISSIONS.map((m) => [m.number, m])),
+      achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
+      checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
+      bossesById: new Map(ch11.bosses.map((b) => [b.id, b])),
+      isChecked: () => false,
+      onTrackerChange: () => {},
+      onTrackerBlur: () => {},
+      onToggleGear: () => {},
+      onMissionClearChange: () => {},
+      onMissionFiveStarChange: () => {},
+      onJump: () => {},
+    };
+
+    const html = [steppe, oerba]
+      .map((sec) =>
+        renderToStaticMarkup(
+          createElement(WalkthroughSectionCard, {
+            ...commonProps,
+            section: sec,
+            targetsByGate: indexRoute([sec]).targetsByGate,
+          }),
+        ),
+      )
+      .join('\n');
+
+    // Zero cross-view redirect copy remains
+    expect(html).not.toContain('Open in Bestiary');
+    expect(html).not.toContain('Open in Treasure Hunter');
+    expect(html).not.toContain('Upgrade path →');
+    expect(html).not.toContain('Mission details →');
+    expect(html).not.toContain('Trophy details →');
+    expect(html).not.toContain('Gear details →');
+
+    // Collapsible inline dossier toggles exist with ARIA wiring and 44px mobile touch targets
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="dossier-');
+    expect(html).toContain('min-h-11');
+    expect(html).toContain('Enemy details');
+    expect(html).toContain('Upgrade path');
+    expect(html).toContain('Mission details');
+    expect(html).toContain('Analect details');
+    expect(html).toContain('Salvage details');
+    expect(html).toContain('Crystarium &amp; role guide');
+  });
+
+  it('renders complete, spoiler-safe inline dossier briefings for enemies, gear, missions, Analects, trophies, and prep', () => {
+    const extrasByIntelId = new Map<string, (typeof FF13_EXTRA_ENCOUNTERS)[number][]>();
+    for (const extra of FF13_EXTRA_ENCOUNTERS) {
+      if (!extra.linkedIntelId) continue;
+      const list = extrasByIntelId.get(extra.linkedIntelId) ?? [];
+      list.push(extra);
+      extrasByIntelId.set(extra.linkedIntelId, list);
+    }
+    const preloadedBestiary = {
+      profiles: FF13_BESTIARY_PROFILES,
+      extras: FF13_EXTRA_ENCOUNTERS,
+      extrasByIntelId,
+    };
+
+    // Enemy dossier: Garuda Interceptor (Ch. 3 boss with Round 1 extra profile) stays spoiler-safe
+    const garudaHtml = renderToStaticMarkup(
+      createElement(EnemyInlineDossier, {
+        enemy: intelById.get('intel-072')!,
+        panelId: 'test-enemy-072',
+        displayName: 'Ch. 3 Winged Mech',
+        spoilerSafe: true,
+        chapterNumber: 3,
+        defaultOpen: true,
+        preloadedBestiary,
+      }),
+    );
+    expect(garudaHtml).toContain('Damage Affinities');
+    expect(garudaHtml).toContain('Status Susceptibility');
+    expect(garudaHtml).toContain('First Round');
+    expect(garudaHtml).toContain('HP 8,000');
+    expect(garudaHtml).not.toContain('Garuda Interceptor');
+
+    // Gear dossier: fatal Elemental Ring shows 3-tier sub-chain + sell-trap warning + dismantle recovery
+    const emberLookup = accessoriesById.get('acc-ember-ring')!;
+    expect(getAccessoryUpgradeLine(emberLookup).map((t) => t.name)).toEqual([
+      'Ember Ring',
+      'Blaze Ring',
+      'Salamandrine Ring',
+    ]);
+    const emberHtml = renderToStaticMarkup(
+      createElement(GearInlineDossier, {
+        gearId: 'acc-ember-ring',
+        panelId: 'test-gear-ember',
+        buttonLabel: 'Upgrade path',
+        contextName: 'Ember Ring',
+        spoilerSafe: true,
+        weaponsById,
+        accessoriesById,
+        catalystsByName,
+        catalystsById,
+        bhaktiPartsById,
+        allBhaktiParts: BHAKTI_PARTS,
+        isChecked: () => false,
+        onToggleGear: () => {},
+        defaultOpen: true,
+      }),
+    );
+    expect(emberHtml).toContain('Do not sell');
+    expect(emberHtml).toContain('Salamandrine Ring');
+    expect(emberHtml).toContain('Dismantle tip:');
+    expect(emberHtml).toContain('Cobaltite');
+    expect(emberHtml).toContain('Uraninite');
+
+    // Weapon dossier: 3-tier path + catalyst pricing
+    const weaponHtml = renderToStaticMarkup(
+      createElement(GearInlineDossier, {
+        gearId: 'snow-power-circle',
+        panelId: 'test-gear-weapon',
+        buttonLabel: 'Upgrade path',
+        contextName: 'Power Circle',
+        spoilerSafe: true,
+        weaponsById,
+        accessoriesById,
+        catalystsByName,
+        catalystsById,
+        bhaktiPartsById,
+        allBhaktiParts: BHAKTI_PARTS,
+        isChecked: () => false,
+        onToggleGear: () => {},
+        defaultOpen: true,
+      }),
+    );
+    expect(weaponHtml).toContain('Battle Standard');
+    expect(weaponHtml).toContain('Save the Queen');
+    expect(weaponHtml).toContain('Scarletite');
+    expect(weaponHtml).toContain('Trapezohedron');
+
+    // Mission, Analect, Trophy, and Prep dossiers
+    const m64 = CIETH_MISSIONS.find((m) => m.number === 64)!;
+    const analect13 = ANALECTS.find((a) => a.id === 'analect-13')!;
+    const missionHtml = renderToStaticMarkup(
+      createElement(MissionInlineDossier, {
+        mission: m64,
+        panelId: 'test-m64',
+        spoilerSafe: true,
+        linkedAnalect: analect13,
+        defaultOpen: true,
+      }),
+    );
+    expect(missionHtml).toContain('5★ Strategy:');
+    expect(missionHtml).toContain('Analect XIII');
+    expect(missionHtml).not.toContain('Vercingetorix');
+
+    const analectHtml = renderToStaticMarkup(
+      createElement(AnalectInlineDossier, {
+        analect: analect13,
+        panelId: 'test-an13',
+        spoilerSafe: true,
+        linkedMission: m64,
+        defaultOpen: true,
+      }),
+    );
+    expect(analectHtml).toContain('Never missable');
+    expect(analectHtml).toContain('Linked Mission 64');
+    expect(analectHtml).not.toContain('Vercingetorix');
+
+    const thAch = ACHIEVEMENTS.find((a) => a.id === 'ach-treasure-hunter')!;
+    const achHtml = renderToStaticMarkup(
+      createElement(AchievementInlineDossier, {
+        achievement: thAch,
+        panelId: 'test-ach-th',
+        spoilerSafe: true,
+        defaultOpen: true,
+      }),
+    );
+    expect(achHtml).toContain('Missable');
+    expect(achHtml).toContain('Watch out:');
+    expect(achHtml).toContain('Tip:');
+    expect(achHtml).not.toContain('Bhakti');
+
+    const buildsByName = new Map(
+      ROSTER.map((id) => [CHARACTER_BUILDS[id].name.toLowerCase(), { id, ...CHARACTER_BUILDS[id] }]),
+    );
+    const prepHtml = renderToStaticMarkup(
+      createElement(PrepBuildInlineDossier, {
+        partyOrder: ['Lightning', 'Sazh', 'Vanille'],
+        deck: [{ name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Push chain.' }],
+        chapterNumber: 4,
+        panelId: 'test-prep-ch4',
+        title: 'Vile Peaks setup',
+        spoilerSafe: true,
+        defaultOpen: true,
+        preloadedPrepGuide: {
+          buildsByName,
+          stages: CRYSTARIUM_STAGES,
+          roleBonusesByRole: new Map(ROLE_BONUSES.map((r) => [r.role, r])),
+        },
+      }),
+    );
+    expect(prepHtml).toContain('Stage 3');
+    expect(prepHtml).toContain('Role Bonuses in This Deck');
+    expect(prepHtml).not.toContain('Dreadnought');
   });
 });

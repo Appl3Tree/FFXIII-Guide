@@ -1,5 +1,7 @@
 import type {
   AccessoryChain,
+  BhaktiPartEntry,
+  CatalystInfo,
   EnemyIntelEntry,
   WeaponFamily,
 } from '../types/guide';
@@ -9,6 +11,7 @@ import { redactSpoilers } from './spoiler';
 export interface AccessoryLookup {
   tier: AccessoryChain['tiers'][number];
   chain: AccessoryChain;
+  tierIndex: number;
   nextTierName?: string;
 }
 
@@ -117,10 +120,18 @@ const FINITE_UNIQUE_ACCESSORY_WARNINGS: Readonly<Record<string, string>> = {
   'acc-genji-glove': 'Keep — only 3 in the game (Missions 51, 62, and 63). Uncaps your damage past 99,999.',
 };
 
+export function isSummonOnlyEnemy(intelId: string): boolean {
+  return SUMMON_ONLY_INTEL_IDS.has(intelId);
+}
+
+export function formatEnemyHp(enemy: EnemyIntelEntry): string {
+  return TWO_ROUND_BOSS_HP[enemy.id] ?? `HP ${enemy.hp}`;
+}
+
 export function formatEnemyTelemetry(enemy: EnemyIntelEntry): string {
   const parts: string[] = [
     `#${String(enemy.slot).padStart(3, '0')}`,
-    TWO_ROUND_BOSS_HP[enemy.id] ?? `HP ${enemy.hp}`,
+    formatEnemyHp(enemy),
   ];
   if (enemy.staggerPoint && enemy.staggerPoint !== '—' && enemy.staggerPoint !== 'None') {
     parts.push(`Stagger ${enemy.staggerPoint}`);
@@ -172,10 +183,61 @@ export function buildAccessoryLookup(
         tier.catalystToNext && !tier.catalystToNext.includes('→')
           ? chain.tiers[index + 1]?.name
           : undefined;
-      map.set(tier.id, { tier, chain, nextTierName });
+      map.set(tier.id, { tier, chain, tierIndex: index, nextTierName });
     });
   }
   return map;
+}
+
+/**
+ * Returns the connected upgrade sub-chain for an accessory tier (e.g. Ember → Blaze → Salamandrine),
+ * plus Twenty-Sided Die when inspecting an Elemental Charm.
+ */
+export function getAccessoryUpgradeLine(
+  lookup: AccessoryLookup,
+): AccessoryChain['tiers'][number][] {
+  const { chain, tierIndex } = lookup;
+  const tiers = chain.tiers;
+  const connectsForward = (idx: number) => {
+    const cat = tiers[idx]?.catalystToNext;
+    return Boolean(cat && !cat.includes('→') && idx + 1 < tiers.length);
+  };
+  let start = tierIndex;
+  while (start > 0 && connectsForward(start - 1)) {
+    start -= 1;
+  }
+  let end = tierIndex;
+  while (connectsForward(end)) {
+    end += 1;
+  }
+  const subChain = tiers.slice(start, end + 1);
+  if (chain.id === 'chain-elemental-charms' && lookup.tier.id !== 'acc-twenty-sided-die') {
+    const die = tiers.find((t) => t.id === 'acc-twenty-sided-die');
+    if (die) subChain.push(die);
+  }
+  return subChain;
+}
+
+export function resolveGearDisplayName(
+  gearId: string,
+  weaponsById: ReadonlyMap<string, WeaponFamily>,
+  accessoriesById: ReadonlyMap<string, AccessoryLookup>,
+  bhaktiPartsById: ReadonlyMap<string, BhaktiPartEntry>,
+  catalystsById: ReadonlyMap<string, CatalystInfo>,
+): string {
+  const weapon =
+    weaponsById.get(gearId) ??
+    weaponsById.get(gearId.replace(/^wpn-t[12]-/, ''));
+  if (weapon) {
+    return gearId.startsWith('wpn-t2-') ? weapon.tier2Name : weapon.tier1Name;
+  }
+  const acc = accessoriesById.get(gearId);
+  if (acc) return acc.tier.name;
+  const part = bhaktiPartsById.get(gearId);
+  if (part) return part.name;
+  const cat = catalystsById.get(gearId);
+  if (cat) return cat.name;
+  return gearId.replace(/^(?:acc|cat|wpn-t[123])-/, '').replaceAll('-', ' ');
 }
 
 export function getInlineGearInfo(

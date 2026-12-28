@@ -14,7 +14,7 @@ export const START_HERE_CARDS: readonly StartHereCard[] = [
     summary: 'Follow the chapter you’re in and match the area name to Menu → Map whenever you need your bearings. Skim ahead before major fights or one-way cutoffs, and check things off as you pick them up in-game.',
     bullets: [
       'Rotate through a few Save Station slots as you go, especially before one-way lifts, party splits, and one-shot challenges. Having a safety save takes all the stress out of missables.',
-      'Tap Bookmark on any area to save your spot between sessions. Whenever you jump into a gear or mission reference, Back to your route brings you right back where you left off.',
+      'Tap Bookmark on any area to save your spot between sessions, and open any enemy, gear, mission, Analect, trophy, or role panel right inside the walkthrough without leaving your place.',
       'Spoilers: Hidden stays on by default so late-game names stay tucked away, and you can still peek at any individual title without turning off spoiler protection for the rest of the guide.',
     ],
   },

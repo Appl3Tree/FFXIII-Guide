@@ -206,12 +206,6 @@ export interface WalkthroughAreaSection {
   narrative: WalkthroughBlock[];
 }
 
-export type WalkthroughReference =
-  | { kind: 'mission'; number: number }
-  | { kind: 'treasure'; id: string }
-  | { kind: 'achievement'; id: string }
-  | { kind: 'analect'; id: string };
-
 export interface WalkthroughCheckpoint {
   id: string;
   label: string;
@@ -308,6 +302,13 @@ export interface CatalystInfo {
   shopUnlockedBy?: string;
   bestFarmSource: string;
   usedFor: string;
+}
+
+export interface BhaktiPartEntry {
+  id: string;
+  name: string;
+  location: string;
+  note: string;
 }
 
 export interface CiethMission {

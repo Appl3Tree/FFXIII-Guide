@@ -14,12 +14,13 @@ import { bookmarkChapterId, indexRoute, intelIdsAt } from '../../lib/walkthrough
 import type {
   AchievementEntry,
   AnalectEntry,
+  BhaktiPartEntry,
+  CatalystInfo,
   CiethMission,
   EnemyIntelEntry,
   TreasureSphereEntry,
   WalkthroughAreaSection,
   WalkthroughChapter,
-  WalkthroughReference,
   WeaponFamily,
 } from '../../types/guide';
 import { ChapterSceneBanner } from '../svg/ChapterSceneBanner';
@@ -36,7 +37,6 @@ export interface WalkthroughJumpRequest {
 interface WalkthroughViewProps {
   jumpRequest?: WalkthroughJumpRequest | null;
   onJumpHandled: (nonce: number) => void;
-  onReference: (reference: WalkthroughReference, fromId: string) => void;
   missablesOnly: boolean;
   setMissablesOnly: (enabled: boolean) => void;
 }
@@ -52,6 +52,10 @@ interface RouteCatalog {
   analectsByMission: Map<number, string>;
   weaponsById: Map<string, WeaponFamily>;
   accessoriesById: Map<string, AccessoryLookup>;
+  catalystsById: Map<string, CatalystInfo>;
+  catalystsByName: Map<string, CatalystInfo>;
+  bhaktiPartsById: Map<string, BhaktiPartEntry>;
+  allBhaktiParts: readonly BhaktiPartEntry[];
   missionsByNumber: Map<number, CiethMission>;
   achievementsById: Map<string, AchievementEntry>;
 }
@@ -67,7 +71,7 @@ function loadCatalog(): Promise<RouteCatalog> {
   ]).then(([
     { TREASURE_SPHERES },
     { ANALECTS, ENEMY_INTEL },
-    { WEAPON_FAMILIES, ACCESSORY_CHAINS },
+    { WEAPON_FAMILIES, ACCESSORY_CHAINS, CATALYSTS, BHAKTI_PARTS },
     { CIETH_MISSIONS },
     { ACHIEVEMENTS },
   ]) => ({
@@ -77,6 +81,10 @@ function loadCatalog(): Promise<RouteCatalog> {
     analectsByMission: new Map(ANALECTS.flatMap((entry) => entry.linkedMissionNumber ? [[entry.linkedMissionNumber, entry.id] as const] : [])),
     weaponsById: new Map(WEAPON_FAMILIES.map((weapon) => [weapon.id, weapon])),
     accessoriesById: buildAccessoryLookup(ACCESSORY_CHAINS),
+    catalystsById: new Map(CATALYSTS.map((cat) => [cat.id, cat])),
+    catalystsByName: new Map(CATALYSTS.map((cat) => [cat.name.toLowerCase(), cat])),
+    bhaktiPartsById: new Map(BHAKTI_PARTS.map((part) => [part.id, part])),
+    allBhaktiParts: BHAKTI_PARTS,
     missionsByNumber: new Map(CIETH_MISSIONS.map((mission) => [mission.number, mission])),
     achievementsById: new Map(ACHIEVEMENTS.map((entry) => [entry.id, entry])),
   }));
@@ -85,7 +93,7 @@ const chapterTitle = (chapter: WalkthroughChapter, safe: boolean) => safe && cha
 const areaTitle = (section: WalkthroughAreaSection, safe: boolean) => safe && section.safeTitle ? section.safeTitle : redactSpoilers(section.title, safe);
 const ACTION_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-200 dark:hover:bg-slate-800';
 
-export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missablesOnly, setMissablesOnly }: WalkthroughViewProps) {
+export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, setMissablesOnly }: WalkthroughViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany, setMissionResult, setNote, updatePreferences } = useGuideProgress();
   const { spoilerSafe, activeChapterId, hideCompleted, bookmarkedSectionId } = state.preferences;
   const [loaded, setLoaded] = useState<{
@@ -485,8 +493,9 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, onReference, missa
             {...current.lookup} targetsByGate={route.targetsByGate}
             checkpointsById={checkpointsById} bossesById={bossesById}
             isChecked={isChecked} onTrackerChange={changeTracker} onTrackerBlur={releaseTracker}
+            onToggleGear={toggleChecked}
             onMissionClearChange={changeMissionClear} onMissionFiveStarChange={changeMissionFiveStar}
-            onJump={jumpHere} onReference={onReference} />)}
+            onJump={jumpHere} />)}
         </div> : loadFailed === activeChapterId ? (
           <div role="alert" className="callout-danger max-w-prose space-y-2.5 text-sm">
             <p className="text-slate-900 dark:text-slate-100">Could not load this chapter. Your saved progress is unchanged.</p>

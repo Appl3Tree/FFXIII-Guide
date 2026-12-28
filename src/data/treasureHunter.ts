@@ -1,5 +1,6 @@
 import type {
   AccessoryChain,
+  BhaktiPartEntry,
   CatalystInfo,
   CharacterId,
   WeaponFamily,
@@ -389,7 +390,7 @@ export const CATALYSTS: CatalystInfo[] = [
   { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Adamantoise/Adamantortoise 1% base or Long Gui 5% base rare drop (Normal Mode, post-M56–62) OR dismantle maxed T3★ Kain’s Lance (Shamanic) / Nirvana (Mistilteinn) → 3 Traps!', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
 ];
 
-export const BHAKTI_PARTS: { id: string; name: string; location: string; note: string }[] = [
+export const BHAKTI_PARTS: BhaktiPartEntry[] = [
   { id: 'bhakti-part-01', name: 'Power Cable', location: 'Village Proper — cargo cart outside Dilapidated Dwelling', note: 'Glowing salvage point in the open courtyard (examine Bhakti first).' },
   { id: 'bhakti-part-02', name: 'Battery Pack', location: 'Desolate Mill — wall/shelves after the Vetala', note: 'Defeat the Vetala inside the mill to claim.' },
   { id: 'bhakti-part-03', name: 'Trochoid Gear', location: 'Village Proper — lone Vampire wandering among giant tree roots', note: 'Defeat the lone red-marked Vampire outdoors.' },

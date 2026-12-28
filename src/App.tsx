@@ -26,7 +26,6 @@ import type {
   ActiveView,
   ReferenceTab,
   SearchResultItem,
-  WalkthroughReference,
 } from './types/guide';
 
 // Lazy-load modals so search.ts, labels.ts, datalog.ts, treasureSpheres.ts, and heavy datasets stay OUT of the initial entry chunk
@@ -99,9 +98,7 @@ function toReferenceTab(view: ActiveView): ReferenceTab {
   return 'bestiary';
 }
 
-type ReferenceOrigin =
-  | { view: 'walkthrough'; chapterId: string; anchorId: string }
-  | { view: 'crystarium'; anchorId: string };
+type ReferenceOrigin = { view: 'crystarium'; anchorId: string };
 
 export function App() {
   const { state, user, firebaseEnabled, syncStatus, conflict, updatePreferences } =
@@ -241,34 +238,6 @@ export function App() {
     [clearAllJumps],
   );
 
-  const handleWalkthroughReference = useCallback(
-    (reference: WalkthroughReference, fromId: string) => {
-      clearAllJumps();
-      setReturnTarget({
-        view: 'walkthrough',
-        chapterId: state.preferences.activeChapterId,
-        anchorId: fromId,
-      });
-      if (reference.kind === 'mission') {
-        jumpToMissionNum(reference.number);
-      } else if (reference.kind === 'treasure') {
-        jumpToTreasureId(reference.id);
-      } else if (reference.kind === 'achievement') {
-        jumpToAchievementId(reference.id);
-      } else {
-        setActiveView('datalog');
-        setDatalogJump({ anchorId: reference.id, nonce: nextNonce() });
-      }
-    },
-    [
-      clearAllJumps,
-      jumpToAchievementId,
-      jumpToMissionNum,
-      jumpToTreasureId,
-      state.preferences.activeChapterId,
-    ],
-  );
-
   const handleCombatReference = useCallback(
     (treasureId: string, fromId: string) => {
       clearAllJumps();
@@ -282,13 +251,8 @@ export function App() {
     if (!returnTarget) return;
     clearAllJumps();
     setReturnTarget(null);
-    setActiveView(returnTarget.view);
-    const { anchorId } = returnTarget;
-    if (returnTarget.view === 'walkthrough') {
-      setWalkthroughJump({ chapterId: returnTarget.chapterId, anchorId, nonce: nextNonce() });
-    } else {
-      setCrystariumJump({ anchorId, nonce: nextNonce() });
-    }
+    setActiveView('crystarium');
+    setCrystariumJump({ anchorId: returnTarget.anchorId, nonce: nextNonce() });
   }, [clearAllJumps, returnTarget]);
 
   const handleWalkthroughJump = useCallback((nonce: number) => {
@@ -557,7 +521,7 @@ export function App() {
                 className="hidden h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-sky-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-800 md:inline-flex"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                {returnTarget.view === 'walkthrough' ? 'Back to your route' : 'Back to combat plan'}
+                Back to combat plan
               </button>
             )}
 
@@ -581,7 +545,7 @@ export function App() {
               className="inline-flex h-7 items-center gap-1.5 text-xs font-medium text-sky-700 hover:underline dark:text-sky-300"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              {returnTarget.view === 'walkthrough' ? 'Back to your route' : 'Back to combat plan'}
+              Back to combat plan
             </button>
           </div>
         )}
@@ -625,7 +589,6 @@ export function App() {
             <WalkthroughView
               jumpRequest={walkthroughJump}
               onJumpHandled={handleWalkthroughJump}
-              onReference={handleWalkthroughReference}
               missablesOnly={routeMissablesOnly}
               setMissablesOnly={setRouteMissablesOnly}
             />

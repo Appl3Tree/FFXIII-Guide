@@ -8,17 +8,23 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
-import type {
-  Ff13BestiaryProfile,
-  Ff13ExtraEncounter,
-} from '../../data/bestiaryProfiles';
+import type { Ff13BestiaryProfile } from '../../data/bestiaryProfiles';
 import {
   ANALECTS,
   ENEMY_INTEL,
   ENEMY_INTEL_CATEGORIES,
 } from '../../data/datalog';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
+import {
+  buildAffinityKeywords,
+  formatDrop,
+  getCachedBestiaryData,
+  getNotableAffinities,
+  loadBestiaryData,
+  type LoadedBestiaryData,
+} from '../../lib/bestiaryData';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
+import { CombatProfileMatrix } from '../ui/CombatProfileMatrix';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { SpoilerText } from '../ui/SpoilerText';
 
@@ -35,194 +41,13 @@ interface DatalogViewProps {
 
 type DatalogSubTab = 'intel' | 'analects' | 'extras';
 
-interface LoadedBestiaryData {
-  profiles: Record<string, Ff13BestiaryProfile>;
-  extras: Ff13ExtraEncounter[];
-}
-
-let cachedBestiaryData: LoadedBestiaryData | null = null;
-let bestiaryLoadPromise: Promise<LoadedBestiaryData> | null = null;
-
-function loadBestiaryData(): Promise<LoadedBestiaryData> {
-  if (cachedBestiaryData) return Promise.resolve(cachedBestiaryData);
-  if (!bestiaryLoadPromise) {
-    bestiaryLoadPromise = import('../../data/bestiaryProfiles').then((m) => {
-      cachedBestiaryData = {
-        profiles: m.FF13_BESTIARY_PROFILES,
-        extras: m.FF13_EXTRA_ENCOUNTERS,
-      };
-      return cachedBestiaryData;
-    });
-  }
-  return bestiaryLoadPromise;
-}
-
-const AFFINITY_ELEMENTS = [
-  'Fire',
-  'Ice',
-  'Lightning',
-  'Water',
-  'Wind',
-  'Earth',
-  'Physical',
-  'Magic',
-] as const;
-
-const AFFINITY_META: Record<string, { label: string; className: string }> = {
-  Weakness: {
-    label: 'Weak',
-    className:
-      'border-rose-300/80 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200',
-  },
-  Absorbed: {
-    label: 'Absorbs',
-    className:
-      'border-emerald-300/80 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200',
-  },
-  Immune: {
-    label: 'Immune',
-    className:
-      'border-violet-300/80 bg-violet-50 text-violet-800 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200',
-  },
-  Halved: {
-    label: 'Halves',
-    className:
-      'border-amber-300/80 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
-  },
-  Resistant: {
-    label: 'Resists',
-    className:
-      'border-sky-300/80 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200',
-  },
-  Normal: {
-    label: 'Normal',
-    className:
-      'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-300',
-  },
-};
-
-function getAffinityMeta(value: string | undefined) {
-  return AFFINITY_META[value ?? 'Normal'] ?? AFFINITY_META.Normal;
-}
-
-function getNotableAffinities(profile: Ff13BestiaryProfile | undefined) {
-  if (!profile) return [];
-  const notable: { element: string; label: string; className: string }[] = [];
-  for (const el of AFFINITY_ELEMENTS) {
-    const raw = profile.affinities[el];
-    if (raw && raw !== 'Normal') {
-      const meta = getAffinityMeta(raw);
-      notable.push({ element: el, label: meta.label, className: meta.className });
-    }
-  }
-  return notable;
-}
-
-function formatDrop(drop: string | undefined, rate: string | undefined): string {
-  if (!drop || drop === 'None' || drop === '—') return 'None';
-  return rate ? `${drop} (${rate})` : drop;
-}
-
-function buildAffinityKeywords(profile: Ff13BestiaryProfile | undefined): string {
-  if (!profile) return '';
-  const parts: string[] = [];
-  for (const el of AFFINITY_ELEMENTS) {
-    const raw = profile.affinities[el];
-    if (raw && raw !== 'Normal') {
-      const label = getAffinityMeta(raw).label;
-      parts.push(`${el} ${label} ${raw} ${label} ${el}`);
-    }
-  }
-  return parts.join(' ').toLowerCase();
-}
-
-function CombatProfileMatrix({ profile }: { profile: Ff13BestiaryProfile }) {
-  return (
-    <div className="space-y-3 pt-2.5">
-      <div>
-        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Damage Affinities
-        </p>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {AFFINITY_ELEMENTS.map((el) => {
-            const raw = profile.affinities[el] ?? 'Normal';
-            const meta = getAffinityMeta(raw);
-            return (
-              <div
-                key={el}
-                className={`flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-xs ${meta.className}`}
-              >
-                <span className="font-medium">{el}</span>
-                <span className="font-semibold">{meta.label}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {profile.chainResistance && (
-        <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
-          <span className="font-semibold text-slate-800 dark:text-slate-100">
-            Chain Resistance:
-          </span>{' '}
-          {profile.chainResistance}
-        </p>
-      )}
-
-      <div className="grid gap-2.5 sm:grid-cols-2">
-        <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Status Immunities
-          </p>
-          {profile.statusImmune.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">None</p>
-          ) : (
-            <div className="flex flex-wrap gap-1">
-              {profile.statusImmune.map((status) => (
-                <span
-                  key={status}
-                  className="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-                >
-                  {status}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Status Susceptibility (%)
-          </p>
-          {profile.statusVulnerable.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              None (fully status-immune)
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-1">
-              {profile.statusVulnerable.map((status) => (
-                <span
-                  key={status}
-                  className="rounded-md border border-teal-300/70 bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-teal-900 dark:border-teal-500/35 dark:bg-teal-500/15 dark:text-teal-200"
-                >
-                  {status}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {profile.note && (
-        <p className="rounded-md border border-sky-200/80 bg-sky-50/70 px-2.5 py-1.5 text-xs text-slate-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-slate-200">
-          {profile.note}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function CombatProfileDetails({ profile }: { profile: Ff13BestiaryProfile }) {
+function CombatProfileDetails({
+  profile,
+  spoilerSafe,
+}: {
+  profile: Ff13BestiaryProfile;
+  spoilerSafe: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -237,7 +62,7 @@ function CombatProfileDetails({ profile }: { profile: Ff13BestiaryProfile }) {
           aria-hidden="true"
         />
       </summary>
-      {isOpen && <CombatProfileMatrix profile={profile} />}
+      {isOpen && <CombatProfileMatrix profile={profile} spoilerSafe={spoilerSafe} />}
     </details>
   );
 }
@@ -292,7 +117,7 @@ export function DatalogView({
   const [onlyUnchecked, setOnlyUnchecked] = useState(false);
   const [query, setQuery] = useState('');
   const [bestiaryData, setBestiaryData] = useState<LoadedBestiaryData | null>(
-    cachedBestiaryData,
+    () => getCachedBestiaryData(),
   );
 
   const spoilerSafe = state.preferences.spoilerSafe;
@@ -821,7 +646,9 @@ export function DatalogView({
                           </p>
                         )}
 
-                        {profile && <CombatProfileDetails profile={profile} />}
+                        {profile && (
+                          <CombatProfileDetails profile={profile} spoilerSafe={spoilerSafe} />
+                        )}
                       </div>
                     </li>
                   );
@@ -1014,7 +841,7 @@ export function DatalogView({
                     )}
 
                     <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 pb-3 pt-1 dark:border-slate-800 dark:bg-slate-900/50">
-                      <CombatProfileMatrix profile={extra} />
+                      <CombatProfileMatrix profile={extra} spoilerSafe={spoilerSafe} />
                     </div>
                   </li>
                 );
