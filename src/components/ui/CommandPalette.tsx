@@ -18,6 +18,7 @@ const KIND_LABELS: Record<SearchResultItem['kind'], string> = {
   missable: 'Missable',
   weapon: 'Weapon',
   accessory: 'Accessory',
+  item: 'Item & Gear',
   mission: 'Mission',
   intel: 'Bestiary',
   analect: 'Analect',
@@ -108,7 +109,7 @@ export function CommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search chapters, treasures, enemies, missions, bosses, trophies…"
+            placeholder="Search chapters, treasures, items, shops, enemies, missions, bosses, trophies…"
             aria-label="Search guide"
             aria-controls="command-palette-results"
             aria-activedescendant={

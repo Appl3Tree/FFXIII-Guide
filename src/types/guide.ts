@@ -16,7 +16,7 @@ export type TrapSeverity =
 
 export type GuidePlatform = 'ps3' | 'pc' | 'xbox';
 
-export type ReferenceTab = 'bestiary' | 'analects' | 'trophies' | 'farming';
+export type ReferenceTab = 'bestiary' | 'items' | 'analects' | 'trophies' | 'farming';
 
 export type ActiveView =
   | 'journey'
@@ -27,6 +27,7 @@ export type ActiveView =
   | 'crystarium'
   | 'reference'
   | 'datalog'
+  | 'items'
   | 'achievements'
   | 'platforms';
 
@@ -388,6 +389,7 @@ export interface SearchResultItem {
     | 'missable'
     | 'weapon'
     | 'accessory'
+    | 'item'
     | 'mission'
     | 'intel'
     | 'analect'
@@ -401,6 +403,7 @@ export interface SearchResultItem {
   targetView: ActiveView;
   targetChapterId?: string;
   targetSubTab?: 'accessories' | 'weapons' | 'catalysts';
+  targetItemsTab?: 'components' | 'consumables' | 'weapons' | 'accessories' | 'key-items' | 'shops';
   targetAnchorId?: string;
   keywords: string;
 }

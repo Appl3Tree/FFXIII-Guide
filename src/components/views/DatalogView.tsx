@@ -2,10 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   BookMarked,
   ChevronDown,
+  Crosshair,
   Database,
   Search,
   ShieldAlert,
+  X,
 } from 'lucide-react';
+import type {
+  Ff13BestiaryProfile,
+  Ff13ExtraEncounter,
+} from '../../data/bestiaryProfiles';
 import {
   ANALECTS,
   ENEMY_INTEL,
@@ -27,10 +33,221 @@ interface DatalogViewProps {
   onJumpToMission?: (missionNum: number) => void;
 }
 
+type DatalogSubTab = 'intel' | 'analects' | 'extras';
+
+interface LoadedBestiaryData {
+  profiles: Record<string, Ff13BestiaryProfile>;
+  extras: Ff13ExtraEncounter[];
+}
+
+let cachedBestiaryData: LoadedBestiaryData | null = null;
+let bestiaryLoadPromise: Promise<LoadedBestiaryData> | null = null;
+
+function loadBestiaryData(): Promise<LoadedBestiaryData> {
+  if (cachedBestiaryData) return Promise.resolve(cachedBestiaryData);
+  if (!bestiaryLoadPromise) {
+    bestiaryLoadPromise = import('../../data/bestiaryProfiles').then((m) => {
+      cachedBestiaryData = {
+        profiles: m.FF13_BESTIARY_PROFILES,
+        extras: m.FF13_EXTRA_ENCOUNTERS,
+      };
+      return cachedBestiaryData;
+    });
+  }
+  return bestiaryLoadPromise;
+}
+
+const AFFINITY_ELEMENTS = [
+  'Fire',
+  'Ice',
+  'Lightning',
+  'Water',
+  'Wind',
+  'Earth',
+  'Physical',
+  'Magic',
+] as const;
+
+const AFFINITY_META: Record<string, { label: string; className: string }> = {
+  Weakness: {
+    label: 'Weak',
+    className:
+      'border-rose-300/80 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200',
+  },
+  Absorbed: {
+    label: 'Absorbs',
+    className:
+      'border-emerald-300/80 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200',
+  },
+  Immune: {
+    label: 'Immune',
+    className:
+      'border-violet-300/80 bg-violet-50 text-violet-800 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-200',
+  },
+  Halved: {
+    label: 'Halves',
+    className:
+      'border-amber-300/80 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200',
+  },
+  Resistant: {
+    label: 'Resists',
+    className:
+      'border-sky-300/80 bg-sky-50 text-sky-800 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200',
+  },
+  Normal: {
+    label: 'Normal',
+    className:
+      'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-300',
+  },
+};
+
+function getAffinityMeta(value: string | undefined) {
+  return AFFINITY_META[value ?? 'Normal'] ?? AFFINITY_META.Normal;
+}
+
+function getNotableAffinities(profile: Ff13BestiaryProfile | undefined) {
+  if (!profile) return [];
+  const notable: { element: string; label: string; className: string }[] = [];
+  for (const el of AFFINITY_ELEMENTS) {
+    const raw = profile.affinities[el];
+    if (raw && raw !== 'Normal') {
+      const meta = getAffinityMeta(raw);
+      notable.push({ element: el, label: meta.label, className: meta.className });
+    }
+  }
+  return notable;
+}
+
+function formatDrop(drop: string | undefined, rate: string | undefined): string {
+  if (!drop || drop === 'None' || drop === '—') return 'None';
+  return rate ? `${drop} (${rate})` : drop;
+}
+
+function buildAffinityKeywords(profile: Ff13BestiaryProfile | undefined): string {
+  if (!profile) return '';
+  const parts: string[] = [];
+  for (const el of AFFINITY_ELEMENTS) {
+    const raw = profile.affinities[el];
+    if (raw && raw !== 'Normal') {
+      const label = getAffinityMeta(raw).label;
+      parts.push(`${el} ${label} ${raw} ${label} ${el}`);
+    }
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+function CombatProfileMatrix({ profile }: { profile: Ff13BestiaryProfile }) {
+  return (
+    <div className="space-y-3 pt-2.5">
+      <div>
+        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Damage Affinities
+        </p>
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          {AFFINITY_ELEMENTS.map((el) => {
+            const raw = profile.affinities[el] ?? 'Normal';
+            const meta = getAffinityMeta(raw);
+            return (
+              <div
+                key={el}
+                className={`flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-xs ${meta.className}`}
+              >
+                <span className="font-medium">{el}</span>
+                <span className="font-semibold">{meta.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {profile.chainResistance && (
+        <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
+          <span className="font-semibold text-slate-800 dark:text-slate-100">
+            Chain Resistance:
+          </span>{' '}
+          {profile.chainResistance}
+        </p>
+      )}
+
+      <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Status Immunities
+          </p>
+          {profile.statusImmune.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">None</p>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {profile.statusImmune.map((status) => (
+                <span
+                  key={status}
+                  className="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                >
+                  {status}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Status Susceptibility (%)
+          </p>
+          {profile.statusVulnerable.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              None (fully status-immune)
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {profile.statusVulnerable.map((status) => (
+                <span
+                  key={status}
+                  className="rounded-md border border-teal-300/70 bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-teal-900 dark:border-teal-500/35 dark:bg-teal-500/15 dark:text-teal-200"
+                >
+                  {status}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {profile.note && (
+        <p className="rounded-md border border-sky-200/80 bg-sky-50/70 px-2.5 py-1.5 text-xs text-slate-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-slate-200">
+          {profile.note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CombatProfileDetails({ profile }: { profile: Ff13BestiaryProfile }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <details
+      onToggle={(e) => setIsOpen(e.currentTarget.open)}
+      className="group mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-900/50"
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-sky-800 hover:text-sky-950 dark:text-sky-300 dark:hover:text-sky-200 [&::-webkit-details-marker]:hidden">
+        <span>Stats, Affinities &amp; Status Matrix</span>
+        <ChevronDown
+          className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      {isOpen && <CombatProfileMatrix profile={profile} />}
+    </details>
+  );
+}
+
 const FILTER_ACTIVE =
   'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
 const FILTER_IDLE =
   'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+
+const SUB_TAB_ORDER: DatalogSubTab[] = ['intel', 'analects', 'extras'];
 
 const CATEGORY_COUNTS: Record<string, number> = ENEMY_INTEL_CATEGORIES.reduce(
   (acc, cat) => {
@@ -68,14 +285,28 @@ export function DatalogView({
   onJumpToMission,
 }: DatalogViewProps) {
   const { state, isChecked, toggleChecked } = useGuideProgress();
-  const [subTab, setSubTab] = useState<'intel' | 'analects'>('intel');
+  const [subTab, setSubTab] = useState<DatalogSubTab>('intel');
   const [category, setCategory] = useState<string>('ALL');
   const [chapterFilter, setChapterFilter] = useState<number | 'ALL'>('ALL');
   const [onlyMissable, setOnlyMissable] = useState(false);
   const [onlyUnchecked, setOnlyUnchecked] = useState(false);
   const [query, setQuery] = useState('');
+  const [bestiaryData, setBestiaryData] = useState<LoadedBestiaryData | null>(
+    cachedBestiaryData,
+  );
 
   const spoilerSafe = state.preferences.spoilerSafe;
+
+  useEffect(() => {
+    if (bestiaryData) return;
+    let active = true;
+    void loadBestiaryData().then((data) => {
+      if (active) setBestiaryData(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, [bestiaryData]);
 
   useEffect(() => {
     if (!jumpRequest) return;
@@ -84,7 +315,13 @@ export function DatalogView({
     setOnlyMissable(false);
     setOnlyUnchecked(false);
     setQuery('');
-    setSubTab(jumpRequest.anchorId.startsWith('analect-') ? 'analects' : 'intel');
+    if (jumpRequest.anchorId.startsWith('analect-')) {
+      setSubTab('analects');
+    } else if (jumpRequest.anchorId.startsWith('extra13-')) {
+      setSubTab('extras');
+    } else {
+      setSubTab('intel');
+    }
 
     const { anchorId, nonce } = jumpRequest;
     const timer = window.setTimeout(() => {
@@ -122,6 +359,15 @@ export function DatalogView({
 
   const checkedForFilter = onlyUnchecked ? state.checked : null;
 
+  const affinityHaystack = useMemo(() => {
+    if (!bestiaryData) return null;
+    const map = new Map<string, string>();
+    for (const e of ENEMY_INTEL) {
+      map.set(e.id, buildAffinityKeywords(bestiaryData.profiles[e.id]));
+    }
+    return map;
+  }, [bestiaryData]);
+
   const filteredIntel = useMemo(() => {
     const q = query.trim().toLowerCase();
     const hayMap = spoilerSafe ? INTEL_HAYSTACK_SAFE : INTEL_HAYSTACK_FULL;
@@ -132,18 +378,51 @@ export function DatalogView({
       if (checkedForFilter && Object.prototype.hasOwnProperty.call(checkedForFilter, e.id)) {
         return false;
       }
-      if (q && !(hayMap.get(e.id) ?? '').includes(q)) return false;
+      if (q) {
+        const baseHay = hayMap.get(e.id) ?? '';
+        const affHay = affinityHaystack?.get(e.id) ?? '';
+        if (!baseHay.includes(q) && !affHay.includes(q)) return false;
+      }
       return true;
     });
-  }, [category, chapterFilter, onlyMissable, checkedForFilter, query, spoilerSafe]);
+  }, [
+    category,
+    chapterFilter,
+    onlyMissable,
+    checkedForFilter,
+    query,
+    spoilerSafe,
+    affinityHaystack,
+  ]);
 
   const loremasterPct = Math.min(100, Math.round((intelCheckedCount / 100) * 100));
   const missableRemaining = MISSABLE_INTEL_TOTAL - missableIntelDone;
+  const extrasCount = bestiaryData?.extras.length ?? 5;
 
-  const switchSubTab = (next: 'intel' | 'analects', shouldFocus = false) => {
+  const switchSubTab = (next: DatalogSubTab, shouldFocus = false) => {
     setSubTab(next);
     if (shouldFocus) {
       document.getElementById(`datalog-tab-${next}`)?.focus();
+    }
+  };
+
+  const handleSubTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, current: DatalogSubTab) => {
+    const idx = SUB_TAB_ORDER.indexOf(current);
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      switchSubTab(SUB_TAB_ORDER[(idx + 1) % SUB_TAB_ORDER.length]!, true);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      switchSubTab(
+        SUB_TAB_ORDER[(idx - 1 + SUB_TAB_ORDER.length) % SUB_TAB_ORDER.length]!,
+        true,
+      );
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      switchSubTab(SUB_TAB_ORDER[0]!, true);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      switchSubTab(SUB_TAB_ORDER[SUB_TAB_ORDER.length - 1]!, true);
     }
   };
 
@@ -193,12 +472,7 @@ export function DatalogView({
             tabIndex={subTab === 'intel' ? 0 : -1}
             aria-selected={subTab === 'intel'}
             aria-controls="datalog-panel-intel"
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                switchSubTab('analects', true);
-              }
-            }}
+            onKeyDown={(e) => handleSubTabKeyDown(e, 'intel')}
             onClick={() => switchSubTab('intel')}
             className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
               subTab === 'intel' ? FILTER_ACTIVE : FILTER_IDLE
@@ -214,12 +488,7 @@ export function DatalogView({
             tabIndex={subTab === 'analects' ? 0 : -1}
             aria-selected={subTab === 'analects'}
             aria-controls="datalog-panel-analects"
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                switchSubTab('intel', true);
-              }
-            }}
+            onKeyDown={(e) => handleSubTabKeyDown(e, 'analects')}
             onClick={() => switchSubTab('analects')}
             className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
               subTab === 'analects' ? FILTER_ACTIVE : FILTER_IDLE
@@ -227,6 +496,22 @@ export function DatalogView({
           >
             <BookMarked className="h-4 w-4" aria-hidden="true" />
             Analects ({analectsDone}/13)
+          </button>
+          <button
+            id="datalog-tab-extras"
+            type="button"
+            role="tab"
+            tabIndex={subTab === 'extras' ? 0 : -1}
+            aria-selected={subTab === 'extras'}
+            aria-controls="datalog-panel-extras"
+            onKeyDown={(e) => handleSubTabKeyDown(e, 'extras')}
+            onClick={() => switchSubTab('extras')}
+            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+              subTab === 'extras' ? FILTER_ACTIVE : FILTER_IDLE
+            }`}
+          >
+            <Crosshair className="h-4 w-4" aria-hidden="true" />
+            Additional Profiles ({extrasCount})
           </button>
         </div>
       </section>
@@ -288,20 +573,33 @@ export function DatalogView({
           <section className="crystal-panel overflow-hidden rounded-xl">
             <div className="space-y-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <div className="relative min-w-[220px] flex-1">
+                <search className="relative min-w-[220px] flex-1">
+                  <label htmlFor="datalog-search-input" className="sr-only">
+                    Filter Enemy Bestiary entries by name, element, drop, or location
+                  </label>
                   <Search
                     className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
                     aria-hidden="true"
                   />
                   <input
+                    id="datalog-search-input"
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Filter by enemy name, drop, or location..."
-                    aria-label="Filter Enemy Bestiary entries"
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+                    placeholder="Filter by enemy name, element, drop, or location..."
+                    className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
                   />
-                </div>
+                  {query && (
+                    <button
+                      type="button"
+                      onClick={() => setQuery('')}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </search>
 
                 <div className="relative">
                   <select
@@ -412,6 +710,19 @@ export function DatalogView({
                     ? redactSpoilers(entry.variantLabel, spoilerSafe)
                     : undefined;
                   const isSpoilerName = safeDisplayName !== entry.name;
+                  const profile = bestiaryData?.profiles[entry.id];
+                  const notableAffinities = getNotableAffinities(profile);
+                  const commonFormatted = formatDrop(entry.commonDrop, profile?.commonDropRate);
+                  const rareFormatted = formatDrop(entry.rareDrop, profile?.rareDropRate);
+                  const statParts = [
+                    entry.category,
+                    `HP ${entry.hp}`,
+                    `Stagger ${entry.staggerPoint}`,
+                    profile?.level ? `Lv. ${profile.level}` : null,
+                    profile?.strength ? `STR ${profile.strength}` : null,
+                    profile?.magic ? `MAG ${profile.magic}` : null,
+                    profile?.cp ? `CP ${profile.cp}` : null,
+                  ].filter(Boolean);
 
                   return (
                     <li
@@ -432,7 +743,7 @@ export function DatalogView({
                         ariaLabel={`Mark Enemy #${entry.slot} ${ariaName}${safeVariant ? ` (${safeVariant})` : ''} complete`}
                         accent={entry.missable ? 'crimson' : 'cyan'}
                       />
-                      <div className="min-w-0 flex-1 space-y-1 py-1">
+                      <div className="min-w-0 flex-1 space-y-1.5 py-1">
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                             #{String(entry.slot).padStart(3, '0')}
@@ -466,10 +777,31 @@ export function DatalogView({
                           )}
                         </div>
 
-                        <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
-                          {entry.category} · HP {entry.hp} · Stagger {entry.staggerPoint} · Drops:{' '}
-                          {entry.commonDrop} / {entry.rareDrop}
+                        <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                          {statParts.join(' · ')}
                         </p>
+
+                        <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
+                          <span className="font-medium text-slate-700 dark:text-slate-300">
+                            Drops:
+                          </span>{' '}
+                          {commonFormatted === 'None' && rareFormatted === 'None'
+                            ? 'None'
+                            : `${commonFormatted} / ${rareFormatted}`}
+                        </p>
+
+                        {notableAffinities.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {notableAffinities.map((aff) => (
+                              <span
+                                key={aff.element}
+                                className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${aff.className}`}
+                              >
+                                {aff.label}: {aff.element}
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                         <p className="text-xs text-slate-600 dark:text-slate-400">
                           {entry.locations.map((l) => redactSpoilers(l, spoilerSafe)).join(' · ')}
@@ -488,6 +820,8 @@ export function DatalogView({
                             {redactSpoilers(entry.cutoffNote, spoilerSafe)}
                           </p>
                         )}
+
+                        {profile && <CombatProfileDetails profile={profile} />}
                       </div>
                     </li>
                   );
@@ -496,7 +830,7 @@ export function DatalogView({
             )}
           </section>
         </div>
-      ) : (
+      ) : subTab === 'analects' ? (
         <section
           id="datalog-panel-analects"
           role="tabpanel"
@@ -571,6 +905,122 @@ export function DatalogView({
               );
             })}
           </ul>
+        </section>
+      ) : (
+        <section
+          id="datalog-panel-extras"
+          role="tabpanel"
+          aria-labelledby="datalog-tab-extras"
+          className="crystal-panel overflow-hidden rounded-xl"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
+            <div className="space-y-1">
+              <span className="ff13-eyebrow">Lookup Only · First-Round &amp; Part Profiles</span>
+              <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
+                Additional Combat Profiles ({extrasCount})
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Four first-round boss encounters that share an existing Datalog report plus one
+                targetable battle part (Geiseric&apos;s Fist) without its own report slot.
+              </p>
+            </div>
+            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+              Lookup Only
+            </span>
+          </div>
+
+          {!bestiaryData ? (
+            <p className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+              Loading combat profiles…
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+              {bestiaryData.extras.map((extra) => {
+                const safeDisplayName = redactSpoilers(extra.name, true);
+                const isSpoilerName = safeDisplayName !== extra.name;
+                const notableAffinities = getNotableAffinities(extra);
+                const formLabel = extra.sourceSlug.endsWith('/1')
+                  ? 'Round 1 Form'
+                  : 'Battle Part';
+                const statParts = [
+                  `${extra.category} / ${extra.subcategory}`,
+                  `HP ${extra.hp}`,
+                  `Stagger ${extra.staggerPoint}`,
+                  extra.level ? `Lv. ${extra.level}` : null,
+                  extra.strength ? `STR ${extra.strength}` : null,
+                  extra.magic ? `MAG ${extra.magic}` : null,
+                  extra.cp ? `CP ${extra.cp}` : null,
+                ].filter(Boolean);
+                const hasDrops = Boolean(extra.commonDrop || extra.rareDrop);
+
+                return (
+                  <li
+                    key={extra.id}
+                    id={extra.id}
+                    className="route-anchor space-y-2 px-4 py-4 sm:px-5"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {isSpoilerName ? (
+                          <SpoilerText
+                            safe={safeDisplayName}
+                            real={extra.name}
+                            spoilerSafe={spoilerSafe}
+                          />
+                        ) : (
+                          extra.name
+                        )}
+                      </span>
+                      <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-200">
+                        {formLabel}
+                      </span>
+                      {extra.chapter && (
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                          Ch. {extra.chapter}
+                        </span>
+                      )}
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                        Lookup Only
+                      </span>
+                    </div>
+
+                    <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      {statParts.join(' · ')}
+                    </p>
+
+                    {hasDrops && (
+                      <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
+                        <span className="font-medium text-slate-700 dark:text-slate-300">
+                          Drops:
+                        </span>{' '}
+                        {formatDrop(extra.commonDrop, extra.commonDropRate)}
+                        {extra.rareDrop
+                          ? ` / ${formatDrop(extra.rareDrop, extra.rareDropRate)}`
+                          : ''}
+                      </p>
+                    )}
+
+                    {notableAffinities.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {notableAffinities.map((aff) => (
+                          <span
+                            key={aff.element}
+                            className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${aff.className}`}
+                          >
+                            {aff.label}: {aff.element}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 pb-3 pt-1 dark:border-slate-800 dark:bg-slate-900/50">
+                      <CombatProfileMatrix profile={extra} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       )}
     </div>

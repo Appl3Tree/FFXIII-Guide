@@ -1,6 +1,14 @@
 import { ACHIEVEMENTS } from '../data/achievements';
 import { MECHANICS_HIGHLIGHTS } from '../data/crystarium';
 import { ANALECTS, ENEMY_INTEL } from '../data/datalog';
+import {
+  FF13_ACCESSORIES_CATALOG,
+  FF13_COMPONENTS_CATALOG,
+  FF13_ITEMS_CATALOG,
+  FF13_KEY_ITEMS_CATALOG,
+  FF13_RETAIL_SHOPS,
+  FF13_WEAPONS_CATALOG,
+} from '../data/itemsCatalog';
 import { CIETH_MISSIONS } from '../data/missions';
 import { START_HERE_CARDS } from '../data/startHere';
 import {
@@ -371,6 +379,159 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
     );
   }
 
+  for (const c of FF13_COMPONENTS_CATALOG) {
+    const title = clean(c.name);
+    const shops = (c.shops ?? []).map((s) => clean(`${s.shop} ${s.notes ?? ''}`.trim())).join(', ');
+    const drops = (c.droppedBy ?? []).map((d) => clean(d.enemyName)).join(' ');
+    const stats = [
+      `${c.type} Component`,
+      `Rank ${c.rank}`,
+      c.baseExp !== '—' ? `Avg. EXP ${c.baseExp}` : null,
+      c.multiplier !== '—' ? `Mult. Pts ${c.multiplier}` : null,
+      c.price,
+      shops ? `Shop: ${shops}` : null,
+    ].filter(Boolean);
+    items.push(
+      makeItem({
+        id: `item-${c.id}`,
+        kind: 'item',
+        title,
+        subtitle: stats.join(' · '),
+        targetView: 'items',
+        targetItemsTab: 'components',
+        targetAnchorId: c.id,
+        keywords: clean(
+          `${title} ${c.type} component upgrade rank ${c.rank} ${c.price} ${c.sellValue} ch ${c.firstChapter} ${shops} ${drops}`,
+        ).toLowerCase(),
+      }),
+    );
+  }
+
+  for (const it of FF13_ITEMS_CATALOG) {
+    const title = clean(it.name);
+    const effect = clean(it.effect);
+    const shops = (it.shops ?? []).map((s) => clean(`${s.shop} ${s.notes ?? ''}`.trim())).join(', ');
+    const drops = (it.droppedBy ?? []).map((d) => clean(d.enemyName)).join(' ');
+    const subtitleParts = [
+      it.type,
+      it.price,
+      it.cureStatus ? `Cures ${it.cureStatus}` : null,
+      effect,
+    ].filter(Boolean);
+    items.push(
+      makeItem({
+        id: `item-${it.id}`,
+        kind: 'item',
+        title,
+        subtitle: subtitleParts.join(' · '),
+        targetView: 'items',
+        targetItemsTab: 'consumables',
+        targetAnchorId: it.id,
+        keywords: clean(
+          `${title} ${it.type} item consumable shroud ${it.cureStatus} ${effect} ${it.price} ${it.sellValue} ${shops} ${drops}`,
+        ).toLowerCase(),
+      }),
+    );
+  }
+
+  for (let idx = 0; idx < FF13_WEAPONS_CATALOG.length; idx += 1) {
+    const w = FF13_WEAPONS_CATALOG[idx]!;
+    const origin =
+      idx % 3 === 2 && FF13_WEAPONS_CATALOG[idx - 2]
+        ? FF13_WEAPONS_CATALOG[idx - 2]!.name
+        : '';
+    const baseName = clean(w.name);
+    const title = origin
+      ? `${baseName} (${w.character} · from ${clean(origin)})`
+      : `${baseName} (${w.character})`;
+    const shops = (w.shops ?? []).map((s) => clean(`${s.shop} ${s.notes ?? ''}`.trim())).join(', ');
+    const subtitleParts = [
+      `STR ${w.strength}`,
+      `MAG ${w.magic}`,
+      w.ability !== '—' ? w.ability : null,
+      w.upgradesTo !== '—' ? `→ ${w.upgradesTo}` : 'Tier 3 Ultimate',
+      shops ? `Shop: ${shops}` : w.price,
+    ].filter(Boolean);
+    items.push(
+      makeItem({
+        id: `item-${w.id}`,
+        kind: 'item',
+        title,
+        subtitle: clean(subtitleParts.join(' · ')),
+        targetView: 'items',
+        targetItemsTab: 'weapons',
+        targetAnchorId: w.id,
+        keywords: clean(
+          `${baseName} ${w.character} weapon ${w.ability} ${w.synthesisGroup} ${w.upgradesTo} ${w.catalyst} ${origin} ${w.price} ${shops}`,
+        ).toLowerCase(),
+      }),
+    );
+  }
+
+  for (const a of FF13_ACCESSORIES_CATALOG) {
+    const title = clean(a.name);
+    const shops = (a.shops ?? []).map((s) => clean(`${s.shop} ${s.notes ?? ''}`.trim())).join(', ');
+    const drops = (a.droppedBy ?? []).map((d) => clean(d.enemyName)).join(' ');
+    const subtitleParts = [
+      'Accessory',
+      a.ability !== '—' ? `${a.ability}${a.bonus !== '—' ? ` (${a.bonus})` : ''}` : null,
+      a.upgradesTo !== '—' ? `→ ${a.upgradesTo}` : null,
+      shops ? `Shop: ${shops}` : a.price,
+    ].filter(Boolean);
+    items.push(
+      makeItem({
+        id: `item-${a.id}`,
+        kind: 'item',
+        title,
+        subtitle: clean(subtitleParts.join(' · ')),
+        targetView: 'items',
+        targetItemsTab: 'accessories',
+        targetAnchorId: a.id,
+        keywords: clean(
+          `${title} accessory ${a.ability} ${a.bonus} ${a.synthesisGroup} ${a.upgradesTo} ${a.catalyst} ${a.price} ${shops} ${drops}`,
+        ).toLowerCase(),
+      }),
+    );
+  }
+
+  for (const ki of FF13_KEY_ITEMS_CATALOG) {
+    const title = clean(ki.name);
+    const how = clean(ki.howToObtain);
+    const purpose = clean(ki.purpose);
+    items.push(
+      makeItem({
+        id: `item-${ki.id}`,
+        kind: 'item',
+        title,
+        subtitle: `Key Item (${ki.type}) · Ch. ${ki.chapter} · ${how}`,
+        targetView: 'items',
+        targetItemsTab: 'key-items',
+        targetAnchorId: ki.id,
+        keywords: clean(`${title} key item ${ki.type} ch ${ki.chapter} ${how} ${purpose}`).toLowerCase(),
+      }),
+    );
+  }
+
+  for (const shop of FF13_RETAIL_SHOPS) {
+    const title = clean(shop.name);
+    const unlock = clean(shop.unlockHow);
+    const stockNames = shop.stock.map((row) => clean(`${row.item} ${row.notes ?? ''}`.trim())).join(' ');
+    items.push(
+      makeItem({
+        id: `item-${shop.id}`,
+        kind: 'item',
+        title,
+        subtitle: `Retail Network Shop (${shop.stock.length} items) · ${unlock}`,
+        targetView: 'items',
+        targetItemsTab: 'shops',
+        targetAnchorId: shop.id,
+        keywords: clean(
+          `${title} shop store retail network terminal ${unlock} ${stockNames}`,
+        ).toLowerCase(),
+      }),
+    );
+  }
+
   return items;
 }
 
@@ -411,6 +572,7 @@ export function runSearch(
 
     if (allTokensMatch && tokens.length > 1) score += 25;
     if (score > 0 && item.isMissable) score += 4;
+    if (score > 0 && item.kind === 'item') score = Math.max(1, score - 8);
 
     if (score > 0) {
       scored.push({ item, score });

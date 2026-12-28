@@ -15,6 +15,7 @@ import { ProgressRing } from './components/ui/ProgressRing';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
 import type { CombatPlan, CrystariumJumpRequest } from './components/views/CrystariumView';
 import type { DatalogJumpRequest } from './components/views/DatalogView';
+import type { ItemsCatalogJump } from './components/views/ItemsCatalogView';
 import { JourneyView } from './components/views/JourneyView';
 import type { MissionJumpRequest } from './components/views/MissionsView';
 import type { TreasureJumpRequest } from './components/views/TreasureHunterView';
@@ -85,12 +86,14 @@ function isReferenceView(view: ActiveView): boolean {
   return (
     view === 'reference' ||
     view === 'datalog' ||
+    view === 'items' ||
     view === 'achievements' ||
     view === 'platforms'
   );
 }
 
 function toReferenceTab(view: ActiveView): ReferenceTab {
+  if (view === 'items') return 'items';
   if (view === 'achievements') return 'trophies';
   if (view === 'platforms') return 'farming';
   return 'bestiary';
@@ -116,6 +119,7 @@ export function App() {
   const [treasureJump, setTreasureJump] = useState<TreasureJumpRequest | null>(null);
   const [missionJump, setMissionJump] = useState<MissionJumpRequest | null>(null);
   const [datalogJump, setDatalogJump] = useState<DatalogJumpRequest | null>(null);
+  const [itemsJump, setItemsJump] = useState<ItemsCatalogJump | null>(null);
   const [crystariumJump, setCrystariumJump] = useState<CrystariumJumpRequest | null>(null);
   const [achievementJump, setAchievementJump] = useState<AchievementJumpRequest | null>(null);
   const [returnTarget, setReturnTarget] = useState<ReferenceOrigin | null>(null);
@@ -169,6 +173,7 @@ export function App() {
     setTreasureJump(null);
     setMissionJump(null);
     setDatalogJump(null);
+    setItemsJump(null);
     setCrystariumJump(null);
     setAchievementJump(null);
   }, []);
@@ -222,6 +227,19 @@ export function App() {
     setActiveView('achievements');
     setAchievementJump({ achievementId, nonce: nextNonce() });
   }, []);
+
+  const finishItemsJump = useCallback((nonce: number) => {
+    setItemsJump((prev) => (prev?.nonce === nonce ? null : prev));
+  }, []);
+
+  const jumpToIntelId = useCallback(
+    (enemyId: string) => {
+      clearAllJumps();
+      setActiveView('datalog');
+      setDatalogJump({ anchorId: enemyId, nonce: nextNonce() });
+    },
+    [clearAllJumps],
+  );
 
   const handleWalkthroughReference = useCallback(
     (reference: WalkthroughReference, fromId: string) => {
@@ -311,6 +329,15 @@ export function App() {
       if (item.targetView === 'datalog' && item.targetAnchorId) {
         setActiveView('datalog');
         setDatalogJump({ anchorId: item.targetAnchorId, nonce: nextNonce() });
+        return;
+      }
+      if (item.targetView === 'items' && item.targetAnchorId) {
+        setActiveView('items');
+        setItemsJump({
+          anchorId: item.targetAnchorId,
+          tab: item.targetItemsTab,
+          nonce: nextNonce(),
+        });
         return;
       }
       if (item.targetView === 'crystarium' && item.targetAnchorId) {
@@ -651,10 +678,13 @@ export function App() {
               onDatalogJumpHandled={(n) =>
                 setDatalogJump((prev) => (prev?.nonce === n ? null : prev))
               }
+              itemsJump={itemsJump}
+              onItemsJumpHandled={finishItemsJump}
               achievementJump={achievementJump}
               onAchievementJumpHandled={(n) =>
                 setAchievementJump((prev) => (prev?.nonce === n ? null : prev))
               }
+              onJumpToIntel={jumpToIntelId}
               onJumpToTreasure={() => {
                 setActiveView('treasure-hunter');
                 setTreasureJump({ subTab: 'accessories', nonce: nextNonce() });
