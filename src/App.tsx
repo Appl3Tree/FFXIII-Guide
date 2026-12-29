@@ -122,7 +122,6 @@ export function App() {
   const [returnTarget, setReturnTarget] = useState<ReferenceOrigin | null>(null);
   const [combatPlan, updateCombatPlan] = useState<CombatPlan>({});
   const [routeMissablesOnly, setRouteMissablesOnly] = useState(false);
-  const headerRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const scrollTopOnSwitchRef = useRef(false);
 
@@ -145,25 +144,6 @@ export function App() {
       nav.scrollLeft = right - nav.clientWidth + 12;
     }
   }, [activeView]);
-
-  useLayoutEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const syncHeight = () => {
-      document.documentElement.style.setProperty(
-        '--guide-header-h',
-        `${Math.ceil(el.getBoundingClientRect().height)}px`,
-      );
-    };
-    syncHeight();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncHeight) : null;
-    ro?.observe(el);
-    window.addEventListener('resize', syncHeight);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', syncHeight);
-    };
-  }, []);
 
   const clearAllJumps = useCallback(() => {
     setWalkthroughJump(null);
@@ -340,63 +320,92 @@ export function App() {
 
   const syncBtnClass =
     syncStatus === 'error'
-      ? 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200 dark:hover:bg-rose-500/20'
+      ? 'rounded-[2px] border border-rose-500/45 bg-rose-50 font-display font-semibold tracking-wider text-rose-800 hover:bg-rose-100 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25'
       : syncStatus === 'conflict' || syncStatus === 'loading-cloud'
-        ? 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20'
+        ? 'rounded-[2px] border border-amber-500/45 bg-amber-50 font-display font-semibold tracking-wider text-amber-900 hover:bg-amber-100 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25'
         : user
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20'
-          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800';
+          ? 'rounded-[2px] border border-emerald-600/40 bg-emerald-50 font-display font-semibold tracking-wider text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200 dark:hover:bg-emerald-500/25'
+          : 'crystal-btn';
+
+  const hasReturnBar = Boolean(returnTarget && activeView !== returnTarget.view);
 
   return (
-    <div className="flex min-h-screen flex-col text-slate-900 dark:text-slate-100">
+    <div
+      data-has-return-bar={hasReturnBar || undefined}
+      className="flex min-h-screen flex-col text-[#0f1c2e] dark:text-[#edf5ff]"
+    >
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
-      {/* Non-sticky Brand & Utility Top Bar */}
-      <header className="border-b border-slate-200/90 bg-white/95 dark:border-sky-300/12 dark:bg-[#0b1121]/95">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
-          {/* Bespoke FFXIII Crest + Title */}
-          <button
-            type="button"
-            onClick={() => {
-              clearAllJumps();
-              setReturnTarget(null);
-              scrollTopOnSwitchRef.current = true;
-              setActiveView('journey');
-            }}
-            className="flex min-w-0 items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-          >
-            <LcieCrest className="h-9 w-9 shrink-0 text-slate-900 dark:text-sky-100" />
-            <div className="min-w-0">
-              <div className="truncate font-display text-base font-semibold leading-tight tracking-[0.06em] text-slate-900 dark:text-slate-50 sm:text-lg">
-                FINAL FANTASY XIII
+      {/* Non-sticky Cocoon Crystal Telemetry Top Bar */}
+      <header className="ff13-header-bar">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3.5">
+            {/* Hub Back-Link */}
+            <a
+              href="https://appl3tree.github.io/FF-Guides/"
+              className="crystal-hub-link inline-flex min-h-11 shrink-0 items-center gap-1.5 px-3 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-sky-300 dark:focus-visible:ring-offset-[#060b14]"
+            >
+              <span aria-hidden="true" className="font-mono text-sm leading-none">
+                ←
+              </span>
+              <span>All Guides</span>
+            </a>
+
+            <span
+              aria-hidden="true"
+              className="hidden h-7 w-px bg-sky-700/20 dark:bg-sky-300/20 sm:block"
+            />
+
+            {/* Bespoke FFXIII Crest + Title */}
+            <button
+              type="button"
+              onClick={() => {
+                clearAllJumps();
+                setReturnTarget(null);
+                scrollTopOnSwitchRef.current = true;
+                setActiveView('journey');
+              }}
+              className="flex min-w-0 items-center gap-2.5 rounded-[2px] py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 dark:focus-visible:ring-sky-300"
+            >
+              <LcieCrest className="h-9 w-9 shrink-0 text-[#0f1c2e] dark:text-sky-100" />
+              <div className="min-w-0">
+                <div className="truncate font-display text-lg font-bold uppercase leading-tight tracking-[0.12em] text-[#0f1c2e] dark:text-sky-50 sm:text-xl">
+                  FINAL FANTASY XIII
+                </div>
+                <p className="text-[11px] font-medium tracking-wide text-[#4a627d] dark:text-sky-200/75">
+                  <span className="font-display font-semibold uppercase tracking-[0.12em]">
+                    Cocoon Telemetry
+                  </span>{' '}
+                  ·{' '}
+                  <span className="font-mono tabular-nums text-sky-800 dark:text-sky-300">
+                    {overallPct}% SYNC
+                  </span>
+                </p>
               </div>
-              <p className="text-[11px] font-medium tracking-wide text-slate-500 dark:text-slate-400">
-                Field Guide · <span className="tabular-nums">{overallPct}% complete</span>
-              </p>
-            </div>
-            <div className="ml-1 hidden md:block">
-              <ProgressRing
-                percent={summary.overallPercent}
-                size={34}
-                strokeWidth={3.2}
-                label="Overall Final Fantasy XIII completion"
-              />
-            </div>
-          </button>
+              <div className="ml-1 hidden md:block">
+                <ProgressRing
+                  percent={summary.overallPercent}
+                  size={36}
+                  strokeWidth={3.2}
+                  label="Overall Final Fantasy XIII completion"
+                />
+              </div>
+            </button>
+          </div>
 
           {/* Utility Controls */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-9 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex sm:px-3"
+              className="crystal-btn hidden h-9 items-center gap-2 px-2.5 text-xs uppercase sm:inline-flex sm:px-3"
               aria-label="Search guide (Ctrl+K)"
             >
-              <Search className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+              <Search className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 md:inline">
+              <kbd className="hidden rounded-[2px] border border-sky-700/25 bg-[#eef4fa] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#283d57] dark:border-sky-400/30 dark:bg-[#060b14] dark:text-sky-200 md:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -405,10 +414,10 @@ export function App() {
               type="button"
               aria-pressed={spoilerSafe}
               onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium sm:px-3 ${
+              className={`inline-flex h-9 items-center gap-1.5 px-2.5 text-xs uppercase sm:px-3 ${
                 spoilerSafe
-                  ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
-                  : 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20'
+                  ? 'crystal-btn'
+                  : 'rounded-[2px] border border-amber-600/45 bg-amber-50 font-display font-semibold tracking-wider text-amber-900 hover:bg-amber-100 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200 dark:hover:bg-amber-500/25'
               }`}
               title="Toggle story spoilers (missable warnings always remain visible)"
             >
@@ -429,12 +438,12 @@ export function App() {
                 updatePreferences({ theme: theme === 'dark' ? 'light' : 'dark' })
               }
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="crystal-btn inline-flex size-9 items-center justify-center"
             >
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
+                <Sun className="h-4 w-4 text-sky-300" aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
+                <Moon className="h-4 w-4 text-sky-800" aria-hidden="true" />
               )}
             </button>
 
@@ -442,9 +451,9 @@ export function App() {
               type="button"
               onClick={() => setBackupOpen(true)}
               aria-label="Save or restore backup"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800 sm:px-3"
+              className="crystal-btn inline-flex h-9 items-center gap-1.5 px-2.5 text-xs uppercase sm:px-3"
             >
-              <Download className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+              <Download className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
               <span className="hidden lg:inline">Backup</span>
             </button>
 
@@ -452,7 +461,7 @@ export function App() {
               type="button"
               onClick={() => setAuthOpen(true)}
               aria-label={`Account & Sync (${syncLabel})`}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium sm:px-3 ${syncBtnClass}`}
+              className={`inline-flex h-9 items-center gap-1.5 px-2.5 text-xs uppercase sm:px-3 ${syncBtnClass}`}
             >
               <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{syncLabel}</span>
@@ -462,10 +471,7 @@ export function App() {
       </header>
 
       {/* Single Slim Sticky Navigation Bar */}
-      <div
-        ref={headerRef}
-        className="sticky top-0 z-30 border-b border-slate-200/90 bg-[#f3f6fb]/95 backdrop-blur-sm dark:border-sky-300/12 dark:bg-[#070b15]/95"
-      >
+      <div className="ff13-nav-bar sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
           <nav
             ref={navRef}
@@ -495,18 +501,20 @@ export function App() {
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
-                  className={`-mb-px inline-flex h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm sm:px-3 ${
+                  className={`-mb-px inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-2.5 font-display text-sm uppercase tracking-[0.09em] transition-colors sm:px-3.5 ${
                     active
-                      ? 'border-sky-600 font-semibold text-sky-700 dark:border-sky-400 dark:text-sky-200'
-                      : 'border-transparent font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-100'
+                      ? 'border-sky-700 bg-sky-600/10 font-bold text-sky-900 dark:border-sky-400 dark:bg-sky-400/10 dark:text-sky-100'
+                      : 'border-transparent font-semibold text-[#283d57] hover:border-sky-600/40 hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:text-sky-100'
                   }`}
                 >
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rotate-45 bg-sky-600 dark:bg-sky-400"
-                    />
-                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rotate-45 ${
+                      active
+                        ? 'bg-sky-700 shadow-[0_0_6px_rgba(2,132,199,0.65)] dark:bg-sky-300 dark:shadow-[0_0_8px_rgba(56,189,248,0.85)]'
+                        : 'border border-sky-700/35 bg-transparent dark:border-sky-400/35'
+                    }`}
+                  />
                   {tab.label}
                 </button>
               );
@@ -514,11 +522,11 @@ export function App() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {returnTarget && activeView !== returnTarget.view && (
+            {hasReturnBar && (
               <button
                 type="button"
                 onClick={returnToReferenceOrigin}
-                className="hidden h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-medium text-sky-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-sky-300 dark:hover:bg-slate-800 md:inline-flex"
+                className="crystal-btn hidden h-8 items-center gap-1.5 px-2.5 text-xs uppercase text-sky-800 dark:text-sky-200 md:inline-flex"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to combat plan
@@ -530,19 +538,19 @@ export function App() {
               onClick={() => setSearchOpen(true)}
               aria-label="Search guide (Ctrl+K)"
               title="Search guide (Ctrl+K)"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] text-[#283d57] hover:bg-sky-600/10 hover:text-sky-900 dark:text-sky-200/80 dark:hover:bg-sky-400/15 dark:hover:text-sky-100"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {returnTarget && activeView !== returnTarget.view && (
-          <div className="border-t border-slate-200/80 px-3 py-1.5 dark:border-slate-800/80 md:hidden">
+        {hasReturnBar && (
+          <div className="border-t border-sky-700/15 px-3 py-1.5 dark:border-sky-400/15 md:hidden">
             <button
               type="button"
               onClick={returnToReferenceOrigin}
-              className="inline-flex h-7 items-center gap-1.5 text-xs font-medium text-sky-700 hover:underline dark:text-sky-300"
+              className="inline-flex h-7 items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider text-sky-800 hover:underline dark:text-sky-300"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back to combat plan
@@ -580,8 +588,8 @@ export function App() {
         )}
         <Suspense
           fallback={
-            <div className="crystal-panel rounded-xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              Loading…
+            <div className="crystal-panel p-8 text-center font-display text-sm font-semibold uppercase tracking-widest text-[#4a627d] dark:text-sky-300/80">
+              Loading telemetry…
             </div>
           }
         >
@@ -663,23 +671,24 @@ export function App() {
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll back to top"
-          className="fixed bottom-5 right-5 z-30 inline-flex h-10 items-center gap-1.5 rounded-full border border-sky-500/40 bg-white/95 px-3.5 text-xs font-semibold text-sky-800 shadow-lg backdrop-blur-sm hover:bg-sky-50 dark:border-sky-400/35 dark:bg-[#0e1526]/95 dark:text-sky-200 dark:hover:bg-[#141f37]"
+          className="crystal-btn fixed bottom-5 right-5 z-30 inline-flex h-10 items-center gap-1.5 border-sky-700/45 bg-white/95 px-3.5 text-xs uppercase text-sky-900 shadow-lg backdrop-blur-sm dark:border-sky-400/50 dark:bg-[#0b1324]/95 dark:text-sky-200"
         >
           <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           Top
         </button>
       )}
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-slate-200 px-4 py-5 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      {/* Quiet Crystal Footer */}
+      <footer className="border-t border-[#b6cbe2] bg-white/60 px-4 py-5 text-xs text-[#4a627d] dark:border-sky-300/15 dark:bg-[#060b14]/80 dark:text-slate-400">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <p>
-            Final Fantasy XIII 100% Guide · Progress saves automatically in this browser.
+          <p className="flex items-center gap-2">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-sky-700 dark:bg-sky-400" />
+            <span>Final Fantasy XIII 100% Guide · Progress saves automatically in this browser.</span>
           </p>
           <button
             type="button"
             onClick={() => setBackupOpen(true)}
-            className="font-medium text-sky-700 hover:underline dark:text-sky-400"
+            className="font-display font-bold uppercase tracking-wider text-sky-800 hover:underline dark:text-sky-300"
           >
             Backup &amp; Restore
           </button>

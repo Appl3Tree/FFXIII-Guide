@@ -1,12 +1,14 @@
-@import '@fontsource/cinzel/latin-500.css';
-@import '@fontsource/cinzel/latin-600.css';
-@import '@fontsource/cinzel/latin-700.css';
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
-@import '@fontsource/inter/latin-ext-400.css';
-@import '@fontsource/inter/latin-ext-600.css';
+@import '@fontsource/rajdhani/latin-600.css';
+@import '@fontsource/rajdhani/latin-700.css';
+@import '@fontsource/rajdhani/latin-ext-600.css';
+@import '@fontsource/rajdhani/latin-ext-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+@import '@fontsource/plus-jakarta-sans/latin-700.css';
+@import '@fontsource/plus-jakarta-sans/latin-ext-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-ext-600.css';
+@import '@fontsource/share-tech-mono/latin-400.css';
 
 @tailwind base;
 @tailwind components;
@@ -15,51 +17,81 @@
 @layer base {
   :root {
     color-scheme: light;
-    --bg-canvas: #f3f6fb;
+    --font-display: 'Rajdhani', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Cocoon Porcelain — Light Mode */
+    --bg-canvas: #eef4fa;
     --bg-surface: #ffffff;
     --bg-surface-strong: #ffffff;
-    --bg-elevated: #f8fafd;
-    --border-surface: #d7e0ee;
-    --border-crystal: #c7d5e8;
-    --panel-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08);
-    --text-primary: #0f172a;
-    --text-secondary: #334155;
-    --text-muted: #607089;
+    --bg-elevated: #f5f9fe;
+    --border-surface: #b6cbe2;
+    --border-crystal: #4a96d1;
+    --panel-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --panel-shadow: 0 1px 2px rgba(15, 28, 46, 0.05), 0 10px 28px -18px rgba(15, 28, 46, 0.14);
+    --specular-sheen: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(2, 132, 199, 0.55) 18%,
+      rgba(56, 189, 248, 0.92) 50%,
+      rgba(2, 132, 199, 0.5) 82%,
+      transparent 100%
+    );
+    --text-primary: #0f1c2e;
+    --text-secondary: #283d57;
+    --text-muted: #4a627d;
     --accent-cyan: #0369a1;
-    --accent-ice: #38bdf8;
+    --accent-ice: #0284c7;
     --accent-amethyst: #6d28d9;
     --accent-pulse: #047857;
     --accent-amber: #b45309;
     --accent-crimson: #be123c;
     --accent-violet: #6d28d9;
+    --guide-header-h: 2.85rem;
   }
 
   .dark {
     color-scheme: dark;
-    --bg-canvas: #070b15;
-    --bg-surface: #0e1526;
-    --bg-surface-strong: #111a2e;
-    --bg-elevated: #141f37;
-    --border-surface: rgba(186, 214, 247, 0.14);
-    --border-crystal: rgba(155, 216, 250, 0.22);
-    --panel-sheen: inset 0 1px 0 rgba(226, 238, 255, 0.06);
-    --panel-shadow: 0 1px 2px rgba(2, 6, 18, 0.35), 0 12px 32px -18px rgba(2, 6, 18, 0.65);
-    --text-primary: #edf2fb;
-    --text-secondary: #c7d4e8;
-    --text-muted: #8c9db8;
-    --accent-cyan: #5ec8f2;
-    --accent-ice: #9be0fb;
-    --accent-amethyst: #a78bfa;
+
+    /* Cocoon Starfield / Pulse Crystal Indigo — Dark Mode */
+    --bg-canvas: #060b14;
+    --bg-surface: #0b1324;
+    --bg-surface-strong: #0f1a30;
+    --bg-elevated: #12203b;
+    --border-surface: rgba(125, 211, 252, 0.22);
+    --border-crystal: rgba(56, 189, 248, 0.54);
+    --panel-sheen: inset 0 1px 0 rgba(224, 242, 254, 0.08);
+    --panel-shadow: 0 2px 6px rgba(2, 6, 16, 0.5), 0 16px 38px -20px rgba(2, 6, 18, 0.82);
+    --specular-sheen: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(56, 189, 248, 0.65) 16%,
+      rgba(224, 242, 254, 0.92) 50%,
+      rgba(56, 189, 248, 0.65) 84%,
+      transparent 100%
+    );
+    --text-primary: #edf5ff;
+    --text-secondary: #c5d9ef;
+    --text-muted: #8ea8c8;
+    --accent-cyan: #38bdf8;
+    --accent-ice: #bae6fd;
+    --accent-amethyst: #c084fc;
     --accent-pulse: #34d399;
     --accent-amber: #fbbf24;
     --accent-crimson: #fb7185;
-    --accent-violet: #a78bfa;
+    --accent-violet: #c084fc;
+  }
+
+  @media (max-width: 767px) {
+    [data-has-return-bar='true'] {
+      --guide-header-h: 5.25rem;
+    }
   }
 
   html {
     scroll-behavior: smooth;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
   }
@@ -69,24 +101,54 @@
     overflow-x: hidden;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    /* Pristine Cocoon Porcelain geometric crystal grid */
     background-image:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(243, 246, 251, 0) 260px),
-      radial-gradient(circle at 18% 12%, rgba(3, 105, 161, 0.045) 0%, transparent 45%),
-      radial-gradient(circle at 84% 6%, rgba(109, 40, 217, 0.04) 0%, transparent 40%);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 244, 250, 0) 280px),
+      radial-gradient(circle at 15% 10%, rgba(3, 105, 161, 0.065) 0%, transparent 42%),
+      radial-gradient(circle at 86% 6%, rgba(109, 40, 217, 0.05) 0%, transparent 38%),
+      linear-gradient(rgba(3, 105, 161, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(3, 105, 161, 0.055) 1px, transparent 1px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      48px 48px,
+      48px 48px;
   }
 
   .dark body {
+    /* Cocoon Starfield & Pulse Crystal telemetry grid */
     background-image:
-      radial-gradient(1px 1px at 14% 18%, rgba(226, 238, 255, 0.32), transparent),
-      radial-gradient(1px 1px at 31% 9%, rgba(155, 224, 251, 0.3), transparent),
-      radial-gradient(1.2px 1.2px at 56% 15%, rgba(226, 238, 255, 0.25), transparent),
-      radial-gradient(1px 1px at 78% 11%, rgba(167, 139, 250, 0.32), transparent),
-      radial-gradient(1px 1px at 91% 24%, rgba(226, 238, 255, 0.26), transparent),
-      radial-gradient(1px 1px at 22% 44%, rgba(155, 224, 251, 0.2), transparent),
-      radial-gradient(1.2px 1.2px at 67% 38%, rgba(226, 238, 255, 0.2), transparent),
-      radial-gradient(1px 1px at 86% 52%, rgba(167, 139, 250, 0.22), transparent),
-      linear-gradient(180deg, #0b1224 0%, #070b15 440px);
+      radial-gradient(1.2px 1.2px at 14% 18%, rgba(224, 242, 254, 0.42), transparent),
+      radial-gradient(1px 1px at 31% 9%, rgba(125, 211, 252, 0.38), transparent),
+      radial-gradient(1.4px 1.4px at 56% 15%, rgba(224, 242, 254, 0.32), transparent),
+      radial-gradient(1.2px 1.2px at 78% 11%, rgba(192, 132, 252, 0.38), transparent),
+      radial-gradient(1px 1px at 91% 24%, rgba(224, 242, 254, 0.32), transparent),
+      radial-gradient(1.1px 1.1px at 22% 44%, rgba(125, 211, 252, 0.25), transparent),
+      radial-gradient(1.3px 1.3px at 67% 38%, rgba(224, 242, 254, 0.26), transparent),
+      radial-gradient(1px 1px at 86% 52%, rgba(192, 132, 252, 0.26), transparent),
+      radial-gradient(ellipse 70% 34% at 50% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 72%),
+      linear-gradient(rgba(56, 189, 248, 0.048) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.048) 1px, transparent 1px),
+      linear-gradient(180deg, #091224 0%, #060b14 480px);
+    background-size:
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      100% 100%,
+      48px 48px,
+      48px 48px,
+      100% 100%;
     background-attachment: fixed;
+  }
+
+  .modal-scroll-lock {
+    overflow: hidden;
   }
 
   :focus-visible {
@@ -96,25 +158,359 @@
 }
 
 @layer components {
+  /* =========================================================================
+     FFXIII Header & Sticky Telemetry Chrome
+     ========================================================================= */
+  .ff13-header-bar {
+    position: relative;
+    border-bottom: 1px solid var(--border-surface);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 254, 0.96) 100%);
+  }
+
+  .dark .ff13-header-bar {
+    background: linear-gradient(180deg, rgba(11, 20, 38, 0.98) 0%, rgba(6, 11, 20, 0.97) 100%);
+  }
+
+  .ff13-header-bar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 1px;
+    pointer-events: none;
+    background: var(--specular-sheen);
+  }
+
+  .ff13-nav-bar {
+    border-bottom: 1px solid var(--border-surface);
+    background-color: rgba(238, 244, 250, 0.94);
+    backdrop-filter: blur(8px);
+  }
+
+  .dark .ff13-nav-bar {
+    background-color: rgba(6, 11, 20, 0.93);
+  }
+
+  /* =========================================================================
+     Chamfered 45-degree Crystal Panels (Primary Cards & Containers)
+     ========================================================================= */
   .crystal-panel {
+    position: relative;
+    border-radius: 0;
     background-color: var(--bg-surface);
+    background-image:
+      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 9.5px, transparent 9.75px),
+      linear-gradient(-45deg, var(--border-crystal) 0, var(--border-crystal) 9.5px, transparent 9.75px);
     border: 1px solid var(--border-surface);
     box-shadow: var(--panel-sheen), var(--panel-shadow);
+    clip-path: polygon(
+      12px 0,
+      100% 0,
+      100% calc(100% - 12px),
+      calc(100% - 12px) 100%,
+      0 100%,
+      0 12px
+    );
+  }
+
+  .crystal-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 12px;
+    height: 1px;
+    pointer-events: none;
+    background: var(--specular-sheen);
+    z-index: 1;
   }
 
   .crystal-panel-strong {
+    position: relative;
+    border-radius: 0;
     background-color: var(--bg-surface-strong);
+    background-image:
+      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 11px, transparent 11.25px),
+      linear-gradient(-45deg, var(--border-crystal) 0, var(--border-crystal) 11px, transparent 11.25px);
     border: 1px solid var(--border-crystal);
-    box-shadow: var(--panel-sheen), 0 18px 48px -18px rgba(2, 6, 18, 0.65);
+    box-shadow: var(--panel-sheen), 0 22px 54px -18px rgba(2, 6, 18, 0.72);
+    clip-path: polygon(
+      14px 0,
+      100% 0,
+      100% calc(100% - 14px),
+      calc(100% - 14px) 100%,
+      0 100%,
+      0 14px
+    );
+  }
+
+  .crystal-panel-strong::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 14px;
+    height: 1px;
+    pointer-events: none;
+    background: var(--specular-sheen);
+    z-index: 1;
+  }
+
+  /* Crisp 2px architectural bevel for interactive tiles, lists & sub-panels (never clips focus rings) */
+  .crystal-tile {
+    position: relative;
+    border-radius: 2px;
+    border: 1px solid var(--border-surface);
+    background-color: var(--bg-elevated);
+    background-image:
+      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 4.5px, transparent 4.8px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, transparent 18px);
+    box-shadow: var(--panel-sheen);
+  }
+
+  .dark .crystal-tile {
+    background-image:
+      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 4.5px, transparent 4.8px),
+      linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, transparent 22px);
+  }
+
+  /* Sharp HUD Buttons */
+  .crystal-btn {
+    border-radius: 2px;
+    border: 1px solid var(--border-surface);
+    background-color: var(--bg-surface);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(238, 244, 250, 0.45) 100%);
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+
+  .crystal-btn:hover {
+    border-color: var(--border-crystal);
+    background-color: #e4f1fb;
+    color: #0369a1;
+  }
+
+  .dark .crystal-btn {
+    background-color: rgba(15, 26, 48, 0.9);
+    background-image: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, transparent 100%);
+    color: #dbeafe;
+  }
+
+  .dark .crystal-btn:hover {
+    border-color: rgba(56, 189, 248, 0.65);
+    background-color: rgba(20, 38, 68, 0.95);
+    color: #f0f9ff;
+  }
+
+  .crystal-btn-primary {
+    border-radius: 2px;
+    border: 1px solid #0284c7;
+    background-image:
+      linear-gradient(135deg, rgba(224, 242, 254, 0.42) 0, rgba(224, 242, 254, 0.42) 6px, transparent 6.3px),
+      linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.45), 0 4px 14px -6px rgba(3, 105, 161, 0.55);
+    transition: filter 140ms ease, border-color 140ms ease;
+  }
+
+  .crystal-btn-primary:hover {
+    filter: brightness(1.07);
+    border-color: #38bdf8;
+  }
+
+  .dark .crystal-btn-primary {
+    border-color: #7dd3fc;
+    background-image:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0.55) 6px, transparent 6.3px),
+      linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+    color: #060b14;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 18px -6px rgba(56, 189, 248, 0.6);
+  }
+
+  .crystal-hub-link {
+    border-radius: 2px;
+    border: 1px solid var(--border-crystal);
+    border-left-width: 3px;
+    border-left-color: var(--accent-cyan);
+    background-color: rgba(255, 255, 255, 0.9);
+    background-image: linear-gradient(
+      180deg,
+      rgba(56, 189, 248, 0.14) 0%,
+      rgba(56, 189, 248, 0.03) 100%
+    );
+    color: #0c4a6e;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+
+  .crystal-hub-link:hover {
+    border-color: #0369a1;
+    background-color: #e0f2fe;
+    color: #082f49;
+  }
+
+  .dark .crystal-hub-link {
+    border-color: rgba(56, 189, 248, 0.42);
+    border-left-color: #38bdf8;
+    background-color: rgba(14, 28, 52, 0.9);
+    background-image: linear-gradient(
+      180deg,
+      rgba(56, 189, 248, 0.16) 0%,
+      rgba(56, 189, 248, 0.04) 100%
+    );
+    color: #bae6fd;
+  }
+
+  .dark .crystal-hub-link:hover {
+    border-color: rgba(125, 211, 252, 0.8);
+    background-color: rgba(18, 40, 74, 0.96);
+    color: #ffffff;
+  }
+
+  /* =========================================================================
+     ATB-Style Diagonal Progress Gauge
+     ========================================================================= */
+  .atb-gauge {
+    position: relative;
+    overflow: hidden;
+    background-color: #d6e4f2;
+    border: 1px solid #96b8d9;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    box-shadow: inset 0 1px 2px rgba(15, 28, 46, 0.16);
+  }
+
+  .dark .atb-gauge {
+    background-color: #091326;
+    border-color: rgba(56, 189, 248, 0.36);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+  }
+
+  .atb-gauge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      /* 1px top ice specular highlight */
+      linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0, rgba(255, 255, 255, 0.48) 1px, transparent 1.5px),
+      /* 5-cell ATB bar divider ticks (20%, 40%, 60%, 80%) */
+      linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(20% - 1px),
+        rgba(15, 28, 46, 0.32) calc(20% - 1px),
+        rgba(15, 28, 46, 0.32) 20%,
+        transparent 20%,
+        transparent calc(40% - 1px),
+        rgba(15, 28, 46, 0.32) calc(40% - 1px),
+        rgba(15, 28, 46, 0.32) 40%,
+        transparent 40%,
+        transparent calc(60% - 1px),
+        rgba(15, 28, 46, 0.32) calc(60% - 1px),
+        rgba(15, 28, 46, 0.32) 60%,
+        transparent 60%,
+        transparent calc(80% - 1px),
+        rgba(15, 28, 46, 0.32) calc(80% - 1px),
+        rgba(15, 28, 46, 0.32) 80%,
+        transparent 80%
+      ),
+      /* Fine diagonal ATB telemetry ticks */
+      repeating-linear-gradient(
+        -55deg,
+        transparent 0 7px,
+        rgba(15, 28, 46, 0.14) 7px 9px
+      );
+  }
+
+  .dark .atb-gauge::after {
+    background-image:
+      linear-gradient(180deg, rgba(224, 242, 254, 0.42) 0, rgba(224, 242, 254, 0.42) 1px, transparent 1.5px),
+      linear-gradient(
+        90deg,
+        transparent 0,
+        transparent calc(20% - 1px),
+        rgba(6, 11, 20, 0.72) calc(20% - 1px),
+        rgba(6, 11, 20, 0.72) 20%,
+        transparent 20%,
+        transparent calc(40% - 1px),
+        rgba(6, 11, 20, 0.72) calc(40% - 1px),
+        rgba(6, 11, 20, 0.72) 40%,
+        transparent 40%,
+        transparent calc(60% - 1px),
+        rgba(6, 11, 20, 0.72) calc(60% - 1px),
+        rgba(6, 11, 20, 0.72) 60%,
+        transparent 60%,
+        transparent calc(80% - 1px),
+        rgba(6, 11, 20, 0.72) calc(80% - 1px),
+        rgba(6, 11, 20, 0.72) 80%,
+        transparent 80%
+      ),
+      repeating-linear-gradient(
+        -55deg,
+        transparent 0 7px,
+        rgba(6, 11, 20, 0.3) 7px 9px
+      );
+  }
+
+  /* =========================================================================
+     Sharp Geometric HUD Badges & Diamond Eyebrows
+     ========================================================================= */
+  .hud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 2px;
+    border-width: 1px;
+    border-style: solid;
+    padding: 0.125rem 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.35;
+  }
+
+  .hud-badge::before {
+    content: '';
+    display: inline-block;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    flex-shrink: 0;
+    transform: rotate(45deg);
+    background: currentColor;
+    opacity: 0.9;
+  }
+
+  .hud-badge-plain {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 2px;
+    border-width: 1px;
+    border-style: solid;
+    padding: 0.125rem 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.35;
   }
 
   .ff13-eyebrow {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--accent-cyan);
   }
@@ -122,34 +518,58 @@
   .ff13-eyebrow::before {
     content: '';
     display: inline-block;
-    width: 0.375rem;
-    height: 0.375rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    flex-shrink: 0;
     transform: rotate(45deg);
     background: currentColor;
-    opacity: 0.85;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
   }
 
+  .ff13-telemetry {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* =========================================================================
+     Chamfered Boss War-Plate & Crystarium Spine
+     ========================================================================= */
   .ff13-boss-plate {
     position: relative;
     overflow: hidden;
-    border-radius: 0.875rem;
-    border: 1px solid rgba(109, 40, 217, 0.22);
-    background: linear-gradient(180deg, rgba(109, 40, 217, 0.04) 0%, var(--bg-surface) 110px);
+    border-radius: 0;
+    border: 1px solid rgba(109, 40, 217, 0.32);
+    background-color: var(--bg-surface);
+    background-image:
+      linear-gradient(135deg, rgba(109, 40, 217, 0.55) 0, rgba(109, 40, 217, 0.55) 11px, transparent 11.25px),
+      linear-gradient(-45deg, rgba(190, 18, 60, 0.45) 0, rgba(190, 18, 60, 0.45) 11px, transparent 11.25px),
+      linear-gradient(180deg, rgba(109, 40, 217, 0.055) 0%, var(--bg-surface) 120px);
     box-shadow: var(--panel-sheen), var(--panel-shadow);
+    clip-path: polygon(
+      14px 0,
+      100% 0,
+      100% calc(100% - 14px),
+      calc(100% - 14px) 100%,
+      0 100%,
+      0 14px
+    );
   }
 
   .dark .ff13-boss-plate {
-    border-color: rgba(167, 139, 250, 0.28);
-    background: linear-gradient(180deg, rgba(94, 200, 242, 0.06) 0%, rgba(124, 58, 237, 0.07) 42%, var(--bg-surface) 100%);
+    border-color: rgba(192, 132, 252, 0.36);
+    background-image:
+      linear-gradient(135deg, rgba(56, 189, 248, 0.72) 0, rgba(56, 189, 248, 0.72) 11px, transparent 11.25px),
+      linear-gradient(-45deg, rgba(251, 113, 133, 0.58) 0, rgba(251, 113, 133, 0.58) 11px, transparent 11.25px),
+      linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, rgba(124, 58, 237, 0.09) 42%, var(--bg-surface) 100%);
   }
 
   .ff13-boss-plate::before {
     content: '';
     position: absolute;
-    inset: 0 0 auto 0;
+    inset: 0 0 auto 14px;
     height: 2px;
-    background: linear-gradient(90deg, #5ec8f2 0%, #a78bfa 55%, #fb7185 100%);
-    opacity: 0.85;
+    background: linear-gradient(90deg, #38bdf8 0%, #c084fc 55%, #fb7185 100%);
+    opacity: 0.92;
   }
 
   .crystarium-spine {
@@ -163,11 +583,11 @@
     top: 0.75rem;
     bottom: 0.75rem;
     width: 1px;
-    background: linear-gradient(180deg, rgba(3, 105, 161, 0.25), rgba(109, 40, 217, 0.16), transparent);
+    background: linear-gradient(180deg, rgba(3, 105, 161, 0.38), rgba(109, 40, 217, 0.22), transparent);
   }
 
   .dark .crystarium-spine::before {
-    background: linear-gradient(180deg, rgba(94, 200, 242, 0.3), rgba(167, 139, 250, 0.22), transparent);
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.42), rgba(192, 132, 252, 0.28), transparent);
   }
 
   .crystal-diamond {
@@ -181,109 +601,125 @@
 
   .crystal-diamond-filled {
     background-color: var(--accent-cyan);
-    box-shadow: 0 0 8px rgba(94, 200, 242, 0.45);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
   }
 
-  /* Authentic FFXIII 6-Role Jewel Chips */
+  /* =========================================================================
+     Authentic FFXIII 6-Role Crystal Jewel Chips
+     ========================================================================= */
   .role-chip-com {
-    border-color: rgba(225, 29, 72, 0.35);
-    background-color: rgba(225, 29, 72, 0.1);
+    border-color: rgba(190, 18, 60, 0.42);
+    background-color: rgba(225, 29, 72, 0.11);
     color: #9f1239;
   }
   .dark .role-chip-com {
-    border-color: rgba(251, 113, 133, 0.4);
-    background-color: rgba(244, 63, 94, 0.16);
+    border-color: rgba(251, 113, 133, 0.48);
+    background-color: rgba(244, 63, 94, 0.18);
     color: #fda4af;
   }
   .role-chip-rav {
-    border-color: rgba(37, 99, 235, 0.35);
-    background-color: rgba(37, 99, 235, 0.1);
-    color: #1e40af;
+    border-color: rgba(29, 78, 216, 0.42);
+    background-color: rgba(37, 99, 235, 0.11);
+    color: #1e3a8a;
   }
   .dark .role-chip-rav {
-    border-color: rgba(96, 165, 250, 0.42);
-    background-color: rgba(59, 130, 246, 0.18);
+    border-color: rgba(96, 165, 250, 0.5);
+    background-color: rgba(59, 130, 246, 0.2);
     color: #93c5fd;
   }
   .role-chip-sen {
-    border-color: rgba(217, 119, 6, 0.38);
-    background-color: rgba(217, 119, 6, 0.1);
-    color: #92400e;
+    border-color: rgba(180, 83, 9, 0.45);
+    background-color: rgba(217, 119, 6, 0.12);
+    color: #78350f;
   }
   .dark .role-chip-sen {
-    border-color: rgba(251, 191, 36, 0.42);
-    background-color: rgba(245, 158, 11, 0.16);
-    color: #fcd34d;
+    border-color: rgba(251, 191, 36, 0.48);
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #fde68a;
   }
   .role-chip-sab {
-    border-color: rgba(124, 58, 237, 0.35);
-    background-color: rgba(124, 58, 237, 0.1);
-    color: #5b21b6;
+    border-color: rgba(109, 40, 217, 0.42);
+    background-color: rgba(124, 58, 237, 0.11);
+    color: #4c1d95;
   }
   .dark .role-chip-sab {
-    border-color: rgba(167, 139, 250, 0.42);
-    background-color: rgba(139, 92, 246, 0.18);
-    color: #c4b5fd;
+    border-color: rgba(192, 132, 252, 0.48);
+    background-color: rgba(139, 92, 246, 0.2);
+    color: #d8b4fe;
   }
   .role-chip-syn {
-    border-color: rgba(13, 148, 136, 0.35);
-    background-color: rgba(13, 148, 136, 0.1);
-    color: #115e59;
+    border-color: rgba(15, 118, 110, 0.42);
+    background-color: rgba(13, 148, 136, 0.11);
+    color: #134e4a;
   }
   .dark .role-chip-syn {
-    border-color: rgba(45, 212, 191, 0.4);
-    background-color: rgba(20, 184, 166, 0.16);
+    border-color: rgba(45, 212, 191, 0.48);
+    background-color: rgba(20, 184, 166, 0.18);
     color: #5eead4;
   }
   .role-chip-med {
-    border-color: rgba(5, 150, 105, 0.35);
-    background-color: rgba(5, 150, 105, 0.1);
-    color: #065f46;
+    border-color: rgba(4, 120, 87, 0.42);
+    background-color: rgba(5, 150, 105, 0.11);
+    color: #064e3b;
   }
   .dark .role-chip-med {
-    border-color: rgba(52, 211, 153, 0.4);
-    background-color: rgba(16, 185, 129, 0.16);
+    border-color: rgba(52, 211, 153, 0.48);
+    background-color: rgba(16, 185, 129, 0.18);
     color: #6ee7b7;
   }
 
-
+  /* =========================================================================
+     Chamfered Crystal Callouts (Top-Right 45-degree Cut)
+     ========================================================================= */
   .callout-info {
-    border: 0;
-    border-left: 3px solid #0284c7;
-    border-radius: 0 0.5rem 0.5rem 0;
-    background-color: rgba(2, 132, 199, 0.06);
+    border: 1px solid rgba(3, 105, 161, 0.28);
+    border-left: 3px solid #0369a1;
+    border-radius: 0;
+    background-color: rgba(2, 132, 199, 0.065);
+    background-image: linear-gradient(225deg, rgba(3, 105, 161, 0.45) 0, rgba(3, 105, 161, 0.45) 8px, transparent 8.3px);
     padding: 0.75rem 1rem;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-info {
+    border-color: rgba(56, 189, 248, 0.26);
     border-left-color: #38bdf8;
     background-color: rgba(56, 189, 248, 0.09);
+    background-image: linear-gradient(225deg, rgba(56, 189, 248, 0.55) 0, rgba(56, 189, 248, 0.55) 8px, transparent 8.3px);
   }
 
   .callout-warn {
-    border: 0;
-    border-left: 3px solid #d97706;
-    border-radius: 0 0.5rem 0.5rem 0;
-    background-color: rgba(217, 119, 6, 0.07);
+    border: 1px solid rgba(180, 83, 9, 0.3);
+    border-left: 3px solid #b45309;
+    border-radius: 0;
+    background-color: rgba(217, 119, 6, 0.075);
+    background-image: linear-gradient(225deg, rgba(180, 83, 9, 0.45) 0, rgba(180, 83, 9, 0.45) 8px, transparent 8.3px);
     padding: 0.75rem 1rem;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-warn {
-    border-left-color: #f59e0b;
-    background-color: rgba(245, 158, 11, 0.1);
+    border-color: rgba(251, 191, 36, 0.3);
+    border-left-color: #fbbf24;
+    background-color: rgba(245, 158, 11, 0.11);
+    background-image: linear-gradient(225deg, rgba(251, 191, 36, 0.52) 0, rgba(251, 191, 36, 0.52) 8px, transparent 8.3px);
   }
 
   .callout-danger {
-    border: 0;
-    border-left: 3px solid #e11d48;
-    border-radius: 0 0.5rem 0.5rem 0;
-    background-color: rgba(225, 29, 72, 0.06);
+    border: 1px solid rgba(190, 18, 60, 0.3);
+    border-left: 3px solid #be123c;
+    border-radius: 0;
+    background-color: rgba(225, 29, 72, 0.065);
+    background-image: linear-gradient(225deg, rgba(190, 18, 60, 0.45) 0, rgba(190, 18, 60, 0.45) 8px, transparent 8.3px);
     padding: 0.75rem 1rem;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-danger {
+    border-color: rgba(251, 113, 133, 0.32);
     border-left-color: #fb7185;
-    background-color: rgba(244, 63, 94, 0.1);
+    background-color: rgba(244, 63, 94, 0.11);
+    background-image: linear-gradient(225deg, rgba(251, 113, 133, 0.55) 0, rgba(251, 113, 133, 0.55) 8px, transparent 8.3px);
   }
 
   .skip-link {
@@ -292,10 +728,14 @@
     top: -4rem;
     z-index: 100;
     padding: 0.6rem 1rem;
-    border-radius: 0.5rem;
-    background: #0284c7;
+    border-radius: 2px;
+    border: 1px solid #7dd3fc;
+    background: #0369a1;
     color: #ffffff;
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     transition: top 120ms ease;
   }
 
@@ -304,23 +744,23 @@
   }
 
   .route-anchor {
-    scroll-margin-top: calc(var(--guide-header-h, 3.25rem) + 1rem);
+    scroll-margin-top: calc(var(--guide-header-h, 2.85rem) + 1rem);
   }
 
   .route-index {
-    top: var(--guide-header-h, 3.25rem);
+    top: var(--guide-header-h, 2.85rem);
   }
 
   @media (max-width: 1023px) {
     .walkthrough-route .route-anchor {
-      scroll-margin-top: calc(var(--guide-header-h, 3.25rem) + 4rem);
+      scroll-margin-top: calc(var(--guide-header-h, 2.85rem) + 4rem);
     }
   }
 
   @media (min-width: 1024px) {
     .route-index {
-      top: calc(var(--guide-header-h, 3.25rem) + 0.75rem);
-      max-height: calc(100dvh - var(--guide-header-h, 3.25rem) - 1.5rem);
+      top: calc(var(--guide-header-h, 2.85rem) + 0.75rem);
+      max-height: calc(100dvh - var(--guide-header-h, 2.85rem) - 1.5rem);
       overflow-y: auto;
     }
   }

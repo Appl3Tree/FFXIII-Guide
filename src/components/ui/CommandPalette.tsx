@@ -115,12 +115,12 @@ export function CommandPalette({
             aria-activedescendant={
               results[activeIndex] ? `cmd-res-${results[activeIndex]!.id}` : undefined
             }
-            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white dark:border-slate-700/80 dark:bg-slate-950/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
+            className="h-11 w-full rounded-[2px] border border-[#b6cbe2] bg-[#f5f9fe] pl-10 pr-4 text-base text-[#0f1c2e] placeholder:text-[#4a627d] focus:border-sky-700 focus:bg-white dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50 dark:placeholder:text-slate-400 dark:focus:border-sky-400 sm:text-sm"
           />
         </div>
 
         {results.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <p className="rounded-[2px] border border-dashed border-[#b6cbe2] p-6 text-center text-sm text-[#4a627d] dark:border-sky-300/25 dark:text-slate-400">
             No matching entries for &ldquo;{query}&rdquo;.
           </p>
         ) : (
@@ -143,10 +143,10 @@ export function CommandPalette({
                     onSelectResult(item);
                     onClose();
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left ${
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[2px] border-l-2 px-3 py-2.5 text-left ${
                     selected
-                      ? 'bg-sky-50 text-slate-900 dark:bg-sky-500/15 dark:text-slate-100'
-                      : 'text-slate-800 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60'
+                      ? 'border-l-sky-700 bg-sky-50/90 text-[#0f1c2e] dark:border-l-sky-400 dark:bg-sky-400/15 dark:text-sky-50'
+                      : 'border-l-transparent text-[#0f1c2e] hover:bg-[#eef4fa] dark:text-slate-200 dark:hover:bg-sky-950/50'
                   }`}
                 >
                   <div className="min-w-0">
@@ -154,8 +154,8 @@ export function CommandPalette({
                       <span
                         className={
                           item.kind === 'missable'
-                            ? 'inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
-                            : 'rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'hud-badge-plain border-rose-600/40 bg-rose-50 text-rose-800 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200'
+                            : 'hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/70 dark:text-slate-200'
                         }
                       >
                         {item.kind === 'missable' && (
@@ -164,7 +164,7 @@ export function CommandPalette({
                         {KIND_LABELS[item.kind]}
                       </span>
                       {item.isMissable && item.kind !== 'missable' && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                        <span className="hud-badge-plain border-rose-600/40 bg-rose-50 text-rose-800 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
                           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
                           Missable
                         </span>

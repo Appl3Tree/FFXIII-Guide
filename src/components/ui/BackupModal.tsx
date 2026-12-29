@@ -103,13 +103,13 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
       subtitle="Download a copy of your checklist and notes, or restore from a saved file."
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300">
+        <div className="crystal-tile p-3.5 text-sm text-[#283d57] dark:text-slate-300">
           Currently tracking{' '}
-          <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <strong className="font-mono font-normal tabular-nums text-[#0f1c2e] dark:text-sky-200">
             {checkedCount}
           </strong>{' '}
           completed {checkedCount === 1 ? 'item' : 'items'} and{' '}
-          <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+          <strong className="font-mono font-normal tabular-nums text-[#0f1c2e] dark:text-sky-200">
             {notesCount}
           </strong>{' '}
           personal {notesCount === 1 ? 'note' : 'notes'}.
@@ -119,7 +119,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
           <button
             type="button"
             onClick={handleExport}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+            className="crystal-btn-primary flex h-11 items-center justify-center gap-2 px-4 text-sm"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Download Backup
@@ -128,7 +128,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800"
+            className="crystal-btn flex h-11 items-center justify-center gap-2 px-4 text-sm uppercase"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
             Restore from File
@@ -166,7 +166,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex h-10 items-center gap-2 rounded-lg border border-rose-200 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10"
+              className="inline-flex h-10 items-center gap-2 rounded-[2px] border border-rose-200 px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset All Progress
@@ -181,14 +181,14 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="rounded-[2px] border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                  className="rounded-[2px] bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
                 >
                   Confirm Reset
                 </button>

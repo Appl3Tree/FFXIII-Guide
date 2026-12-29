@@ -42,8 +42,8 @@ export function SpoilerText({
         }}
         className={
           revealed
-            ? 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
-            : 'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-md border border-slate-200 bg-slate-100/80 px-2 py-0.5 text-left text-slate-800 hover:bg-slate-200/70 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700/80'
+            ? 'inline-flex min-h-8 min-w-8 items-center justify-center rounded-[2px] text-[#4a627d] hover:bg-sky-600/10 hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:bg-sky-400/15 dark:hover:text-sky-100'
+            : 'inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-[2px] border border-[#b6cbe2] bg-[#eef4fa] px-2 py-0.5 text-left text-[#0f1c2e] hover:border-sky-600/60 hover:bg-sky-50 dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-sky-900/50'
         }
         aria-label={revealed ? 'Hide revealed spoiler' : `Show spoiler for ${safe}`}
       >
@@ -51,9 +51,9 @@ export function SpoilerText({
           <EyeOff className="h-4 w-4" aria-hidden="true" />
         ) : (
           <>
-            <Eye className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+            <Eye className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-300" aria-hidden="true" />
             <span>{safe}</span>
-            <span className="rounded-full bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">
+            <span className="rounded-[2px] border border-sky-700/25 bg-white px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-sky-900 dark:border-sky-400/30 dark:bg-[#060b14] dark:text-sky-200">
               Show
             </span>
           </>

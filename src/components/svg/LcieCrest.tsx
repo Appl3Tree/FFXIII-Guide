@@ -53,7 +53,7 @@ export function LcieCrest({ className = 'h-8 w-8' }: LcieCrestProps) {
         fontWeight="700"
         letterSpacing="0.8"
         fill="currentColor"
-        fontFamily="Cinzel, Georgia, serif"
+        fontFamily="Rajdhani, system-ui, sans-serif"
       >
         XIII
       </text>

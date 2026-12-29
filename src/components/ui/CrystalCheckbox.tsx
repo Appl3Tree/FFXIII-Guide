@@ -10,13 +10,13 @@ interface CrystalCheckboxProps {
 }
 
 const ACCENT_STYLES: Record<'cyan' | 'amber' | 'crimson' | 'emerald', string> = {
-  cyan: 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900 peer-checked:border-sky-600 peer-checked:bg-sky-600 dark:peer-checked:border-sky-400 dark:peer-checked:bg-sky-400 text-white dark:text-slate-950',
+  cyan: 'border-[#89b0d4] bg-white dark:border-sky-400/45 dark:bg-[#060b14] peer-checked:border-sky-700 peer-checked:bg-sky-700 dark:peer-checked:border-sky-300 dark:peer-checked:bg-sky-400 text-white dark:text-[#060b14]',
   amber:
-    'border-amber-400 bg-amber-50/70 dark:border-amber-500/70 dark:bg-amber-500/10 peer-checked:border-amber-600 peer-checked:bg-amber-600 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-400 text-white dark:text-slate-950',
+    'border-amber-600/70 bg-amber-50/70 dark:border-amber-400/70 dark:bg-amber-500/10 peer-checked:border-amber-700 peer-checked:bg-amber-700 dark:peer-checked:border-amber-300 dark:peer-checked:bg-amber-400 text-white dark:text-[#060b14]',
   crimson:
-    'border-amber-400 bg-amber-50/70 dark:border-amber-500/70 dark:bg-amber-500/10 peer-checked:border-amber-600 peer-checked:bg-amber-600 dark:peer-checked:border-amber-400 dark:peer-checked:bg-amber-400 text-white dark:text-slate-950',
+    'border-rose-600/70 bg-rose-50/70 dark:border-rose-400/70 dark:bg-rose-500/10 peer-checked:border-rose-700 peer-checked:bg-rose-700 dark:peer-checked:border-rose-300 dark:peer-checked:bg-rose-400 text-white dark:text-[#060b14]',
   emerald:
-    'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900 peer-checked:border-emerald-600 peer-checked:bg-emerald-600 dark:peer-checked:border-emerald-400 dark:peer-checked:bg-emerald-400 text-white dark:text-slate-950',
+    'border-[#89b0d4] bg-white dark:border-emerald-400/45 dark:bg-[#060b14] peer-checked:border-emerald-700 peer-checked:bg-emerald-700 dark:peer-checked:border-emerald-300 dark:peer-checked:bg-emerald-400 text-white dark:text-[#060b14]',
 };
 
 export function CrystalCheckbox({
@@ -30,7 +30,7 @@ export function CrystalCheckbox({
   return (
     <label
       htmlFor={id}
-      className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/70"
+      className="relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[2px] hover:bg-sky-600/10 dark:hover:bg-sky-400/10"
     >
       <input
         id={id}
@@ -43,7 +43,7 @@ export function CrystalCheckbox({
       />
       <span
         aria-hidden="true"
-        className={`flex h-5 w-5 items-center justify-center rounded border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-600 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-sky-400 dark:peer-focus-visible:ring-offset-[#111827] ${ACCENT_STYLES[accent]}`}
+        className={`flex h-5 w-5 items-center justify-center rounded-[2px] border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-600 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-sky-300 dark:peer-focus-visible:ring-offset-[#060b14] ${ACCENT_STYLES[accent]}`}
       >
         {checked && <Check className="h-3.5 w-3.5 stroke-[3]" />}
       </span>

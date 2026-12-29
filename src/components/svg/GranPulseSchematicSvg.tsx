@@ -147,7 +147,7 @@ export function GranPulseSchematicSvg({
           <button
             type="button"
             onClick={() => onSelectRegion('ALL')}
-            className="inline-flex min-h-8 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-8 items-center rounded-[2px] border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Show all regions
           </button>
@@ -164,7 +164,7 @@ export function GranPulseSchematicSvg({
           viewBox="0 0 924 406"
           role="group"
           aria-label="Gran Pulse Map and Waystones"
-          className="h-auto w-full min-w-[680px] rounded-lg border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
+          className="h-auto w-full min-w-[680px] rounded-[2px] border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
         >
           <title>Gran Pulse Map and Waystones</title>
 

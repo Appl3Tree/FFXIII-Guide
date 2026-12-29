@@ -22,7 +22,7 @@ export function CombatProfileMatrix({
             return (
               <div
                 key={el}
-                className={`flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-xs ${meta.className}`}
+                className={`flex items-center justify-between gap-2 rounded-[2px] border px-2 py-1 text-xs ${meta.className}`}
               >
                 <span className="font-medium">{el}</span>
                 <span className="font-semibold">{meta.label}</span>
@@ -53,7 +53,7 @@ export function CombatProfileMatrix({
               {profile.statusImmune.map((status) => (
                 <span
                   key={status}
-                  className="rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  className="rounded-[2px] border border-[#b6cbe2] bg-[#eef4fa] px-1.5 py-0.5 font-display text-[11px] font-semibold uppercase tracking-wider text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/70 dark:text-slate-200"
                 >
                   {status}
                 </span>
@@ -75,7 +75,7 @@ export function CombatProfileMatrix({
               {profile.statusVulnerable.map((status) => (
                 <span
                   key={status}
-                  className="rounded-md border border-teal-300/70 bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-teal-900 dark:border-teal-500/35 dark:bg-teal-500/15 dark:text-teal-200"
+                  className="rounded-[2px] border border-teal-600/35 bg-teal-50 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-teal-900 dark:border-teal-400/40 dark:bg-teal-500/15 dark:text-teal-200"
                 >
                   {status}
                 </span>
@@ -86,7 +86,7 @@ export function CombatProfileMatrix({
       </div>
 
       {profile.note && (
-        <p className="rounded-md border border-sky-200/80 bg-sky-50/70 px-2.5 py-1.5 text-xs text-slate-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-slate-200">
+        <p className="callout-info text-xs text-[#283d57] dark:text-slate-200">
           {redactSpoilers(profile.note, spoilerSafe)}
         </p>
       )}

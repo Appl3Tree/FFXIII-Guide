@@ -4,6 +4,7 @@ import { ACHIEVEMENTS } from '../../data/achievements';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import type { GuidePlatform } from '../../types/guide';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { SpoilerText } from '../ui/SpoilerText';
 
@@ -19,9 +20,9 @@ interface AchievementsViewProps {
 }
 
 const FILTER_ACTIVE =
-  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+  'rounded-[2px] border-sky-700/75 bg-sky-600/12 font-display font-bold uppercase tracking-wider text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100';
 const FILTER_IDLE =
-  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'rounded-[2px] border-[#b6cbe2] bg-white font-display font-semibold uppercase tracking-wider text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100';
 
 const PLATFORM_META: Record<
   GuidePlatform,
@@ -114,7 +115,7 @@ export function AchievementsView({
 
   return (
     <div className="space-y-5">
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1">
             <span className="ff13-eyebrow">
@@ -140,7 +141,7 @@ export function AchievementsView({
                   setPlatinumOverride(null);
                   updatePreferences({ platform: p });
                 }}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium tabular-nums transition ${
+                className={`rounded-[2px] border px-3 py-1.5 text-xs font-medium tabular-nums transition ${
                   preferredPlatform === p ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -150,31 +151,23 @@ export function AchievementsView({
           </div>
         </div>
 
-        <div className="space-y-2 rounded-lg border border-slate-200/80 bg-slate-50/75 p-3.5 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="crystal-tile space-y-2 p-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2 tabular-nums">
             <div className="flex flex-wrap items-baseline gap-2">
-              <span className="text-xl font-semibold text-slate-950 dark:text-slate-50">
+              <span className="font-mono text-xl text-[#0f1c2e] dark:text-sky-50">
                 {earned}/{platformList.length}
               </span>
-              <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-medium text-[#283d57] dark:text-slate-300">
                 {meta.unit} earned on {meta.label}
                 {preferredPlatform === 'ps3' ? ' (includes Platinum)' : ''}
                 {preferredPlatform === 'xbox' ? ` · ${xboxGamerscoreEarned.toLocaleString()}/1,000G` : ''}
               </span>
             </div>
-            <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
+            <span className="font-mono text-sm text-emerald-800 dark:text-emerald-300">
               {pct}%
             </span>
           </div>
-          <div
-            className="h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800"
-            aria-hidden="true"
-          >
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-all dark:bg-emerald-400"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+          <AtbProgressBar percent={pct} tone="emerald" />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-800/80">
@@ -185,7 +178,7 @@ export function AchievementsView({
                 type="button"
                 aria-pressed={category === cat}
                 onClick={() => setCategory(cat)}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                className={`rounded-[2px] border px-2.5 py-1 text-xs font-medium transition ${
                   category === cat ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -198,7 +191,7 @@ export function AchievementsView({
             type="button"
             aria-pressed={showPlatinum}
             onClick={() => setPlatinumOverride(!showPlatinum)}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+            className={`rounded-[2px] border px-2.5 py-1 text-xs font-medium transition ${
               showPlatinum
                 ? 'border-violet-500/60 bg-violet-50 text-violet-900 dark:border-violet-400/50 dark:bg-violet-500/15 dark:text-violet-200'
                 : FILTER_IDLE
@@ -209,7 +202,7 @@ export function AchievementsView({
         </div>
       </section>
 
-      <section className="crystal-panel overflow-hidden rounded-xl">
+      <section className="crystal-panel overflow-hidden">
         {visible.length === 0 ? (
           <p role="status" className="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
             No trophies or achievements match these filters.
@@ -248,19 +241,19 @@ export function AchievementsView({
                       >
                         {ach.name}
                       </h3>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        <Award className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                      <span className="hud-badge-plain border-[#b6cbe2] bg-[#eef4fa] font-mono tabular-nums text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
+                        <Award className="h-3 w-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                         {preferredPlatform === 'xbox' && ach.xboxGamerscore
                           ? `${ach.xboxGamerscore}G`
                           : ach.grade}
                       </span>
                       {ach.id === 'ach-ultimate-hero' && preferredPlatform !== 'ps3' && (
-                        <span className="inline-flex items-center rounded-full border border-violet-400/40 bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-800 dark:bg-violet-500/15 dark:text-violet-200">
+                        <span className="hud-badge border-violet-600/40 bg-violet-50 text-violet-900 dark:border-violet-400/45 dark:bg-violet-500/15 dark:text-violet-200">
                           PS3 Platinum only
                         </span>
                       )}
                       {ach.isMissable && (
-                        <span className="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                        <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
                           Missable
                         </span>
                       )}

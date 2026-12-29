@@ -112,7 +112,7 @@ export function TitansTrialsSvg({
           viewBox="0 0 960 478"
           role="group"
           aria-label="Titan's Trials Route Map (Missions 35–51)"
-          className="h-auto w-full min-w-[680px] rounded-lg border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
+          className="h-auto w-full min-w-[680px] rounded-[2px] border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
         >
           <title>Titan&apos;s Trials Route Map (Missions 35–51)</title>
 

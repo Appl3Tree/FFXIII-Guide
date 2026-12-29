@@ -174,7 +174,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
             <button
               type="button"
               onClick={onOpenBackup}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+              className="crystal-btn-primary flex h-11 w-full items-center justify-center gap-2 px-4 text-sm"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               Open Backup &amp; Restore
@@ -183,7 +183,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
         </div>
       ) : user ? (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="crystal-tile flex flex-wrap items-center justify-between gap-4 p-4">
             <div className="flex min-w-0 items-center gap-3">
               <Cloud
                 className="h-5 w-5 shrink-0 text-sky-600 dark:text-sky-400"
@@ -202,7 +202,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
               type="button"
               disabled={busy}
               onClick={handleSignOut}
-              className="inline-flex h-9 shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="crystal-btn inline-flex h-9 shrink-0 items-center gap-2 px-3 text-xs uppercase disabled:opacity-50"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign out
@@ -240,7 +240,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
             type="button"
             disabled={busy}
             onClick={handleGoogle}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800"
+            className="crystal-btn flex h-11 w-full items-center justify-center gap-2 px-4 text-sm uppercase disabled:opacity-50"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             Continue with Google
@@ -253,7 +253,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
           </div>
 
           <div
-            className="flex flex-wrap gap-1.5 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/80"
+            className="flex flex-wrap gap-1.5 rounded-[2px] border border-[#b6cbe2] bg-[#eef4fa] p-1 dark:border-sky-300/20 dark:bg-[#060b14]"
             role="tablist"
             aria-label="Email sign-in options"
           >
@@ -330,7 +330,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:border-sky-600 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
+                className="h-11 w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:border-sky-600 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
               />
             </div>
 
@@ -350,7 +350,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:border-sky-600 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
+                  className="h-11 w-full rounded-[2px] border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:border-sky-600 focus:bg-white dark:border-slate-700 dark:bg-slate-950/70 dark:text-slate-100 dark:focus:border-sky-400 dark:focus:bg-slate-950 sm:text-sm"
                 />
               </div>
             )}
@@ -376,7 +376,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
             <button
               type="submit"
               disabled={busy}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+              className="crystal-btn-primary flex h-11 w-full items-center justify-center gap-2 px-4 text-sm disabled:opacity-50"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               {mode === 'signin'

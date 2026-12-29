@@ -24,6 +24,7 @@ import {
   type LoadedBestiaryData,
 } from '../../lib/bestiaryData';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CombatProfileMatrix } from '../ui/CombatProfileMatrix';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { SpoilerText } from '../ui/SpoilerText';
@@ -53,7 +54,7 @@ function CombatProfileDetails({
   return (
     <details
       onToggle={(e) => setIsOpen(e.currentTarget.open)}
-      className="group mt-1.5 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-900/50"
+      className="group mt-1.5 rounded-[2px] border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-900/50"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-sky-800 hover:text-sky-950 dark:text-sky-300 dark:hover:text-sky-200 [&::-webkit-details-marker]:hidden">
         <span>Stats, Affinities &amp; Status Matrix</span>
@@ -68,9 +69,9 @@ function CombatProfileDetails({
 }
 
 const FILTER_ACTIVE =
-  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+  'rounded-[2px] border-sky-700/75 bg-sky-600/12 font-display font-bold uppercase tracking-wider text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100';
 const FILTER_IDLE =
-  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'rounded-[2px] border-[#b6cbe2] bg-white font-display font-semibold uppercase tracking-wider text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100';
 
 const SUB_TAB_ORDER: DatalogSubTab[] = ['intel', 'analects', 'extras'];
 
@@ -254,7 +255,7 @@ export function DatalogView({
   return (
     <div className="space-y-4">
       {/* Header & Progress */}
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
             <span className="ff13-eyebrow">Bestiary · 238 Enemies &amp; 13 Analects</span>
@@ -267,26 +268,18 @@ export function DatalogView({
             </p>
           </div>
 
-          <div className="text-right tabular-nums">
-            <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-              {Math.min(intelCheckedCount, 100)}/100 Loremaster ({loremasterPct}%)
+          <div className="text-right font-mono tabular-nums">
+            <p className="text-sm text-emerald-800 dark:text-emerald-300">
+              {Math.min(intelCheckedCount, 100)}/100 LOREMASTER ({loremasterPct}%)
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#4a627d] dark:text-sky-200/75">
               {intelCheckedCount}/238 enemies · {missableRemaining} missable left · {analectsDone}
               /13 Analects
             </p>
           </div>
         </div>
 
-        <div
-          className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-          aria-hidden="true"
-        >
-          <div
-            className="h-full rounded-full bg-emerald-500 transition-all dark:bg-emerald-400"
-            style={{ width: `${loremasterPct}%` }}
-          />
-        </div>
+        <AtbProgressBar percent={loremasterPct} tone="emerald" />
 
         {/* WAI-ARIA Compliant Sub-tab Switcher */}
         <div role="tablist" aria-label="Bestiary sections" className="flex flex-wrap gap-1.5">
@@ -299,7 +292,7 @@ export function DatalogView({
             aria-controls="datalog-panel-intel"
             onKeyDown={(e) => handleSubTabKeyDown(e, 'intel')}
             onClick={() => switchSubTab('intel')}
-            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+            className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
               subTab === 'intel' ? FILTER_ACTIVE : FILTER_IDLE
             }`}
           >
@@ -315,7 +308,7 @@ export function DatalogView({
             aria-controls="datalog-panel-analects"
             onKeyDown={(e) => handleSubTabKeyDown(e, 'analects')}
             onClick={() => switchSubTab('analects')}
-            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+            className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
               subTab === 'analects' ? FILTER_ACTIVE : FILTER_IDLE
             }`}
           >
@@ -331,7 +324,7 @@ export function DatalogView({
             aria-controls="datalog-panel-extras"
             onKeyDown={(e) => handleSubTabKeyDown(e, 'extras')}
             onClick={() => switchSubTab('extras')}
-            className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+            className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
               subTab === 'extras' ? FILTER_ACTIVE : FILTER_IDLE
             }`}
           >
@@ -349,8 +342,8 @@ export function DatalogView({
           className="space-y-4"
         >
           {/* Collapsible Missable Tips */}
-          <details className="group crystal-panel rounded-xl">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
+          <details className="group crystal-panel">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#0f1c2e] hover:bg-sky-600/5 dark:text-sky-50 dark:hover:bg-sky-400/10 [&::-webkit-details-marker]:hidden">
               <span>Missable enemies to watch for</span>
               <span className="flex items-center gap-2 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                 <span>{missableRemaining} remaining</span>
@@ -395,7 +388,7 @@ export function DatalogView({
           </details>
 
           {/* Filters + Compact Hairline List */}
-          <section className="crystal-panel overflow-hidden rounded-xl">
+          <section className="crystal-panel overflow-hidden">
             <div className="space-y-3 p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <search className="relative min-w-[220px] flex-1">
@@ -412,7 +405,7 @@ export function DatalogView({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Filter by enemy name, element, drop, or location..."
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+                    className="h-10 w-full rounded-[2px] border border-slate-200 bg-white pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
                   />
                   {query && (
                     <button
@@ -433,7 +426,7 @@ export function DatalogView({
                     onChange={(e) =>
                       setChapterFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))
                     }
-                    className="h-10 appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-base font-medium text-slate-900 transition focus:border-sky-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
+                    className="h-10 appearance-none rounded-[2px] border border-slate-300 bg-white pl-3 pr-9 text-base font-medium text-slate-900 transition focus:border-sky-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
                   >
                     <option
                       value="ALL"
@@ -461,7 +454,7 @@ export function DatalogView({
                   type="button"
                   aria-pressed={onlyMissable}
                   onClick={() => setOnlyMissable((v) => !v)}
-                  className={`h-10 rounded-lg border px-3 text-xs font-medium tabular-nums transition ${
+                  className={`h-10 rounded-[2px] border px-3 text-xs font-medium tabular-nums transition ${
                     onlyMissable
                       ? 'border-rose-500/70 bg-rose-50 text-rose-800 dark:border-rose-400/60 dark:bg-rose-500/15 dark:text-rose-200'
                       : FILTER_IDLE
@@ -474,7 +467,7 @@ export function DatalogView({
                   type="button"
                   aria-pressed={onlyUnchecked}
                   onClick={() => setOnlyUnchecked((v) => !v)}
-                  className={`h-10 rounded-lg border px-3 text-xs font-medium transition ${
+                  className={`h-10 rounded-[2px] border px-3 text-xs font-medium transition ${
                     onlyUnchecked ? FILTER_ACTIVE : FILTER_IDLE
                   }`}
                 >
@@ -492,7 +485,7 @@ export function DatalogView({
                   type="button"
                   aria-pressed={category === 'ALL'}
                   onClick={() => setCategory('ALL')}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                  className={`rounded-[2px] border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
                     category === 'ALL' ? FILTER_ACTIVE : FILTER_IDLE
                   }`}
                 >
@@ -504,7 +497,7 @@ export function DatalogView({
                     type="button"
                     aria-pressed={category === cat}
                     onClick={() => setCategory(cat)}
-                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                    className={`rounded-[2px] border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
                       category === cat ? FILTER_ACTIVE : FILTER_IDLE
                     }`}
                   >
@@ -596,7 +589,7 @@ export function DatalogView({
                             </span>
                           )}
                           {entry.missable && (
-                            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                            <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
                               Missable
                             </span>
                           )}
@@ -662,7 +655,7 @@ export function DatalogView({
           id="datalog-panel-analects"
           role="tabpanel"
           aria-labelledby="datalog-tab-analects"
-          className="crystal-panel overflow-hidden rounded-xl"
+          className="crystal-panel overflow-hidden"
         >
           <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
             <div className="space-y-1">
@@ -738,7 +731,7 @@ export function DatalogView({
           id="datalog-panel-extras"
           role="tabpanel"
           aria-labelledby="datalog-tab-extras"
-          className="crystal-panel overflow-hidden rounded-xl"
+          className="crystal-panel overflow-hidden"
         >
           <div className="flex flex-wrap items-end justify-between gap-2 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
             <div className="space-y-1">
@@ -751,7 +744,7 @@ export function DatalogView({
                 targetable battle part (Geiseric&apos;s Fist) without its own report slot.
               </p>
             </div>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+            <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
               Lookup Only
             </span>
           </div>
@@ -798,15 +791,15 @@ export function DatalogView({
                           extra.name
                         )}
                       </span>
-                      <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-200">
+                      <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                         {formLabel}
                       </span>
                       {extra.chapter && (
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                        <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] font-mono tabular-nums text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
                           Ch. {extra.chapter}
                         </span>
                       )}
-                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                      <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
                         Lookup Only
                       </span>
                     </div>
@@ -840,7 +833,7 @@ export function DatalogView({
                       </div>
                     )}
 
-                    <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 px-3 pb-3 pt-1 dark:border-slate-800 dark:bg-slate-900/50">
+                    <div className="rounded-[2px] border border-slate-200/80 bg-slate-50/70 px-3 pb-3 pt-1 dark:border-slate-800 dark:bg-slate-900/50">
                       <CombatProfileMatrix profile={extra} spoilerSafe={spoilerSafe} />
                     </div>
                   </li>

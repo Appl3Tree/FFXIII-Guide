@@ -82,7 +82,7 @@ export function SyncConflictModal() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="crystal-tile p-3.5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               <HardDrive className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               This Device
@@ -114,7 +114,7 @@ export function SyncConflictModal() {
             </ul>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+          <div className="crystal-tile p-3.5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               <Cloud className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
               Cloud Save
@@ -172,7 +172,7 @@ export function SyncConflictModal() {
             type="button"
             disabled={busy}
             onClick={() => handleChoose('merge')}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 text-sm font-semibold text-white hover:bg-sky-700 disabled:opacity-50 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+            className="crystal-btn-primary flex h-11 flex-1 items-center justify-center gap-2 px-4 text-sm disabled:opacity-50"
           >
             <GitMerge className="h-4 w-4" aria-hidden="true" />
             Combine Both
@@ -181,7 +181,7 @@ export function SyncConflictModal() {
             type="button"
             disabled={busy}
             onClick={() => handleChoose('cloud')}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800"
+            className="crystal-btn flex h-11 flex-1 items-center justify-center gap-2 px-4 text-sm uppercase disabled:opacity-50"
           >
             <Cloud className="h-4 w-4" aria-hidden="true" />
             Use Cloud Save
@@ -190,7 +190,7 @@ export function SyncConflictModal() {
             type="button"
             disabled={busy}
             onClick={() => handleChoose('local')}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-100 dark:hover:bg-slate-800"
+            className="crystal-btn flex h-11 flex-1 items-center justify-center gap-2 px-4 text-sm uppercase disabled:opacity-50"
           >
             <HardDrive className="h-4 w-4" aria-hidden="true" />
             Use This Device

@@ -24,6 +24,7 @@ import {
   CrystariumChapterTrail,
   type CrystariumTrailNode,
 } from '../svg/CrystariumChapterTrail';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 
 interface JourneyViewProps {
   onOpenWalkthrough: (chapterId: string, sectionId?: string) => void;
@@ -171,17 +172,29 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
           <span className="ff13-eyebrow">Active Playthrough</span>
-          <h1 className="font-display text-3xl font-semibold tracking-wide text-slate-900 dark:text-slate-50 sm:text-4xl">
+          <h1 className="font-display text-3xl font-bold uppercase tracking-[0.08em] text-[#0f1c2e] dark:text-sky-50 sm:text-4xl">
             Your Journey
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#283d57] dark:text-slate-300">
             Pick up right where you left off, keep an eye on your next one-way cutoff, and follow
             Cocoon through Gran Pulse without missing a single treasure, enemy scan, or hunt.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:border-sky-300/20 dark:bg-[#0e1526] dark:text-slate-200">
-          <Sparkles className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-          <span className="tabular-nums">{Math.floor(summary.overallPercent)}% overall complete</span>
+        <div className="crystal-tile flex min-w-[220px] flex-col gap-2 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">
+              <Sparkles className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" aria-hidden="true" />
+              ATB Completion
+            </span>
+            <span className="font-mono text-xs tabular-nums text-[#0f1c2e] dark:text-sky-100">
+              {Math.floor(summary.overallPercent)}%
+            </span>
+          </div>
+          <AtbProgressBar
+            percent={summary.overallPercent}
+            size="sm"
+            label="Overall playthrough completion"
+          />
         </div>
       </header>
 
@@ -195,23 +208,23 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
       {/* Active Chapter Card + Next Cutoff Ahead */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Active Journey Hero */}
-        <section className="crystal-panel flex flex-col justify-between gap-5 rounded-2xl p-5 lg:col-span-7">
+        <section className="crystal-panel flex flex-col justify-between gap-5 p-5 lg:col-span-7">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#4a627d] dark:text-sky-300/80">
                   Current Chapter
                 </span>
-                <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-50 sm:text-2xl">
+                <h2 className="font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50 sm:text-2xl">
                   {activeTitle}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenWalkthrough('start-here')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="crystal-btn inline-flex h-9 items-center gap-1.5 px-3 text-xs uppercase"
               >
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <BookOpen className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
                 Before you start
               </button>
             </div>
@@ -222,65 +235,65 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
               caption={activeTitle}
             />
 
-            {/* Progress metrics */}
+            {/* Progress telemetry tiles */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <button
                 type="button"
                 onClick={() => onOpenWalkthrough(normalizedChapterId)}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left hover:border-sky-400/60 dark:border-slate-700/60 dark:bg-[#0a1020] dark:hover:border-sky-400/50"
+                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
               >
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
                   Treasure Spheres
                 </div>
-                <div className="mt-1 text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
                   {summary.spheresDone}/{summary.spheresTotal}
                 </div>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateView('treasure-hunter')}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left hover:border-sky-400/60 dark:border-slate-700/60 dark:bg-[#0a1020] dark:hover:border-sky-400/50"
+                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
               >
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
                   Treasure Hunter
                 </div>
-                <div className="mt-1 text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
                   {summary.treasureDone}/{summary.treasureTotal}
                 </div>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateView('missions')}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left hover:border-sky-400/60 dark:border-slate-700/60 dark:bg-[#0a1020] dark:hover:border-sky-400/50"
+                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
               >
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
                   Hunts (5★)
                 </div>
-                <div className="mt-1 text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
                   {summary.missionsDone}/{summary.missionsTotal}
                 </div>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigateView('achievements')}
-                className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-left hover:border-sky-400/60 dark:border-slate-700/60 dark:bg-[#0a1020] dark:hover:border-sky-400/50"
+                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
               >
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
                   {platform === 'ps3' ? 'Trophies' : 'Achievements'}
                 </div>
-                <div className="mt-1 text-base font-semibold tabular-nums text-slate-900 dark:text-slate-50">
+                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
                   {achievementProgress.done}/{achievementProgress.total}
                 </div>
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200/80 pt-4 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#b6cbe2]/80 pt-4 dark:border-sky-300/15">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => onOpenWalkthrough(normalizedChapterId, activeBookmarkId)}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-semibold text-white shadow-sm hover:bg-sky-700 dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400"
+                className="crystal-btn-primary inline-flex h-11 items-center gap-2 px-5 text-sm"
               >
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 {activeBookmarkId
@@ -293,21 +306,21 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 <button
                   type="button"
                   onClick={() => onOpenWalkthrough(bookmarkChapter, bookmarkedSectionId)}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="crystal-btn inline-flex h-11 items-center gap-1.5 px-3.5 text-xs uppercase"
                 >
-                  <Bookmark className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
+                  <Bookmark className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
                   Resume bookmark ({bookmarkChapterLabel})
                 </button>
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-              <span>Jump chapter</span>
+            <label className="flex items-center gap-2 text-xs text-[#4a627d] dark:text-slate-300">
+              <span className="font-display font-bold uppercase tracking-wider">Jump chapter</span>
               <select
                 aria-label="Choose active chapter"
                 value={normalizedChapterId}
                 onChange={(e) => updatePreferences({ activeChapterId: e.target.value })}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="h-9 rounded-[2px] border border-[#b6cbe2] bg-white px-2.5 text-xs font-medium text-[#0f1c2e] dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50"
               >
                 {WALKTHROUGH_CHAPTERS.map((ch) => (
                   <option key={ch.id} value={ch.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
@@ -323,24 +336,24 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
         </section>
 
         {/* Next Cutoff Ahead Spotlight */}
-        <aside className="crystal-panel flex flex-col justify-between gap-4 rounded-2xl p-5 lg:col-span-5">
+        <aside className="crystal-panel flex flex-col justify-between gap-4 p-5 lg:col-span-5">
           {nextCutoff ? (
             <>
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-amber-800 dark:text-amber-300">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     Next Cutoff Ahead · Ch. {nextCutoff.chapterNumber}
                   </span>
                   {reviewedSet.has(nextCutoff.id) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                    <span className="hud-badge-plain border-emerald-600/40 bg-emerald-50 text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200">
                       <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                       Reviewed
                     </span>
                   )}
                 </div>
 
-                <h2 className="font-display text-lg font-semibold leading-snug text-slate-900 dark:text-slate-50">
+                <h2 className="font-display text-xl font-bold uppercase leading-snug tracking-[0.04em] text-[#0f1c2e] dark:text-sky-50">
                   {nextCutoff.title}
                 </h2>
 
@@ -363,10 +376,10 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                   <button
                     type="button"
                     onClick={() => toggleReviewed(nextCutoff.id)}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-[2px] border px-3 font-display text-xs font-bold uppercase tracking-wider ${
                       reviewedSet.has(nextCutoff.id)
-                        ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
-                        : 'border-amber-500/40 bg-amber-500/10 text-amber-900 hover:bg-amber-500/20 dark:text-amber-200'
+                        ? 'border-emerald-600/45 bg-emerald-500/15 text-emerald-900 dark:border-emerald-400/45 dark:text-emerald-200'
+                        : 'border-amber-600/45 bg-amber-500/10 text-amber-900 hover:bg-amber-500/20 dark:border-amber-400/45 dark:text-amber-200'
                     }`}
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -376,7 +389,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                   <button
                     type="button"
                     onClick={() => onOpenWalkthrough(nextCutoff.chapterId)}
-                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="crystal-btn inline-flex h-9 items-center gap-1 px-3 text-xs uppercase"
                   >
                     Open Ch. {nextCutoff.chapterNumber}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -402,14 +415,14 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
       </div>
 
       {/* Playthrough Edition & Display Settings */}
-      <section className="crystal-panel rounded-2xl p-5">
+      <section className="crystal-panel p-5">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center">
           <div className="space-y-1 md:col-span-5">
             <span className="ff13-eyebrow">Your Version</span>
-            <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-slate-50">
+            <h2 className="font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50">
               Playthrough Settings
             </h2>
-            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className="text-xs leading-relaxed text-[#4a627d] dark:text-slate-400">
               Tailor Trophy/Achievement totals, Easy Mode drop notes, spoiler protection, and
               theme to the version you are playing.
             </p>
@@ -417,14 +430,14 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-7">
             <label className="space-y-1 text-xs">
-              <span className="font-medium text-slate-600 dark:text-slate-400">Game version</span>
+              <span className="font-display font-bold uppercase tracking-wider text-[#4a627d] dark:text-sky-200/80">Game version</span>
               <select
                 aria-label="Select game version"
                 value={platform}
                 onChange={(e) =>
                   updatePreferences({ platform: e.target.value as GuidePlatform })
                 }
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                className="h-10 w-full rounded-[2px] border border-[#b6cbe2] bg-white px-3 text-xs font-medium text-[#0f1c2e] dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50"
               >
                 {PLATFORM_OPTIONS.map((opt) => (
                   <option
@@ -436,37 +449,37 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                   </option>
                 ))}
               </select>
-              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="block text-[11px] text-[#4a627d] dark:text-slate-400">
                 {PLATFORM_OPTIONS.find((o) => o.id === platform)?.detail}
               </span>
             </label>
 
             <div className="space-y-1 text-xs">
-              <span className="font-medium text-slate-600 dark:text-slate-400">Story spoilers</span>
+              <span className="font-display font-bold uppercase tracking-wider text-[#4a627d] dark:text-sky-200/80">Story spoilers</span>
               <button
                 type="button"
                 onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
-                className="flex h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="crystal-btn flex h-10 w-full items-center justify-between px-3 font-sans text-xs font-medium tracking-normal"
               >
                 <span>{spoilerSafe ? 'Hidden (blind-safe)' : 'Shown (full names)'}</span>
-                <span className="text-sky-600 dark:text-sky-400">Switch</span>
+                <span className="font-display font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Switch</span>
               </button>
-              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+              <span className="block text-[11px] text-[#4a627d] dark:text-slate-400">
                 Missable warnings always stay visible.
               </span>
             </div>
 
             <div className="space-y-1 text-xs">
-              <span className="font-medium text-slate-600 dark:text-slate-400">Atmosphere</span>
+              <span className="font-display font-bold uppercase tracking-wider text-[#4a627d] dark:text-sky-200/80">Atmosphere</span>
               <button
                 type="button"
                 onClick={() =>
                   updatePreferences({ theme: theme === 'dark' ? 'light' : 'dark' })
                 }
-                className="flex h-10 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                className="crystal-btn flex h-10 w-full items-center justify-between px-3 font-sans text-xs font-medium tracking-normal"
               >
                 <span>{theme === 'dark' ? 'Crystarium Dark' : 'Cocoon Porcelain'}</span>
-                <span className="text-sky-600 dark:text-sky-400">Switch</span>
+                <span className="font-display font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Switch</span>
               </button>
               <span className="block text-[11px] text-slate-500 dark:text-slate-400">
                 Starfield indigo or bright Cocoon menu style.

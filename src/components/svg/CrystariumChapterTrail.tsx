@@ -26,7 +26,7 @@ export function CrystariumChapterTrail({
     <div
       role="region"
       aria-label="Chapter progress trail"
-      className="crystal-panel rounded-xl px-4 py-4 sm:px-5"
+      className="crystal-panel px-4 py-4 sm:px-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="ff13-eyebrow">Crystarium Story Path</span>
@@ -55,7 +55,7 @@ export function CrystariumChapterTrail({
                   onClick={() => onSelect(node.id)}
                   aria-current={isActive ? 'step' : undefined}
                   title={`${node.title} — ${node.percent}% (${node.done}/${node.total})`}
-                  className="group flex flex-col items-center gap-1.5 rounded-lg px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="group flex flex-col items-center gap-1.5 rounded-[2px] px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                 >
                   <span
                     className={`relative flex h-7 w-7 items-center justify-center transition-transform group-hover:scale-110 ${
@@ -85,7 +85,7 @@ export function CrystariumChapterTrail({
                   </span>
 
                   <span
-                    className={`text-[11px] font-semibold tabular-nums ${
+                    className={`font-mono text-[11px] tabular-nums ${
                       isActive
                         ? 'text-sky-700 dark:text-sky-300'
                         : isComplete

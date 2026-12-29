@@ -15,16 +15,16 @@ export function RolePill({ role, expanded = false }: { role: RoleCode; expanded?
   return (
     <span
       title={expanded ? undefined : name}
-      className={`inline-flex max-w-full items-center justify-center rounded-md border tabular-nums ${
+      className={`inline-flex max-w-full items-center justify-center rounded-[2px] border font-display uppercase ${
         expanded
-          ? 'gap-1.5 px-2 py-0.5 text-xs font-semibold'
-          : 'min-w-[2.9rem] px-1.5 py-0.5 text-[11px] font-bold tracking-[0.06em]'
+          ? 'gap-1.5 px-2 py-0.5 text-xs font-bold tracking-[0.08em]'
+          : 'min-w-[3rem] px-1.5 py-0.5 text-[11px] font-bold tracking-[0.1em]'
       } ${chipClass}`}
     >
       {expanded ? (
         <>
-          <span className="text-[11px] font-bold tracking-[0.06em]">{role}</span>
-          <span className="hidden truncate text-[11px] font-medium opacity-90 sm:inline">
+          <span className="text-[11px] font-bold tracking-[0.1em]">{role}</span>
+          <span className="hidden truncate text-[11px] font-semibold opacity-90 sm:inline">
             {name}
           </span>
           <span className="sr-only sm:hidden"> ({name})</span>
@@ -73,7 +73,7 @@ export function ParadigmDeck({
                 {redactSpoilers(paradigm.name, spoilerSafe)}
               </strong>
               {paradigm.isDefault && (
-                <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:border-sky-400/35 dark:bg-sky-400/15 dark:text-sky-200">
+                <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/45 dark:bg-sky-400/15 dark:text-sky-200">
                   Start here
                 </span>
               )}

@@ -118,10 +118,10 @@ export function ReferenceView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+                className={`inline-flex h-9 items-center gap-1.5 rounded-[2px] border px-3 font-display text-xs uppercase tracking-wider transition-colors ${
                   active
-                    ? 'border-sky-500/45 bg-sky-500/12 text-sky-800 dark:border-sky-400/45 dark:bg-sky-400/15 dark:text-sky-200'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'border-sky-700/70 bg-sky-600/12 font-bold text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100'
+                    : 'crystal-btn font-semibold'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -145,7 +145,7 @@ export function ReferenceView({
       {tab === 'items' && (
         <Suspense
           fallback={
-            <div className="crystal-panel rounded-xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="crystal-panel p-8 text-center font-display text-sm font-semibold uppercase tracking-widest text-[#4a627d] dark:text-sky-300/80">
               Loading Items, Gear &amp; Shops…
             </div>
           }

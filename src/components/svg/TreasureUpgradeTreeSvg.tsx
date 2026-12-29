@@ -25,7 +25,7 @@ export function TreasureUpgradeTreeSvg({ spoilerSafe }: TreasureUpgradeTreeSvgPr
           viewBox="0 0 980 340"
           role="img"
           aria-label="Weapon 3-tier upgrade flow and elemental charm to ring recovery guide"
-          className="h-auto w-full min-w-[680px] rounded-lg border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
+          className="h-auto w-full min-w-[680px] rounded-[2px] border border-slate-200/80 bg-slate-50 font-sans dark:border-slate-800 dark:bg-slate-950/80"
         >
           <title>Weapon Upgrades and Elemental Rings</title>
 

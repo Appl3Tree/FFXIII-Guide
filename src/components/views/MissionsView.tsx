@@ -10,6 +10,7 @@ import { isMissionCleared } from '../../lib/routeContext';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import { GranPulseSchematicSvg } from '../svg/GranPulseSchematicSvg';
 import { TitansTrialsSvg } from '../svg/TitansTrialsSvg';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { SpoilerText } from '../ui/SpoilerText';
 
@@ -36,9 +37,9 @@ type MissionQuickFilter =
 const WAYSTONE_NUMBERS = [4, 6, 8, 9, 17, 18, 19, 20, 28, 31] as const;
 
 const FILTER_ACTIVE =
-  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+  'rounded-[2px] border-sky-700/75 bg-sky-600/12 font-display font-bold uppercase tracking-wider text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100';
 const FILTER_IDLE =
-  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'rounded-[2px] border-[#b6cbe2] bg-white font-display font-semibold uppercase tracking-wider text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100';
 
 export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) {
   const { state, isChecked, setMissionResult } = useGuideProgress();
@@ -152,7 +153,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
   return (
     <div className="space-y-4">
       {/* Compact Header & Progress */}
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="space-y-1">
             <span className="ff13-eyebrow">Gran Pulse Hunts · L&apos;Cie Paragon</span>
@@ -164,28 +165,20 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
               Paragon.
             </p>
           </div>
-          <div className="flex items-center gap-3 text-sm font-semibold tabular-nums">
-            <span className="text-sky-700 dark:text-sky-300">{clearedCount}/64 cleared</span>
-            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+          <div className="flex items-center gap-3 font-mono text-sm tabular-nums">
+            <span className="text-sky-800 dark:text-sky-300">{clearedCount}/64 CLEARED</span>
+            <span className="text-[#b6cbe2] dark:text-sky-300/30" aria-hidden="true">
               ·
             </span>
-            <span className="text-emerald-700 dark:text-emerald-300">{completedCount}/64 5★</span>
+            <span className="text-emerald-800 dark:text-emerald-300">{completedCount}/64 5★</span>
           </div>
         </div>
 
-        <div
-          className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-          aria-hidden="true"
-        >
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-sky-400/75 transition-all dark:bg-sky-400/55"
-            style={{ width: `${clearedPct}%` }}
-          />
-          <div
-            className="absolute inset-y-0 left-0 rounded-full bg-emerald-500 transition-all dark:bg-emerald-400"
-            style={{ width: `${fiveStarPct}%` }}
-          />
-        </div>
+        <AtbProgressBar
+          percent={fiveStarPct}
+          secondaryPercent={clearedPct}
+          tone="emerald"
+        />
 
         <div className="callout-warn space-y-1 text-xs text-slate-700 dark:text-slate-300">
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -204,12 +197,12 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
 
       {/* Collapsible Interactive Maps right above Filter/Search */}
       <div className="space-y-2.5">
-        <details className="group crystal-panel rounded-xl">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
+        <details className="group crystal-panel">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#0f1c2e] hover:bg-sky-600/5 dark:text-sky-50 dark:hover:bg-sky-400/10 [&::-webkit-details-marker]:hidden">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="font-display tracking-wide">Gran Pulse Map &amp; Waystones</span>
+              <span className="font-display uppercase tracking-wider">Gran Pulse Map &amp; Waystones</span>
               {regionFilter !== 'ALL' && (
-                <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+                <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                   {regionFilter === 'Oerba' && spoilerSafe ? 'Ch. 11 Terminus Village' : regionFilter}
                 </span>
               )}
@@ -233,9 +226,9 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
           </div>
         </details>
 
-        <details className="group crystal-panel rounded-xl">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
-            <span className="font-display tracking-wide">Titan&apos;s Trials Route Map (Missions 35–51)</span>
+        <details className="group crystal-panel">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#0f1c2e] hover:bg-sky-600/5 dark:text-sky-50 dark:hover:bg-sky-400/10 [&::-webkit-details-marker]:hidden">
+            <span className="font-display uppercase tracking-wider">Titan&apos;s Trials Route Map (Missions 35–51)</span>
             <span className="flex items-center gap-2 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
               <span>{trialsCleared}/17 cleared</span>
               <ChevronDown
@@ -255,7 +248,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="crystal-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5">
+      <div className="crystal-panel flex flex-wrap items-center justify-between gap-3 p-3.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -274,7 +267,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
               type="button"
               aria-pressed={quickFilter === f.id}
               onClick={() => setQuickFilter(f.id)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`rounded-[2px] border px-2.5 py-1.5 text-xs font-medium transition ${
                 quickFilter === f.id ? FILTER_ACTIVE : FILTER_IDLE
               }`}
             >
@@ -286,7 +279,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
             <button
               type="button"
               onClick={() => setRegionFilter('ALL')}
-              className="inline-flex items-center gap-1 rounded-lg border border-sky-600/50 bg-sky-50 px-2.5 py-1.5 text-xs font-medium text-sky-900 hover:bg-sky-100 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100 dark:hover:bg-sky-500/25"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-sky-600/50 bg-sky-50 px-2.5 py-1.5 text-xs font-medium text-sky-900 hover:bg-sky-100 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100 dark:hover:bg-sky-500/25"
             >
               <span>
                 Region:{' '}
@@ -308,13 +301,13 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search mission #, mark, reward..."
             aria-label="Filter Cie'th Stone missions"
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+            className="h-10 w-full rounded-[2px] border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
           />
         </div>
       </div>
 
       {/* Mission Checklist */}
-      <section className="crystal-panel overflow-hidden rounded-xl">
+      <section className="crystal-panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
           <span className="ff13-eyebrow">Mission Registry</span>
           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
@@ -393,26 +386,26 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
                           >
                             {displayTitle}
                           </h3>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
                             Rank {m.rank}
                           </span>
                           {m.isWaystone && (
-                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                            <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
                               Waystone
                             </span>
                           )}
                           {isPaling && (
-                            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                            <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
                               Paling
                             </span>
                           )}
                           {m.titansTier && (
-                            <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+                            <span className="hud-badge border-violet-600/40 bg-violet-50 text-violet-900 dark:border-violet-400/45 dark:bg-violet-500/15 dark:text-violet-200">
                               Trial {m.titansTier}
                             </span>
                           )}
                           {isCircle && (
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium tabular-nums text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                            <span className="hud-badge border-emerald-600/40 bg-emerald-50 tabular-nums text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200">
                               Circle {m.number - 55}/7
                             </span>
                           )}
@@ -424,7 +417,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
                           aria-controls={tipsPanelId}
                           aria-label={`${isExpanded ? 'Hide' : 'Show'} 5-star strategy for Mission ${m.number}`}
                           onClick={() => setExpandedMission(isExpanded ? null : m.number)}
-                          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-[2px] border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                         >
                           <Star className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
                           {isExpanded ? 'Hide tips' : '5★ tips'}

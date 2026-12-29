@@ -24,7 +24,7 @@ export function PlatformsView() {
 
   return (
     <div className="space-y-5">
-      <section className="crystal-panel overflow-hidden rounded-xl">
+      <section className="crystal-panel overflow-hidden">
         <div className="space-y-4 p-4 sm:p-5">
           <div className="space-y-1">
             <span className="ff13-eyebrow">Editions &amp; Drop Mechanics</span>
@@ -56,7 +56,7 @@ export function PlatformsView() {
                   Easy Mode item drops (PC &amp; JP versions)
                 </p>
                 {isPc && (
-                  <span className="rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                  <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
                     Active on PC
                   </span>
                 )}
@@ -95,7 +95,7 @@ export function PlatformsView() {
                     {p.edition}
                   </h3>
                   {selected && (
-                    <span className="rounded-full border border-sky-500/35 bg-sky-500/12 px-2 py-0.5 text-[11px] font-medium text-sky-800 dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-200">
+                    <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                       Your platform
                     </span>
                   )}
@@ -136,7 +136,7 @@ export function PlatformsView() {
         </div>
       </section>
 
-      <section className="crystal-panel overflow-hidden rounded-xl">
+      <section className="crystal-panel overflow-hidden">
         <div className="space-y-1 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
           <span className="ff13-eyebrow">Endgame Economy · Gil &amp; Catalysts</span>
           <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
@@ -152,7 +152,7 @@ export function PlatformsView() {
           {FARMING_ROUTES.map((step) => (
             <li key={step.id} id={step.id} className="route-anchor space-y-1.5 px-4 py-4 text-xs sm:px-5">
               <div className="flex flex-wrap items-baseline gap-2">
-                <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] font-mono tabular-nums text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
                   Step {step.step}
                 </span>
                 <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">

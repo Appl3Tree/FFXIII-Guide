@@ -41,7 +41,7 @@ const CHAPTER_START_POINT: Readonly<Record<string, string>> = {
   'ch-13': 'capital', postgame: 'clear', 'start-here': 'rail',
 };
 
-const SELECT = 'min-h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pl-3 pr-9 text-base font-medium text-slate-900 transition focus:border-sky-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm';
+const SELECT = 'min-h-10 w-full appearance-none rounded-[2px] border border-[#b6cbe2] bg-white py-1.5 pl-3 pr-9 text-base font-medium text-[#0f1c2e] transition focus:border-sky-700 dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50 dark:focus:border-sky-400 sm:text-sm';
 const OPTION = 'bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100';
 const ROLE_NAMES = Object.fromEntries(ROLE_BONUSES.map(({ role, name }) => [role, name]));
 
@@ -72,7 +72,7 @@ function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; pl
           const canSwap = point.selection === 'free' || (point.selection === 'members' && slot !== 0);
           const slotLabel = slot === 0 ? 'Leader' : `Ally ${slot}`;
           return (
-            <fieldset key={slot} className="min-w-0 space-y-2 rounded-lg border border-slate-200/80 bg-slate-50/50 px-3 pb-3 pt-1.5 dark:border-slate-800 dark:bg-slate-900/40">
+            <fieldset key={slot} className="crystal-tile min-w-0 space-y-2 px-3 pb-3 pt-1.5">
               <legend className="flex items-center gap-2 px-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
                 <span>{slotLabel}</span>
                 {chosen && <RolePill role={chosen} />}
@@ -147,7 +147,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
 
   return (
     <div className="space-y-5 text-sm text-slate-900 dark:text-slate-100">
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="space-y-1">
           <span className="ff13-eyebrow">Paradigm Planner</span>
           <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50"><Users className="h-5 w-5 text-sky-600 dark:text-sky-400" aria-hidden="true" /> Party and roles</h2>
@@ -167,7 +167,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
         <PartySlots point={point} plan={plan} updatePlan={updatePlan} />
       </section>
 
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="space-y-3">
           <div className="space-y-1">
             <span className="ff13-eyebrow">Character Builds</span>
@@ -210,7 +210,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
         </div>
       </section>
 
-      <section className="crystal-panel rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel p-4 sm:p-5">
         <span className="ff13-eyebrow">Stage Progression</span>
         <h2 className="mb-2 mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">Crystarium unlocks</h2>
         <ol className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
@@ -222,7 +222,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
         </ol>
       </section>
 
-      <section className="crystal-panel rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel p-4 sm:p-5">
         <span className="ff13-eyebrow">6-Role Mastery</span>
         <h2 className="mb-2 mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">What each role does</h2>
         <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
@@ -249,7 +249,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
         </div>
       </section>
 
-      <section className="crystal-panel overflow-hidden rounded-xl">
+      <section className="crystal-panel overflow-hidden">
         <div className="space-y-1 border-b border-slate-200/70 px-4 py-3.5 dark:border-slate-800/80 sm:px-5">
           <span className="ff13-eyebrow">Combat Mechanics</span>
           <h2 className="font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-2xl">Battle reference</h2>

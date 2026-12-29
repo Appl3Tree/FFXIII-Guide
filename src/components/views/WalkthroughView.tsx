@@ -24,6 +24,7 @@ import type {
   WeaponFamily,
 } from '../../types/guide';
 import { ChapterSceneBanner } from '../svg/ChapterSceneBanner';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { ScratchpadBox } from '../ui/ScratchpadBox';
 import { SpoilerText } from '../ui/SpoilerText';
 import { WalkthroughSectionCard } from '../ui/WalkthroughSectionCard';
@@ -91,7 +92,7 @@ function loadCatalog(): Promise<RouteCatalog> {
 }
 const chapterTitle = (chapter: WalkthroughChapter, safe: boolean) => safe && chapter.isTitleSpoiler ? chapter.safeTitle : chapter.realTitle;
 const areaTitle = (section: WalkthroughAreaSection, safe: boolean) => safe && section.safeTitle ? section.safeTitle : redactSpoilers(section.title, safe);
-const ACTION_BUTTON = 'inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-200 dark:hover:bg-slate-800';
+const ACTION_BUTTON = 'crystal-btn inline-flex min-h-9 items-center gap-1.5 px-3 text-xs uppercase';
 
 export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, setMissablesOnly }: WalkthroughViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany, setMissionResult, setNote, updatePreferences } = useGuideProgress();
@@ -274,7 +275,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
           </button>
           {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} shrink-0`} aria-label="Back to check" onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back</button>}
         </div>
-        <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1 shadow-lg' : 'hidden'} max-h-[58dvh] space-y-4 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#0e1526] lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}>
+        <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1 shadow-lg' : 'hidden'} max-h-[58dvh] space-y-4 overflow-y-auto rounded-[2px] border border-[#b6cbe2] bg-white p-3 dark:border-sky-300/25 dark:bg-[#0b1324] lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}>
           {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} hidden w-full lg:inline-flex`} onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back to check</button>}
           <nav aria-label="Chapters" className="space-y-0.5">
             {NAV_IDS.map((id) => {
@@ -282,23 +283,23 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
               const selected = id === activeChapterId;
               return (
                 <button key={id} type="button" aria-current={selected ? 'page' : undefined} onClick={() => land(id)}
-                  className={`flex min-h-8 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm transition-colors ${selected ? 'bg-sky-50 font-semibold text-sky-900 dark:bg-sky-500/15 dark:text-sky-200' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'}`}>
-                  {meta ? <span className={`w-5 shrink-0 text-xs tabular-nums ${selected ? 'text-sky-700 dark:text-sky-300' : 'text-slate-400 dark:text-slate-500'}`}>{String(meta.chapterNumber).padStart(2, '0')}</span> : <BookOpen size={14} className="shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />}
+                  className={`flex min-h-8 w-full items-center gap-2 rounded-[2px] border-l-2 px-2.5 py-1.5 text-left text-sm transition-colors ${selected ? 'border-l-sky-700 bg-sky-600/10 font-semibold text-sky-950 dark:border-l-sky-400 dark:bg-sky-400/15 dark:text-sky-100' : 'border-l-transparent text-[#283d57] hover:bg-sky-600/5 hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:bg-sky-400/10 dark:hover:text-sky-100'}`}>
+                  {meta ? <span className={`w-5 shrink-0 font-mono text-xs tabular-nums ${selected ? 'text-sky-700 dark:text-sky-300' : 'text-[#4a627d] dark:text-slate-500'}`}>{String(meta.chapterNumber).padStart(2, '0')}</span> : <BookOpen size={14} className="shrink-0 text-[#4a627d] dark:text-slate-500" aria-hidden="true" />}
                   <span className="min-w-0 truncate">{meta ? chapterTitle(meta, spoilerSafe) : id === 'start-here' ? 'Before you start' : 'Postgame'}</span>
                 </button>
               );
             })}
           </nav>
-          {sections && <nav aria-label="Areas in this chapter" className="border-t border-slate-200/80 pt-3 dark:border-slate-800">
-            <h2 className="px-2.5 pb-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">Areas in this chapter</h2>
+          {sections && <nav aria-label="Areas in this chapter" className="border-t border-[#b6cbe2]/80 pt-3 dark:border-sky-300/15">
+            <h2 className="px-2.5 pb-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">Areas in this chapter</h2>
             <ol className="space-y-0.5">
               {sections.map((section) => {
                 const ids = route?.sphereIdsBySection.get(section.id) ?? EMPTY_IDS;
                 const selected = readingArea?.id === section.id;
                 return <li key={section.id}><button type="button" onClick={() => jumpHere(section.id)} aria-current={selected ? 'location' : undefined}
-                  className={`flex min-h-8 w-full items-baseline justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${selected ? 'bg-sky-50 font-semibold text-sky-900 dark:bg-sky-500/15 dark:text-sky-200' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-200'}`}>
-                  <span>{areaTitle(section, spoilerSafe)}{section.optional && <span className="ml-1 text-slate-400 dark:text-slate-500">· Optional</span>}</span>
-                  {ids.length > 0 && <span className="shrink-0 tabular-nums text-slate-400 dark:text-slate-500">{ids.filter(isChecked).length}/{ids.length}</span>}
+                  className={`flex min-h-8 w-full items-baseline justify-between gap-2 rounded-[2px] border-l-2 px-2.5 py-1.5 text-left text-xs transition-colors ${selected ? 'border-l-sky-700 bg-sky-600/10 font-semibold text-sky-950 dark:border-l-sky-400 dark:bg-sky-400/15 dark:text-sky-100' : 'border-l-transparent text-[#283d57] hover:bg-sky-600/5 hover:text-[#0f1c2e] dark:text-slate-400 dark:hover:bg-sky-400/10 dark:hover:text-sky-100'}`}>
+                  <span>{areaTitle(section, spoilerSafe)}{section.optional && <span className="ml-1 text-[#4a627d] dark:text-slate-500">· Optional</span>}</span>
+                  {ids.length > 0 && <span className="shrink-0 font-mono tabular-nums text-[#4a627d] dark:text-slate-400">{ids.filter(isChecked).length}/{ids.length}</span>}
                 </button></li>;
               })}
             </ol>
@@ -317,20 +318,20 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             </h2>
           </div>
           {isPrimer ? (
-            <div className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+            <div className="crystal-panel space-y-4 p-4 sm:p-5">
               <ChapterSceneBanner
                 chapterId="start-here"
                 eyebrow="ORIENTATION · COCOON & GRAN PULSE"
                 caption="Before You Start"
                 compact
               />
-              <button type="button" className={ACTION_BUTTON} onClick={() => land('ch-01')}>
+              <button type="button" className="crystal-btn-primary inline-flex h-10 items-center gap-1.5 px-4 text-xs" onClick={() => land('ch-01')}>
                 Begin Chapter 1 <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
           ) : (
             <>
-              <div className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+              <div className="crystal-panel space-y-4 p-4 sm:p-5">
                 <ChapterSceneBanner
                   chapterId={activeChapterId}
                   eyebrow={
@@ -371,24 +372,22 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                   </div>
                 </dl>
                 {current && total > 0 && (
-                  <div className="space-y-2 border-t border-slate-200/80 pt-4 dark:border-slate-800">
-                    <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
-                      <strong className="font-semibold text-slate-900 dark:text-slate-100">{progress}% complete</strong>
+                  <div className="space-y-2 border-t border-[#b6cbe2]/80 pt-4 dark:border-sky-300/15">
+                    <p className="font-mono text-xs tabular-nums text-[#4a627d] dark:text-sky-200/80">
+                      <strong className="font-normal text-[#0f1c2e] dark:text-sky-100">{progress}% COMPLETE</strong>
                       {' · '}{spheresDone}/{sphereIds.length} treasures
                       {' · '}{intelDone}/{route?.intelIds.size ?? 0} enemies
                       {' · '}{checkpointsDone}/{chapter?.checkpoints.length ?? 0} goals
                     </p>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/90 dark:bg-slate-800" aria-hidden="true">
-                      <div className="h-full rounded-full bg-sky-600 transition-all dark:bg-sky-400" style={{ width: `${progress}%` }} />
-                    </div>
+                    <AtbProgressBar percent={progress} size="sm" />
                   </div>
                 )}
                 {sections && sections.length > 0 && (
                   <nav
                     aria-label="Jump to area"
-                    className="space-y-2 border-t border-slate-200/80 pt-3.5 dark:border-slate-800"
+                    className="space-y-2 border-t border-[#b6cbe2]/80 pt-3.5 dark:border-sky-300/15"
                   >
-                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                    <span className="block font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">
                       Jump to area:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -401,18 +400,18 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                             type="button"
                             onClick={() => jumpHere(section.id)}
                             aria-current={selected ? 'location' : undefined}
-                            className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
+                            className={`inline-flex max-w-full items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
                               selected
-                                ? 'border-sky-500/50 bg-sky-500/12 text-sky-900 dark:border-sky-400/50 dark:bg-sky-400/15 dark:text-sky-200'
-                                : 'border-slate-200/90 bg-slate-50/80 text-slate-700 hover:border-sky-400/50 hover:bg-sky-50/70 hover:text-slate-950 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:bg-slate-800/80 dark:hover:text-slate-100'
+                                ? 'border-sky-700/60 bg-sky-600/12 text-sky-950 dark:border-sky-400/60 dark:bg-sky-400/15 dark:text-sky-100'
+                                : 'border-[#b6cbe2] bg-[#f5f9fe] text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100'
                             }`}
                           >
-                            <span className="shrink-0 text-[10px] font-semibold tabular-nums text-sky-700 dark:text-sky-300">
+                            <span className="shrink-0 font-mono text-[10px] tabular-nums text-sky-800 dark:text-sky-300">
                               {String(section.order).padStart(2, '0')}
                             </span>
                             <span className="truncate">{label}</span>
                             {section.optional && (
-                              <span className="shrink-0 text-[10px] text-slate-400 dark:text-slate-500">
+                              <span className="shrink-0 text-[10px] text-[#4a627d] dark:text-slate-400">
                                 · Opt
                               </span>
                             )}
@@ -458,7 +457,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                     </span>
                   )}
                 </summary>
-                <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#0e1526]">
+                <div className="crystal-tile mt-3 space-y-3 p-4">
                   <div className="flex flex-wrap gap-x-5 gap-y-2 text-slate-800 dark:text-slate-200">
                     <label className="flex min-h-8 cursor-pointer items-center gap-2">
                       <input type="checkbox" checked={hideCompleted} onChange={(event) => { setRevealedTracker(undefined); updatePreferences({ hideCompleted: event.target.checked }); }} className="size-4 accent-sky-600 dark:accent-sky-400" />
@@ -477,7 +476,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
         </section>
 
         {isPrimer ? <div className="max-w-4xl space-y-4">
-          {START_HERE_CARDS.map((card) => <article key={card.id} id={card.id} className="route-anchor crystal-panel rounded-xl p-5 text-[15px] leading-relaxed text-slate-700 dark:text-slate-300 sm:p-6">
+          {START_HERE_CARDS.map((card) => <article key={card.id} id={card.id} className="route-anchor crystal-panel p-5 text-[15px] leading-relaxed text-[#283d57] dark:text-slate-300 sm:p-6">
             <span className="ff13-eyebrow">{card.badge}</span>
             <h3 className="mt-1 font-display text-xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">{card.title}</h3>
             <p className="my-2.5 max-w-prose">{card.summary}</p>

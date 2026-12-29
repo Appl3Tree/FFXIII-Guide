@@ -62,7 +62,7 @@ interface WalkthroughSectionCardProps {
   onJump: (id: string, cutoffAnchor?: string) => void;
 }
 
-const ROW_LIST = 'divide-y divide-slate-200/70 rounded-xl border border-slate-200/80 bg-white dark:divide-slate-800/80 dark:border-slate-800 dark:bg-[#0e1526]';
+const ROW_LIST = 'divide-y divide-[#b6cbe2]/65 rounded-[2px] border border-[#b6cbe2] bg-white dark:divide-sky-300/15 dark:border-sky-300/20 dark:bg-[#0b1324]';
 const LINK = 'inline-flex min-h-8 items-center text-sm font-medium text-sky-700 underline decoration-sky-500/40 underline-offset-2 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200';
 
 function beatNodeMeta(block: WalkthroughBlock): { tag: string; filled: boolean; tone: string } {
@@ -140,14 +140,14 @@ function TrackRow({ anchorId, inputId, label, shownLabel, ariaLabel, checked, mi
   return (
     <li id={anchorId} data-route-filtered={filtered || undefined}
       onBlur={filtered ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) onLeave(); } : undefined}
-      className={`route-anchor flex min-w-0 items-start gap-2 px-2.5 py-2.5 first:rounded-t-xl last:rounded-b-xl ${missable ? 'bg-amber-50/50 dark:bg-amber-500/[0.06]' : ''}`}>
+      className={`route-anchor flex min-w-0 items-start gap-2 px-2.5 py-2.5 ${missable ? 'bg-amber-50/55 dark:bg-amber-500/[0.07]' : ''}`}>
       <CrystalCheckbox id={inputId} checked={checked} onChange={onChange}
         ariaLabel={ariaLabel} describedBy={descriptionId} accent={missable ? 'amber' : 'cyan'} />
       <div className="min-w-0 flex-1 space-y-1 py-1.5 pr-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <strong className={`text-sm font-semibold ${checked ? 'text-slate-500 line-through dark:text-slate-400' : 'text-slate-900 dark:text-slate-100'}`}>{shownLabel ?? label}</strong>
           {missable && (
-            <span className="rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+            <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
               Missable
             </span>
           )}
@@ -244,14 +244,14 @@ export function WalkthroughSectionCard({
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <strong className="text-sm font-semibold text-slate-900 dark:text-slate-100">{label}</strong>
               {enemy.missable && (
-                <span className="rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+                <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
                   Missable
                 </span>
               )}
             </div>
             {note && <p className="max-w-prose text-sm leading-relaxed">{clean(note)}</p>}
             {availability && <p className="text-xs font-medium text-amber-800 dark:text-amber-300">{availability}</p>}
-            <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">{telemetry}</p>
+            <p className="font-mono text-xs tabular-nums text-[#4a627d] dark:text-sky-200/75">{telemetry}</p>
             {dossier}
           </li>
         );
@@ -298,7 +298,7 @@ export function WalkthroughSectionCard({
                   key={id}
                   id={id}
                   data-route-filtered="true"
-                  className="route-anchor flex min-w-0 flex-col justify-between gap-1.5 rounded-xl border border-slate-200/80 bg-white p-3.5 text-sm text-slate-700 dark:border-slate-800 dark:bg-[#0e1526] dark:text-slate-300"
+                  className="route-anchor crystal-tile flex min-w-0 flex-col justify-between gap-1.5 p-3.5 text-sm text-[#283d57] dark:text-slate-300"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -333,12 +333,12 @@ export function WalkthroughSectionCard({
                 id={id}
                 data-route-filtered={isFiltered || undefined}
                 onBlur={isFiltered ? (event) => { if (!event.currentTarget.contains(event.relatedTarget)) onTrackerBlur(id); } : undefined}
-                className={`route-anchor flex min-w-0 items-start gap-2 rounded-xl border p-2.5 transition-colors ${
+                className={`route-anchor flex min-w-0 items-start gap-2 rounded-[2px] border p-2.5 transition-colors ${
                   item.missable
-                    ? 'border-amber-300/80 bg-amber-50/55 dark:border-amber-500/35 dark:bg-amber-500/[0.07]'
+                    ? 'border-amber-600/45 bg-amber-50/60 dark:border-amber-400/40 dark:bg-amber-500/[0.08]'
                     : checked
-                      ? 'border-emerald-300/60 bg-emerald-50/35 dark:border-emerald-500/25 dark:bg-emerald-500/[0.05]'
-                      : 'border-slate-200/85 bg-white dark:border-slate-800 dark:bg-[#0e1526]'
+                      ? 'border-emerald-600/40 bg-emerald-50/40 dark:border-emerald-400/30 dark:bg-emerald-500/[0.06]'
+                      : 'border-[#b6cbe2] bg-white dark:border-sky-300/20 dark:bg-[#0b1324]'
                 }`}
               >
                 <CrystalCheckbox
@@ -365,7 +365,7 @@ export function WalkthroughSectionCard({
                       {name}
                     </strong>
                     {item.missable && (
-                      <span className="rounded-full bg-amber-100/90 px-2 py-0.5 text-[11px] font-medium text-amber-900 dark:bg-amber-500/15 dark:text-amber-200">
+                      <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
                         Missable
                       </span>
                     )}
@@ -415,7 +415,7 @@ export function WalkthroughSectionCard({
       }
       case 'prep':
         return (
-          <section className="crystal-panel space-y-3.5 rounded-xl px-4 py-4 sm:px-5">
+          <section className="crystal-panel space-y-3.5 px-4 py-4 sm:px-5">
             <div>
               <span className="ff13-eyebrow">Party setup</span>
               <h4 className="mt-1 font-display text-base font-semibold tracking-wide text-slate-950 dark:text-slate-50">{clean(block.title)}</h4>
@@ -533,7 +533,7 @@ export function WalkthroughSectionCard({
               Bestiary scan
             </p>
             <ul
-              className="divide-y divide-slate-200/70 rounded-lg border border-slate-200/75 bg-white/75 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#0b1120]/60"
+              className="divide-y divide-slate-200/70 rounded-[2px] border border-slate-200/75 bg-white/75 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#0b1120]/60"
               aria-label="Boss bestiary entries"
             >
               {enemies}
@@ -553,7 +553,7 @@ export function WalkthroughSectionCard({
             </div>
 
             <dl className="grid gap-2 sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   Location
                 </dt>
@@ -561,7 +561,7 @@ export function WalkthroughSectionCard({
                   {clean(boss.location)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   Party
                 </dt>
@@ -569,7 +569,7 @@ export function WalkthroughSectionCard({
                   {clean(boss.recommendedParty)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-700 dark:text-violet-300">
                   Weaknesses
                 </dt>
@@ -577,7 +577,7 @@ export function WalkthroughSectionCard({
                   {clean(boss.weaknesses)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-slate-200/80 bg-slate-50/75 px-3 py-2 text-xs dark:border-slate-800 dark:bg-[#0b1120]/65">
+              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
                 <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
                   Stagger
                 </dt>
@@ -599,7 +599,7 @@ export function WalkthroughSectionCard({
             {severalTargets && intel}
 
             {boss.paradigms.length > 0 && (
-              <div className="space-y-2 rounded-xl border border-slate-200/80 bg-white/80 p-3.5 dark:border-slate-800 dark:bg-[#0b1120]/70">
+              <div className="crystal-tile space-y-2 p-3.5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
                   Paradigm deck
                 </p>
@@ -615,7 +615,7 @@ export function WalkthroughSectionCard({
                 <ol className="max-w-prose space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {boss.strategy.map((step, i) => (
                     <li key={step} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-violet-300/70 bg-violet-50/80 text-[10px] font-semibold tabular-nums text-violet-800 dark:border-violet-400/35 dark:bg-violet-500/15 dark:text-violet-200">
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border border-violet-600/35 bg-violet-50 font-mono text-[10px] tabular-nums text-violet-900 dark:border-violet-400/40 dark:bg-violet-500/15 dark:text-violet-200">
                         {i + 1}
                       </span>
                       <span>{clean(step)}</span>
@@ -945,7 +945,7 @@ export function WalkthroughSectionCard({
                     meta.filled ? 'crystal-diamond-filled' : ''
                   }`}
                 />
-                <span className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${meta.tone}`}>
+                <span className={`font-display text-[11px] font-bold uppercase tracking-[0.18em] ${meta.tone}`}>
                   {meta.tag}
                 </span>
               </div>
@@ -973,7 +973,7 @@ export function WalkthroughSectionCard({
           </p>
         </div>
         <button type="button" onClick={onBookmark} aria-pressed={bookmarked}
-          className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${bookmarked ? 'border-sky-500/45 bg-sky-500/12 text-sky-800 dark:border-sky-400/45 dark:bg-sky-400/15 dark:text-sky-200' : 'border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-800 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'}`}>
+          className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-[2px] border px-2.5 font-display text-xs font-bold uppercase tracking-wider transition-colors ${bookmarked ? 'border-sky-600/50 bg-sky-600/12 text-sky-900 dark:border-sky-400/50 dark:bg-sky-400/15 dark:text-sky-200' : 'border-transparent text-[#4a627d] hover:border-[#b6cbe2] hover:bg-sky-50 hover:text-[#0f1c2e] dark:text-slate-400 dark:hover:border-sky-300/25 dark:hover:bg-sky-950/60 dark:hover:text-sky-100'}`}>
           <Bookmark size={14} className={bookmarked ? 'fill-current' : undefined} aria-hidden="true" /> {bookmarked ? 'Bookmarked' : 'Bookmark'}
         </button>
       </header>

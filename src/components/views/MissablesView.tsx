@@ -11,6 +11,7 @@ import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { getProgressSummary } from '../../lib/labels';
 import { redactSpoilers } from '../../lib/spoiler';
 import type { ActiveView } from '../../types/guide';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 
 interface MissablesViewProps {
   onOpenWalkthrough: (chapterId: string) => void;
@@ -160,32 +161,30 @@ export function MissablesView({
       </header>
 
       {/* Summary bar */}
-      <section className="crystal-panel flex flex-wrap items-center justify-between gap-4 rounded-xl px-5 py-4">
+      <section className="crystal-panel flex flex-wrap items-center justify-between gap-4 px-5 py-4">
         <div className="flex items-center gap-3">
-          <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <ShieldAlert className="h-5 w-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
           <div>
-            <p className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-50">
-              {reviewedCount} of {items.length} cutoff warnings reviewed
+            <p className="font-mono text-sm tabular-nums text-[#0f1c2e] dark:text-sky-50">
+              {reviewedCount}/{items.length} CUTOFF WARNINGS REVIEWED
             </p>
-            <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-              Still open in your checklist: {summary.missableSpheresRemaining} missable treasures ·{' '}
+            <p className="font-mono text-xs tabular-nums text-[#4a627d] dark:text-slate-400">
+              Open: {summary.missableSpheresRemaining} missable treasures ·{' '}
               {summary.missableIntelRemaining} missable enemies · {summary.missablesRemaining} chapter goals
             </p>
           </div>
         </div>
-        <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-          <div
-            className="h-full rounded-full bg-sky-500 dark:bg-sky-400"
-            style={{ width: `${items.length ? Math.round((reviewedCount / items.length) * 100) : 0}%` }}
-          />
-        </div>
+        <AtbProgressBar
+          percent={items.length ? Math.round((reviewedCount / items.length) * 100) : 0}
+          className="max-w-xs"
+        />
       </section>
 
       {/* Filters */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
         <label className="relative sm:col-span-6">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4a627d] dark:text-slate-400"
             aria-hidden="true"
           />
           <input
@@ -193,7 +192,7 @@ export function MissablesView({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search chapter, enemy, ring, or cutoff…"
-            className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-100"
+            className="h-10 w-full rounded-[2px] border border-[#b6cbe2] bg-white pl-9 pr-3 text-sm text-[#0f1c2e] placeholder:text-[#4a627d] dark:border-sky-300/25 dark:bg-[#0b1324] dark:text-sky-50 dark:placeholder:text-slate-400"
           />
         </label>
 
@@ -201,7 +200,7 @@ export function MissablesView({
           aria-label="Filter missables by category"
           value={category}
           onChange={(e) => setCategory(e.target.value as typeof category)}
-          className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-100 sm:col-span-3"
+          className="h-10 rounded-[2px] border border-[#b6cbe2] bg-white px-3 text-sm text-[#0f1c2e] dark:border-sky-300/25 dark:bg-[#0b1324] dark:text-sky-50 sm:col-span-3"
         >
           <option value="all" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">All categories</option>
           <option value="chapter" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Chapter cutoffs</option>
@@ -213,7 +212,7 @@ export function MissablesView({
           aria-label="Filter missables by review status"
           value={status}
           onChange={(e) => setStatus(e.target.value as typeof status)}
-          className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-800 dark:border-slate-700/80 dark:bg-[#0e1526] dark:text-slate-100 sm:col-span-3"
+          className="h-10 rounded-[2px] border border-[#b6cbe2] bg-white px-3 text-sm text-[#0f1c2e] dark:border-sky-300/25 dark:bg-[#0b1324] dark:text-sky-50 sm:col-span-3"
         >
           <option value="all" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">All statuses</option>
           <option value="open" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">Needs review</option>
@@ -228,7 +227,7 @@ export function MissablesView({
           return (
             <article
               key={item.id}
-              className="crystal-panel rounded-2xl p-5"
+              className="crystal-panel p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
@@ -253,14 +252,14 @@ export function MissablesView({
                 </div>
 
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  className={`hud-badge ${
                     reviewed
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                      ? 'border-emerald-600/40 bg-emerald-50 text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200'
                       : item.severity === 'critical'
-                        ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                        ? 'border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200'
                         : item.severity === 'info'
-                          ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-                          : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                          ? 'border-sky-600/40 bg-sky-50 text-sky-900 dark:border-sky-400/45 dark:bg-sky-500/15 dark:text-sky-200'
+                          : 'border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200'
                   }`}
                 >
                   {reviewed
@@ -301,14 +300,14 @@ export function MissablesView({
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200/70 pt-3.5 dark:border-slate-800/80">
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#b6cbe2]/70 pt-3.5 dark:border-sky-300/15">
                 <button
                   type="button"
                   onClick={() => toggleReviewed(item.id)}
-                  className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-[2px] border px-3 font-display text-xs font-bold uppercase tracking-wider ${
                     reviewed
-                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
+                      ? 'border-emerald-600/45 bg-emerald-500/15 text-emerald-900 dark:border-emerald-400/45 dark:text-emerald-200'
+                      : 'crystal-btn'
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -317,7 +316,7 @@ export function MissablesView({
                 <button
                   type="button"
                   onClick={item.onOpenTarget}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3 text-xs font-semibold text-sky-800 hover:bg-sky-500/20 dark:text-sky-200"
+                  className="crystal-btn inline-flex h-9 items-center gap-1 border-sky-700/40 bg-sky-600/10 px-3 text-xs uppercase text-sky-900 dark:border-sky-400/45 dark:bg-sky-400/15 dark:text-sky-200"
                 >
                   {item.targetLabel}
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -328,7 +327,7 @@ export function MissablesView({
         })}
 
         {filtered.length === 0 && (
-          <p className="crystal-panel rounded-xl px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="crystal-panel px-5 py-8 text-center text-sm text-[#4a627d] dark:text-slate-400">
             No cutoff warnings match your current filters.
           </p>
         )}

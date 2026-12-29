@@ -39,22 +39,22 @@ export function ScratchpadBox({
     contextLabel.length > 0 && contextLabel.toLowerCase() !== 'personal';
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-[#111827]">
+    <div className="crystal-tile p-4">
       <div className="mb-2 flex items-center justify-between gap-2">
         <label
           htmlFor={inputId}
-          className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200"
+          className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-[#0f1c2e] dark:text-sky-100"
         >
-          <NotebookPen className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <NotebookPen className="h-4 w-4 text-sky-700 dark:text-sky-300" aria-hidden="true" />
           <span>Personal notes</span>
           {showContext && (
-            <span className="font-normal text-slate-500 dark:text-slate-400">
+            <span className="font-sans text-xs font-medium normal-case tracking-normal text-[#4a627d] dark:text-slate-400">
               · {contextLabel}
             </span>
           )}
         </label>
         {draft.length > 3500 && (
-          <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-xs tabular-nums text-[#4a627d] dark:text-slate-400">
             {draft.length} / 4000
           </span>
         )}
@@ -69,7 +69,7 @@ export function ScratchpadBox({
           if (draft !== value) onChange(noteKey, draft);
         }}
         placeholder={placeholder}
-        className="w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:bg-white dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-400 dark:focus:bg-slate-900 sm:text-sm"
+        className="w-full rounded-[2px] border border-[#b6cbe2] bg-white px-3 py-2 text-base text-[#0f1c2e] placeholder:text-[#4a627d] focus:border-sky-700 dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50 dark:placeholder:text-slate-400 dark:focus:border-sky-400 sm:text-sm"
       />
     </div>
   );

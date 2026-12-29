@@ -19,8 +19,7 @@ export function ProgressRing({
 
   return (
     <div
-      className="relative inline-flex shrink-0 items-center justify-center"
-      style={{ width: size, height: size }}
+      className="relative inline-grid shrink-0 place-items-center"
       role="progressbar"
       aria-label={label}
       aria-valuemin={0}
@@ -28,7 +27,12 @@ export function ProgressRing({
       aria-valuenow={displayPct}
       aria-valuetext={`${displayPct}%`}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        className="col-start-1 row-start-1 -rotate-90"
+      >
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -36,7 +40,7 @@ export function ProgressRing({
           fill="none"
           stroke="currentColor"
           strokeWidth={strokeWidth}
-          className="text-slate-200 dark:text-slate-800"
+          className="text-sky-900/15 dark:text-sky-300/15"
         />
         <circle
           cx={size / 2}
@@ -47,13 +51,14 @@ export function ProgressRing({
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          strokeLinecap="round"
-          className="text-sky-600 dark:text-sky-400"
+          strokeLinecap="butt"
+          className="text-sky-700 dark:text-sky-400"
         />
       </svg>
       <span
-        className="absolute font-semibold tabular-nums text-slate-900 dark:text-slate-100"
-        style={{ fontSize: size <= 42 ? '10px' : '12px' }}
+        className={`col-start-1 row-start-1 font-mono font-normal tabular-nums leading-none text-[#0f1c2e] dark:text-sky-50 ${
+          size <= 42 ? 'text-[10px]' : 'text-xs'
+        }`}
       >
         {displayPct}%
       </span>

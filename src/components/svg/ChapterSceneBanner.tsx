@@ -346,7 +346,7 @@ export function ChapterSceneBanner({
   const scene = resolveScene(chapterId);
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border border-slate-300/60 dark:border-sky-300/15 ${
+      className={`relative overflow-hidden rounded-[2px] border border-[#7cb1dc]/70 dark:border-sky-300/30 ${
         compact ? 'h-24 sm:h-28' : 'h-40 sm:h-48'
       }`}
     >
@@ -358,12 +358,12 @@ export function ChapterSceneBanner({
       >
         <SceneArt scene={scene} />
       </svg>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070b15]/85 via-[#070b15]/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060b14]/90 via-[#060b14]/25 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-4 py-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-sky-200/90">
+        <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-sky-200">
           {eyebrow}
         </span>
-        <span className="font-display text-sm font-semibold tracking-wide text-slate-50 sm:text-base">
+        <span className="font-display text-base font-bold uppercase tracking-[0.08em] text-slate-50 sm:text-lg">
           {caption}
         </span>
       </div>

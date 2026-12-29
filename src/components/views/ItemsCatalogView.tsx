@@ -60,9 +60,9 @@ const PAGE_SIZE = 60;
 const INITIAL_DROP_CHIPS = 6;
 
 const FILTER_ACTIVE =
-  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+  'rounded-[2px] border-sky-700/75 bg-sky-600/12 font-display font-bold uppercase tracking-wider text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100';
 const FILTER_IDLE =
-  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'rounded-[2px] border-[#b6cbe2] bg-white font-display font-semibold uppercase tracking-wider text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100';
 
 const CATEGORY_TABS: {
   id: ItemsCatalogTab;
@@ -209,7 +209,7 @@ function DroppedByChips({
               type="button"
               onClick={() => onJumpToIntel?.(drop.enemyId)}
               disabled={!onJumpToIntel}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium transition disabled:cursor-default ${chipClass}`}
+              className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2 py-0.5 text-xs font-medium transition disabled:cursor-default ${chipClass}`}
               title={`Open ${enemyLabel} in Bestiary`}
             >
               <span>{enemyLabel}</span>
@@ -225,7 +225,7 @@ function DroppedByChips({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center rounded-md border border-sky-300/80 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200 dark:hover:bg-sky-500/25"
+            className="inline-flex items-center rounded-[2px] border border-sky-300/80 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200 dark:hover:bg-sky-500/25"
           >
             {expanded ? 'Show fewer' : `+${hiddenCount} more`}
           </button>
@@ -262,7 +262,7 @@ function ShopListingChips({
               key={`${listing.shop}-${listing.chapter}-${idx}`}
               type="button"
               onClick={() => onSelectShop(listing.shop)}
-              className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-emerald-300/80 bg-emerald-50/75 px-2 py-0.5 text-left text-xs font-medium text-emerald-900 transition hover:border-emerald-500/70 hover:bg-emerald-100/70 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-200 dark:hover:border-emerald-400/60 dark:hover:bg-emerald-500/20"
+              className="inline-flex flex-wrap items-center gap-1.5 rounded-[2px] border border-emerald-300/80 bg-emerald-50/75 px-2 py-0.5 text-left text-xs font-medium text-emerald-900 transition hover:border-emerald-500/70 hover:bg-emerald-100/70 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-200 dark:hover:border-emerald-400/60 dark:hover:bg-emerald-500/20"
             >
               <ShoppingBag className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{shopName}</span>
@@ -302,7 +302,7 @@ function RetailShopCard({
   return (
     <li
       id={shop.id}
-      className="route-anchor crystal-panel overflow-hidden rounded-xl"
+      className="route-anchor crystal-panel overflow-hidden"
     >
       <div className="space-y-2 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -311,7 +311,7 @@ function RetailShopCard({
               <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
                 {redactSpoilers(shop.name, spoilerSafe)}
               </h3>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium tabular-nums text-sky-800 dark:border-sky-500/35 dark:bg-sky-500/15 dark:text-sky-200">
+              <span className="hud-badge border-sky-600/35 bg-sky-50 font-mono tabular-nums text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                 {shop.stock.length} {shop.stock.length === 1 ? 'item' : 'items'}
               </span>
             </div>
@@ -323,7 +323,7 @@ function RetailShopCard({
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((prev) => !prev)}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition ${
+            className={`inline-flex h-9 items-center gap-1.5 rounded-[2px] border px-3 text-xs font-medium transition ${
               open ? FILTER_ACTIVE : FILTER_IDLE
             }`}
           >
@@ -600,7 +600,7 @@ export function ItemsCatalogView({
   return (
     <div className="space-y-4">
       {/* Header & Category Tabs */}
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="max-w-3xl space-y-1">
             <span className="ff13-eyebrow">
@@ -632,7 +632,7 @@ export function ItemsCatalogView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => switchCategory(item.id)}
-                className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-medium tabular-nums transition ${
+                className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-[2px] border px-3 text-sm font-medium tabular-nums transition ${
                   active ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -647,7 +647,7 @@ export function ItemsCatalogView({
       </section>
 
       {/* Search & Filters */}
-      <section className="crystal-panel space-y-3 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-3 p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <search className="relative min-w-[220px] flex-1">
             <label htmlFor="items-catalog-search" className="sr-only">
@@ -670,7 +670,7 @@ export function ItemsCatalogView({
                   ? 'Filter shops by terminal name, unlock, or stocked item...'
                   : 'Filter by name, ability, catalyst, shop, or enemy drop...'
               }
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+              className="h-10 w-full rounded-[2px] border border-slate-200 bg-white pl-9 pr-9 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
             />
             {query && (
               <button
@@ -680,7 +680,7 @@ export function ItemsCatalogView({
                   setVisibleCount(PAGE_SIZE);
                 }}
                 aria-label="Clear search"
-                className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                className="absolute right-1.5 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-[2px] text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -708,7 +708,7 @@ export function ItemsCatalogView({
                     setSourceFilter(opt.id);
                     setVisibleCount(PAGE_SIZE);
                   }}
-                  className={`h-10 rounded-lg border px-3 text-xs font-medium transition ${
+                  className={`h-10 rounded-[2px] border px-3 text-xs font-medium transition ${
                     sourceFilter === opt.id ? FILTER_ACTIVE : FILTER_IDLE
                   }`}
                 >
@@ -735,7 +735,7 @@ export function ItemsCatalogView({
                   setComponentType(opt);
                   setVisibleCount(PAGE_SIZE);
                 }}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                className={`rounded-[2px] border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
                   componentType === opt ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -761,7 +761,7 @@ export function ItemsCatalogView({
                   setWeaponChar(char);
                   setVisibleCount(PAGE_SIZE);
                 }}
-                className={`rounded-lg border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
+                className={`rounded-[2px] border px-2.5 py-1 text-xs font-medium tabular-nums transition ${
                   weaponChar === char ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -782,7 +782,7 @@ export function ItemsCatalogView({
         filteredShops.length === 0 ? (
           <p
             role="status"
-            className="crystal-panel rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+            className="crystal-panel p-6 text-center text-sm text-[#4a627d] dark:text-slate-400"
           >
             No Retail Network shops match your current filter.
           </p>
@@ -802,12 +802,12 @@ export function ItemsCatalogView({
       ) : activeTotal === 0 ? (
         <p
           role="status"
-          className="crystal-panel rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+          className="crystal-panel p-6 text-center text-sm text-[#4a627d] dark:text-slate-400"
         >
           No entries match your current filters.
         </p>
       ) : (
-        <section className="crystal-panel overflow-hidden rounded-xl">
+        <section className="crystal-panel overflow-hidden">
           <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
             {tab === 'components' &&
               filteredComponents.slice(0, visibleCount).map((c) => {
@@ -831,18 +831,18 @@ export function ItemsCatalogView({
                         {redactSpoilers(c.name, spoilerSafe)}
                       </h3>
                       <span
-                        className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${typeBadgeClass}`}
+                        className={`rounded-[2px] border px-1.5 py-0.5 text-[11px] font-medium ${typeBadgeClass}`}
                       >
                         {c.type}
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                      <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                         Rank {c.rank}
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                      <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                         Ch. {c.firstChapter}
                       </span>
                       {c.sellForGil && c.type !== 'Gil / Sell' && (
-                        <span className="rounded-md border border-amber-300/80 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
+                        <span className="rounded-[2px] border border-amber-300/80 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-200">
                           Sell for Gil
                         </span>
                       )}
@@ -927,16 +927,16 @@ export function ItemsCatalogView({
                         {redactSpoilers(item.name, spoilerSafe)}
                       </h3>
                       <span
-                        className={`rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${badgeClass}`}
+                        className={`rounded-[2px] border px-1.5 py-0.5 text-[11px] font-medium ${badgeClass}`}
                       >
                         {item.type}
                       </span>
                       {item.cureStatus && (
-                        <span className="rounded-md border border-teal-300/80 bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-900 dark:border-teal-500/35 dark:bg-teal-500/15 dark:text-teal-200">
+                        <span className="rounded-[2px] border border-teal-300/80 bg-teal-50 px-1.5 py-0.5 text-[11px] font-medium text-teal-900 dark:border-teal-500/35 dark:bg-teal-500/15 dark:text-teal-200">
                           Cures: {item.cureStatus}
                         </span>
                       )}
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                      <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                         Ch. {item.firstChapter}
                       </span>
                     </div>
@@ -988,17 +988,17 @@ export function ItemsCatalogView({
                       <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {redactSpoilers(w.name, spoilerSafe)}
                       </h3>
-                      <span className="rounded-md border border-sky-300/80 bg-sky-50 px-1.5 py-0.5 text-[11px] font-medium text-sky-900 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200">
+                      <span className="rounded-[2px] border border-sky-300/80 bg-sky-50 px-1.5 py-0.5 text-[11px] font-medium text-sky-900 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-200">
                         {w.character}
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                      <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                         Rank {w.rank}
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                      <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                         Ch. {w.firstChapter}
                       </span>
                       {origin && (
-                        <span className="rounded-md border border-amber-300/80 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
+                        <span className="rounded-[2px] border border-amber-300/80 bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
                           Tier 3 · from {origin}
                         </span>
                       )}
@@ -1107,14 +1107,14 @@ export function ItemsCatalogView({
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {redactSpoilers(a.name, spoilerSafe)}
                     </h3>
-                    <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                    <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                       Rank {a.rank}
                     </span>
-                    <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                    <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                       Ch. {a.firstChapter}
                     </span>
                     {hasValue(a.synthesisGroup) && (
-                      <span className="rounded-md border border-violet-300/80 bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 dark:border-violet-500/35 dark:bg-violet-500/15 dark:text-violet-200">
+                      <span className="rounded-[2px] border border-violet-300/80 bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 dark:border-violet-500/35 dark:bg-violet-500/15 dark:text-violet-200">
                         {a.synthesisGroup}
                       </span>
                     )}
@@ -1215,10 +1215,10 @@ export function ItemsCatalogView({
                     <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                       {redactSpoilers(ki.name, spoilerSafe)}
                     </h3>
-                    <span className="rounded-md border border-violet-300/80 bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 dark:border-violet-500/35 dark:bg-violet-500/15 dark:text-violet-200">
+                    <span className="rounded-[2px] border border-violet-300/80 bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-800 dark:border-violet-500/35 dark:bg-violet-500/15 dark:text-violet-200">
                       {ki.type}
                     </span>
-                    <span className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+                    <span className="rounded-[2px] border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
                       Ch. {ki.chapter}
                     </span>
                   </div>
@@ -1243,7 +1243,7 @@ export function ItemsCatalogView({
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-sky-600/60 bg-sky-50 px-5 text-sm font-medium tabular-nums text-sky-900 transition hover:bg-sky-100 dark:border-sky-400/45 dark:bg-sky-500/15 dark:text-sky-100 dark:hover:bg-sky-500/25"
+                className="inline-flex h-10 items-center justify-center rounded-[2px] border border-sky-600/60 bg-sky-50 px-5 text-sm font-medium tabular-nums text-sky-900 transition hover:bg-sky-100 dark:border-sky-400/45 dark:bg-sky-500/15 dark:text-sky-100 dark:hover:bg-sky-500/25"
               >
                 Show more ({activeTotal - visibleCount} remaining)
               </button>

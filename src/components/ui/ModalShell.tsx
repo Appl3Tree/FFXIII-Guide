@@ -39,8 +39,7 @@ export function ModalShell({
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.classList.add('modal-scroll-lock');
 
     const dialog = dialogRef.current;
     const focusables = dialog?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
@@ -84,7 +83,7 @@ export function ModalShell({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
+      document.body.classList.remove('modal-scroll-lock');
       previousFocusRef.current?.focus();
     };
   }, [open]);
@@ -109,18 +108,18 @@ export function ModalShell({
         aria-labelledby={titleId}
         aria-describedby={descId}
         tabIndex={-1}
-        className={`relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700/80 dark:bg-slate-900 ${maxWidthClass}`}
+        className={`crystal-panel-strong relative flex max-h-[90vh] w-full flex-col overflow-hidden ${maxWidthClass}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800">
+        <div className="flex items-start justify-between gap-4 border-b border-[#b6cbe2] px-5 py-4 dark:border-sky-300/20">
           <div>
             <h2
               id={titleId}
-              className="text-lg font-semibold leading-snug text-slate-900 dark:text-slate-100"
+              className="font-display text-xl font-bold uppercase leading-snug tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50"
             >
               {title}
             </h2>
             {subtitle && (
-              <p id={descId} className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+              <p id={descId} className="mt-1 text-sm text-[#4a627d] dark:text-slate-300">
                 {subtitle}
               </p>
             )}
@@ -130,7 +129,7 @@ export function ModalShell({
               type="button"
               onClick={onClose}
               aria-label={`Close ${title}`}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+              className="crystal-btn inline-flex h-9 w-9 shrink-0 items-center justify-center"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>

@@ -12,6 +12,7 @@ import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import type { CharacterId } from '../../types/guide';
 import { TreasureUpgradeTreeSvg } from '../svg/TreasureUpgradeTreeSvg';
+import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { TrapBadge } from '../ui/ScopeBadge';
 import { SpoilerText } from '../ui/SpoilerText';
@@ -40,9 +41,9 @@ const CHARACTER_TABS: { id: 'all' | CharacterId; label: string }[] = [
 ];
 
 const FILTER_ACTIVE =
-  'border-sky-600/70 bg-sky-50 text-sky-900 dark:border-sky-400/50 dark:bg-sky-500/15 dark:text-sky-100';
+  'rounded-[2px] border-sky-700/75 bg-sky-600/12 font-display font-bold uppercase tracking-wider text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100';
 const FILTER_IDLE =
-  'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100';
+  'rounded-[2px] border-[#b6cbe2] bg-white font-display font-semibold uppercase tracking-wider text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100';
 
 const WEAPON_IDS = ALL_TREASURE_IDS.filter((id) => id.startsWith('wpn-'));
 const ACCESSORY_IDS = ALL_TREASURE_IDS.filter((id) => id.startsWith('acc-'));
@@ -146,7 +147,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
   return (
     <div className="space-y-4">
       {/* Header & Golden Safety Rule */}
-      <section className="crystal-panel space-y-4 rounded-xl p-4 sm:p-5">
+      <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
             <span className="ff13-eyebrow">221 Weapons &amp; Accessories</span>
@@ -160,25 +161,17 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             </p>
           </div>
 
-          <div className="text-right tabular-nums">
-            <p className="text-2xl font-semibold text-slate-950 dark:text-slate-50">
+          <div className="text-right font-mono tabular-nums">
+            <p className="text-2xl text-[#0f1c2e] dark:text-sky-50">
               {heldTotal}/{ALL_TREASURE_IDS.length}
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#4a627d] dark:text-sky-200/75">
               {heldWeapons}/102 weapons · {heldAccessories}/119 accessories
             </p>
           </div>
         </div>
 
-        <div
-          className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
-          aria-hidden="true"
-        >
-          <div
-            className="h-full rounded-full bg-sky-600 transition-all dark:bg-sky-400"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+        <AtbProgressBar percent={pct} />
 
         <div className="callout-danger space-y-1 text-xs text-slate-700 dark:text-slate-300">
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -194,8 +187,8 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
       </section>
 
       {/* Collapsible Upgrade Diagram */}
-      <details className="group crystal-panel rounded-xl">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50/70 dark:text-slate-100 dark:hover:bg-slate-800/40 [&::-webkit-details-marker]:hidden">
+      <details className="group crystal-panel">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#0f1c2e] hover:bg-sky-600/5 dark:text-sky-50 dark:hover:bg-sky-400/10 [&::-webkit-details-marker]:hidden">
           <span className="font-display tracking-wide">How Weapon Upgrades &amp; Elemental Rings Work</span>
           <ChevronDown
             className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180 dark:text-slate-400"
@@ -208,7 +201,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
       </details>
 
       {/* Sub-navigation + search with full ARIA tablist semantics */}
-      <div className="crystal-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3.5">
+      <div className="crystal-panel flex flex-wrap items-center justify-between gap-3 p-3.5">
         <div
           className="flex flex-wrap gap-1.5"
           role="tablist"
@@ -237,7 +230,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 aria-selected={active}
                 aria-controls={`th-panel-${tab.id}`}
                 onClick={() => switchSubTab(tab.id)}
-                className={`inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium tabular-nums transition ${
+                className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
                   active ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -259,7 +252,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter weapons, rings, charms..."
             aria-label="Filter Treasure Hunter catalog"
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+            className="h-10 w-full rounded-[2px] border border-slate-200 bg-white pl-9 pr-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
           />
         </div>
       </div>
@@ -286,7 +279,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 type="button"
                 aria-pressed={trapFilter === f.id}
                 onClick={() => setTrapFilter(f.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-[2px] border px-3 py-1.5 text-xs font-medium transition ${
                   trapFilter === f.id ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -299,7 +292,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             {filteredChains.length === 0 && (
               <p
                 role="status"
-                className="crystal-panel rounded-xl p-6 text-center text-sm text-slate-500 dark:text-slate-400"
+                className="crystal-panel p-6 text-center text-sm text-[#4a627d] dark:text-slate-400"
               >
                 No accessories match these filters.
               </p>
@@ -309,7 +302,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
               const doneCount = tierIds.filter((id) => isChecked(id)).length;
               const allDone = doneCount === tierIds.length;
               return (
-                <div key={chain.id} id={chain.id} className="crystal-panel overflow-hidden rounded-xl">
+                <div key={chain.id} id={chain.id} className="crystal-panel overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
@@ -323,7 +316,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                     <button
                       type="button"
                       onClick={() => setCheckedMany(tierIds, !allDone)}
-                      className="inline-flex min-h-8 items-center rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="inline-flex min-h-8 items-center rounded-[2px] border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       {allDone ? 'Clear group' : 'Mark all'}
                     </button>
@@ -408,7 +401,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           aria-labelledby="th-tab-weapons"
           className="space-y-4"
         >
-          <div className="crystal-panel overflow-hidden rounded-xl">
+          <div className="crystal-panel overflow-hidden">
             <div className="space-y-1 border-b border-slate-200/70 px-4 py-3.5 dark:border-slate-800/80">
               <span className="ff13-eyebrow">Final Tier Forgings</span>
               <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
@@ -464,7 +457,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 type="button"
                 aria-pressed={charFilter === c.id}
                 onClick={() => setCharFilter(c.id)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+                className={`rounded-[2px] border px-3 py-1.5 text-xs font-medium transition ${
                   charFilter === c.id ? FILTER_ACTIVE : FILTER_IDLE
                 }`}
               >
@@ -473,7 +466,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             ))}
           </div>
 
-          <div className="crystal-panel overflow-hidden rounded-xl">
+          <div className="crystal-panel overflow-hidden">
             {filteredWeapons.length === 0 ? (
               <p
                 role="status"
@@ -506,7 +499,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                       <div className="grid gap-1.5 sm:grid-cols-2">
                         <div
                           id={t1Id}
-                          className={`route-anchor flex items-center gap-1.5 rounded-lg px-1 py-1 ${
+                          className={`route-anchor flex items-center gap-1.5 rounded-[2px] px-1 py-1 ${
                             t1Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : ''
                           }`}
                         >
@@ -534,7 +527,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
 
                         <div
                           id={t2Id}
-                          className={`route-anchor flex items-center gap-1.5 rounded-lg px-1 py-1 ${
+                          className={`route-anchor flex items-center gap-1.5 rounded-[2px] px-1 py-1 ${
                             t2Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : ''
                           }`}
                         >
@@ -588,7 +581,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           aria-labelledby="th-tab-catalysts"
           className="space-y-4"
         >
-          <div className="crystal-panel rounded-xl p-4 sm:p-5">
+          <div className="crystal-panel p-4 sm:p-5">
             <span className="ff13-eyebrow">Upgrade Economy</span>
             <h3 className="mt-1 font-display text-lg font-semibold tracking-wide text-slate-900 dark:text-slate-100">
               Transformation Catalysts &amp; Shop Prices
@@ -625,7 +618,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             </div>
           </div>
 
-          <div className="crystal-panel overflow-hidden rounded-xl">
+          <div className="crystal-panel overflow-hidden">
             <div className="space-y-1 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
               <span className="ff13-eyebrow">Trophy Verification</span>
               <h3 className="font-display text-lg font-semibold tracking-wide text-slate-900 dark:text-slate-100">

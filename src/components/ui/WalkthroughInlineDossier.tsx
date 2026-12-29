@@ -40,10 +40,10 @@ import { RolePill } from './ParadigmDeck';
 import { SpoilerText } from './SpoilerText';
 
 const TOGGLE_BTN =
-  'inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-slate-200/90 bg-slate-50/85 px-3 py-2 text-left text-xs font-semibold text-sky-800 transition-colors hover:border-sky-400/60 hover:bg-sky-50 hover:text-sky-950 dark:border-slate-700/80 dark:bg-slate-900/60 dark:text-sky-300 dark:hover:border-sky-400/45 dark:hover:bg-slate-800/80 dark:hover:text-sky-200';
+  'crystal-btn inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-left text-xs uppercase text-sky-900 dark:text-sky-200';
 
 const DOSSIER_PANEL =
-  'mt-2 space-y-3 rounded-xl border border-slate-200/90 bg-slate-50/85 p-3.5 text-xs leading-relaxed text-slate-700 dark:border-slate-700/80 dark:bg-[#0b1222]/90 dark:text-slate-300';
+  'crystal-tile mt-2 space-y-3 p-3.5 text-xs leading-relaxed text-[#283d57] dark:text-slate-300';
 
 const PALING_MISSION_SET = new Set([12, 30, 34]);
 const CIRCLE_MISSION_SET = new Set([56, 57, 58, 59, 60, 61, 62]);
@@ -161,20 +161,20 @@ function loadPrepGuideData(): Promise<LoadedPrepGuideData> {
 function TrapPill({ severity }: { severity: TrapSeverity }) {
   if (severity === 'fatal') {
     return (
-      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200">
+      <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
         Do not sell
       </span>
     );
   }
   if (severity === 'high-risk' || severity === 'limited') {
     return (
-      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+      <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
         Limited — keep
       </span>
     );
   }
   return (
-    <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+    <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
       Shop / Farmable
     </span>
   );
@@ -358,10 +358,10 @@ export function EnemyInlineDossier({
                   return (
                     <div
                       key={extra.id}
-                      className="space-y-1.5 rounded-lg border border-sky-200/80 bg-white/80 p-3 dark:border-sky-500/25 dark:bg-[#0e1526]"
+                      className="space-y-1.5 rounded-[2px] border border-sky-700/25 bg-white/85 p-3 dark:border-sky-400/25 dark:bg-[#0b1324]"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full border border-sky-300/70 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-900 dark:border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-200">
+                        <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                           {extra.roleKind ?? 'Additional Form'}
                         </span>
                         <strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">
@@ -566,10 +566,10 @@ export function GearInlineDossier({
                 <strong className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {weapon.tier1Name}
                 </strong>
-                <span className="rounded-full bg-sky-100/90 px-2 py-0.5 text-[11px] font-medium text-sky-900 dark:bg-sky-500/20 dark:text-sky-200">
+                <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                   {weapon.characterName}
                 </span>
-                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
                   Synth: {weapon.synthesisGroup}
                 </span>
                 <TrapPill severity={weapon.trapSeverity} />
@@ -595,7 +595,7 @@ export function GearInlineDossier({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Treasure Hunter Upgrade Path
                 </p>
-                <ul className="divide-y divide-slate-200/75 rounded-lg border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1526]">
+                <ul className="divide-y divide-slate-200/75 rounded-[2px] border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1526]">
                   {tierRows.map((row) => {
                     const held = isChecked(row.id);
                     const statLine = row.stats
@@ -681,7 +681,7 @@ export function GearInlineDossier({
                 <strong className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {tier.name}
                 </strong>
-                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
                   {chain.category}
                 </span>
                 <TrapPill severity={chain.trapSeverity} />
@@ -703,7 +703,7 @@ export function GearInlineDossier({
               )}
 
               {stats && (
-                <div className="space-y-1 rounded-lg border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]">
+                <div className="space-y-1 rounded-[2px] border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]">
                   <p className="tabular-nums text-slate-800 dark:text-slate-100">
                     <strong>{clean(stats.ability)}</strong>
                     {stats.bonus && stats.bonus !== '—' ? ` (${stats.bonus})` : ''}
@@ -745,7 +745,7 @@ export function GearInlineDossier({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Treasure Hunter Upgrade Line
                 </p>
-                <ul className="divide-y divide-slate-200/75 rounded-lg border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1526]">
+                <ul className="divide-y divide-slate-200/75 rounded-[2px] border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1526]">
                   {subChain.map((entry) => {
                     const held = isChecked(entry.id);
                     const isCurrent = entry.id === tier.id;
@@ -776,7 +776,7 @@ export function GearInlineDossier({
                               {entry.name}
                             </strong>
                             {isCurrent && (
-                              <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-semibold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200">
+                              <span className="hud-badge border-sky-600/35 bg-sky-50 text-sky-900 dark:border-sky-400/40 dark:bg-sky-500/15 dark:text-sky-200">
                                 This item
                               </span>
                             )}
@@ -825,7 +825,7 @@ export function GearInlineDossier({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 All repair parts &amp; inspection
               </p>
-              <ul className="divide-y divide-slate-200/75 rounded-lg border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1526]">
+              <ul className="divide-y divide-slate-200/75 rounded-[2px] border border-slate-200/80 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#0e1526]">
                 {allBhaktiParts.map((part) => {
                   const done = isChecked(part.id);
                   const isCurrent = part.id === bhaktiPart.id;
@@ -953,33 +953,33 @@ export function MissionInlineDossier({
         {open && (
           <>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+              <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
                 Rank {mission.rank}
               </span>
               {mission.isWaystone && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
+                <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
                   Waystone
                 </span>
               )}
               {isPaling && (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200">
+                <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
                   Paling
                 </span>
               )}
               {mission.titansTier && (
-                <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-900 dark:bg-violet-500/20 dark:text-violet-200">
+                <span className="hud-badge border-violet-600/40 bg-violet-50 text-violet-900 dark:border-violet-400/45 dark:bg-violet-500/15 dark:text-violet-200">
                   Trial {mission.titansTier}
                 </span>
               )}
               {isCircle && (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
+                <span className="hud-badge border-emerald-600/40 bg-emerald-50 tabular-nums text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200">
                   Circle {mission.number - 55}/7
                 </span>
               )}
             </div>
 
             <dl className="grid gap-2 sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
+              <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Cie’th Stone
                 </dt>
@@ -987,7 +987,7 @@ export function MissionInlineDossier({
                   {clean(mission.stoneLocation)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
+              <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Target Mark &amp; Area
                 </dt>
@@ -1003,7 +1003,7 @@ export function MissionInlineDossier({
                   </span>
                 </dd>
               </div>
-              <div className="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
+              <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Unlock Requirement
                 </dt>
@@ -1011,7 +1011,7 @@ export function MissionInlineDossier({
                   {clean(mission.unlockCondition)}
                 </dd>
               </div>
-              <div className="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
+              <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
                 <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Rewards
                 </dt>
@@ -1103,7 +1103,7 @@ export function AnalectInlineDossier({
               <strong className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {title}
               </strong>
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
+              <span className="hud-badge border-emerald-600/40 bg-emerald-50 text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200">
                 Never missable
               </span>
             </div>
@@ -1114,7 +1114,7 @@ export function AnalectInlineDossier({
               {acquisition}
             </p>
             {linkedMission && (
-              <div className="space-y-1.5 rounded-lg border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-[#0e1526]">
+              <div className="space-y-1.5 rounded-[2px] border border-slate-200/80 bg-white/80 p-3 dark:border-slate-800 dark:bg-[#0e1526]">
                 <p className="font-semibold text-slate-900 dark:text-slate-100">
                   Linked Mission {linkedMission.number}: {clean(linkedMission.title)} (Rank{' '}
                   {linkedMission.rank})
@@ -1205,21 +1205,21 @@ export function AchievementInlineDossier({
         {open && (
           <>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                <Award className="h-3 w-3 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <span className="hud-badge-plain border-[#b6cbe2] bg-[#eef4fa] font-mono tabular-nums text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
+                <Award className="h-3 w-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 {achievement.grade}
                 {achievement.xboxGamerscore ? ` · ${achievement.xboxGamerscore}G` : ''}
               </span>
-              <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
                 {achievement.category}
               </span>
-              <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
                 {achievement.id === 'ach-ultimate-hero'
                   ? 'PS3 Platinum only'
                   : achievement.platforms.join(' · ')}
               </span>
               {achievement.isMissable && (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200">
+                <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
                   Missable
                 </span>
               )}
@@ -1369,7 +1369,7 @@ export function PrepBuildInlineDossier({
                       {stagesToShow.map((st) => (
                         <div
                           key={st.id}
-                          className="rounded-lg border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]"
+                          className="rounded-[2px] border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]"
                         >
                           <p className="font-semibold text-slate-900 dark:text-slate-100">
                             Stage {st.stage} — {clean(st.safeUnlockPoint)}
@@ -1414,7 +1414,7 @@ export function PrepBuildInlineDossier({
                       return (
                         <div
                           key={member.id}
-                          className="space-y-1.5 rounded-lg border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]"
+                          className="space-y-1.5 rounded-[2px] border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]"
                         >
                           <div className="flex flex-wrap items-center gap-1.5">
                             <strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">
@@ -1462,7 +1462,7 @@ export function PrepBuildInlineDossier({
                       return (
                         <div
                           key={role}
-                          className="space-y-0.5 rounded-lg border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]"
+                          className="space-y-0.5 rounded-[2px] border border-slate-200/80 bg-white/80 p-2.5 dark:border-slate-800 dark:bg-[#0e1526]"
                         >
                           <div className="flex items-center gap-1.5">
                             <RolePill role={role} expanded />
