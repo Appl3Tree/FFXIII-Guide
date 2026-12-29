@@ -1,16 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowUpLeft, Bookmark, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import { ALL_MISSION_IDS, SPHERE_IDS_BY_CHAPTER } from '../../data/progressIds';
+import { ArrowDownRight, ArrowUpLeft, Bookmark, ChevronDown, ChevronLeft, ChevronRight, Focus, Sun } from 'lucide-react';
+import { ALL_MISSION_IDS, SPHERE_IDS_BY_CHAPTER, STORY_KEY_SPHERE_SET } from '../../data/progressIds';
 import { START_HERE_CARDS } from '../../data/startHere';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
 import { loadChapterSections } from '../../data/walkthroughSections/loader';
+import { updateCompanion, useFocusMode, usePlaystyle } from '../../hooks/useCompanion';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
+import { useWakeLock } from '../../hooks/useWakeLock';
 import {
   buildAccessoryLookup,
   type AccessoryLookup,
 } from '../../lib/routeContext';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
-import { bookmarkChapterId, indexRoute, intelIdsAt } from '../../lib/walkthroughRoute';
+import {
+  bookmarkChapterId,
+  getGateRemaining,
+  getStepCompletionIds,
+  indexRoute,
+  intelIdsAt,
+  type RouteStep,
+} from '../../lib/walkthroughRoute';
 import type {
   AchievementEntry,
   AnalectEntry,
@@ -26,6 +35,8 @@ import type {
 import { ChapterSceneBanner } from '../svg/ChapterSceneBanner';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { GameIcon, MenuCursor } from '../ui/GameIcons';
+import { PlaystyleSelect } from '../ui/PlaystyleSelect';
+import { RecoveryBadge } from '../ui/RecoveryBadge';
 import { ScratchpadBox } from '../ui/ScratchpadBox';
 import { SpoilerText } from '../ui/SpoilerText';
 import { WalkthroughSectionCard } from '../ui/WalkthroughSectionCard';
@@ -94,10 +105,30 @@ function loadCatalog(): Promise<RouteCatalog> {
 const chapterTitle = (chapter: WalkthroughChapter, safe: boolean) => safe && chapter.isTitleSpoiler ? chapter.safeTitle : chapter.realTitle;
 const areaTitle = (section: WalkthroughAreaSection, safe: boolean) => safe && section.safeTitle ? section.safeTitle : redactSpoilers(section.title, safe);
 const ACTION_BUTTON = 'crystal-btn inline-flex min-h-9 items-center gap-1.5 px-3 text-xs uppercase';
+const COMPANION_BUTTON = 'crystal-btn inline-flex min-h-11 items-center justify-center gap-1.5 px-3 text-xs uppercase disabled:cursor-not-allowed disabled:opacity-50';
+
+function focusStepLabel(step: RouteStep, lookup: RouteCatalog, bosses: ReadonlyMap<string, WalkthroughChapter['bosses'][number]>, spoilerSafe: boolean) {
+  const { block, section } = step;
+  if (block.kind === 'pickup') {
+    const item = lookup.spheresById.get(block.sphereIds[0]!);
+    if (item) return redactSpoilers(item.item, spoilerSafe) + (block.sphereIds.length > 1 ? ` + ${block.sphereIds.length - 1} more` : '');
+  }
+  if (block.kind === 'encounters') return redactSpoilers(block.zoneLabel, spoilerSafe);
+  if (block.kind === 'gate-check') return redactSpoilers(block.title, spoilerSafe);
+  if (block.kind === 'boss') {
+    const name = bosses.get(block.bossId)!.name;
+    return spoilerSafe && name.isSpoiler ? name.safe : name.real;
+  }
+  return areaTitle(section, spoilerSafe);
+}
 
 export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, setMissablesOnly }: WalkthroughViewProps) {
   const { state, isChecked, toggleChecked, setCheckedMany, setMissionResult, setNote, updatePreferences } = useGuideProgress();
   const { spoilerSafe, activeChapterId, hideCompleted, bookmarkedSectionId } = state.preferences;
+  const playstyle = usePlaystyle();
+  const focusMode = useFocusMode();
+  const [keepAwake, setKeepAwake] = useState(false);
+  const [focusCursor, setFocusCursor] = useState<{ chapterId: string; index: number }>();
   const [loaded, setLoaded] = useState<{
     chapterId: string;
     sections: WalkthroughAreaSection[];
@@ -115,6 +146,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
   const headerRef = useRef<HTMLElement>(null);
 
   const isPrimer = activeChapterId === 'start-here';
+  const { supported: wakeSupported, status: wakeStatus } = useWakeLock(keepAwake && !isPrimer);
   const chapter = CHAPTER_BY_ID.get(activeChapterId);
   const title = isPrimer ? 'Before you start' : chapter ? chapterTitle(chapter, spoilerSafe) : 'Postgame';
   const navIndex = NAV_IDS.indexOf(activeChapterId);
@@ -122,11 +154,57 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
   const sections = current?.sections;
   const route = useMemo(() => sections && indexRoute(sections), [sections]);
   const bookmarkChapter = bookmarkedSectionId ? bookmarkChapterId(bookmarkedSectionId) : undefined;
-  const readingArea = sections?.find((section) => section.id === readingAreaId) ?? sections?.[0];
+  const checkpointsById = useMemo(() => new Map(chapter?.checkpoints.map((item) => [item.id, item])), [chapter]);
+  const bossesById = useMemo(() => new Map(chapter?.bosses.map((boss) => [boss.id, boss])), [chapter]);
+  const focusActive = focusMode && !isPrimer;
+  const gateCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    if (focusActive && route) {
+      for (const gate of route.gates.values()) counts.set(gate.anchor, getGateRemaining(gate, playstyle, isChecked).length);
+    }
+    return counts;
+  }, [focusActive, route, playstyle, isChecked]);
+  const firstPending = focusActive && route ? route.steps.findIndex((step) =>
+    (step.block.kind === 'gate-check' && (gateCounts.get(step.anchor) ?? 0) > 0)
+    || ((!step.section.optional || playstyle !== 'story') && step.trackedIds.some((id) => !isChecked(id))),
+  ) : -1;
+  const focusIndex = focusCursor?.chapterId === activeChapterId
+    ? focusCursor.index
+    : firstPending >= 0 ? firstPending : (route?.steps.length ?? 1) - 1;
+  const focusStep = focusActive ? route?.steps[focusIndex] : undefined;
+  const completeFocus = focusActive && route && focusIndex >= route.steps.length;
+  const readingArea = focusStep?.section ?? sections?.find((section) => section.id === readingAreaId) ?? sections?.[0];
+  const firstGateIndex = focusActive ? focusIndex : (readingArea ? route?.stepIndexByAnchor.get(readingArea.id) ?? 0 : 0);
+  const nextGate = route?.steps.find((step, index) => index >= firstGateIndex && step.block.kind === 'gate-check');
+  const nextGateCount = nextGate ? gateCounts.get(nextGate.anchor)! : 0;
+  const nextGateLabel = nextGate ? redactSpoilers(route!.gates.get(nextGate.anchor)!.title, spoilerSafe) : null;
+  const focusGatePending = Boolean(focusStep?.block.kind === 'gate-check' && gateCounts.get(focusStep.anchor));
+  const pendingStepIds = useMemo(
+    () => (focusStep && current ? getStepCompletionIds(focusStep, current.lookup.spheresById, isChecked) : EMPTY_IDS),
+    [current, focusStep, isChecked],
+  );
 
   useEffect(() => {
-    if (!sections?.length) return;
-    const articles = sections.map((section) => document.getElementById(section.id)!);
+    if (focusStep && focusCursor?.chapterId !== activeChapterId) {
+      setFocusCursor({ chapterId: activeChapterId, index: focusIndex });
+    }
+  }, [activeChapterId, focusCursor, focusIndex, focusStep]);
+
+  const currentLabel = focusStep && current
+    ? focusStepLabel(focusStep, current.lookup, bossesById, spoilerSafe)
+    : readingArea ? areaTitle(readingArea, spoilerSafe) : title;
+
+  useEffect(() => {
+    if (isPrimer || current) updateCompanion({ currentLabel, nextCutoff: nextGateLabel });
+  }, [current, currentLabel, isPrimer, nextGateLabel]);
+
+  useEffect(() => {
+    if (!sections?.length || focusActive) return;
+    const articles = sections.flatMap((section) => {
+      const node = document.getElementById(section.id);
+      return node ? [node] : [];
+    });
+    if (!articles.length) return;
     let lastId: string | undefined;
     let frame = 0;
     function measure() {
@@ -150,7 +228,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
       window.removeEventListener('scroll', scheduleMeasure);
       window.removeEventListener('resize', scheduleMeasure);
     };
-  }, [sections]);
+  }, [focusActive, sections]);
 
   useEffect(() => {
     if (isPrimer) return;
@@ -176,6 +254,11 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
     }
     const anchorId = request.anchorId;
     if (anchorId && !isPrimer && !sections && loadFailed !== activeChapterId) return;
+    const requestedStep = focusActive && anchorId ? route?.stepIndexByAnchor.get(anchorId) : undefined;
+    if (requestedStep !== undefined && requestedStep !== focusIndex) {
+      setFocusCursor({ chapterId: activeChapterId, index: requestedStep });
+      return;
+    }
     const frame = window.requestAnimationFrame(() => {
       const target = anchorId ? document.getElementById(anchorId) : null;
       const detour = target?.closest<HTMLDetailsElement>('details[data-route-detour]')
@@ -187,10 +270,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
       setLanding(null);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeChapterId, isPrimer, jumpRequest, landing, loadFailed, onJumpHandled, sections, updatePreferences]);
-
-  const checkpointsById = useMemo(() => new Map(chapter?.checkpoints.map((item) => [item.id, item])), [chapter]);
-  const bossesById = useMemo(() => new Map(chapter?.bosses.map((boss) => [boss.id, boss])), [chapter]);
+  }, [activeChapterId, focusActive, focusIndex, isPrimer, jumpRequest, landing, loadFailed, onJumpHandled, route, sections, updatePreferences]);
 
   const incompleteArea = useMemo(() => {
     if (!current) return undefined;
@@ -210,23 +290,50 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
     return (current.sections.find((section) => !section.optional && incomplete(section)) ?? current.sections.find((section) => section.optional && incomplete(section)))?.id;
   }, [current, checkpointsById, isChecked, missablesOnly]);
 
-  const sphereIds = SPHERE_IDS_BY_CHAPTER[activeChapterId] ?? EMPTY_IDS;
+  const chapterSpheres = SPHERE_IDS_BY_CHAPTER[activeChapterId] ?? EMPTY_IDS;
+  const sphereIds = playstyle === '100%' ? chapterSpheres : chapterSpheres.filter((id) => STORY_KEY_SPHERE_SET.has(id));
   const spheresDone = sphereIds.filter(isChecked).length;
   const checkpointsDone = chapter?.checkpoints.filter((item) => isChecked(item.id)).length ?? 0;
+  const intelTotal = playstyle === 'story' ? 0 : route?.intelIds.size ?? 0;
   let intelDone = 0;
-  if (route) {
+  if (intelTotal && route) {
     for (const id of route.intelIds) if (isChecked(id)) intelDone += 1;
   }
-  const total = sphereIds.length + (chapter?.checkpoints.length ?? 0) + (route?.intelIds.size ?? 0);
+  const total = sphereIds.length + (chapter?.checkpoints.length ?? 0) + intelTotal;
   const progress = total ? Math.floor((spheresDone + checkpointsDone + intelDone) * 100 / total) : 0;
 
   function land(chapterId: string, anchorId?: string, cutoff?: string) {
     setIndexOpen(false);
     setCutoffAnchor(cutoff);
+    if (chapterId !== activeChapterId) setFocusCursor(undefined);
     setLanding({ chapterId, anchorId });
   }
 
-  const jumpHere = (id: string, cutoff?: string) => land(activeChapterId, id, cutoff);
+
+  function moveFocus(index: number) {
+    setFocusCursor({ chapterId: activeChapterId, index });
+    setCutoffAnchor(undefined);
+    setLanding({ chapterId: activeChapterId });
+  }
+
+  function advanceFocus(markStep: boolean) {
+    if (!focusStep || !current || !route) return;
+    if (markStep && pendingStepIds.length > 0) {
+      setCheckedMany([...pendingStepIds], true);
+    }
+    let nextIndex = focusIndex + 1;
+    // Skip finished checklist-only beats, but keep route directions, battles and cutoff warnings in order.
+    for (; nextIndex < route.steps.length; nextIndex += 1) {
+      const next = route.steps[nextIndex]!;
+      if ((next.block.kind !== 'pickup' && next.block.kind !== 'milestone') ||
+        next.start !== next.end || next.trackedIds.some((id) => !isChecked(id))) break;
+    }
+    if (nextIndex < route.steps.length || navIndex === NAV_IDS.length - 1) {
+      moveFocus(nextIndex);
+    } else {
+      land(NAV_IDS[navIndex + 1]!);
+    }
+  }
 
   function changeTracker(id: string, anchorId: string, gearKey?: string) {
     const checked = isChecked(id);
@@ -271,13 +378,13 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
         <div ref={mobileRailRef} className="ff13-nav-bar flex h-12 items-center gap-2 px-1.5 lg:hidden">
           <button ref={chapterMenuRef} type="button" className={`${ACTION_BUTTON} min-w-0 flex-1 justify-between text-left`} aria-expanded={indexOpen}
             aria-controls="route-navigation" onClick={() => setIndexOpen((open) => !open)}>
-            <span className="min-w-0 truncate">{chapter ? `Ch. ${chapter.chapterNumber} · ` : ''}{readingArea ? areaTitle(readingArea, spoilerSafe) : title}</span>
+              <span className="min-w-0 truncate">{chapter ? `Ch. ${chapter.chapterNumber} · ` : ''}{focusActive ? 'Current step' : readingArea ? areaTitle(readingArea, spoilerSafe) : title}</span>
             <span className="inline-flex shrink-0 items-center gap-1 text-slate-500 dark:text-slate-400">Chapters <ChevronDown size={15} aria-hidden="true" /></span>
           </button>
-          {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} shrink-0`} aria-label="Back to check" onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back</button>}
+          {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} shrink-0`} aria-label="Back to check" onClick={() => land(activeChapterId, cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back</button>}
         </div>
         <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1' : 'hidden'} crystal-panel max-h-[58dvh] space-y-4 overflow-y-auto p-3 lg:static lg:block lg:max-h-none lg:overflow-visible`}>
-          {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} hidden w-full lg:inline-flex`} onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back to check</button>}
+          {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} hidden w-full lg:inline-flex`} onClick={() => land(activeChapterId, cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back to check</button>}
           <nav aria-label="Chapters" className="space-y-0.5">
             {NAV_IDS.map((id) => {
               const meta = CHAPTER_BY_ID.get(id);
@@ -296,9 +403,11 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             <h2 className="px-2 pb-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">Areas in this chapter</h2>
             <ol className="space-y-0.5">
               {sections.map((section) => {
-                const ids = route?.sphereIdsBySection.get(section.id) ?? EMPTY_IDS;
+                const ids = playstyle === '100%'
+                  ? route?.sphereIdsBySection.get(section.id) ?? EMPTY_IDS
+                  : route?.sphereIdsBySection.get(section.id)?.filter((id) => STORY_KEY_SPHERE_SET.has(id)) ?? EMPTY_IDS;
                 const selected = readingArea?.id === section.id;
-                return <li key={section.id}><button type="button" onClick={() => jumpHere(section.id)} aria-current={selected ? 'location' : undefined}
+                return <li key={section.id}><button type="button" onClick={() => land(activeChapterId, section.id)} aria-current={selected ? 'location' : undefined}
                   className={`ff13-menu-row flex min-h-8 w-full items-center justify-between gap-1.5 rounded-[2px] px-2 py-1.5 text-left text-xs ${selected ? 'font-semibold text-sky-950 dark:text-sky-50' : 'text-[#283d57] hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:text-sky-100'}`}>
                   <span className="flex min-w-0 items-center gap-1.5">
                     <MenuCursor />
@@ -323,6 +432,40 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
               <span>{chapter ? <SpoilerText key={chapter.id} safe={chapter.safeTitle} real={chapter.realTitle} isSpoiler={chapter.isTitleSpoiler} spoilerSafe={spoilerSafe} /> : title}</span>
             </h2>
           </div>
+          {!isPrimer && (
+            <div className="crystal-panel flex flex-wrap items-end gap-2.5 p-3.5" aria-label="Companion controls">
+              <PlaystyleSelect playstyle={playstyle} />
+              <button type="button" className={COMPANION_BUTTON} aria-pressed={focusMode} onClick={() => {
+                if (!focusMode && readingArea && readingAreaId) {
+                  const firstInArea = route?.stepIndexByAnchor.get(readingArea.id);
+                  const step = route?.steps.findIndex((item, index) => index >= (firstInArea ?? 0) && item.section.id === readingArea.id && item.trackedIds.some((id) => !isChecked(id)));
+                  if (step !== undefined && step >= 0) setFocusCursor({ chapterId: activeChapterId, index: step });
+                } else {
+                  setFocusCursor(undefined);
+                }
+                updateCompanion({ focusMode: !focusMode });
+              }}>
+                <Focus size={17} aria-hidden="true" /> Focus / Current Step {focusMode ? 'On' : 'Off'}
+              </button>
+              <button type="button" className={COMPANION_BUTTON} aria-pressed={keepAwake} aria-describedby="wake-lock-status" disabled={!wakeSupported} onClick={() => setKeepAwake((on) => !on)}>
+                <Sun size={16} aria-hidden="true" /> Keep Screen Awake
+              </button>
+              <p id="wake-lock-status" className="w-full text-xs text-slate-600 dark:text-slate-300" aria-live="polite">
+                {!wakeSupported ? 'Screen Wake Lock is unavailable in this browser.' : wakeStatus === 'active' ? 'Screen stays awake while this tab is visible.' : wakeStatus === 'unavailable' ? 'Could not keep the screen awake. Toggle to try again.' : wakeStatus === 'pending' ? 'Requesting Screen Wake Lock…' : 'Companion settings apply only in this browser.'}
+              </p>
+            </div>
+          )}
+          {focusActive && current && (
+            <aside className={`${!nextGate ? 'callout-info' : nextGateCount === 0 ? 'callout-success' : 'callout-warn'} flex flex-wrap items-center justify-between gap-2 text-sm`} aria-live="polite">
+              <div className="min-w-0 space-y-0.5">
+                <p className="ff13-eyebrow">Next Missable Cutoff</p>
+                <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  {nextGate ? `${nextGateLabel} · ${nextGateCount === 0 ? 'Safe to Advance' : `${nextGateCount} remaining`}` : 'None ahead in this chapter.'}
+                </p>
+              </div>
+              {nextGate && <button type="button" className={COMPANION_BUTTON} onClick={() => land(activeChapterId, nextGate.anchor)}>Review cutoff <ChevronRight size={16} aria-hidden="true" /></button>}
+            </aside>
+          )}
           {isPrimer ? (
             <div className="crystal-panel space-y-4 p-4 sm:p-5">
               <ChapterSceneBanner
@@ -335,7 +478,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                 Begin Chapter 1 <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
-          ) : (
+          ) : !focusActive ? (
             <>
               <div className="crystal-panel space-y-4 p-4 sm:p-5">
                 <ChapterSceneBanner
@@ -381,9 +524,9 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                   <div className="space-y-2 border-t border-[#b6cbe2]/80 pt-4 dark:border-sky-300/15">
                     <p className="font-mono text-xs tabular-nums text-[#4a627d] dark:text-sky-200/80">
                       <strong className="font-normal text-[#0f1c2e] dark:text-sky-100">{progress}% COMPLETE</strong>
-                      {' · '}{spheresDone}/{sphereIds.length} treasures
-                      {' · '}{intelDone}/{route?.intelIds.size ?? 0} enemies
-                      {' · '}{checkpointsDone}/{chapter?.checkpoints.length ?? 0} goals
+                      {sphereIds.length > 0 && ` · ${spheresDone}/${sphereIds.length} ${playstyle === '100%' ? 'treasures' : 'key treasures'}`}
+                      {intelTotal > 0 && ` · ${intelDone}/${intelTotal} enemies`}
+                      {chapter && ` · ${checkpointsDone}/${chapter.checkpoints.length} goals`}
                     </p>
                     <AtbProgressBar percent={progress} size="sm" />
                   </div>
@@ -404,7 +547,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                           <button
                             key={section.id}
                             type="button"
-                            onClick={() => jumpHere(section.id)}
+                            onClick={() => land(activeChapterId, section.id)}
                             aria-current={selected ? 'location' : undefined}
                             className={`inline-flex max-w-full items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-left text-xs font-medium transition-colors ${
                               selected
@@ -436,6 +579,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                       {chapter.ponrBanners.map((banner) => (
                         <div key={banner.id} className="callout-warn space-y-1.5 text-sm text-slate-800 dark:text-slate-200">
                           <p className="font-semibold text-amber-950 dark:text-amber-200">{redactSpoilers(banner.title, spoilerSafe)}</p>
+                          <RecoveryBadge status={banner.recovery} />
                           <p className="max-w-prose text-xs leading-relaxed text-slate-700 dark:text-slate-300">
                             <strong>When:</strong> {redactSpoilers(banner.when, spoilerSafe)} — {redactSpoilers(banner.consequence, spoilerSafe)}
                           </p>
@@ -452,7 +596,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {bookmarkChapter && <button type="button" className={ACTION_BUTTON} onClick={() => land(bookmarkChapter, bookmarkedSectionId)}><Bookmark size={15} aria-hidden="true" /> Resume bookmark</button>}
-                {incompleteArea && <button type="button" className={ACTION_BUTTON} onClick={() => jumpHere(incompleteArea)}><ArrowDownRight size={16} aria-hidden="true" /> Jump to next item</button>}
+                {incompleteArea && <button type="button" className={ACTION_BUTTON} onClick={() => land(activeChapterId, incompleteArea)}><ArrowDownRight size={16} aria-hidden="true" /> Jump to next item</button>}
               </div>
               <details className="text-sm">
                 <summary className="w-fit cursor-pointer font-medium text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100">
@@ -478,6 +622,12 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                 </div>
               </details>
             </>
+          ) : current && route && (
+            <div className="crystal-tile space-y-1.5 p-3.5" aria-live="polite">
+              <p className="ff13-eyebrow">{completeFocus ? 'End of route' : `Current step ${focusIndex + 1} of ${route.steps.length}`}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{completeFocus ? 'End of this route. Use Prev to review the last step.' : currentLabel}</p>
+              {total > 0 && <p className="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">{spheresDone + checkpointsDone + intelDone}/{total} chapter checks · {progress}%</p>}
+            </div>
           )}
         </section>
 
@@ -489,18 +639,18 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             <ul className="max-w-prose list-disc space-y-1.5 pl-5">{card.bullets.map((bullet) => <li key={bullet}>{redactSpoilers(bullet, spoilerSafe)}</li>)}</ul>
           </article>)}
         </div> : current && route ? <div>
-          {current.sections.map((section) => <WalkthroughSectionCard key={section.id} section={section}
-            chapterNumber={chapter?.chapterNumber}
-            spoilerSafe={spoilerSafe} hideCompleted={hideCompleted} missablesOnly={missablesOnly}
+          {(focusActive ? (focusStep ? [focusStep.section] : []) : current.sections).map((section) => <WalkthroughSectionCard key={focusStep?.anchor ?? section.id} section={section}
+            chapterNumber={chapter?.chapterNumber} playstyle={playstyle} focusStep={focusStep}
+            spoilerSafe={spoilerSafe} hideCompleted={!focusActive && hideCompleted} missablesOnly={!focusActive && missablesOnly}
             revealedTracker={(jumpRequest ?? landing)?.anchorId ?? revealedTracker}
             bookmarked={section.id === bookmarkedSectionId}
             onBookmark={() => updatePreferences({ bookmarkedSectionId: section.id === bookmarkedSectionId ? undefined : section.id })}
-            {...current.lookup} targetsByGate={route.targetsByGate}
+            {...current.lookup} gates={route.gates}
             checkpointsById={checkpointsById} bossesById={bossesById}
             isChecked={isChecked} onTrackerChange={changeTracker} onTrackerBlur={releaseTracker}
             onToggleGear={toggleChecked}
             onMissionClearChange={changeMissionClear} onMissionFiveStarChange={changeMissionFiveStar}
-            onJump={jumpHere} />)}
+            onJump={(id, cutoff) => land(activeChapterId, id, cutoff)} />)}
         </div> : loadFailed === activeChapterId ? (
           <div role="alert" className="callout-danger max-w-prose space-y-2.5 text-sm">
             <p className="text-slate-900 dark:text-slate-100">Could not load this chapter. Your saved progress is unchanged.</p>
@@ -510,10 +660,37 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
           <p role="status" className="flex items-center gap-2 py-4 text-sm text-slate-600 dark:text-slate-400"><GameIcon name="walkthrough" className="h-4 w-4 text-sky-700 dark:text-sky-300" /> Opening chapter…</p>
         )}
 
-        <nav aria-label="Previous and next chapter" className="flex max-w-4xl flex-wrap justify-between gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">
-          {navIndex > 0 && <button type="button" className={ACTION_BUTTON} onClick={() => land(NAV_IDS[navIndex - 1]!)}><ChevronLeft size={16} aria-hidden="true" /> {navIndex === 1 ? 'Before you start' : 'Previous chapter'}</button>}
-          {navIndex < NAV_IDS.length - 1 && <button type="button" className={ACTION_BUTTON} onClick={() => land(NAV_IDS[navIndex + 1]!)}>{isPrimer ? 'Chapter 1' : navIndex === NAV_IDS.length - 2 ? 'Postgame' : 'Next chapter'} <ChevronRight size={16} aria-hidden="true" /></button>}
-        </nav>
+        {focusActive && route ? (
+          <nav aria-label="Focus step navigation" className="crystal-panel sticky bottom-0 z-10 flex max-w-4xl flex-wrap items-center justify-between gap-2 p-2">
+            <button type="button" className={COMPANION_BUTTON} disabled={focusIndex <= 0} onClick={() => moveFocus(focusIndex - 1)}>← Prev</button>
+            {focusStep && (focusGatePending ? (
+              <button type="button" className={COMPANION_BUTTON} onClick={() => advanceFocus(false)}>Continue with items unchecked →</button>
+            ) : (
+              <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+                {pendingStepIds.length > 0 && (
+                  <button type="button" className={COMPANION_BUTTON} onClick={() => advanceFocus(false)}>
+                    Skip / Next →
+                  </button>
+                )}
+                <button type="button" className="crystal-btn-primary min-h-11 flex-1 px-3 text-sm sm:flex-none" onClick={() => advanceFocus(true)}>
+                  Complete Step &amp; Advance →
+                </button>
+              </div>
+            ))}
+            {focusStep && (focusStep.block.kind === 'pickup' || focusStep.block.kind === 'milestone') && (
+              <p className="w-full text-xs text-slate-600 dark:text-slate-300">
+                {pendingStepIds.length > 0
+                  ? 'Use Skip / Next to leave unchecked items open for the Pre-Cutoff Gate, or Complete Step & Advance to mark this step collected.'
+                  : 'Log scans, optional rewards and mission ratings using their own checkboxes.'}
+              </p>
+            )}
+          </nav>
+        ) : !focusActive && (
+          <nav aria-label="Previous and next chapter" className="flex max-w-4xl flex-wrap justify-between gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">
+            {navIndex > 0 && <button type="button" className={ACTION_BUTTON} onClick={() => land(NAV_IDS[navIndex - 1]!)}><ChevronLeft size={16} aria-hidden="true" /> {navIndex === 1 ? 'Before you start' : 'Previous chapter'}</button>}
+            {navIndex < NAV_IDS.length - 1 && <button type="button" className={ACTION_BUTTON} onClick={() => land(NAV_IDS[navIndex + 1]!)}>{isPrimer ? 'Chapter 1' : navIndex === NAV_IDS.length - 2 ? 'Postgame' : 'Next chapter'} <ChevronRight size={16} aria-hidden="true" /></button>}
+          </nav>
+        )}
       </div>
     </div>
   );

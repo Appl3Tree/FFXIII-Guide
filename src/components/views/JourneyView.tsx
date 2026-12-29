@@ -4,8 +4,10 @@ import {
   ALL_ACHIEVEMENT_IDS,
   getProgressSummary,
   SPHERE_IDS_BY_CHAPTER,
+  STORY_KEY_SPHERE_SET,
 } from '../../data/progressIds';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
+import { usePlaystyle } from '../../hooks/useCompanion';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers } from '../../lib/spoiler';
 import { bookmarkChapterId } from '../../lib/walkthroughRoute';
@@ -18,6 +20,8 @@ import {
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { GameEmblem } from '../ui/GameEmblem';
 import { GameIcon } from '../ui/GameIcons';
+import { PLAYSTYLE_LABELS, PlaystyleSelect } from '../ui/PlaystyleSelect';
+import { RecoveryBadge } from '../ui/RecoveryBadge';
 
 interface JourneyViewProps {
   onOpenWalkthrough: (chapterId: string, sectionId?: string) => void;
@@ -43,7 +47,8 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
     [state.preferences.reviewedCutoffs],
   );
 
-  const summary = useMemo(() => getProgressSummary(state.checked), [state.checked]);
+  const playstyle = usePlaystyle();
+  const summary = useMemo(() => getProgressSummary(state.checked, playstyle), [state.checked, playstyle]);
 
   const achievementProgress = useMemo(() => {
     const applicable =
@@ -57,7 +62,8 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
   // Build interactive Crystarium Chapter Trail nodes (Ch. 01 -> 13 -> Postgame) from lightweight chapter IDs
   const trailNodes = useMemo<CrystariumTrailNode[]>(() => {
     const chapterNodes: CrystariumTrailNode[] = WALKTHROUGH_CHAPTERS.map((ch) => {
-      const sphereIds = SPHERE_IDS_BY_CHAPTER[ch.id] ?? [];
+      const chapterSpheres = SPHERE_IDS_BY_CHAPTER[ch.id] ?? [];
+      const sphereIds = playstyle === '100%' ? chapterSpheres : chapterSpheres.filter((id) => STORY_KEY_SPHERE_SET.has(id));
       const checkpointIds = ch.checkpoints.map((cp) => cp.id);
       const ids = [...sphereIds, ...checkpointIds];
       const done = ids.filter((id) => isChecked(id)).length;
@@ -86,7 +92,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
     });
 
     return chapterNodes;
-  }, [isChecked, spoilerSafe, summary.missionsDone, summary.missionsTotal]);
+  }, [isChecked, playstyle, spoilerSafe, summary.missionsDone, summary.missionsTotal]);
 
   // Active chapter details
   const normalizedChapterId =
@@ -128,6 +134,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
       when: string;
       consequence: string;
       firstAction: string;
+      recovery: typeof WALKTHROUGH_CHAPTERS[number]['ponrBanners'][number]['recovery'];
     }[] = [];
     for (const ch of WALKTHROUGH_CHAPTERS) {
       for (const banner of ch.ponrBanners) {
@@ -139,6 +146,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
           when: redactSpoilers(banner.when, spoilerSafe),
           consequence: redactSpoilers(banner.consequence, spoilerSafe),
           firstAction: redactSpoilers(banner.checklistBeforeProceeding[0] ?? '', spoilerSafe),
+          recovery: banner.recovery,
         });
       }
     }
@@ -182,7 +190,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">
                   <GameIcon name="crystarium" className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" />
-                  ATB Completion
+                  {PLAYSTYLE_LABELS[playstyle]}
                 </span>
                 <span className="font-mono text-xs tabular-nums text-[#0f1c2e] dark:text-sky-100">
                   {Math.floor(summary.overallPercent)}%
@@ -193,6 +201,9 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 size="sm"
                 label="Overall playthrough completion"
               />
+              <span className="font-mono text-[11px] tabular-nums text-[#4a627d] dark:text-sky-200/75">
+                {summary.overallDone}/{summary.overallTotal} tracked
+              </span>
             </div>
           </div>
         </div>
@@ -238,54 +249,36 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
 
             {/* Progress telemetry tiles */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <button
-                type="button"
-                onClick={() => onOpenWalkthrough(normalizedChapterId)}
-                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
-              >
-                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
-                  Treasure Spheres
-                </div>
-                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
-                  {summary.spheresDone}/{summary.spheresTotal}
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateView('treasure-hunter')}
-                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
-              >
-                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
-                  Treasure Hunter
-                </div>
-                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
-                  {summary.treasureDone}/{summary.treasureTotal}
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateView('missions')}
-                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
-              >
-                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
-                  Hunts (5★)
-                </div>
-                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
-                  {summary.missionsDone}/{summary.missionsTotal}
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigateView('achievements')}
-                className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
-              >
-                <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
-                  {platform === 'ps3' ? 'Trophies' : 'Achievements'}
-                </div>
-                <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
-                  {achievementProgress.done}/{achievementProgress.total}
-                </div>
-              </button>
+              {(playstyle === 'story'
+                ? [
+                    { label: 'Key Spheres', value: `${summary.spheresDone}/${summary.spheresTotal}`, onClick: () => onOpenWalkthrough(normalizedChapterId) },
+                    { label: 'Story Goals', value: `${summary.walkthroughDone}/${summary.walkthroughTotal}`, onClick: () => onOpenWalkthrough(normalizedChapterId) },
+                    { label: 'Open Cutoffs', value: `${unreviewedCutoffs.length}/${allCutoffs.length}`, onClick: () => onNavigateView('missables') },
+                    { label: 'Missable Spheres', value: `${summary.missableSpheresRemaining} left`, onClick: () => onNavigateView('missables') },
+                  ]
+                : [
+                    playstyle === 'platinum'
+                      ? { label: 'Loremaster', value: `${summary.intelDone}/${summary.intelTotal}`, onClick: () => onNavigateView('datalog') }
+                      : { label: 'Treasure Spheres', value: `${summary.spheresDone}/${summary.spheresTotal}`, onClick: () => onOpenWalkthrough(normalizedChapterId) },
+                    { label: 'Treasure Hunter', value: `${summary.treasureDone}/${summary.treasureTotal}`, onClick: () => onNavigateView('treasure-hunter') },
+                    { label: 'Hunts (5★)', value: `${summary.missionsDone}/${summary.missionsTotal}`, onClick: () => onNavigateView('missions') },
+                    { label: platform === 'ps3' ? 'Trophies' : 'Achievements', value: `${achievementProgress.done}/${achievementProgress.total}`, onClick: () => onNavigateView('achievements') },
+                  ]
+              ).map(({ label, value, onClick }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={onClick}
+                  className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
+                >
+                  <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
+                    {label}
+                  </div>
+                  <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
+                    {value}
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
 
@@ -357,6 +350,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 <h2 className="font-display text-xl font-bold uppercase leading-snug tracking-[0.04em] text-[#0f1c2e] dark:text-sky-50">
                   {nextCutoff.title}
                 </h2>
+                <RecoveryBadge status={nextCutoff.recovery} />
 
                 <div className="space-y-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   <p>
@@ -430,7 +424,13 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-7">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 md:col-span-7">
+            <div className="space-y-1">
+              <PlaystyleSelect playstyle={playstyle} />
+              <span className="block text-[11px] text-[#4a627d] dark:text-slate-400">
+                Local to this browser; never hides missables.
+              </span>
+            </div>
             <label className="space-y-1 text-xs">
               <span className="font-display font-bold uppercase tracking-wider text-[#4a627d] dark:text-sky-200/80">Game version</span>
               <select

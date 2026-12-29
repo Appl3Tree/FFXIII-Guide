@@ -1,4 +1,5 @@
 import type { ParadigmSetup, WalkthroughAreaSection, WalkthroughBlock } from '../../types/guide';
+import { shopWave } from './shopWave';
 
 const walk = (text: string): WalkthroughBlock => ({ kind: 'prose', text });
 const pickup = (id: string, note?: string): WalkthroughBlock =>
@@ -112,6 +113,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
     cutoffWarning:
       'Open all three Metrostile spheres before dropping into Nutriculture. Before the final platform and street elevator, collect both switch-room pairs and finish Lucidon Intel.',
     narrative: [
+      shopWave('At Palumpolum entry, Unicorn Mart adds Holy Water (100 Gil). B&W Outfitters adds Star Pendant (3,000), and Lenora’s Garage adds Bomb Fragment (430), Ceramic Armor (660), Passive Detector (840), and Turbojet (840).', 'Consider 3–5 Holy Waters for Curse from PSICOM Predators. Wait for the free Star Pendant in Chapter 8 and Chapter 9 Crankshafts for upgrades.'),
       {
         kind: 'prep',
         title: 'Metrostile Entry — Crystarium Stage 5',
@@ -122,9 +124,6 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         ],
         equipment: [
           'Put an HP bangle on Hope for the early bursts. Keep Gladius on Lightning as Commando, and keep Chapter 5’s free Hawkeye on Hope—it is his best Magic/Medic story weapon (18 → 193 Magic at ★, synthesizes Magic Wall with Magician’s/Shaman’s Mark, and upgrades via Perovskite to Eagletalon).',
-        ],
-        shop: [
-          'Unicorn Mart adds Holy Water (100 Gil, cures Curse—handy against PSICOM Predators ahead; pick up a few if needed). B&W Outfitters adds Star Pendant (3,000 Gil—skip, free in Chapter 8). Lenora’s Garage adds Ceramic Armor (660), Passive Detector (840), Bomb Fragment (430), and Turbojet (840)—skip buying components until Chapter 9 Crankshafts.',
         ],
         deck: [
           {
@@ -743,8 +742,13 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Vanille: SAB → Stage 5 Imperil (400 CP—very first Stage 5 node!) and Accessory slot (400 CP branch), then Stage 6 Dispel (1,040 CP branch) as CP allows; RAV → Blizzard; MED → backfill Esuna and Cura for the tower fight.',
         ],
         equipment: ['Use Belladonna Wand on Vanille if you picked it up in Chapter 6. Leave later gear swaps until the Clock Tower Save Station.'],
-        shop: ['Nautilus shop stock: Plautus’s Workshop opens its 6-weapon catalog (skip—all six were free in Ch. 6–7 spheres). Creature Comforts adds tier-2 80-Gil organics (Fragrant Oil, Barbed Tail, Bestial Claw, Vibrant Ooze, Iron Shell—36× Vibrant Ooze, Barbed Tail, or Sturdy Bone reaches a 3× EXP multiplier). Magical Moments adds Guardian Amulet (5,000 Gil—skip, free at The Clock Tower ahead).'],
       },
+      shopWave(
+        'The Chapter 7 assault-airship victory opens Plautus’s Workshop. Its first stock and two other waves are available at Nautilus Station.',
+        'Plautus’s Workshop: Axis Blade (15,000 Gil), Procyons (30,000), Paladin (20,000), Airwing (10,000), Belladonna Wand (31,200), and Gae Bolg (13,100). All six were available free; shop only to replace one you missed.',
+        'Creature Comforts Wave 2: Fragrant Oil, Barbed Tail, Bestial Claw, Vibrant Ooze, Iron Shell (80 Gil each). If upgrading, 36 Sturdy Bones, Vibrant Oozes or Barbed Tails give 3× EXP.',
+        'Magical Moments: Guardian Amulet (5,000 Gil). Take the free Clock Tower sphere instead.',
+      ),
       walk('Save at Nautilus Station. Walk up the stairs to the map marker, then take Festival Road to the Save Station at the Nautilift Concourse. Use Board at the lift marked on your map; the other lift returns to the station.'),
       walk('After the Park Square scene, look back toward where you arrived. Take the separate spiral path past the large chocobo, away from the hallway to the marker.'),
       pickup('sph-ch08-01', 'At the dead end beyond the full-sized chocobo.'),
@@ -827,7 +831,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Once ready, go uphill from the Save Station toward the marker.',
         ],
       },
-      walk('The Motherlode unlocks on victory (stocks transformation catalysts: Millerite 3,000; Rhodochrosite 8,000; Cobaltite 17,000; Perovskite 30,000; Uraninite 45,000 in full Chapter 9 stock). Hold off on buying catalysts until Chapters 9–11 unless you are ready to transform Hawkeye, Bladed Lance, or Belladonna Wand.'),
+      walk('The Clock Tower victory awards The Motherlode pass. Its catalyst stock opens in Chapter 9.'),
     ],
   },
   {
@@ -878,6 +882,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
     safeTitle: 'Flagship Infiltration',
     party: 'Lightning / Hope / Fang',
     cutoffWarning: 'Take Lifesaber, Ember Ring, and Pandoran Spear on your first Crew Corridors pass. The corridor door is still open when control returns from Cargo Access; do not go to the Rotary Shaft exit marker until done.',
+    cutoffRecovery: 'temporary',
     narrative: [
       {
         kind: 'prep',
@@ -888,11 +893,13 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
           'Fang (Stage 6): advance COM damage, then prioritize SAB → Dispel (1,200 CP, first node) for buffing enemies and Curse (1,200 CP; Cursega 1,200 CP branch), plus SEN → Steelguard (1,200 CP, first node) and Renew (1,200 CP). Save Snow’s CP decisions for Bridge Access.',
         ],
         equipment: ['Keep an HP bangle on Hope, a Magic boost on Lightning, and Strength on Fang. Free up shared accessories from Snow if he is still wearing them.'],
-        shop: [
-          'Palamecia shop expansions: Unicorn Mart stocks Potions, Painkillers (100 Gil, cures Pain), and Mallets (100 Gil, cures Fog—handy against Raiders).',
-          'B&W Outfitters adds Titanium Bangle (3,600), Brawler’s Wristband (3,000), and Shaman’s Mark (3,000)—strong buys if you want extra HP or offense for the Chapter 9 finale. Lenora’s Garage adds Crankshaft (840 Gil—best Gil-to-EXP mechanical component before Chapter 11 Superconductors), plus Liquid Crystal Lens (320), Epicyclic Gear (320), and Ring Joint (840).',
-        ],
       },
+      shopWave(
+        'Chapter 9 opens The Motherlode catalogue (pass from the Clock Tower) and expands three other shops.',
+        'The Motherlode: Millerite (3,000 Gil), Rhodochrosite (8,000), Cobaltite (17,000), Perovskite (30,000), and Uraninite (45,000). Buy only the catalyst for a weapon or accessory at ★.',
+        'B&W Outfitters: Titanium Bangle (3,600), Brawler’s Wristband, Shaman’s Mark and Glass Orb (3,000 each). Lenora’s Garage: Crankshaft and Ring Joint (840 each), Liquid Crystal Lens and Epicyclic Gear (320 each).',
+        'Recommended: Painkiller and Mallet at Unicorn Mart (100 Gil each) for Pain and Fog. If the chapter finale is giving you trouble, feed 36 Sturdy Bones or Vibrant Oozes (2,880 Gil total) for 3× EXP, followed by Crankshafts (840 each) in one batch. Prioritize Hope’s Hawkeye, Fang’s Bladed Lance or the Strength/Magic accessories.',
+      ),
       walk('Talk to Rygdea at the end of the Lindblum walkway. The landing scene starts the forced fight immediately.'),
       fight('Short-field Landing Deck: forced landing fight', 'The scene drops you straight into one Infiltrator and two Raiders. Use the preset deck, cast Libra as TP permits, and take out the Infiltrator first. Both appear again just ahead.', ['intel-011', 'intel-004']),
       {

@@ -15,6 +15,7 @@ import { TreasureUpgradeTreeSvg } from '../svg/TreasureUpgradeTreeSvg';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { GameIcon, MenuCursor, type GameIconName } from '../ui/GameIcons';
+import { RecoveryBadge } from '../ui/RecoveryBadge';
 import { TrapBadge } from '../ui/ScopeBadge';
 import { SpoilerText } from '../ui/SpoilerText';
 
@@ -328,13 +329,20 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
 
                   {chain.trapWarning && (
                     <div className="border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
-                      <p
+                      <div
                         className={`${
                           chain.trapSeverity === 'fatal' ? 'callout-danger' : 'callout-warn'
-                        } text-xs leading-relaxed text-slate-800 dark:text-slate-200`}
+                        } space-y-1.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200`}
                       >
-                        {redactSpoilers(chain.trapWarning, spoilerSafe)}
-                      </p>
+                        <RecoveryBadge
+                          status={
+                            chain.id === 'chain-elemental-rings' || chain.id === 'chain-auto-buffs'
+                              ? 'dismantle-backup'
+                              : 'permanent'
+                          }
+                        />
+                        <p>{redactSpoilers(chain.trapWarning, spoilerSafe)}</p>
+                      </div>
                     </div>
                   )}
 

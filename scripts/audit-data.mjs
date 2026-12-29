@@ -40,7 +40,7 @@ const achievements = await loadModule(path.join(root, 'src/data/achievements.ts'
 const labels = await loadModule(path.join(root, 'src/lib/labels.ts'));
 const builds = await loadModule(path.join(root, 'src/data/characterBuilds.ts'));
 const { paradigmName } = await loadModule(path.join(root, 'src/data/paradigmNames.ts'));
-const { bookmarkChapterId } = await loadModule(path.join(root, 'src/lib/walkthroughRoute.ts'));
+const { bookmarkChapterId, indexRoute, getGateRemaining } = await loadModule(path.join(root, 'src/lib/walkthroughRoute.ts'));
 
 // 1. Chapter count & numbering
 if (walkthrough.WALKTHROUGH_CHAPTERS.length !== 13) {
@@ -326,6 +326,10 @@ for (const [chId, chSections] of sectionsByChapter.entries()) {
             guardedSphereIds.add(id);
           }
         }
+        for (const id of block.guardedSphereIds ?? []) {
+          if (sphereChapterById.get(id) !== chId) errors.push(`${sec.id} guards sphere ${id} outside its chapter`);
+          else guardedSphereIds.add(id);
+        }
         for (const id of block.requiredIntelIds ?? []) {
           if (!seenIntelBeforeGate.has(id)) errors.push(`${sec.id} gate "${block.title}" asks for Intel ${id} before any listed encounter`);
         }
@@ -360,11 +364,20 @@ if (inlineBosses.length !== validBossIds.size || new Set(inlineBosses).size !== 
   errors.push(`Expected one inline anchor per catalog boss (${validBossIds.size}); got ${inlineBosses.length} rows / ${new Set(inlineBosses).size} unique`);
 }
 const missableSphereIds = spheres.TREASURE_SPHERES.filter((sphere) => sphere.missable).map((sphere) => sphere.id);
-// At the Plaza, the point of no return is touching the glass while the turtle lives.
-// Completing the two pickups is not a valid precondition for taking the safe bypass.
-const guardedByGlassDecision = new Set(['sph-ch12-13', 'sph-ch12-14']);
 for (const id of missableSphereIds) {
-  if (!guardedSphereIds.has(id) && !guardedByGlassDecision.has(id)) errors.push(`Missable sphere ${id} has no live cutoff after its pickup`);
+  if (!guardedSphereIds.has(id)) errors.push(`Missable sphere ${id} has no authored cutoff`);
+}
+const liveSphereCoverage = new Set();
+for (const sections of sectionsByChapter.values()) {
+  const { gates } = indexRoute([...sections].sort((a, b) => a.order - b.order));
+  for (const gate of gates.values()) {
+    for (const { id, kind } of getGateRemaining(gate, '100%', () => false)) {
+      if (kind === 'sphere') liveSphereCoverage.add(id);
+    }
+  }
+}
+for (const id of validSphereIds) {
+  if (!liveSphereCoverage.has(id)) errors.push(`True 100% can clear a chapter without checking sphere ${id}`);
 }
 const missableCheckpointIds = walkthrough.WALKTHROUGH_CHAPTERS.flatMap((chapter) => chapter.checkpoints.filter((cp) => cp.tags.includes('missable')).map((cp) => cp.id));
 for (const [kind, actual, indexed] of [

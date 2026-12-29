@@ -16,6 +16,10 @@ export type TrapSeverity =
 
 export type GuidePlatform = 'ps3' | 'pc' | 'xbox';
 
+export type PlaystyleMode = 'story' | 'platinum' | '100%';
+
+export type RecoveryStatus = 'permanent' | 'clear-save' | 'dismantle-backup' | 'temporary';
+
 export type ReferenceTab = 'bestiary' | 'items' | 'analects' | 'trophies' | 'farming';
 
 export type ActiveView =
@@ -93,12 +97,21 @@ export interface ParadigmSetup {
   isDefault?: boolean;
 }
 
+export interface BossQuickCard {
+  weakness: string;
+  immunity: string;
+  reward: string;
+  stagger: string;
+  warning: string;
+}
+
 export interface BossEncounter {
   id: string;
   name: SpoilerString;
   location: string;
   weaknesses: string;
   staggerNotes: string;
+  quickCard: BossQuickCard;
   recommendedParty: string;
   partyOrder?: string[];
   paradigms: ParadigmSetup[];
@@ -150,6 +163,7 @@ export type WalkthroughBlock =
       scanRule: string;
       intelIds: string[];
       notes?: Record<string, string>;
+      quickCard?: BossQuickCard;
     }
   | {
       /** Inline Boss / Trial card placed at the exact moment the fight occurs */
@@ -173,7 +187,12 @@ export type WalkthroughBlock =
       title: string;
       trigger: string;
       access?: 'temporary' | 'changed';
+      recovery?: RecoveryStatus;
       requiredSphereIds: string[];
+      /** Conditional pickups guarded by this decision, even if their route directions appear afterward. */
+      guardedSphereIds?: string[];
+      /** Chapter departure can follow optional detours whose directions are printed later. */
+      includeChapterPickups?: boolean;
       requiredIntelIds?: string[];
       requiredCheckpointIds?: string[];
       unequipReminder?: string;
@@ -202,6 +221,7 @@ export interface WalkthroughAreaSection {
   party: string;
   partyReal?: string;
   cutoffWarning?: string;
+  cutoffRecovery?: RecoveryStatus;
   optional?: boolean;
   narrative: WalkthroughBlock[];
 }
@@ -221,6 +241,7 @@ export interface WalkthroughCheckpoint {
 export interface PointOfNoReturnBanner {
   id: string;
   severity: 'critical' | 'warning' | 'info';
+  recovery?: RecoveryStatus;
   title: string;
   when: string;
   consequence: string;

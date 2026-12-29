@@ -66,6 +66,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch01-manasvin',
+        quickCard: {
+          weakness: 'Normal attacks; elemental abilities are not available.',
+          immunity: 'None that change the opening plan.',
+          reward: 'Potions after Round 2.',
+          stagger: 'Use two Attacks per bar; do not chase Stagger.',
+          warning: 'Heal with a Potion if Wave Cannon drops either character low.',
+        },
         name: { safe: 'Manasvin Warmech', real: 'Manasvin Warmech', isSpoiler: false },
         location: 'Hanging Edge Viaduct',
         weaknesses: 'Use normal attacks; you cannot exploit elemental weaknesses in the opening battle.',
@@ -138,6 +145,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch02-anima',
+        quickCard: {
+          weakness: 'No elemental weakness; destroy the two 300-HP arms first.',
+          immunity: 'Core counters melee above 50% HP while the arms remain.',
+          reward: 'Doctor’s Code (one of three).',
+          stagger: '300%; both arms down forces Initiating Regeneration and stops the counters.',
+          warning: 'Potions before Resonant Magic below 50% HP; keep removing regrown arms.',
+        },
         name: { safe: 'Chapter 2 Sanctum Core', real: 'Anima', isSpoiler: true },
         location: 'Inner Sanctum',
         weaknesses: 'No elemental weaknesses; destroy both 300-HP Manipulators to stop their AoE attacks and force Initiating Regeneration.',
@@ -149,7 +163,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'When both arms fall, unload full ATB bars into the core during Initiating Regeneration while it cannot counter.',
           'Below 50% HP, Magical Projection signals both Manipulators to fire Resonant Magic (party-wide AoE). Top off with a Potion whenever HP dips below roughly 150, and clear regenerating arms immediately.',
         ],
-        dropsAndRewards: 'Doctor’s Code (Common drop — keep for Treasure Hunter!)',
+        dropsAndRewards: 'Guaranteed Doctor’s Code — equip it on the leader for stronger Potions.',
       },
     ],
   },
@@ -218,6 +232,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch03-warmech',
+        quickCard: {
+          weakness: 'Lightning and Water.',
+          immunity: 'Libra is still locked; victory fills Intel.',
+          reward: 'Digital Circuit.',
+          stagger: '160%; press the chain during its six Plasma Bursts.',
+          warning: 'Start in Solidarity for Wave Cannon → Crystal Rain.',
+        },
         name: { safe: 'Manasvin Warmech (Rematch)', real: 'Manasvin Warmech (Ch. 3 Rematch)', isSpoiler: false },
         location: 'Lake Bresha — A Silent Maelstrom',
         weaknesses: 'Weak to Lightning and Water. Libra is still locked until the Alpha Behemoth ahead, and winning completes this new Bestiary entry automatically.',
@@ -236,6 +257,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch03-garuda',
+        quickCard: {
+          weakness: 'Wind.',
+          immunity: 'Null Earth; Round 2 Barrier cuts damage by 90%.',
+          reward: 'Up in Arms pass, Silver Bangle and Stage 2.',
+          stagger: '170%; use Aero to break the Round 2 Barrier.',
+          warning: 'Round 2: four Shock Breaths, then Hellstorm Bolt. Heal before the fifth turn.',
+        },
         name: { safe: 'Chapter 3 Winged Mech', real: 'Garuda Interceptor', isSpoiler: true },
         location: 'Lake Bresha Ruins',
         weaknesses: 'Weak to Wind; nullifies Earth. Round 2 opens with Barrier (90% physical and magical resistance) until staggered.',
@@ -255,6 +283,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch03-shiva',
+        quickCard: {
+          weakness: 'Blizzard during ATB Charge; guard to fill Gestalt.',
+          immunity: 'Fill Gestalt instead of trying to KO the attacker.',
+          reward: 'Snow’s Eidolith and fourth ATB segment.',
+          stagger: 'RAV in charge windows; SEN for the four-attack combo.',
+          warning: 'Doom: 180 seconds. Guard before Pirouette or Wheel Grind.',
+        },
         name: { safe: 'Snow’s Gestalt Trial', real: 'Shiva Sisters (Nix & Stiria)', isSpoiler: true },
         location: 'Lake Bresha Crystallized Basin',
         weaknesses: 'Won by filling the Gestalt Gauge before the 180-second Doom timer expires rather than reducing HP to zero.',
@@ -334,6 +369,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch04-dreadnought',
+        quickCard: {
+          weakness: 'Deprotect and Deshell (100% susceptible).',
+          immunity: 'Halves Physical and Magic.',
+          reward: 'Omni-kit, Lenora’s Garage pass and Stage 3.',
+          stagger: '200% both rounds. Reapply debuffs to force long Steam Clean pauses.',
+          warning: 'Guard/heal for Pulverize in Round 1 and Wrecking Ball in Round 2.',
+        },
         name: { safe: 'Chapter 4 Heavy Walker', real: 'Dreadnought', isSpoiler: true },
         location: 'Vile Peaks Salvage Yard',
         weaknesses: 'No elemental weaknesses; 50% physical and magical resistance, 100% vulnerable to Deprotect and Deshell.',
@@ -349,6 +391,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch04-odin',
+        quickCard: {
+          weakness: 'Cure real HP damage; build chain during Ullr’s Shield.',
+          immunity: 'Ullr’s Shield cuts HP damage by 90%.',
+          reward: 'Lightning’s Eidolith and fourth ATB segment.',
+          stagger: 'Fill Gestalt with healing and chain; press the prompt as soon as it appears.',
+          warning: 'Doom: 180 seconds. Refresh Protect/Shell and heal ahead of the next combo.',
+        },
         name: { safe: 'Lightning’s Gestalt Trial', real: 'Odin', isSpoiler: true },
         location: 'Vile Peaks Ravine',
         weaknesses: '180-second Doom timer; the Gestalt Gauge fills fastest from Lightning healing wounded allies and building chain.',
@@ -420,6 +469,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch05-aster',
+        quickCard: {
+          weakness: 'Use the opposite of the named Exoproofing element (200%).',
+          immunity: 'Absorbs the active Exoproofing element; cancel queued spells of that element.',
+          reward: 'Tungsten Bangle, Creature Comforts pass (stock in Ch. 6) and Stage 4.',
+          stagger: '200%; aim for Ice, Lightning or Water phase so both allies can exploit it.',
+          warning: 'Efflorescence hits the party; below half HP, watch for Bulb Smash.',
+        },
         name: { safe: 'Chapter 5 Bio-Specimen', real: 'Aster Protoflorian', isSpoiler: true },
         location: 'Bioweapons Upper Arena',
         weaknesses: '129,600 HP; halves all elements at the start. Exoproofing absorbs the named element (and grants its En-effect) while exposing a 200% weakness to the opposite element.',
@@ -431,7 +487,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
           'Shift to War & Peace (COM/MED) or toss a Potion before Efflorescence or Bulb Smash can drop either ally, and cancel queued spells whenever Exoproofing rotates to an absorbed element.',
           'Wait for Exoproofing: Ice, Lightning, or Water, push to Stagger in Dualcasting (shifting between two Dualcasting slots every ~12 seconds grants a free ATB Refresh), then move to Slash & Burn past ~500% chain so Lightning’s Launch stunlocks it. (Lightning’s Eidolon finisher can also instant-kill it around half HP above 900% chain.)',
         ],
-        dropsAndRewards: 'Unlocks Crystarium Stage 4',
+        dropsAndRewards: 'Tungsten Bangle, Creature Comforts pass (stock opens in Chapter 6) and Crystarium Stage 4.',
       },
     ],
   },
@@ -501,6 +557,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch06-enki-enlil',
+        quickCard: {
+          weakness: 'Lightning twin: Water. Water twin: Lightning. Both: Poison, Deprotect, Deshell.',
+          immunity: 'Lightning twin nulls Lightning; water twin nulls Water.',
+          reward: 'Riptide Ring, Fulmen Ring and Stage 5.',
+          stagger: 'Stagger one at a time. Kill the lightning twin first; avoid double Bellow below 70%.',
+          warning: 'Clear Deprotect after Thunderburst/Waterburst. Heal immediately on Enraged.',
+        },
         name: { safe: 'Chapter 6 Twin Beasts', real: 'Enki & Enlil', isSpoiler: true },
         location: 'Hemmed in Stone',
         weaknesses: 'Weakness split: Enlil (70,200 HP) is weak to Water and immune to Lightning; Enki (70,200 HP) is weak to Lightning and immune to Water. Both are vulnerable to Poison, Deprotect, and Deshell.',
@@ -741,6 +804,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch10-raines',
+        quickCard: {
+          weakness: 'Slow, Deprotect and Deshell.',
+          immunity: 'Guard cuts damage; Metamorphose cleanses debuffs.',
+          reward: 'Tetradic Crown, Moogleworks pass and Stage 8.',
+          stagger: '300%; Stagger in Offensive or Recovery Shift, not Defensive Shift.',
+          warning: 'Combat Clinic on Metamorphose below 60% HP: Seraphic Ray dispels party buffs.',
+        },
         name: { safe: 'Chapter 10 Cavalry Officer', real: 'Cid Raines', isSpoiler: true },
         location: 'Fifth Ark Upper Chamber',
         weaknesses: '226,800 HP (Stagger 300%). No elemental weaknesses; vulnerable to Slow, Deprotect, and Deshell (cleansed on Metamorphose).',
@@ -756,6 +826,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch10-bahamut',
+        quickCard: {
+          weakness: 'Slow, Curse and defense debuffs.',
+          immunity: 'Win by Gestalt, not by draining HP.',
+          reward: 'Fang’s Eidolith and fourth ATB segment.',
+          stagger: 'Chain and debuff between combos; use Sentinel to endure attacks and fill Gestalt.',
+          warning: 'Doom: 180 seconds. Guard launching Whirlwind, Ignis and Inferno.',
+        },
         name: { safe: 'Fang’s Gestalt Trial', real: 'Bahamut', isSpoiler: true },
         location: 'Fifth Ark Lower Arena',
         weaknesses: 'Doom 180s. Gestalt fills by amassing chain bonuses, enduring attacks as Sentinel, and inflicting Saboteur debuffs (100% vulnerable to Slow and Curse).',
@@ -788,6 +865,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       {
         id: 'ponr-ch11-scenes',
         severity: 'warning',
+        recovery: 'clear-save',
         title: 'Chapter 11 — Optional Yaschas scene & temporary departure',
         when: 'Boarding the airship after the Chapter 11 end boss',
         consequence:
@@ -845,6 +923,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch11-alexander',
+        quickCard: {
+          weakness: 'Heal wounds and buff the party to build Gestalt.',
+          immunity: 'HP damage is not the win condition.',
+          reward: 'Hope’s Eidolith and extra ATB segment.',
+          stagger: 'Build chain for two bars during Lofty Challenge; press Gestalt when full.',
+          warning: 'Doom: 180 seconds. Guard and heal for Blast Punch → Explosive Fist.',
+        },
         name: { safe: 'Hope’s Gestalt Trial', real: 'Alexander', isSpoiler: true },
         location: 'Vallis Media',
         weaknesses: 'Doom 180s. Gestalt fills by amassing chain bonuses, healing wounded allies (MED), and strengthening allies (SYN).',
@@ -860,6 +945,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch11-hecatoncheir',
+        quickCard: {
+          weakness: 'Deprotect, Deshell and Imperil (100% susceptible).',
+          immunity: 'Immune to Slow.',
+          reward: 'Vanille’s Eidolith and extra ATB segment.',
+          stagger: 'Build chain during the 20s Looming Wrath pause; repeat SAB spells manually.',
+          warning: 'Doom: 180 seconds. Heal and guard after the pause for its attacks and Counter.',
+        },
         name: { safe: 'Vanille’s Gestalt Trial', real: 'Hecatoncheir', isSpoiler: true },
         location: 'Mah’habara — Flower-filled Fissure',
         weaknesses: 'Doom 180s. Gestalt fills by amassing chain bonuses, healing wounded allies (MED), and inflicting Saboteur debuffs (100% vulnerable to Deprotect, Deshell, and Imperil; immune to Slow).',
@@ -875,6 +967,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch11-dahaka',
+        quickCard: {
+          weakness: 'Imperil; Deprotect and Slow work best while Staggered.',
+          immunity: 'Absorbs the previous storm pair (Fire + Lightning or Ice + Water).',
+          reward: 'Tetradic Tiara and Mission 27 unlocked.',
+          stagger: '320%; a timed Stagger interrupts all four signature casts and collapses it for 30 seconds.',
+          warning: 'Guard Foul Utterance. Below 50%, cleanse and rebuff after Diluvial Plague.',
+        },
         name: { safe: 'Chapter 11 Tower Apex Guardian', real: 'Dahaka', isSpoiler: true },
         location: 'Taejin’s Tower — Apex',
         weaknesses: '2,314,800 HP (Stagger 320%). Affinities shift after its elemental storms; use Imperil for magic damage, and exploit its 100% Deprotect and 50% Slow vulnerability while Staggered.',
@@ -890,6 +989,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch11-barthandelus2',
+        quickCard: {
+          weakness: 'Imperil, Deprotect, Deshell and Slow.',
+          immunity: 'Apoptosis cleanses its debuffs and strips your buffs.',
+          reward: 'Goddess’s Favor, Analect XII and Stage 9.',
+          stagger: '300%; the face reveal at 50% HP resets chain.',
+          warning: 'Combat Clinic for Thanatosian Laughter; reapply the most important buffs after Apoptosis.',
+        },
         name: { safe: 'Chapter 11 Bridge Boss', real: 'Barthandelus (2nd Encounter)', isSpoiler: true },
         location: 'Ch. 11 Terminus Village — Rust-eaten Bridge',
         weaknesses: '3,307,500 HP (Stagger 300%). Vulnerable to Imperil, Deprotect, Deshell, and Slow — reapply them right after Apoptosis.',
@@ -965,6 +1071,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch12-proudclad',
+        quickCard: {
+          weakness: 'No innate weakness; exploit permanent Deprotect/Deshell after Limiters Deactivated.',
+          immunity: 'Halves all six elements and is immune to Saboteur debuffs.',
+          reward: 'Royal Armlet and Eden Pharmaceuticals pass.',
+          stagger: '150%; below 60% HP it fully heals. Mode changes reset chain.',
+          warning: 'Guard Oneiric Maelstrom on the ground and Retaliatory Strike as air Stagger ends.',
+        },
         name: { safe: 'Chapter 12 Armored Frame', real: 'Proudclad (2nd Encounter)', isSpoiler: true },
         location: 'Capital Grand Hall',
         weaknesses: '3,570,000 HP (Stagger 150%). Halves all six elements; immune to all Saboteur debuffs.',
@@ -1048,6 +1161,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
     bosses: [
       {
         id: 'boss-ch13-wladislaus',
+        quickCard: {
+          weakness: '200% elemental damage. En-spell + Physical Commando attacks.',
+          immunity: 'Halves Magic.',
+          reward: 'The next Tesseract layout opens.',
+          stagger: '999%; skip ordinary Stagger and apply Deprotect.',
+          warning: 'Guard Mounting Contempt immediately. Later charges drop from 7s to 5s to 3s.',
+        },
         name: { safe: 'Tesseract Knight Mini-Boss', real: 'Wladislaus', isSpoiler: true },
         location: 'Tesseracts',
         weaknesses: '734,500 HP (Stagger 999%). Takes 200% damage from all six elements and 100% from Physical while halving Magic — pair an En-spell with Physical Commandos.',
@@ -1062,6 +1182,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch13-tiamat',
+        quickCard: {
+          weakness: 'Grounded: Deprotect, Deshell, Slow, Poison, Imperil, Daze and Launch.',
+          immunity: 'Airborne: immune to status ailments. Lift-off cleanses debuffs.',
+          reward: 'Imperial Armlet and access to the Narthex.',
+          stagger: '200%; Descent and Lift-off both reset chain. Launch during ground Stagger.',
+          warning: 'Guard Photon Blaster; Pinpoint Beam and Laser Rain dispel buffs per hit.',
+        },
         name: { safe: 'Tesseract Final Gatekeeper', real: 'Tiamat Eliminator', isSpoiler: true },
         location: 'Final Tesseract Platform',
         weaknesses: '3,825,000 HP (Stagger 200%). Airborne phase is immune to all status ailments; Grounded phase is vulnerable to Deprotect, Deshell, Slow, Poison, Imperil, Daze, and Launch.',
@@ -1077,6 +1204,13 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
       },
       {
         id: 'boss-ch13-final',
+        quickCard: {
+          weakness: 'Fight 1: non-elemental. Fight 2: Poison (~21,700 HP/sec). Fight 3: Death has 0% resistance in Stagger.',
+          immunity: 'Fight 1 halves all elements. Fight 3 takes no damage outside Stagger.',
+          reward: 'Clear Save and Stage 10; only Fight 3 counts for Superstar.',
+          stagger: '250% → 400% → 500%. Break Fight 3’s chain threshold before Temporal Hollow resets it at 70s.',
+          warning: 'Fight 1: Laughter → Ultima. Fight 2: pre-shift for Merciless Judgment (99% current HP) and resist Progenitorial Wrath’s Instant Death. Fight 3: Doom 420s.',
+        },
         name: { safe: 'Final Story Gauntlet (Superstar 5★ Target)', real: 'Barthandelus (3rd) → Orphan (1st & 2nd Forms)', isSpoiler: true },
         location: 'Nascent Throne (Narthex)',
         weaknesses: 'Fight 1 (5,227,500 HP, Stagger 250%): halves all 6 elements, takes 100% Phys/Mag. Fight 2 (6,780,000 HP, Stagger 400%): vulnerable to Poison (99% res, 0.32% max HP/sec drain). Fight 3 (3,390,000 HP, Stagger 500%, Doom 420s): immune to all damage outside Stagger; 0% Death resistance while Staggered.',

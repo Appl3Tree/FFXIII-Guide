@@ -1,4 +1,5 @@
 import type { WalkthroughAreaSection } from '../../types/guide';
+import { shopWave } from './shopWave';
 
 export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
   {
@@ -44,15 +45,17 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
           'Lightning (Stage 2): RAV → Sparkstrike (180 CP: Mag 3 → Sparkstrike) and Aquastrike (+270 CP) shred Thexterons, Watchdrones, Soldiers, and Uhlans. In COM, take Faultsiphon (270 CP into Stage 2) for free ATB when hitting weaknesses or debuffed targets. Launch and Lightning’s Medic are not open yet.',
           'Hope (Stage 2): SYN → Shell (540 CP total from Stage 1 start: 360 CP Stage 1 + 180 CP Stage 2) alongside his starting Protect before the upcoming trial, then RAV → Aero (90 CP into Stage 2).',
         ],
-        shop: [
-          'B&W Outfitters adds Silver Bangle (800 Gil), Black Belt (4,500 Gil), and Rune Bracelet (4,500 Gil). Skip Black Belt (free in Another Man’s Treasure) and Rune Bracelet (steep price); buying one extra Silver Bangle (800 Gil) is optional if you want a third +100 HP bangle alongside Chapter 3’s two free copies.',
-        ],
         deck: [
           { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Start with Lightning’s attacks to hold the chain in place.' },
           { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'After a Commando hit, or just after an ambush, push the chain up. Use Sparkstrike once learned.' },
           { name: 'War & Peace', roles: ['COM', 'MED'], usage: 'Switch early if either character takes a string of hits.' },
         ],
       },
+      shopWave(
+        'New Chapter 4 stock: the winged-mech victory in Chapter 3 opened Up in Arms, and B&W Outfitters expands at entry.',
+        'Up in Arms: Blazefire Saber and Vega 42s (2,000 Gil each), Wild Bear (1,800), Ninurta (2,800), Binding Rod (2,500). Skip these starting or free-sphere weapons.',
+        'B&W Outfitters: Silver Bangle (800), Black Belt and Rune Bracelet (4,500 each). One extra Silver Bangle is optional for +100 HP; take the free Black Belt ahead and save your Gil on the bracelet.',
+      ),
       { kind: 'prose', text: 'Save up the hill. Vault the low wreckage immediately to the right of the Save Station; do not just follow the story marker.' },
       {
         kind: 'encounters',
@@ -292,8 +295,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
           'Lightning unlocks Medic with Cure at 0 CP (sufficient for the upcoming trial). Defer COM → Launch (440 CP into Stage 3) and MED → Accessory slot (1,100 CP) until Chapter 5 if CP is tight.',
           'Sazh unlocks Commando with Attack and Ruin at 0 CP. Bank CP for COM → Blitz (1,140 CP: HP 1 → Str 1 → Blitz) in Scrap Processing—point-blank Blitz deletes Bombs and Gremlins. Neither new role was available during the walker battle.',
         ],
-        shop: ['Omni-kit unlocks Upgrade at Save Stations, and Lenora’s Garage opens with Polymer Emulsion (200), Insulated Cabling (280), Paraffin Oil (320), and Ferroelectric Film (460)—skip buying all four. Early components give poor EXP per Gil and Chapters 4–5 are tuned for Lv. 1 gear; save Gil and components for Chapters 7–11.'],
       },
+      shopWave('Winning both rounds against the heavy walker earns the Omni-kit (Upgrade at Save Stations) and opens Lenora’s Garage.', 'Polymer Emulsion (200 Gil), Insulated Cabling (280), Paraffin Oil (320), Ferroelectric Film (460). Skip all four; wait for Chapter 9 Crankshafts for better EXP per Gil.'),
       { kind: 'prose', text: 'Leave by the uphill metal tunnel and stop at the Mounds of Naught Save Station before walking farther.' },
     ],
   },
@@ -548,6 +551,11 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         scanRule: 'Scan the first Gremlin pack before it goes down. More appear at the reactor and in Chapter 6 if needed.',
         notes: { 'intel-094': '896 HP, 130% Stagger; weak to Fire, Lightning, and Wind, 50% Ice and Water resistance. The next three Gremlins guard the sphere.' },
       },
+      {
+        kind: 'callout', tone: 'tactics', title: 'Optional Shroud farm — Aegisol and Deceptisol Cancelling', fold: true,
+        body: 'Use the first two-Gremlin formation in the narrow Scrap Processing pass for Aegisol. Chapter 4’s base Shroud rate is 6%; wait for a 0★ battle rating before finishing the pair, then return to the Save Station area to respawn it.',
+        bullets: ['Deceptisol Cancelling: use a Deceptisol to pass a corridor unseen. Before its 30 seconds expire, touch a group and select Retry to recover the used Shroud. If the effect wears off before battle starts, this does not refund it.'],
+      },
       { kind: 'pickup', sphereIds: ['sph-ch04-17'], note: 'Open the sphere after the second Gremlin pack. Retain this second Ember Ring for fire resistance or the upgrade chain.' },
       {
         kind: 'encounters',
@@ -629,7 +637,6 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
           'Lightning (Stage 3): COM → Launch (440 CP) first to stunlock staggered Behemoths and the chapter boss, then RAV → Fire (440 CP) for Crawlers, Lobos, Specters, and Ice Exoproofing. Defer MED → Accessory slot (1,100 CP) until after Launch.',
         ],
         equipment: ['Give Hope the best spare HP Bangle; losing the leader ends the battle. Gladius helps Lightning’s physical damage, so skip buying weapons here.'],
-        shop: ['Unicorn Mart adds Antidote (100 Gil)—you loot 13 free Antidotes in Chapter 5, so only buy 5–10 if you run dry. B&W Outfitters adds Tungsten Bangle (1,500), Metal Armband (3,000), and Serenity Sachet (3,000)—skip all three (Metal Armband was free in Ch. 4 and Tungsten Bangle drops free from the Chapter 5 boss).'],
         deck: [
           { name: 'Slash & Burn', roles: ['RAV', 'COM'], isDefault: true, usage: 'Aim Hope’s Fira at a central enemy in a pack so Lightning can follow with Blitz.' },
           { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Push stagger once Lightning’s first hits have secured the chain.' },
@@ -638,6 +645,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
           { name: 'Double Dose', roles: ['MED', 'MED'], usage: 'Recover when both need healing; do not wait until Hope is already being juggled.' },
         ],
       },
+      shopWave('At Chapter 5 entry, Unicorn Mart adds Antidote (100 Gil). B&W Outfitters adds Tungsten Bangle (1,500), Metal Armband (3,000), and Serenity Sachet (3,000).', 'Use the free Antidotes on this route; restock only if you run out. Keep your free Metal Armband and take the other accessories from the route or boss reward.'),
       { kind: 'prose', text: 'Save at the entrance, then follow the walkway toward the first lift.' },
       {
         kind: 'encounters',
@@ -700,7 +708,12 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         crystarium: ['Before taking the lift, get Hope’s Fira and Lightning’s Launch if not yet learned. If there is spare CP, Fire in Lightning’s Ravager tree will help on the fire-weak packs ahead.'],
         equipment: ['Keep the free Antidotes ready; Hope has no Esuna at Stage 3. If his second slot is open, add a Black Belt or HP Bangle for the opening pens.'],
       },
-      { kind: 'prose', text: 'Confirm the two sphere detours and four Intel entries from this stretch, then take the lift down to Bioweapon Research Site D.' },
+      {
+        kind: 'gate-check', title: 'Before the lift to Research Site D',
+        trigger: 'Finish the earlier canopy and corridor detours and the last four scans before descending to Site D.',
+        requiredSphereIds: ['sph-ch05-01', 'sph-ch05-02'], requiredIntelIds: ['intel-060', 'intel-054', 'intel-058', 'intel-066'],
+      },
+      { kind: 'prose', text: 'Take the lift down to Bioweapon Research Site D.' },
     ],
   },
   {
@@ -786,12 +799,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         intelIds: ['intel-109', 'intel-115', 'intel-150'],
         scanRule: 'Clear the Barbed Specter and its two Crawlers, then sneak behind the Feral Behemoth at the fence. Finish their Bestiary entries here or in the next area.',
       },
-      {
-        kind: 'prep',
-        title: 'Magical Moments opens',
-        partyOrder: ['Lightning', 'Hope'],
-        shop: ['Defeating the fence guard unlocks Magical Moments with Auric Amulet (5,000 Gil)—skip it, since you already picked up a free Auric Amulet in Chapter 4 Scrap Processing.'],
-      },
+      shopWave('The Feral Behemoth at the exit barrier opens Magical Moments. Its Chapter 5 stock is Auric Amulet (5,000 Gil).', 'Skip it if you took the free Auric Amulet in Chapter 4 Scrap Processing. Watchman’s Amulet does not go on sale until Chapter 6.'),
       { kind: 'prose', text: 'Pass the opened barrier, descend the leaf, and save in Environmental Regulation.' },
       {
         kind: 'encounters',
@@ -930,9 +938,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         partyOrder: ['Lightning', 'Hope'],
         crystarium: ['Victory opens Stage 4. You can spend spare CP on Lightning’s Commando HP/damage or Hope’s Ravager spells, or leave it banked until they return.'],
         equipment: ['Keep the Tungsten Bangle from the boss and return any Spark Rings, HP accessories and Doctor’s Code to inventory for the incoming pair. Leave weapons equipped.'],
-        shop: ['Creature Comforts unlocks with its first 80-Gil organic tier (Wicked Fang, Thickened Hide, Enigmatic Fluid, Sturdy Bone, Scaled Wing). Skip buying for now—later, 36× Sturdy Bone (2,880 Gil) gives an instant 3× upgrade EXP multiplier before feeding mechanical components.'],
       },
-      { kind: 'prose', text: 'Save at Maintenance Exit after sorting the accessories.' },
+      { kind: 'prose', text: 'The specimen victory awards the Creature Comforts pass, but its first stock opens in Chapter 6. Save at Maintenance Exit after sorting accessories.' },
       {
         kind: 'gate-check',
         title: 'Leave Maintenance Exit',
@@ -962,7 +969,6 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
           'Sazh (Stage 4): SYN → Enthunder (145 CP), Enwater (145 CP), Accessory slot branch (145 CP), and Role Lv. 2 (330 CP). Finish COM → Blitz if skipped earlier; Haste, Enfrost, and Enfire are not available yet.',
         ],
         equipment: ['Give Vanille the spare Tungsten Bangle or your best HP accessory if she is fragile. Sazh can wear two accessories once his SYN node is open; Vanille stays at one slot until Stage 5.'],
-        shop: ['Sunleth entry stock: Creature Comforts sells 80-Gil organics (36× Sturdy Bone = 2,880 Gil for an instant 3× upgrade multiplier once you start upgrading). Up in Arms adds Edged Carbine (4,600), Deneb Duellers (3,900), Power Circle (4,500), Hawkeye (4,400), and Pearlwing Staff (2,300)—skip all five since you already looted them free. Magical Moments adds Watchman’s Amulet (5,000)—also skip.'],
         deck: [
           { name: 'Undermine', roles: ['SAB', 'RAV'], isDefault: true, usage: 'Good default for the opening flans: manually cast Deshell before switching to spells. Also useful in the first ambush against an armored beast.' },
           { name: 'Dualcasting', roles: ['RAV', 'RAV'], usage: 'Cast Fire/Fira against flans; use this after Deshell or an ambush for quick stagger.' },
@@ -970,6 +976,12 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
           { name: 'War & Peace', roles: ['MED', 'COM'], usage: 'Cure before a hard hit. Use Esuna against dangerous Deprotect once you learn it.' },
         ],
       },
+      shopWave(
+        'Three waves arrive at Sunleth’s first Save Station, not at the end of Chapter 5.',
+        'Creature Comforts Wave 1: Sturdy Bone, Wicked Fang, Thickened Hide, Enigmatic Fluid and Scaled Wing (80 Gil each). Once upgrading, feed exactly 36 Sturdy Bones (2,880 Gil) for a 3× EXP multiplier, then apply your mechanical components together.',
+        'Up in Arms Wave 2: Edged Carbine (4,600 Gil), Deneb Duellers (3,900), Power Circle (4,500), Hawkeye (4,400), and Pearlwing Staff (2,300). Skip the weapons if you took their free spheres. Magical Moments: Watchman’s Amulet (5,000); use the free copy from the Whitewood instead.',
+        'Hold your Gil until you are ready for upgrades; you do not need to buy organic parts just to finish the chapter.',
+      ),
       { kind: 'prose', text: 'Save at the entrance. The first fights are just past the station.' },
       {
         kind: 'encounters',
@@ -1014,7 +1026,11 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         intelIds: ['intel-094'],
         scanRule: 'Pass the three Gremlins on the main path, then take the left spur and beat the five guarding the sphere. Fira is useful against the clustered pack.',
       },
-      { kind: 'pickup', sphereIds: ['sph-ch06-04'], note: 'Keep Doctor’s Code. It strengthens Potions when the leader wears it, and this is one of only a few copies.' },
+      { kind: 'pickup', sphereIds: ['sph-ch06-04'], note: 'This is the second possible Doctor’s Code. Equip one on the leader for double-strength Potions; duplicates do not stack.' },
+      {
+        kind: 'callout', tone: 'tactics', title: 'Spare Doctor’s Code★ → Elixir', fold: true,
+        body: 'A spare needs only 200 EXP to reach ★. Dismantle it then for one Elixir plus Fortisol, Aegisol and Ethersol. Keep a working copy if you rely on Potions; there are only three Codes and one field Elixir in the whole game.',
+      },
       { kind: 'milestone', checkpointIds: ['ch06-cp-01'] },
       { kind: 'prose', text: 'Return to the fork and take the main path around the bend. After the scenes, stop at the next Save Station before descending.' },
     ],

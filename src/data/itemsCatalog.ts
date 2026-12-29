@@ -244,7 +244,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Up in Arms",
         "price": "4,600 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ]
   },
@@ -736,7 +736,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Up in Arms",
         "price": "3,900 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ]
   },
@@ -983,7 +983,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Plautus's Workshop",
         "price": "22,000 gil",
-        "chapter": "13"
+        "chapter": "12"
       }
     ]
   },
@@ -1227,7 +1227,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Plautus's Workshop",
         "price": "11,000 gil",
-        "chapter": "13"
+        "chapter": "12"
       }
     ]
   },
@@ -1288,7 +1288,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Up in Arms",
         "price": "4,500 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ]
   },
@@ -1657,7 +1657,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Up in Arms",
         "price": "4,400 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ]
   },
@@ -1718,7 +1718,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Plautus's Workshop",
         "price": "28,200 gil",
-        "chapter": "13"
+        "chapter": "12"
       }
     ]
   },
@@ -2272,7 +2272,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Up in Arms",
         "price": "2,300 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ]
   },
@@ -2827,7 +2827,7 @@ export const FF13_WEAPONS_CATALOG: Ff13WeaponCatalogEntry[] = [
       {
         "shop": "Plautus's Workshop",
         "price": "31,000 gil",
-        "chapter": "13"
+        "chapter": "12"
       }
     ]
   },
@@ -4057,7 +4057,7 @@ export const FF13_ACCESSORIES_CATALOG: Ff13AccessoryCatalogEntry[] = [
       {
         "shop": "B&W Outfitters",
         "price": "3,000 gil",
-        "chapter": "11"
+        "chapter": "12"
       }
     ]
   },
@@ -4566,7 +4566,7 @@ export const FF13_ACCESSORIES_CATALOG: Ff13AccessoryCatalogEntry[] = [
       {
         "shop": "Magical Moments",
         "price": "5,000 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ]
   },
@@ -5738,7 +5738,7 @@ export const FF13_COMPONENTS_CATALOG: Ff13ComponentCatalogEntry[] = [
       {
         "shop": "Creature Comforts",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ],
     "droppedBy": [
@@ -6140,7 +6140,7 @@ export const FF13_COMPONENTS_CATALOG: Ff13ComponentCatalogEntry[] = [
       {
         "shop": "Creature Comforts",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ],
     "droppedBy": [
@@ -6298,7 +6298,7 @@ export const FF13_COMPONENTS_CATALOG: Ff13ComponentCatalogEntry[] = [
       {
         "shop": "Creature Comforts",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ],
     "droppedBy": [
@@ -6590,7 +6590,7 @@ export const FF13_COMPONENTS_CATALOG: Ff13ComponentCatalogEntry[] = [
       {
         "shop": "Creature Comforts",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ],
     "droppedBy": [
@@ -7310,7 +7310,7 @@ export const FF13_COMPONENTS_CATALOG: Ff13ComponentCatalogEntry[] = [
       {
         "shop": "Creature Comforts",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       }
     ],
     "droppedBy": [
@@ -10134,8 +10134,8 @@ export const FF13_ITEMS_CATALOG: Ff13ItemCatalogEntry[] = [
       {
         "shop": "Eden Pharmaceuticals",
         "price": "10,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       }
     ]
   },
@@ -10254,8 +10254,8 @@ export const FF13_ITEMS_CATALOG: Ff13ItemCatalogEntry[] = [
       {
         "shop": "Eden Pharmaceuticals",
         "price": "12,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       }
     ]
   },
@@ -10272,8 +10272,8 @@ export const FF13_ITEMS_CATALOG: Ff13ItemCatalogEntry[] = [
       {
         "shop": "Eden Pharmaceuticals",
         "price": "12,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       }
     ]
   },
@@ -10290,8 +10290,8 @@ export const FF13_ITEMS_CATALOG: Ff13ItemCatalogEntry[] = [
       {
         "shop": "Eden Pharmaceuticals",
         "price": "30,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       }
     ]
   },
@@ -10609,31 +10609,31 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
   {
     "id": "ff13-shop-eden-pharmaceuticals-002",
     "name": "Eden Pharmaceuticals",
-    "unlockHow": "Chapter 12 (Eden — Edenhall), guaranteed drop from the second Proudclad encounter.",
+    "unlockHow": "End of Chapter 12 (Eden — Edenhall), guaranteed drop from the second Proudclad encounter (stocked from late Ch. 12 Save Station / Ch. 13).",
     "stock": [
       {
         "item": "Librascope",
         "price": "10,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       },
       {
         "item": "Fortisol",
         "price": "12,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       },
       {
         "item": "Aegisol",
         "price": "12,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       },
       {
         "item": "Deceptisol",
         "price": "30,000 gil",
-        "chapter": "12",
-        "notes": "Available after second Proudclad encounter"
+        "chapter": "12/13",
+        "notes": "Available after second Proudclad encounter (late Ch. 12 / Ch. 13)"
       }
     ]
   },
@@ -10650,7 +10650,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Edged Carbine",
         "price": "4,600 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Gladius",
@@ -10666,7 +10666,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Deneb Duellers",
         "price": "3,900 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Wild Bear",
@@ -10676,12 +10676,12 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Power Circle",
         "price": "4,500 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Hawkeye",
         "price": "4,400 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Ninurta",
@@ -10696,7 +10696,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Pearlwing Staff",
         "price": "2,300 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Rod of Thorns",
@@ -10747,7 +10747,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Antares Deluxes",
         "price": "22,000 gil",
-        "chapter": "13"
+        "chapter": "12"
       },
       {
         "item": "Procyons",
@@ -10762,7 +10762,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Rebel Heart",
         "price": "11,000 gil",
-        "chapter": "13"
+        "chapter": "12"
       },
       {
         "item": "Umbra",
@@ -10777,7 +10777,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Otshirvani",
         "price": "28,200 gil",
-        "chapter": "13"
+        "chapter": "12"
       },
       {
         "item": "Vidofnir",
@@ -10803,7 +10803,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Punisher",
         "price": "31,000 gil",
-        "chapter": "13"
+        "chapter": "12"
       },
       {
         "item": "Pandoran Spear",
@@ -11016,7 +11016,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Glass Buckle",
         "price": "3,000 gil",
-        "chapter": "11"
+        "chapter": "12"
       },
       {
         "item": "Metal Armband",
@@ -11090,7 +11090,7 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
       {
         "item": "Watchman's Amulet",
         "price": "5,000 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Hero's Amulet",
@@ -11183,32 +11183,32 @@ export const FF13_RETAIL_SHOPS: Ff13RetailShopEntry[] = [
   {
     "id": "ff13-shop-creature-comforts-010",
     "name": "Creature Comforts",
-    "unlockHow": "Chapter 5 (The Gapra Whitewood — Bioweapons Maintenance), guaranteed drop from Aster Protoflorian.",
+    "unlockHow": "Chapter 5 (The Gapra Whitewood — Bioweapons Maintenance), guaranteed drop from Aster Protoflorian (Wave 1 opens in Chapter 6).",
     "stock": [
       {
         "item": "Wicked Fang",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Thickened Hide",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Enigmatic Fluid",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Sturdy Bone",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Scaled Wing",
         "price": "80 gil",
-        "chapter": "5"
+        "chapter": "6"
       },
       {
         "item": "Fragrant Oil",

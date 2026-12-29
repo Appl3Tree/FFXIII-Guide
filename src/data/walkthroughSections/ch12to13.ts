@@ -1,4 +1,5 @@
 import type { WalkthroughAreaSection } from '../../types/guide';
+import { EDEN_PHARMACEUTICALS_WAVE, GILGAMESH_WAVE, shopWave } from './shopWave';
 
 const repeatScan = 'Use Libra for missing details; check Datalog after the fight.';
 const lastScan = 'Use a Librascope for all foes present, or use Libra on incomplete targets and check their battle Intel. One Libra may leave details blank.';
@@ -18,11 +19,23 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
         zoneLabel: 'Opening cinematic — Anavatapta Warmech',
         scanRule: 'Winning completes this Bestiary entry automatically. You start in Odin’s Gestalt Mode, where Libra and items are unavailable.',
         intelIds: ['intel-071'],
+        quickCard: {
+          weakness: 'Lightning; finish during the opening Gestalt Mode with Zantetsuken.',
+          immunity: 'Immune to Poison, Pain and Fog; Omnegator grants full damage immunity until Staggered.',
+          reward: 'Tesla Turbine and Sanctum Labs pass.',
+          stagger: 'Chain in Autogestalt and trigger Zantetsuken; if Omnegator activates afterward, Retry is faster than breaking 90 Chain Resistance.',
+          warning: 'Do not exit Gestalt early with the Warmech still standing.',
+        },
         notes: {
           'intel-071': 'Use Autogestalt to build chain, then finish with Zantetsuken at the end of the gauge. If Odin leaves it alive, Omnegator blocks all damage until Stagger; Retry is usually quicker.',
         },
       },
       { kind: 'prose', text: 'After the fight you receive a Tesla Turbine and the Sanctum Labs shop pass. Save at the start of the Circuit. The game puts Lightning, Snow and Vanille in the party, but you can change it now.' },
+      shopWave(
+        'After the opening Warmech battle, Sanctum Labs opens at the Circuit station. Chapter 12 also expands Plautus’s Workshop and B&W Outfitters.',
+        'Sanctum Labs: Platinum Bangle (48,000 Gil), Entite Ring (120,000), Royal Armlet (200,000). B&W Outfitters: Glass Buckle (3,000). Avoid buying the expensive pieces if you can use your free copies; the second armored fight awards a Royal Armlet.',
+        'Plautus’s Workshop: Lionheart (28,000), Antares Deluxes (22,000), Rebel Heart (11,000), Otshirvani (28,200), Mistilteinn (11,000), Punisher (31,000). All six are free in Chapter 12 spheres; buy only a replacement or a spare for dismantling.',
+      ),
       {
         kind: 'prep',
         title: 'Rebuild the party at the Circuit Save Station',
@@ -32,10 +45,6 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
           'Keep Hope’s Medic current for Esuna and Raise. This deck uses only primary roles; there is no need to buy secondary roles for Eden.',
         ],
         equipment: ['Move shared HP and defense accessories off anyone you benched if the new team needs them. Keep your upgraded weapons rather than buying fresh ones for this stretch.'],
-        shop: [
-          'Sanctum Labs is open: Platinum Bangle (48,000 Gil), Entite Ring (120,000), and Royal Armlet (200,000). B&W Outfitters adds Glass Buckle (3,000).',
-          'Plautus’s Workshop adds Lionheart (28,000), Mistilteinn (11,000), Rebel Heart (11,000), Antares Deluxes (22,000), Otshirvani (28,200), and Punisher (31,000) — do not buy any of these six; every single one is a free sphere in Chapter 12.',
-        ],
         deck: [
           { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], isDefault: true, usage: 'Open ordinary packs, focusing one target until it falls.' },
           { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'Start hard fights here to debuff and let Hope buff.' },
@@ -111,6 +120,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
     safeTitle: 'The Capital Assault: Expressway and Interchange',
     party: 'Player-selected party',
     cutoffWarning: 'Take the spheres as you go. The Edenhall return portal in Chapter 13 lets you backtrack through these maps, but does not replay the first Proudclad fight.',
+    cutoffRecovery: 'clear-save',
     narrative: [
       { kind: 'encounters', zoneLabel: 'Lift arrival — forced Behemoth King', intelIds: ['intel-153'], scanRule: repeatScan, notes: { 'intel-153': 'Buff and debuff before pushing damage. If it stands and heals, stabilize, reapply debuffs and build a new Stagger.' } },
       { kind: 'prose', text: 'Ride the Skywalk elevator to start the scripted fight. Save on the Expressway once you win.' },
@@ -136,6 +146,13 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       {
         kind: 'encounters', zoneLabel: 'Expressway boss — first Proudclad', intelIds: ['intel-079'],
         scanRule: 'Victory fills this entry; an opening Libra is useful for battle information, not required for the checkmark.',
+        quickCard: {
+          weakness: 'Non-elemental physical or Ruin attacks; no innate weakness.',
+          immunity: 'Halves all six elements; immune to every Saboteur debuff.',
+          reward: 'Particle Accelerator and Expressway clear.',
+          stagger: '150%; or reset chain just short of 150% with Highwind/Sovereign Fist to skip Limiters Deactivated.',
+          warning: 'Recovering from Stagger triggers Limiters Deactivated (+299,997 HP) and Retaliatory Strike; pre-shift to Combat Clinic.',
+        },
         notes: { 'intel-079': '1,530,000 HP (Stagger 150%); immune to all ailments and halves all six elements. Recovering from its first Stagger triggers Limiters Deactivated (heals 299,997 HP + permanent Bravery, Haste, Vigilance) followed immediately by Retaliatory Strike (10× 12-hit bursts + 746-damage laser bits), and Retaliatory Strike repeats on every later Stagger recovery. Shift to Combat Clinic right before the Stagger bar empties (or summon with 3 TP). Veteran no-stagger skip: using Fang’s Highwind or Snow’s Sovereign Fist to reset the chain gauge right before 150% Stagger — or equipping Stagger-Lock weapons — lets you kill it without ever triggering Limiters Deactivated or Retaliatory Strike.' },
       },
       { kind: 'prose', text: 'Save, then jump the rubble to fight. After the mech leaves, use the elevator on the left. Stop at the bottom before walking toward the next marker.' },
@@ -171,6 +188,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
     safeTitle: 'The Capital Assault: Siren Park',
     party: 'Player-selected party',
     cutoffWarning: 'Sweep the two park loops before following the exit marker. The park is recoverable via the later Eden portal if you miss a branch.',
+    cutoffRecovery: 'clear-save',
     narrative: [
       { kind: 'prose', text: 'Save at the entrance. Go up the stairs but stop before joining the fight that is already in progress.' },
       { kind: 'encounters', zoneLabel: 'Entrance stairs — Vampires and soldiers', intelIds: ['intel-198', 'intel-005'], scanRule: 'If you did not finish the Seraph entry on the Skywalk, scan the Seraphs here. The Skywalk Beacon will not appear.', notes: { 'intel-198': 'Make contact on the soldier side if you can, then focus Vampires first.' } },
@@ -243,6 +261,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
         kind: 'gate-check', title: 'Glass-floor decision — stop on solid ground',
         trigger: 'Stepping onto the glass or opening either sphere while the Adamantoise lives triggers the floor-breaking scene. Any sphere not opened is lost; saving and reloading afterward will not restore it. Do not interact unless the turtle is already defeated. The outer ramps do not trigger the scene.',
         requiredSphereIds: [],
+        guardedSphereIds: ['sph-ch12-13', 'sph-ch12-14'],
       },
       { kind: 'prose', text: 'If the Adamantoise is alive, stay against an outer wall and take the solid metal ramp all the way past the glass. Do not cut across toward a sphere. You can come back for both later.' },
       { kind: 'route-link', label: 'Taking the solid ramp? Continue at the yellow turnstiles', sectionId: 'sec-ch12-plaza-turnstiles' },
@@ -275,6 +294,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
     safeTitle: 'The Capital Assault: Grand Foyer and Inner Hall',
     party: 'Player-selected party',
     cutoffWarning: 'The elevator after the armored frame begins Chapter 13. Chapter 13’s Eden portal allows a return to the halls; it does not replay the boss.',
+    cutoffRecovery: 'clear-save',
     narrative: [
       { kind: 'prose', text: 'Open the door and follow the quiet Grand Foyer corridor. Look for the sphere halfway down, before the far end.' },
       { kind: 'pickup', sphereIds: ['sph-ch12-17'] },
@@ -307,7 +327,14 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
           'Below 60% HP (not 50%), Limiters Deactivated restores full HP, grants permanent Bravery, Haste, Vigilance, Deprotect, and Deshell, and unlocks Oneiric Maelstrom (20 hits + jump/land AoE) in ground mode. Guard Oneiric Maelstrom and airborne Stagger recovery in Combat Clinic, refresh your buffs, and exploit its permanent Deprotect and Deshell.',
         ],
       },
-      { kind: 'prose', text: 'After the fight, keep the Royal Armlet. The Eden Pharmaceuticals e-pass now sells Librascope (10,000 Gil), Fortisol (12,000), Aegisol (12,000), and Deceptisol (30,000) at Save Stations. Save, then use the elevator at the end of the hall to begin Chapter 13.' },
+      { kind: 'prose', text: 'After the fight, keep the Royal Armlet and save before using the elevator.' },
+      EDEN_PHARMACEUTICALS_WAVE,
+      {
+        kind: 'gate-check', title: 'Edenhall elevator — before Chapter 13', access: 'temporary',
+        trigger: 'The elevator starts Chapter 13. The Eden portal can bring you back to these halls and intact glass. It cannot reopen the Circuit, restore broken glass or replay the armored fight.',
+        requiredSphereIds: [],
+      },
+      { kind: 'prose', text: 'Use the elevator at the end of the hall when you are ready.' },
       { kind: 'milestone', checkpointIds: ['ch12-cp-03'] },
     ],
   },
@@ -319,8 +346,10 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
     safeTitle: 'The Final Approach: Opening Hub',
     party: 'Player-selected party',
     cutoffWarning: 'The side portals are safe detours. Later rearrangements remove side platforms, not the hub’s Eden and Gran Pulse portals.',
+    cutoffRecovery: 'clear-save',
     narrative: [
       { kind: 'prose', text: 'Save when Chapter 13 starts. At the round Tesseracts hub, use the station before engaging either of the two roaming groups.' },
+      EDEN_PHARMACEUTICALS_WAVE,
       {
         kind: 'prep', title: 'Put debuffs back in the deck', partyOrder: ['Fang', 'Lightning', 'Hope'],
         crystarium: ['Crystarium → Fang → Saboteur: get Fogga for spellcasting packs and Imperil for tough single targets. On Hope, prioritize Haste and Veil (Synergist), then Medic’s Esuna and Raise. The story cap is still Stage 9.'],
@@ -452,6 +481,13 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       {
         kind: 'encounters', zoneLabel: 'Statue battle — Jabberwocky and Bandersnatch', intelIds: ['intel-126', 'intel-125'],
         scanRule: 'Use one Librascope with both alive. If you miss a checkmark here, the pair recurs once on the Section 6 ramps.',
+        quickCard: {
+          weakness: 'Jabberwocky: Deprotect + physical (En-spells). Bandersnatch: Deshell, Imperil + magic.',
+          immunity: 'Jabberwocky is immune to magic; Bandersnatch is immune to physical damage.',
+          reward: 'Opens Section 5 and advances the Tesseracts route.',
+          stagger: 'Jabberwocky 300%, Bandersnatch 200%. Kill Jabberwocky first to end mutual healing.',
+          warning: 'Do not waste magic on Jabberwocky or physical strikes on Bandersnatch.',
+        },
         notes: {
           'intel-126': 'Take Jabberwocky first to remove the stronger attacks and end mutual healing. It is immune to magic; use Fang’s physical attacks, preferably with an En-spell, and Lightning’s elemental strikes.',
           'intel-125': 'Bandersnatch is immune to physical damage. After Jabberwocky falls, put Deshell and Imperil on it and use magic.',
@@ -478,7 +514,12 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       { kind: 'prose', text: 'After both entries are logged and you win, continue just past the spot where Immortal stood. Examine the large central warp there, not the statue back by the start that returns to the hub. On the upper hidden platform, open the sphere on the left and the one on the right.' },
       { kind: 'pickup', sphereIds: ['sph-ch13-18', 'sph-ch13-19'], note: 'Weirding Glyph boosts Magic; Adamant Bangle boosts HP.' },
       { kind: 'prose', text: 'Use the warp at the far end to go down one level, not back to the main floor yet. Open the left and right spheres on the lower platform.' },
-      { kind: 'pickup', sphereIds: ['sph-ch13-20', 'sph-ch13-21'], note: 'This is the only Elixir sphere. Dismantling a starred Doctor’s Code is a costly alternative, not a way to recover this pickup.' },
+      { kind: 'pickup', sphereIds: ['sph-ch13-20', 'sph-ch13-21'] },
+      {
+        kind: 'callout', tone: 'missable', title: 'Only Elixir sphere — claim it before the far statue', fold: true,
+        body: 'This physical pickup is permanently lost if you change the layout first. Only four Elixirs exist: this one and one each from dismantling the three finite Doctor’s Code★ copies (Chapter 2 boss, Chapter 6 sphere, Mission 41).',
+        bullets: ['Keep at least one Code if you use boosted Potions. For renewable TP restoration, master a Speed Sash and transform it with a Mnar Stone, then master and dismantle Energy Sash★ for an Ethersol.'],
+      },
       { kind: 'prose', text: 'Use the next floating warp to return to the main ring. Facing the far marker, the route splits left and right. Take the lane with any missing scans; if you need both lanes, do not examine the far statue after the first one.' },
       {
         kind: 'encounters', zoneLabel: 'Left lane — last Aquilas', intelIds: ['intel-045', 'intel-047', 'intel-025'],
@@ -569,7 +610,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       { kind: 'prose', text: 'After winning, keep the guaranteed Imperial Armlet. The portal at the hub now leads to the Narthex. The side portals to Eden and Gran Pulse remain useful. If you want a little more Gil or Scarletite from the fast Sacrifice loop, do it here before leaving.' },
       { kind: 'milestone', checkpointIds: ['ch13-cp-02'], treasureRewards: [{ id: 'acc-imperial-armlet', name: "Imperial Armlet" }] },
       {
-        kind: 'gate-check', title: 'Narthex warp — finish any fast farming first', access: 'changed',
+        kind: 'gate-check', title: 'Narthex warp — finish any fast farming first', access: 'changed', recovery: 'clear-save',
         trigger: 'Using the newly active forward portal to the Narthex ends the convenient Tesseracts Sacrifice respawn loop. The Narthex’s return warp still leads to the hub and its side portals; Sacrifices remain, but reset them by reloading or warping out and back. This warp does not restore the lost ramps.',
         requiredSphereIds: [],
       },
@@ -587,6 +628,11 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
           { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Build chain and press damage during Stagger. With three distinct roles available to each member, there is no need to buy triple-Ravager or triple-Commando setups for the clear.' },
           { name: 'Diversity', roles: ['RAV', 'COM', 'MED'], usage: 'Keep chain moving when status cleanup or light healing is needed.' },
         ],
+      },
+      {
+        kind: 'gate-check', title: 'Narthex door — before the final gauntlet', access: 'temporary',
+        trigger: 'The far door starts the three final fights without a field stop between them. The Narthex Ethersol and final gauntlet remain accessible from a Clear Save, but the previous platform pickups do not.',
+        requiredSphereIds: ['sph-ch13-24'],
       },
       {
         kind: 'boss', bossId: 'boss-ch13-final', intelIds: ['intel-228'],
@@ -727,8 +773,9 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
       { kind: 'encounters', zoneLabel: 'E5 — Mission 49 Tyrant', intelIds: ['intel-185', 'intel-186'], scanRule: 'Use a Librascope after Forge Blade, while both targets are alive, if you need this Blade entry.' },
       { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [49] },
       { kind: 'hunt-plan', missionNumbers: [38, 46] },
-      { kind: 'prose', text: 'To open Gilgamesh, Inc., choose 35 → 36 → 38 → 42 → 46. It sells all 16 high-stat/drawback weapons including the 6 shop-exclusive Treasure Hunter weapons — Organyx (280,000 Gil), Aldebarans (263,000), Sacrificial Circle (210,000), Malphas (198,000), Tigerclaw (300,000), and Dragoon Lance (230,000) — plus backup Stagger-Lock weapons (18,000–27,000 Gil). Equip Pain/Fog resistance if Zirnitra’s Feeding Frenzy is shutting down your party; Slow and Stagger before it wears you down.' },
+      { kind: 'prose', text: 'To open Gilgamesh, Inc., choose 35 → 36 → 38 → 42 → 46. Equip Pain/Fog resistance if Zirnitra’s Feeding Frenzy is shutting down your party; use Slow and Stagger before it wears you down.' },
       { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [38, 46] },
+      GILGAMESH_WAVE,
       { kind: 'hunt-plan', missionNumbers: [41, 45] },
       { kind: 'prose', text: 'For Hunter’s Friend, take 35 → 36 → 38 → 41 → 45. Preempt the Tonberries if you can and Launch one at a time. Neochu is the terminal mark; use your earlier Death setup if you are still weak, or a developed team for a damage clear. Keep the one Hunter’s Friend from first clear.' },
       { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [41, 45], treasureRewards: [{ id: 'acc-hunters-friend', name: "Hunter’s Friend" }] },
@@ -744,7 +791,17 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
           { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Defend for Peerless Blade and recover if you take heavy damage.' },
         ],
       },
-      { kind: 'encounters', zoneLabel: 'E7 — final trial', intelIds: ['intel-215'], scanRule: repeatScan, notes: { 'intel-215': 'Keep Slow on it and do not let the chain expire while shifting to heal. Reapply debuffs after Concentrate or Meditate.' } },
+      {
+        kind: 'encounters', zoneLabel: 'E7 — final trial', intelIds: ['intel-215'], scanRule: repeatScan,
+        quickCard: {
+          weakness: 'Slow and Deprotect; sustain physical Commando damage.',
+          immunity: 'No ordinary Stagger (999%); cleanses debuffs on Concentrate/Meditate.',
+          reward: 'Genji Glove (first clear) and Natural Selector.',
+          stagger: 'Build a steady chain for damage rather than trying to hit 999% Stagger.',
+          warning: 'Combat Clinic for Peerless Blade; reapply Slow and Deprotect right after each cleanse.',
+        },
+        notes: { 'intel-215': 'Keep Slow on it and do not let the chain expire while shifting to heal. Reapply debuffs after Concentrate or Meditate.' },
+      },
       { kind: 'prose', text: 'The first win gives a Genji Glove and completes Titan’s Trials for Natural Selector.' },
       { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [51], treasureRewards: [{ id: 'acc-genji-glove', name: "Genji Glove" }], linkedAchievementIds: ['ach-natural-selector'] },
     ],
@@ -800,7 +857,17 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
           { name: 'Relentless Assault', roles: ['RAV', 'COM', 'RAV'], usage: 'Use short attack windows once Poison is ticking, then switch to survival on cues.' },
         ],
       },
-      { kind: 'encounters', zoneLabel: 'Paddraean Archaeopolis — Mission 64', intelIds: ['intel-217'], scanRule: 'Use a Librascope at the start if incomplete. You can repeat the mission for a faster rating later.', notes: { 'intel-217': 'As soon as Impenetrable Aura drops, reapply Poison. Keep healing between bursts and do not try to attack through Wicked Whirl.' } },
+      {
+        kind: 'encounters', zoneLabel: 'Paddraean Archaeopolis — Mission 64', intelIds: ['intel-217'], scanRule: 'Use a Librascope at the start if incomplete. You can repeat the mission for a faster rating later.',
+        quickCard: {
+          weakness: 'Poison and Slow (reapply immediately after Impenetrable Aura ends).',
+          immunity: 'Impenetrable Aura grants full invulnerability and self-cleanses.',
+          reward: 'Gold Watch (any rating first clear) and Analect XIII.',
+          stagger: '300%; use Tortoise defense and Poison ticks instead of forcing risky Stagger races.',
+          warning: 'Shift to Tortoise (SEN/SEN/SEN) the instant Wicked Whirl appears.',
+        },
+        notes: { 'intel-217': 'As soon as Impenetrable Aura drops, reapply Poison. Keep healing between bursts and do not try to attack through Wicked Whirl.' },
+      },
       { kind: 'prose', text: 'A first clear of any rating gives the Gold Watch and Analect XIII. Keep the Watch for longer target times on replays and the finale. Do not turn it into Champion’s Badge for collection if you already logged the park copy. Exorcist also unlocks if this was the last Undying mark you needed.' },
       { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [64], treasureRewards: [{ id: 'acc-gold-watch', name: 'Gold Watch' }], linkedAchievementIds: ['ach-exorcist'] },
       {
@@ -874,7 +941,11 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
         trigger: 'Dismantle destroys the selected weapon immediately. Only consider it if you have money for the EXP and no longer need that copy in battle. Make sure it’s the right maxed Tier 3 weapon, not a starred Tier 2 weapon, and never dismantle a finite accessory for this route.',
         requiredSphereIds: [],
       },
-      { kind: 'prose', text: 'To turn one Trapezohedron into three, use it on a maxed Tier 2 weapon from a qualifying line, such as a Mistilteinn-line Erinye’s Cane or Shamanic Spear-line Heretic’s Halberd. Max the resulting Nirvana or Kain’s Lance all the way to ★ before dismantling it. This yields three Trapezohedrons (two net); dismantling at Tier 2 yields none. Skip the conversion if your turtle drops already cover your upgrade needs.' },
+      {
+        kind: 'callout', tone: 'tactics', title: '1 → 3 Trapezohedrons — max and dismantle', fold: true,
+        body: 'Upgrade Shamanic Spear → Heretic’s Halberd★ (or Mistilteinn → Erinye’s Cane★), then spend one Trapezohedron to create Kain’s Lance or Nirvana. Bring the ultimate all the way to level 100 (★), save, then dismantle it for three Trapezohedrons (two net).',
+        bullets: ['Dismantling Tier 2 yields no Trapezohedrons. Do not assume any line that shares an ultimate name yields three; use one of these two confirmed lines.', 'Budget roughly 1.5 million Gil for upgrade materials per conversion, depending on existing components, instead of 2 million per Trap at R&D Depot. Skip the conversion if turtle drops already cover your needs.'],
+      },
       { kind: 'prose', text: 'When the collection is registered, return to the Dilapidated Dwelling in Oerba and talk to repaired Bhakti to confirm it and unlock Treasure Hunter. If Bhakti is not repaired yet, do the five-part repair first; the collection menu alone does not award the trophy.' },
       { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-treasure-hunter'], treasureRewards: [{ id: 'bhakti-inspect', name: 'Final Treasure Hunter Inspection' }] },
       { kind: 'prose', text: 'For Superstar, you can skip gear collection and go straight back once your team can win quickly. From the Tesseracts hub take the now-active forward warp to the Narthex. Equip the Gold Watch if you have it, and consider lower-stat weapons if the shorter target time from stronger weapons is hurting your rating. Save and use the same three-fight plan as Chapter 13. Only a five-star win in fight 3 counts.' },

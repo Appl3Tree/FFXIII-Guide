@@ -4,6 +4,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
   'ch-07': [
     {
       id: 'boss-ch07-ushumgal-1',
+      quickCard: {
+        weakness: 'Lightning.',
+        immunity: 'Do not depend on a Fire attack; Barfire is for defense against Napalm.',
+        reward: 'Abominable Wing.',
+        stagger: '150%; push after Overdrive drops chain resistance and applies Deprotect/Deshell.',
+        warning: 'Overdrive immediately leads to Tail Hammer; Provoke and Steelguard first.',
+      },
       name: { safe: 'Rivera Towers Pursuer', real: 'Ushumgal Subjugator (first fight)', isSpoiler: true },
       location: 'Rivera Towers',
       weaknesses: 'Weak to Lightning. Protect mitigates Tail Hammer and physical hits; Barfire heavily cuts its 5-hit Fire Napalm volleys.',
@@ -19,6 +26,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
     },
     {
       id: 'boss-ch07-ushumgal-2',
+      quickCard: {
+        weakness: 'Lightning and Slow.',
+        immunity: 'Hope cannot be KO’d in the solo opening; attack to trigger the trio.',
+        reward: 'Shield Talisman and 8 Abominable Wings.',
+        stagger: 'Build chain after applying Slow; hold Stagger damage only when the marked ally is safe.',
+        warning: 'Targeting → five Pinpoint Beams → Photon Blaster. Provoke the mark onto Fang.',
+      },
       name: { safe: 'Felix Heights Pursuer', real: 'Ushumgal Subjugator (second fight)', isSpoiler: true },
       location: 'Felix Heights',
       weaknesses: 'Weak to Lightning and susceptible to Slow. This is a separate Bestiary entry from the Rivera Towers fight.',
@@ -34,6 +48,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
     },
     {
       id: 'boss-ch07-skytank',
+      quickCard: {
+        weakness: 'Ranged gunblade attacks and Ruin reach all targets.',
+        immunity: 'Null Wind; immune to debuffs, out of melee range.',
+        reward: 'Uraninite, Plautus’s Workshop pass and Stage 6.',
+        stagger: 'Break both hulls first, then both turrets. Each costs the core 88,200 HP; core Stagger at 200%.',
+        warning: 'Guard Main Cannon (AoE and Launch). Stagger does not cancel it.',
+      },
       name: { safe: 'Chapter 7 Assault Airship', real: 'Havoc Skytank', isSpoiler: true },
       location: 'The Estheim Residence',
       weaknesses: 'All five targets nullify Wind and are immune to Fang’s debuffs. They are out of melee range; Lightning’s gunblade shots and ranged Ruin/spells reach them.',
@@ -51,6 +72,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
   'ch-08': [
     {
       id: 'boss-ch08-midlight-reaper',
+      quickCard: {
+        weakness: 'Fire, Ice and Imperil.',
+        immunity: 'Null Lightning.',
+        reward: 'The Motherlode pass (stock in Ch. 9).',
+        stagger: '160%; buff, then shift to Dualcasting.',
+        warning: 'Main Cannon Primed warns of Railgun. Heal first.',
+      },
       name: { safe: 'Clock Tower Armature', real: 'Midlight Reaper', isSpoiler: false },
       location: 'The Clock Tower',
       weaknesses: 'Weak to Fire and Ice, nullifies Lightning, and is particularly vulnerable to Imperil.',
@@ -66,6 +94,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
     },
     {
       id: 'boss-ch08-brynhildr',
+      quickCard: {
+        weakness: 'Ice: Blizzard and Enfrost.',
+        immunity: 'Absorbs Fire.',
+        reward: 'Sazh’s Eidolith and fourth ATB segment.',
+        stagger: 'Fill Gestalt with buffs and Ice chain; Vigilance protects the chain setup.',
+        warning: 'Doom: 180 seconds. Heal immediately after launching Pyroburst.',
+      },
       name: { safe: 'Sazh’s Gestalt Trial', real: 'Brynhildr', isSpoiler: true },
       location: 'The Fiendlord’s Keep',
       weaknesses: 'Weak to Ice; absorbs Fire. Use Blizzard and Enfrost instead of Fire or Enfire.',
@@ -83,6 +118,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
   'ch-09': [
     {
       id: 'boss-ch09-kalavinka-1',
+      quickCard: {
+        weakness: 'Slow and Curse.',
+        immunity: 'Absorbs Lightning; halves Wind and Physical.',
+        reward: 'Soulfont Talisman.',
+        stagger: '300%; Round 1 has lower chain resistance. No menu before Round 2.',
+        warning: 'Shockbreath follows five sweeping rams. Keep Protect/Barthunder up.',
+      },
       name: { safe: 'Weather Deck Striker (first fight)', real: 'Kalavinka Striker (first fight)', isSpoiler: false },
       location: 'Starboard Weather Deck',
       weaknesses: 'Absorbs Lightning and halves Wind and physical damage. Susceptible to Slow and Curse.',
@@ -97,6 +139,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
     },
     {
       id: 'boss-ch09-kalavinka-2',
+      quickCard: {
+        weakness: 'Slow and Curse.',
+        immunity: 'Absorbs Lightning; halves Wind and Physical.',
+        reward: 'Blessed Talisman and party selection at Bridge Access.',
+        stagger: '300%; higher chain resistance. Scan before the shared entry closes.',
+        warning: 'Three Shockbreaths → three sweeps → Hellstorm Bolt. Guard; Stagger will not cancel it.',
+      },
       name: { safe: 'Weather Deck Striker (second fight)', real: 'Kalavinka Striker (second fight)', isSpoiler: false },
       location: 'Starboard Weather Deck',
       weaknesses: 'Absorbs Lightning and halves Wind and physical damage. Slow and Curse still help but may take longer to land than in the first fight.',
@@ -112,6 +161,13 @@ export const BOSSES_CH07_TO_09: Record<'ch-07' | 'ch-08' | 'ch-09', BossEncounte
     },
     {
       id: 'boss-ch09-barthandelus',
+      quickCard: {
+        weakness: 'Right Pauldron: Ice; Right Ailette: Water; Left Pauldron: Lightning; Left Ailette: Fire.',
+        immunity: 'The armored body resists damage and is immune to debuffs.',
+        reward: 'Entite Ring and Stage 7.',
+        stagger: 'Break all four attachments; the exposed body resets its chain.',
+        warning: 'Guard the immediate Thanatosian Smile. Below 70%, deal HP damage during Destrudo’s charge to weaken it.',
+      },
       name: { safe: 'Chapter 9 Flagship Commander', real: 'Barthandelus (1st Encounter)', isSpoiler: true },
       location: 'Palamecia Bridge',
       weaknesses: 'Right Pauldron: Ice; Right Ailette: Water; Left Pauldron: Lightning; Left Ailette: Fire. The main body resists damage and is immune to debuffs while armored.',

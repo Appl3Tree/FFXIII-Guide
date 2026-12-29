@@ -1602,7 +1602,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "category": "Militarized Units",
     "subcategory": "Annihilators",
     "name": "The Proudclad",
-    "variantLabel": "1st Fight (Ramuh Interchange)",
+    "variantLabel": "1st Fight (Expressway)",
     "spoilerSafeName": "Ch. 12 Armored Frame",
     "hp": "1,530,000",
     "staggerPoint": "150.0%",
@@ -1613,10 +1613,10 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       12
     ],
     "locations": [
-      "Ch. 12: Eden — Ramuh Interchange"
+      "Ch. 12: Eden — The Expressway"
     ],
     "missable": true,
-    "cutoffNote": "First armored-frame battle at Ramuh Interchange. Victory completes this entry; the Edenhall battle is a separate row."
+    "cutoffNote": "First armored-frame battle on the Expressway. Victory completes this entry; the Edenhall battle is a separate row."
   },
   {
     "id": "intel-080",

@@ -12,6 +12,7 @@ const SPOILER_REPLACEMENTS: Readonly<Record<string, string>> = {
   'garuda interceptor': 'Ch. 3 Winged Mech', 'march of the dreadnought': 'Pulse Armament sequence', dreadnought: 'Ch. 4 Heavy Walker',
   'aster protoflorian': 'Ch. 5 Bio-Specimen', enki: 'the water twin', enlil: 'the lightning twin',
   'ushumgal subjugator': 'Pursuit Armature', 'havoc skytank': 'Ch. 7 Assault Airship',
+  'anavatapta warmech': 'Chapter 12 opening Warmech', jabberwocky: 'the larger Woodwraith', bandersnatch: 'the smaller Woodwraith',
   edenhall: 'the capital hall',
 };
 const PROTECTED_NAMES = new RegExp(`\\b(?:${Object.keys(SPOILER_REPLACEMENTS).join('|')})\\b`, 'gi');

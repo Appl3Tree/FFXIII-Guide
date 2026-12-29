@@ -1,4 +1,5 @@
 import type { WalkthroughAreaSection } from '../../types/guide';
+import { GILGAMESH_WAVE, shopWave } from './shopWave';
 
 export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
   {
@@ -8,14 +9,22 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "title": "Upper Traverse & Vestibular Hold",
     "party": "Lightning alone, then Lightning-led team; any leader after the first fight",
     "cutoffWarning": "There is no need to turn back before the stairs if both spheres are open; the one-way door is much farther ahead, entering Vaults.",
+    "cutoffRecovery": "temporary",
     "narrative": [
       {"kind": "prose", "text": "Save at the first station while you control Lightning alone. Walk past Hope and confirm when prompted. The group rejoins; stop at the second Save Station before the stairs."},
+      shopWave(
+        'New stock at the first Fifth Ark Save Stations.',
+        'The Motherlode: Mnar Stone (60,000 Gil). B&W Outfitters: Gold Bangle (9,000), General’s Belt and Witch’s Bracelet (12,000 each), Pain Dampener and White Cape (3,000 each).',
+        'Plautus’s Workshop: Lifesaber (20,000), Umbra (32,600), Healer’s Staff (19,800). Magical Moments: Hero’s and Saint’s Amulets (5,000 each).',
+        'Creature Comforts: Monstrous Fang, Smooth Hide, Mysterious Fluid, Otherworldly Bone and Abominable Wing (150 Gil each). Stick with the cheaper 80-Gil organics to build the multiplier.',
+        'Unicorn Mart: buy a few Foul Liquids (100 Gil) for Daze. Save Gil on the rest unless you need a specific resistance or catalyst.',
+      ),
+      {"kind": "callout", "tone": "tactics", "title": "Field shortcut — Deceptisol Cancelling", "fold": true, "body": "If your scans are complete, use a Deceptisol to get through a crowded corridor. Touch a group before the 30-second effect expires and choose Retry to recover the Shroud. Do not use this to bypass a final Bestiary opportunity you still need."},
       {
         "kind": "prep",
         "title": "Before climbing the Upper Traverse stairs",
         "partyOrder": ["Lightning", "Fang", "Hope"],
         "crystarium": ["Stage 7: Menu → Crystarium. Fill Lightning’s RAV spells, Fang’s COM path toward Launch, and Hope’s MED healing. Lightning must lead until after the next fight."],
-        "shop": ["Ch. 10 Save Station stock expansions: The Motherlode adds Mnar Stone (60,000 Gil); B&W Outfitters adds Gold Bangle (9,000), General’s Belt (12,000), Witch’s Bracelet (12,000), Pain Dampener (3,000), and White Cape (3,000); Creature Comforts adds 150-Gil organics (Monstrous Fang, Smooth Hide, Mysterious Fluid, Otherworldly Bone, Abominable Wing); Plautus’s Workshop adds Lifesaber (20,000), Umbra (32,600), and Healer’s Staff (19,800); Unicorn Mart adds Foul Liquid (100)."],
         "deck": [
           {"name": "Relentless Assault", "roles": ["RAV", "COM", "RAV"], "usage": "Open and Stagger one Knight at a time."},
           {"name": "Diversity", "roles": ["RAV", "COM", "MED"], "usage": "Shift as soon as Headspin starts wearing down the party."},
@@ -57,6 +66,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "title": "Lower Traverse & High Conflux",
     "party": "Player-selected three-person party",
     "cutoffWarning": "These tracks and ledges can be revisited before Vaults. Use the central drops to go down and the outer ramps to climb back.",
+    "cutoffRecovery": "temporary",
     "narrative": [
       {"kind": "encounters", "zoneLabel": "Lower Traverse — bottom of the entrance stairs", "intelIds": ["intel-116"], "scanRule": "Use Libra early on each incomplete species. Wins add Intel; use a Librascope if you need a guaranteed full entry in this fight.", "notes": {"intel-116": "Use Fire or Ice and area attacks on the first Noctilucale pack."}},
       {"kind": "prose", "text": "Clear the pack and drop to the tracks below. Before taking the rear branch, look for the group of three Oozes that erupts from the tracks."},
@@ -89,6 +99,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "safeTitle": "Hibernatorium, Inner Conduit & Cavalry Officer",
     "party": "Player-selected three-person party",
     "cutoffWarning": "Use the second Inner Conduit Save Station to prepare before walking into the Mezzanine fight. Vaults is the later cutoff for earlier rooms.",
+    "cutoffRecovery": "temporary",
     "narrative": [
       {"kind": "encounters", "zoneLabel": "Hibernatorium — two separate Berserker fights", "intelIds": ["intel-183", "intel-184"], "scanRule": "For the Blade entry, let Forge Blade finish. Use a Librascope after the sword appears, or cast Libra twice on the sword before killing its Berserker. Killing the Berserker ends the fight even if the Blade is alive.", "notes": {"intel-183": "The room-entry scene releases two Berserkers. Approach them separately. Once the Blade entry is complete, stagger and Launch the others before Forge Blade."}},
       {"kind": "pickup", "sphereIds": ["sph-ch10-07"], "note": "After both Berserkers, open the sphere in the far-right corner."},
@@ -152,8 +163,8 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
           "Stage 8 priority rule: skip stat-only side branches initially to rush ATB Level (Fang COM, Lightning COM, Hope SYN, Vanille MED), Accessory Slots (Lightning RAV, Hope MED, Fang SEN), and Role Level 4.",
           "Key Stage 8 abilities to prioritize before Gran Pulse: Curasa (Hope/Vanille MED — Cure falls off sharply in Ch. 11), Ruinga (COM), Deprotect/Deshell/Daze (Fang SAB), Bravery/Faith (Hope SYN), and Vigor (RAV)."
         ],
-        "shop": ["Moogleworks is open at Save Stations: buy Whistlewind Scarf (1,000 Gil — cheap Sprint Shoes precursor; in Ch. 11 it also adds Nimbletoe Boots at 6,000 and Speed Sash at 10,000). Do not spend 100,000 Gil on Collector Catalog here; Mission 08 and Taejin’s Tower Seventh Tier give free copies."],
       },
+      shopWave('The Mezzanine boss victory opens Moogleworks. Whistlewind Scarf costs 1,000 Gil; Collector Catalog costs 100,000.', 'Buy a Whistlewind Scarf if you need a cheap Sprint Shoes precursor. Get a free Collector Catalog from Mission 08 or Taejin’s Tower Seventh Tier instead of paying 100,000 Gil.'),
       {"kind": "encounters", "zoneLabel": "Mezzanine exit lift — Circuitron ambush", "intelIds": ["intel-190"], "scanRule": "Use Libra early on each incomplete species. Wins add Intel; use a Librascope if you need a guaranteed full entry in this fight.", "notes": {"intel-190": "Set an attack paradigm as default before taking the lift. Three Circuitrons drop onto it on the way down."}},
       {"kind": "prose", "text": "At Central Conflux, follow the marked drop ledges. The enemies in the three-way packs start damaged, but all turn on you once battle starts."},
       {"kind": "encounters", "zoneLabel": "Central Conflux — Oozes fighting Knights", "intelIds": ["intel-146", "intel-147", "intel-175"], "scanRule": "Leave two Phosphoric Oozes alive, lower one below half HP without killing it, then stop attacking in Combat Clinic and wait for Merge. Use a Librascope after Alchemic Ooze appears, or cast Libra on it twice and then defeat it.", "notes": {"intel-147": "This is the final stretch with Phosphoric Oozes. The two at the top already start at low HP: do not hit both with area attacks if you need Merge."}},
@@ -244,14 +255,21 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "title": "Vallis Media: Base Camp & Fingers of Stone",
     "party": "Lightning / Snow / Sazh at Base Camp; roster selectable without Hope, then Hope / Lightning / Fang for the trial",
     "cutoffWarning": "Fingers of Stone is revisitable. Stop before the clearing to prepare Lightning and Fang for Hope’s trial.",
+    "cutoffRecovery": "clear-save",
     "narrative": [
       {"kind": "prose", "text": "Save behind your starting spot at Base Camp. Your active slots reset to Lightning / Snow / Sazh, and Hope is not available yet."},
+      shopWave(
+        'New Chapter 11 stock at Vallis Media’s Base Camp Save Station.',
+        'The Motherlode: Scarletite (100,000 Gil). B&W Outfitters: Mythril Bangle (15,000), Giant’s Glove, Pearl Necklace, Warding Talisman and Rainbow Anklet (3,000 each).',
+        'Moogleworks: Nimbletoe Boots (6,000) and Speed Sash (10,000). Magical Moments: Zealot’s Amulet (5,000), Flamebane, Frostbane, Sparkbane and Aquabane Brooches (3,000 each). Unicorn Mart: Wax (100) for Imperil.',
+        'Creature Comforts adds Medicinal Oil, Diabolic Tail, Gargantuan Claw, Transparent Ooze and Armored Shell (150 Gil each). The 80-Gil Sturdy Bones are still the cheaper multiplier.',
+        'Buy a Rainbow Anklet if Daze is shutting down your leader. For repeatable Ethersol, master a Speed Sash, use a 60,000-Gil Mnar Stone to transform it, then master and dismantle Energy Sash★ (or use a free Energy Sash from Mission 01 or 59).',
+      ),
       {
         "kind": "prep",
         "title": "Field team while Hope is away",
         "partyOrder": ["Fang", "Lightning", "Vanille"],
         "crystarium": ["Menu → Paradigms → Battle Team: this is a recommended order, not a lock. In Crystarium → Vanille, prioritize MED Cura and the early Stage 8 ATB Level; keep SAB Deprotect and Deshell ready."],
-        "shop": ["Ch. 11 Vallis Media stock expansions: The Motherlode adds Scarletite (100,000 Gil); B&W Outfitters adds Mythril Bangle (15,000), Rainbow Anklet (3,000), and Pearl Necklace / Warding Talisman / Giant’s Glove (3,000 each); Magical Moments adds Zealot’s Amulet (5,000) and Flamebane/Frostbane/Sparkbane/Aquabane Brooches (3,000 each); Moogleworks adds Nimbletoe Boots (6,000) and Speed Sash (10,000); Unicorn Mart adds Wax (100)."],
         "deck": [
           {"name": "Relentless Assault", "roles": ["COM", "RAV", "RAV"], "usage": "Open on ordinary packs or a preemptive strike; focus one target to Stagger."},
           {"name": "Diversity", "roles": ["COM", "RAV", "MED"], "usage": "Keep the chain up while the Medic heals."},
@@ -416,7 +434,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "prose", "text": "If Mission 03 is complete, take Mission 07 at the rear of the ruins. The mark is nearby. Equip Lightning resistance if Levinbolt is knocking out the leader."},
       {"kind": "encounters", "zoneLabel": "Paddraean Archaeopolis — Mission 07", "intelIds": ["intel-211"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-211": "Bring Shell and Esuna for the opening Miasma and Lightning damage. Fang’s Slow works; use magic and heal rather than missing with physical blows."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [7]},
-      {"kind": "prose", "text": "Mission 07 unlocks the R&D Depot e-pass — the best upgrade shop in the game: Green Needle (7,000 Gil), Particle Accelerator (10,000 — best EXP for accessories and Tier 1 weapons), Ultracompact Reactor (50,000 — best EXP for Tier 2/3 weapons), Adamantite (220,000), Dark Matter (840,000), and Trapezohedron (2,000,000). You do not need expensive upgrades yet to finish the story."},
+      shopWave('Mission 07’s first clear opens R&D Depot.', 'Green Needle (7,000 Gil), Particle Accelerator (10,000), Ultracompact Reactor (50,000), Adamantite (220,000), Dark Matter (840,000), Trapezohedron (2,000,000).', 'Buy Ultracompact Reactors for the large EXP bills of Tier 2/3 weapons, after raising the multiplier with 36 Sturdy Bones. For accessories and Tier 1 weapons, wait for cheaper Superconductors in the Earthworks. Do not buy a 2,000,000-Gil Trap unless your farming/dismantle options are exhausted.'),
       {"kind": "prose", "text": "Walk back through the Pass and Deepgap instead of teleporting out. Enter the open Ascendant Scarp area where Mission 04’s Adroa fought; use the destination marker if shown. This is the third scene.", "spoilerText": "Hope and Snow spot the flying fal’Cie. The scene adds an early story Datalog entry, not Enemy Intel or an Analect."},
       {"kind": "milestone", "checkpointIds": ["ch11-cp-01"]},
       {"kind": "prose", "text": "Walk back through Tsubaddran Highlands, Base Camp, and Southern Funnelway to the Steppe. The next loop is for optional Missions 08–17 and Chocobos."},
@@ -431,6 +449,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "party": "Full party",
     "optional": true,
     "cutoffWarning": "All hunts, Chocobo cliffs, and spheres in this loop remain revisitable; skip to Northern Highplain & Northern Antrepass at any time to resume the story.",
+    "cutoffRecovery": "clear-save",
     "narrative": [
       {"kind": "route-link", "label": "Leave the hunts for later and continue to the story exit", "sectionId": "sec-ch11-northern-exit"},
       {"kind": "hunt-plan", "missionNumbers": [8]},
@@ -505,6 +524,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "prose", "text": "If you want Mission 15, its stone is on a Chocobo-only cliff near the Font approach. Mission 12 unlocks the stone, but you must be able to ride (Mission 14) to reach it. Accept it and ride to the Northern Highplain mark."},
       {"kind": "encounters", "zoneLabel": "Northern Highplain — Mission 15", "intelIds": ["intel-156", "intel-155"], "scanRule": "A Librascope fills every currently active target. If using Libra instead, target each species you still need.", "notes": {"intel-155": "Clear six Goblin escorts with area attacks; keep a defensive shift ready until their numbers thin."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [15]},
+      {"kind": "callout", "tone": "tactics", "title": "Late Shroud farming — Survivalist Catalog", "fold": true, "body": "The Chapter 11 base Shroud drop rate is under 0.5%. Equip Mission 15’s first-clear Survivalist Catalog to set the base rate to 5%, then finish at 0★ if specifically farming Shrouds. Higher battle ratings are better for earning TP instead."},
       {"kind": "prose", "text": "For the Eastern Tors loop, start from the south edge of the Tors and pass the beast pack on the southern ledge."},
       {"kind": "encounters", "zoneLabel": "Eastern Tors — southern ledge", "intelIds": ["intel-087", "intel-082"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-082": "Clear the Gorgonopsids first; keep healing through Megistotherian’s charges."}},
       {"kind": "pickup", "sphereIds": ["sph-ch11-38"], "note": "On the southern ledge after the Megistotherian and Gorgonopsids."},
@@ -557,24 +577,21 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "title": "Mah'habara Subterra",
     "party": "Full party; Vanille and Fang for the mandatory trial",
     "cutoffWarning": "Boarding Atomos advances the story but does not strand any treasure. An Asylum from Light and Abandoned Dig are optional return routes.",
+    "cutoffRecovery": "clear-save",
     "narrative": [
       {"kind": "prose", "text": "Maw of the Abyss: save near the entrance, then follow the main tunnel to the first Hoplites."},
-      {
-        "kind": "callout",
-        "tone": "shop",
-        "title": "Mah’habara Save Station shop expansions",
-        "body": "Entering Mah’habara opens key midgame upgrade components and accessories at every Save Station.",
-        "bullets": [
-          "Lenora’s Garage: Superconductor (840 Gil) and Perfect Conductor (1,600 Gil) — top midgame mechanical EXP components.",
-          "B&W Outfitters: Warrior’s Wristband (10,000), Sorcerer’s Mark (10,000), and Cherub’s Crown (3,000 Gil — key instant-death protection for the Chapter 13 finale).",
-          "Plautus’s Workshop: Spica Defenders (14,500), Vidofnir (16,900), and Pandoran Spear (16,200). Up in Arms: Gladius (7,100), Bladed Lance (4,500), Partisan (6,600), and Rod of Thorns (3,000)."
-        ]
-      },
       {"kind": "encounters", "zoneLabel": "Maw of the Abyss — first Hoplite pack", "intelIds": ["intel-180"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-180": "Use Lightning on the Hoplites. Do not walk past their sphere."}},
       {"kind": "pickup", "sphereIds": ["sph-ch11-41"], "note": "On the main path just past the first Hoplites. Hauteclaire has Stagger Lock; you can keep Lightning’s current Ravager weapon."},
       {"kind": "prose", "text": "After two more Hoplite groups, stay on the branch marked for the story. Leave the left-hand Juggernaut spur for a return trip; its Platinum Bangle does not require a mission, but the guard is much stronger than the story enemies."},
       {"kind": "encounters", "zoneLabel": "Maw of the Abyss — right fork", "intelIds": ["intel-179", "intel-180"], "scanRule": "A Librascope fills every currently active target. If using Libra instead, target each species you still need.", "notes": {"intel-179": "Eliminate Boxed Phalanx first. Its Deployment calls Hoplites, and Issue Orders empowers them."}},
-      {"kind": "prose", "text": "Save after the scene in the Earthworks. Approach the platform below."},
+      {"kind": "prose", "text": "Save after the scene in the Earthworks."},
+      shopWave(
+        'Reaching the Earthworks, not just entering Mah’habara, unlocks these waves at every Save Station.',
+        'Lenora’s Garage: Superconductor, Fiber-optic Cable and Piezoelectric Element (840 Gil each), Perfect Conductor (1,600), Radial Bearing (320), Amplifier (520), Silicone Oil (660). Buy Superconductors for accessories and Tier 1 weapons after your 3× multiplier.',
+        'B&W Outfitters: Warrior’s Wristband and Sorcerer’s Mark (10,000 each), Cherub’s Crown (3,000). A Crown helps protect the leader from instant KO in the Chapter 13 finale.',
+        'Plautus’s Workshop: Spica Defenders (14,500), Vidofnir (16,900), Pandoran Spear (16,200). Up in Arms: Gladius (7,100), Bladed Lance (4,500), Partisan (6,600), Rod of Thorns (3,000). Replace only missed or sold weapons.',
+      ),
+      {"kind": "prose", "text": "Approach the platform below."},
       {"kind": "encounters", "zoneLabel": "The Earthworks — three Cryohedrons, then Centurions", "intelIds": ["intel-191", "intel-177"], "scanRule": "A Librascope fills every currently active target. If using Libra instead, target each species you still need.", "notes": {"intel-191": "Remove the Cryohedrons first to prevent Self-Destruct. Two Pulsework Centurions are in the next separate fight."}},
       {"kind": "pickup", "sphereIds": ["sph-ch11-43"], "note": "Enter the first left-hand alcove after the two Centurions."},
       {"kind": "prose", "text": "Back in the tunnel, clear the lone Pulsework Centurion below and check the next door on the left."},
@@ -641,6 +658,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "title": "Sulyya Springs",
     "party": "Full party",
     "cutoffWarning": "The pool raises both platforms from one interaction. The upper islands are optional and all pickups here can be revisited.",
+    "cutoffRecovery": "clear-save",
     "narrative": [
       {"kind": "hunt-plan", "missionNumbers": [19]},
       {"kind": "prose", "text": "Save by the landing in Ceiling of Sky. Accept Mission 19 at the Waystone only if Mission 18 is done. Follow the tunnel to the lake and hop up into the first scene."},
@@ -694,6 +712,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "title": "Taejin's Tower: Tiers 1–7 & Apex",
     "party": "Full party",
     "cutoffWarning": "Missions 21–26 are mandatory. The Seventh Tier and Mission 27 are optional and revisitable after the Apex fight.",
+    "cutoffRecovery": "clear-save",
     "narrative": [
       {"kind": "hunt-plan", "missionNumbers": [20]},
       {"kind": "prose", "text": "Save at the Palisades trailhead. Before the cliff path, check the nearby Mission 20 Waystone. If it is dormant, finish Mission 18 and return; this hunt is not needed to climb the tower."},
@@ -820,6 +839,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "safeTitle": "Ch. 11 Terminus Village — Robot Repair & Bridge Finale",
     "party": "Full party",
     "cutoffWarning": "The Cie’th Stone after the boss summons the airship. Boarding, not the boss or stone, is the temporary departure from Gran Pulse.",
+    "cutoffRecovery": "clear-save",
     "narrative": [
       {"kind": "prose", "text": "From the tower lift, save at Ashensand and follow the downhill path to the bridge into Village Proper."},
       {"kind": "encounters", "zoneLabel": "Ashensand — Cie’th on the trail", "intelIds": ["intel-198", "intel-197"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-197": "Keep a Medic ready for Wail and follow the path past the lone Vampire and Taxim."}},
@@ -924,6 +944,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
         "kind": "gate-check",
         "title": "Oerba airship — temporary Gran Pulse departure",
         "access": "temporary",
+        "includeChapterPickups": true,
         "trigger": "Examine the airship and choose to board it after the bridge scene. This starts Chapter 12; Gran Pulse does not reopen until the Chapter 13 return portal. Uncollected spheres, normal foes and unfinished hunts can wait.",
         "requiredSphereIds": [],
       },
@@ -1069,7 +1090,8 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "hunt-plan", "missionNumbers": [46]},
       {"kind": "encounters", "zoneLabel": "Titan’s Throne (E2) — Mission 46", "intelIds": ["intel-122"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-122": "Zirnitra’s strong attacks can spread Pain and Fog. Keep a Sentinel and Esuna ready."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [46]},
-      {"kind": "prose", "text": "Clearing Mission 46 unlocks the Gilgamesh, Inc. e-pass, selling all 16 high-stat/drawback weapons including the 6 shop-exclusive Treasure Hunter weapons — Organyx (280,000 Gil), Aldebarans (263,000), Sacrificial Circle (210,000), Malphas (198,000), Tigerclaw (300,000), and Dragoon Lance (230,000) — plus backup copies of Stagger-Lock weapons (18,000–27,000 Gil)."},
+      GILGAMESH_WAVE,
+      {"kind": "callout", "tone": "tactics", "title": "1 → 3 Trapezohedrons — plan ahead", "fold": true, "body": "If you have a Trapezohedron and enough upgrade Gil, take Shamanic Spear through Heretic’s Halberd★ to Kain’s Lance. Dismantling the Tier 3 at level 100 (★) yields three Trapezohedrons. The same works with Mistilteinn → Erinye’s Cane★ → Nirvana★; neither result comes from dismantling Tier 2."},
       {"kind": "hunt-plan", "missionNumbers": [47]},
       {"kind": "encounters", "zoneLabel": "Titan’s Throne (E3) — Mission 47", "intelIds": ["intel-208"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-208": "Use Shell and build with magic; physical attacks are ineffective until it staggers."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [47]},

@@ -1,25 +1,34 @@
-import { Bookmark, ChevronDown } from 'lucide-react';
+import { Bookmark, CheckCircle2, ChevronDown } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ACHIEVEMENT_NAMES } from '../../data/achievementNames';
 import { ALL_MISSION_IDS } from '../../data/progressIds';
 import {
   enemyAvailabilityCue,
   formatEnemyTelemetry,
+  gearRecoveryStatus,
   getInlineGearInfo,
   isMissionCleared,
   resolveGearDisplayName,
   type AccessoryLookup,
 } from '../../lib/routeContext';
 import { redactSpoilers } from '../../lib/spoiler';
-import { intelIdsAt, routeBlockId, routeIntelAnchorId } from '../../lib/walkthroughRoute';
+import {
+  getGateRemaining,
+  intelIdsAt,
+  routeBlockId,
+  routeIntelAnchorId,
+  sphereGearKey,
+  type RouteGate,
+} from '../../lib/walkthroughRoute';
 import type {
-  AchievementEntry, AnalectEntry, BhaktiPartEntry, BossEncounter, CatalystInfo, CiethMission,
-  EnemyIntelEntry, TreasureSphereEntry, WalkthroughAreaSection, WalkthroughBlock,
+  AchievementEntry, AnalectEntry, BhaktiPartEntry, BossEncounter, BossQuickCard, CatalystInfo, CiethMission,
+  EnemyIntelEntry, PlaystyleMode, TreasureSphereEntry, WalkthroughAreaSection, WalkthroughBlock,
   WalkthroughCheckpoint, WeaponFamily,
 } from '../../types/guide';
 import { CrystalCheckbox } from './CrystalCheckbox';
 import { GameIcon, RoleIcon } from './GameIcons';
 import { ParadigmDeck } from './ParadigmDeck';
+import { RecoveryBadge } from './RecoveryBadge';
 import { SpoilerText } from './SpoilerText';
 import {
   AchievementInlineDossier,
@@ -53,7 +62,9 @@ interface WalkthroughSectionCardProps {
   achievementsById: ReadonlyMap<string, AchievementEntry>;
   checkpointsById: ReadonlyMap<string, WalkthroughCheckpoint>;
   bossesById: ReadonlyMap<string, BossEncounter>;
-  targetsByGate: ReadonlyMap<string, ReadonlyMap<string, string>>;
+  gates: ReadonlyMap<string, RouteGate>;
+  playstyle?: PlaystyleMode;
+  focusStep?: { start: number; end: number };
   isChecked: (id: string) => boolean;
   onTrackerChange: (id: string, anchorId: string, gearKey?: string) => void;
   onTrackerBlur: (anchorId: string) => void;
@@ -147,11 +158,7 @@ function TrackRow({ anchorId, inputId, label, shownLabel, ariaLabel, checked, mi
       <div className="min-w-0 flex-1 space-y-1 py-1.5 pr-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <strong className={`text-sm font-semibold ${checked ? 'text-slate-500 line-through dark:text-slate-400' : 'text-slate-900 dark:text-slate-100'}`}>{shownLabel ?? label}</strong>
-          {missable && (
-            <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
-              Missable
-            </span>
-          )}
+          {missable && <RecoveryBadge />}
         </div>
         {description && <p id={descriptionId} className="max-w-prose text-sm leading-relaxed text-slate-700 dark:text-slate-300">{description}</p>}
         {children}
@@ -160,10 +167,9 @@ function TrackRow({ anchorId, inputId, label, shownLabel, ariaLabel, checked, mi
   );
 }
 
-function CutoffItems({ anchor, entries, targets, onJump }: {
+function CutoffItems({ anchor, entries, onJump }: {
   anchor: string;
-  entries: { id: string; label: string }[];
-  targets?: ReadonlyMap<string, string>;
+  entries: { id: string; label: string; target?: string }[];
   onJump: WalkthroughSectionCardProps['onJump'];
 }) {
   const [override, setOverride] = useState<boolean>();
@@ -175,12 +181,37 @@ function CutoffItems({ anchor, entries, targets, onJump }: {
         <ChevronDown size={14} className={open ? 'rotate-180' : undefined} aria-hidden="true" /> {open ? 'Hide remaining items' : 'Review remaining items'}
       </button>
       <ul id={listId} hidden={!open} className={open ? 'space-y-0.5 sm:grid sm:grid-cols-2 sm:gap-x-4' : 'hidden'}>
-        {entries.map(({ id, label }) => {
-          const target = targets?.get(id);
-          return <li key={id}>{target ? <button type="button" className={`${LINK} text-left`} onClick={() => onJump(target, anchor)}>{label}</button> : <span className="text-sm text-slate-700 dark:text-slate-300">{label}</span>}</li>;
-        })}
+        {entries.map(({ id, label, target }) => (
+          <li key={id}>{target ? <button type="button" className={`${LINK} text-left`} onClick={() => onJump(target, anchor)}>{label}</button> : <span className="text-sm text-slate-700 dark:text-slate-300">{label}</span>}</li>
+        ))}
       </ul>
     </div>
+  );
+}
+
+const QUICK_CARD_FIELDS = [
+  ['weakness', 'Weakness'],
+  ['immunity', 'Immune / Absorb'],
+  ['reward', 'Key Drop / Reward'],
+  ['stagger', 'Stagger / Break Trigger'],
+  ['warning', 'Kill-Move Warning'],
+] as const;
+
+function QuickCard({ card, spoilerSafe }: { card: BossQuickCard; spoilerSafe: boolean }) {
+  return (
+    <section className="crystal-tile space-y-2 p-3.5" aria-label="Boss Quick-Card">
+      <h5 className="ff13-eyebrow">Boss Quick-Card</h5>
+      <dl className="grid gap-x-4 gap-y-2 text-xs sm:grid-cols-2">
+        {QUICK_CARD_FIELDS.map(([key, label]) => (
+          <div key={key} className={key === 'warning' ? 'border-l-2 border-rose-500 pl-2 sm:col-span-2' : 'min-w-0'}>
+            <dt className={`font-semibold ${key === 'warning' ? 'text-rose-800 dark:text-rose-300' : 'text-sky-800 dark:text-sky-200'}`}>{label}</dt>
+            <dd className="mt-0.5 leading-snug text-slate-800 dark:text-slate-200">
+              <SpoilerText safe={redactSpoilers(card[key], true)} real={card[key]} spoilerSafe={spoilerSafe} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -193,7 +224,7 @@ export function WalkthroughSectionCard({
   section, chapterNumber, spoilerSafe, hideCompleted, missablesOnly, revealedTracker, bookmarked, onBookmark,
   spheresById, intelById, analectsById, analectsByMission, weaponsById, accessoriesById,
   catalystsById, catalystsByName, bhaktiPartsById, allBhaktiParts,
-  missionsByNumber, achievementsById, checkpointsById, bossesById, targetsByGate,
+  missionsByNumber, achievementsById, checkpointsById, bossesById, gates, playstyle = '100%', focusStep,
   isChecked, onTrackerChange, onTrackerBlur, onToggleGear, onMissionClearChange, onMissionFiveStarChange, onJump,
 }: WalkthroughSectionCardProps) {
   const clean = (text: string) => redactSpoilers(text, spoilerSafe);
@@ -244,11 +275,7 @@ export function WalkthroughSectionCard({
           <li key={id} id={rowAnchor} data-route-filtered="true" className="route-anchor space-y-1 px-4 py-3 text-slate-700 dark:text-slate-300">
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
               <strong className="text-sm font-semibold text-slate-900 dark:text-slate-100">{label}</strong>
-              {enemy.missable && (
-                <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
-                  Missable
-                </span>
-              )}
+              {enemy.missable && <RecoveryBadge />}
             </div>
             {note && <p className="max-w-prose text-sm leading-relaxed">{clean(note)}</p>}
             {availability && <p className="text-xs font-medium text-amber-800 dark:text-amber-300">{availability}</p>}
@@ -286,7 +313,8 @@ export function WalkthroughSectionCard({
           .map((id) => {
             const item = spheresById.get(id)!;
             const gear = item.gearReference;
-            const gearKey = gear && !item.conditionalReward ? (gear.startsWith('acc-') ? gear : `wpn-t1-${gear}`) : undefined;
+            const gearKey = sphereGearKey(item);
+            const gearRecovery = gearRecoveryStatus(gear, gear ? accessoriesById.get(gear) : undefined);
             const name = clean(item.item);
             const mapLabel = clean(item.map);
             const direction = clean(block.note && block.sphereIds.length === 1 ? block.note : item.notes);
@@ -316,9 +344,10 @@ export function WalkthroughSectionCard({
                     )}
                   </div>
                   {gearInfo?.keepWarning && (
-                    <p className="border-l-2 border-amber-500 pl-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-                      {gearInfo.keepWarning}
-                    </p>
+                    <div className="space-y-1 border-l-2 border-amber-500 pl-2.5 text-xs font-medium text-amber-900 dark:text-amber-200">
+                      <p>{gearInfo.keepWarning}</p>
+                      {gearRecovery && <RecoveryBadge status={gearRecovery} />}
+                    </div>
                   )}
                   {gear && renderGearDossier(gear, `dossier-${id}-${gear}`, 'Upgrade path', name)}
                 </li>
@@ -365,11 +394,8 @@ export function WalkthroughSectionCard({
                     >
                       {name}
                     </strong>
-                    {item.missable && (
-                      <span className="hud-badge border-amber-600/40 bg-amber-50 text-amber-900 dark:border-amber-400/45 dark:bg-amber-500/15 dark:text-amber-200">
-                        Missable
-                      </span>
-                    )}
+                    {item.missable && <RecoveryBadge />}
+                    {!item.missable && gearRecovery && <RecoveryBadge status="clear-save" />}
                   </div>
                   <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{mapLabel}</p>
                   <p id={descriptionId} className="max-w-prose text-xs leading-relaxed text-slate-700 dark:text-slate-300">
@@ -382,9 +408,10 @@ export function WalkthroughSectionCard({
                         <p className="text-slate-500 dark:text-slate-400">{gearInfo.upgradeLine}</p>
                       )}
                       {gearInfo.keepWarning && (
-                        <p className="border-l-2 border-amber-500 pl-2.5 font-medium text-amber-900 dark:text-amber-200">
-                          {gearInfo.keepWarning}
-                        </p>
+                        <div className="space-y-1 border-l-2 border-amber-500 pl-2.5 font-medium text-amber-900 dark:text-amber-200">
+                          <p>{gearInfo.keepWarning}</p>
+                          {gearRecovery && gearRecovery !== (item.missable ? 'permanent' : 'clear-save') && <span>If the last copy is lost: <RecoveryBadge status={gearRecovery} /></span>}
+                        </div>
                       )}
                     </div>
                   )}
@@ -513,13 +540,14 @@ export function WalkthroughSectionCard({
         const enemies = renderIntel(block, anchor);
         const hasEnemies = enemies.some(Boolean);
         const showScanRule = GENERIC_SCAN_RULES[block.scanRule.trim()] !== true;
-        if (!hasEnemies && !showScanRule) return null;
+        if (!hasEnemies && !showScanRule && !block.quickCard) return null;
         return (
           <section className="space-y-2">
             <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
               <span className="text-violet-700 dark:text-violet-300">Encounter · </span>
               {clean(block.zoneLabel)}
             </h4>
+            {block.quickCard && <QuickCard card={block.quickCard} spoilerSafe={spoilerSafe} />}
             {showScanRule && <p className="max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-400">{clean(block.scanRule)}</p>}
             {hasEnemies && <ul className={ROW_LIST} aria-label="Enemies in this encounter">{enemies}</ul>}
           </section>
@@ -552,6 +580,7 @@ export function WalkthroughSectionCard({
                 <SpoilerText safe={boss.name.safe} real={boss.name.real} isSpoiler={boss.name.isSpoiler} spoilerSafe={spoilerSafe} />
               </h4>
             </div>
+            <QuickCard card={boss.quickCard} spoilerSafe={spoilerSafe} />
 
             <dl className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
@@ -653,6 +682,7 @@ export function WalkthroughSectionCard({
             ariaLabel={`Mark goal complete: ${cpLabel}${missable ? ' (missable)' : ''}`}
             checked={isChecked(id)} missable={missable} filtered={filtered(id, missable)} description={clean(cp.detail)}
             onChange={() => onTrackerChange(id, id)} onLeave={() => onTrackerBlur(id)}>
+            {cp.cutoffWarning && <p className="text-xs font-medium text-amber-800 dark:text-amber-200">{clean(cp.cutoffWarning)}</p>}
             {cp.spoilerDetail && <SpoilerText safe="Story detail" real={cp.spoilerDetail} spoilerSafe={spoilerSafe} />}
           </TrackRow>;
         });
@@ -806,13 +836,15 @@ export function WalkthroughSectionCard({
           gear.delete(id);
           const cleanName = clean(name);
           const rewardGear = getInlineGearInfo(id, weaponsById, accessoriesById, spoilerSafe);
+          const recovery = gearRecoveryStatus(id, accessoriesById.get(id));
           const rewardBody = rewardGear ? (
             <div className="space-y-1 text-xs">
               <p className="text-slate-600 dark:text-slate-400">{rewardGear.summary}{rewardGear.upgradeLine ? ` · ${rewardGear.upgradeLine}` : ''}</p>
               {rewardGear.keepWarning && (
-                <p className="border-l-2 border-amber-500 pl-2.5 font-medium text-amber-900 dark:text-amber-200">
-                  {rewardGear.keepWarning}
-                </p>
+                <div className="space-y-1 border-l-2 border-amber-500 pl-2.5 font-medium text-amber-900 dark:text-amber-200">
+                  <p>{rewardGear.keepWarning}</p>
+                  {recovery && <RecoveryBadge status={recovery} />}
+                </div>
               )}
             </div>
           ) : undefined;
@@ -852,26 +884,36 @@ export function WalkthroughSectionCard({
         </div>;
       }
       case 'gate-check': {
-        const targets = targetsByGate.get(anchor);
-        const requirements = [
-          ...block.requiredSphereIds.map((id) => {
+        const gate = gates.get(anchor)!;
+        const unchecked = getGateRemaining(gate, playstyle, isChecked).map((entry) => {
+          const { id, kind, target } = entry;
+          let label: string;
+          if (kind === 'sphere') {
             const item = spheresById.get(id)!;
-            return { id, label: `${clean(item.item)} · ${clean(item.map)}` };
-          }),
-          ...(block.requiredIntelIds ?? []).map((id) => ({ id, label: `${enemyLabel(intelById.get(id)!, spoilerSafe)} · Bestiary` })),
-          ...(block.requiredCheckpointIds ?? []).map((id) => ({ id, label: clean(checkpointsById.get(id)!.label) })),
-        ];
-        const unchecked = requirements.filter(({ id }) => !isChecked(id));
-        const gateClass = block.access ? 'callout-warn' : 'callout-danger';
-        const gateTone = block.access ? 'text-amber-800 dark:text-amber-300' : 'text-rose-700 dark:text-rose-300';
+            label = `${clean(item.item)} · ${clean(item.map)}`;
+          } else if (kind === 'intel') {
+            label = `${enemyLabel(intelById.get(id)!, spoilerSafe)} · Bestiary`;
+          } else if (kind === 'mission') {
+            label = `Mission ${entry.number}: ${clean(missionsByNumber.get(entry.number)!.title)} · First clear`;
+          } else if (kind === 'reward') {
+            label = clean(entry.name);
+          } else {
+            label = clean(checkpointsById.get(id)!.label);
+          }
+          return { id, label, target };
+        });
+        const safe = unchecked.length === 0;
+        const gateClass = safe ? 'callout-success' : block.access ? 'callout-warn' : 'callout-danger';
+        const gateTone = safe ? 'text-emerald-800 dark:text-emerald-200' : 'text-amber-800 dark:text-amber-300';
         const gateLabel = block.access === 'temporary' ? 'Temporary lockout' : block.access === 'changed' ? 'World change ahead' : 'Point of no return';
         return (
           <section className={`${gateClass} space-y-2 text-sm text-slate-800 dark:text-slate-200`}>
             <div className="flex items-start gap-2">
-              <GameIcon name="missables" className={`mt-0.5 h-[17px] w-[17px] ${gateTone}`} />
-              <div>
-                <span className={`text-xs font-medium ${gateTone}`}>{gateLabel}</span>
+              {safe ? <CheckCircle2 className={`mt-0.5 h-[17px] w-[17px] shrink-0 ${gateTone}`} aria-hidden="true" /> : <GameIcon name="missables" className={`mt-0.5 h-[17px] w-[17px] ${gateTone}`} />}
+              <div className="space-y-1">
+                <span className={`text-xs font-medium ${gateTone}`}>Before You Leave · {gateLabel}</span>
                 <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">{clean(block.title)}</h4>
+                <RecoveryBadge status={gate.recovery} />
               </div>
             </div>
             <p className="max-w-prose leading-relaxed text-slate-700 dark:text-slate-300">{clean(block.trigger)}</p>
@@ -880,12 +922,10 @@ export function WalkthroughSectionCard({
                 <strong className="font-semibold text-slate-900 dark:text-slate-100">Before the party changes:</strong> {clean(block.unequipReminder)}
               </p>
             )}
-            {requirements.length > 0 && (
-              <p aria-live="polite" className="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                {unchecked.length > 0 ? `${unchecked.length} left to grab` : 'All caught up here'}
-              </p>
-            )}
-            {unchecked.length > 0 && <CutoffItems anchor={anchor} entries={unchecked} targets={targets} onJump={onJump} />}
+            <p aria-live="polite" className={`text-sm font-semibold tabular-nums ${gateTone}`}>
+              {safe ? 'Safe to Advance' : `${unchecked.length} remaining · review before advancing`}
+            </p>
+            {!safe && <CutoffItems anchor={anchor} entries={unchecked} onJump={onJump} />}
           </section>
         );
       }
@@ -899,7 +939,10 @@ export function WalkthroughSectionCard({
         if (block.fold) {
           return (
             <details className={`${calloutClass} space-y-2 text-sm text-slate-700 dark:text-slate-300`}>
-              <summary className="cursor-pointer font-semibold text-slate-900 dark:text-slate-100">{clean(block.title)}</summary>
+              <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-slate-900 dark:text-slate-100">
+                <ChevronDown size={15} aria-hidden="true" /> {clean(block.title)}
+                {block.tone === 'missable' && <RecoveryBadge />}
+              </summary>
               <p className="max-w-prose leading-relaxed">{clean(block.body)}</p>
               <TextList items={block.bullets} clean={clean} />
             </details>
@@ -908,6 +951,7 @@ export function WalkthroughSectionCard({
         return (
           <aside className={`${calloutClass} space-y-1.5 text-sm text-slate-700 dark:text-slate-300`}>
             <h4 className="font-semibold text-slate-900 dark:text-slate-100">{clean(block.title)}</h4>
+            {block.tone === 'missable' && <RecoveryBadge />}
             <p className="max-w-prose leading-relaxed">{clean(block.body)}</p>
             <TextList items={block.bullets} clean={clean} />
           </aside>
@@ -917,7 +961,7 @@ export function WalkthroughSectionCard({
   }
 
   const renderedBeats: { anchor: string; block: WalkthroughBlock; content: ReactNode }[] = [];
-  for (let index = 0; index < section.narrative.length; index += 1) {
+  for (let index = focusStep?.start ?? 0; index <= (focusStep?.end ?? section.narrative.length - 1); index += 1) {
     const block = section.narrative[index]!;
     const anchor = routeBlockId(section.id, index);
     const content = renderBeat(block, anchor);
@@ -978,8 +1022,11 @@ export function WalkthroughSectionCard({
           <Bookmark size={14} className={bookmarked ? 'fill-current' : undefined} aria-hidden="true" /> {bookmarked ? 'Bookmarked' : 'Bookmark'}
         </button>
       </header>
-      {section.cutoffWarning && <p className="callout-warn mb-4 max-w-prose text-sm text-slate-800 dark:text-slate-200">{clean(section.cutoffWarning)}</p>}
-      {section.optional ? <details data-route-detour className="space-y-4">
+      {section.cutoffWarning && <div className="callout-warn mb-4 max-w-prose space-y-1.5 text-sm text-slate-800 dark:text-slate-200">
+        <RecoveryBadge status={section.cutoffRecovery} />
+        <p>{clean(section.cutoffWarning)}</p>
+      </div>}
+      {section.optional && !focusStep ? <details data-route-detour className="space-y-4">
         <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-sky-700 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200">Optional side route</summary>
         {beats}
       </details> : beats}

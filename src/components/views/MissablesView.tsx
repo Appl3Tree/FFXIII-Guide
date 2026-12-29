@@ -5,12 +5,14 @@ import {
   Search,
 } from 'lucide-react';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
+import { usePlaystyle } from '../../hooks/useCompanion';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { getProgressSummary } from '../../lib/labels';
 import { redactSpoilers } from '../../lib/spoiler';
-import type { ActiveView } from '../../types/guide';
+import type { ActiveView, RecoveryStatus } from '../../types/guide';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { GameIcon } from '../ui/GameIcons';
+import { RecoveryBadge } from '../ui/RecoveryBadge';
 
 interface MissablesViewProps {
   onOpenWalkthrough: (chapterId: string) => void;
@@ -21,6 +23,7 @@ interface MissableCardItem {
   id: string;
   category: 'chapter' | 'gear' | 'world';
   severity: 'critical' | 'warning' | 'info';
+  recovery: RecoveryStatus;
   eyebrow: string;
   title: string;
   whenToAct: string;
@@ -40,7 +43,8 @@ export function MissablesView({
     () => new Set(state.preferences.reviewedCutoffs ?? []),
     [state.preferences.reviewedCutoffs],
   );
-  const summary = useMemo(() => getProgressSummary(state.checked), [state.checked]);
+  const playstyle = usePlaystyle();
+  const summary = useMemo(() => getProgressSummary(state.checked, playstyle), [state.checked, playstyle]);
 
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'all' | 'chapter' | 'gear' | 'world'>('all');
@@ -53,6 +57,7 @@ export function MissablesView({
         id: 'trap-elemental-rings-charms',
         category: 'gear',
         severity: 'critical',
+        recovery: 'dismantle-backup',
         eyebrow: 'TREASURE HUNTER · ONLY MISSABLE TROPHY',
         title: 'Never sell your last Elemental Ring or Elemental Charm',
         whenToAct: 'Chapters 4–13 and Postgame — from the first Ember Ring in Ch. 4 onward.',
@@ -70,6 +75,7 @@ export function MissablesView({
         id: 'trap-unique-accessories',
         category: 'gear',
         severity: 'warning',
+        recovery: 'permanent',
         eyebrow: 'LIMITED EQUIPMENT · DO NOT SELL EARLY',
         title: 'Keep finite accessories (Doctor’s Code, Gold Watch, Growth Egg, Genji Gloves)',
         whenToAct: 'Chapter 2 (Doctor’s Code) through Chapter 11 / Postgame hunts.',
@@ -92,6 +98,7 @@ export function MissablesView({
           id: banner.id,
           category: 'chapter',
           severity: banner.severity,
+          recovery: banner.recovery ?? 'permanent',
           eyebrow: `CHAPTER ${String(ch.chapterNumber).padStart(2, '0')} · ${chName.toUpperCase()}`,
           title: clean(banner.title),
           whenToAct: clean(banner.when),
@@ -107,6 +114,7 @@ export function MissablesView({
       id: 'world-steppe-circle-evolution',
       category: 'world',
       severity: 'warning',
+      recovery: 'permanent',
       eyebrow: 'GRAN PULSE WORLD CHANGE · MISSIONS 56–62',
       title: 'Finishing all 7 Cie’th Stone Circle hunts upgrades Steppe oretoises',
       whenToAct: 'Before clearing your 7th distinct hunt among Missions 56–62 (in any order).',
@@ -249,6 +257,7 @@ export function MissablesView({
                   <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-50 sm:text-xl">
                     {item.title}
                   </h2>
+                  <RecoveryBadge status={item.recovery} />
                 </div>
 
                 <span

@@ -1,5 +1,6 @@
 import type { WalkthroughAreaSection, WalkthroughBlock } from '../../types/guide';
 import { SPHERE_IDS_BY_CHAPTER } from '../progressIds';
+import { shopWave } from './shopWave';
 
 const walk = (text: string): WalkthroughBlock => ({ kind: 'prose', text });
 const pickup = (id: string, note?: string): WalkthroughBlock =>
@@ -27,7 +28,8 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
         preFightCheck: ['The game opens in battle. You control Lightning; Sazh follows your target. You do not have Paradigms, Crystarium, or Libra yet.'],
       },
       milestone('ch01-cp-02'),
-      walk('When you can move, save at the station ahead. Keep that save in a separate slot until you have finished the trussway. The station also opens Unicorn Mart. You get Potions along the route; there is no need to spend starting Gil.'),
+      walk('When you can move, save at the station ahead. Keep that save in a separate slot until you have finished the trussway.'),
+      shopWave('Unicorn Mart is open at the first Save Station. Potion costs 50 Gil; Phoenix Down costs 1,000.', 'Use the free Potions along the route first. Buy 10–15 Potions only if you are running low; keep your starting Gil otherwise.'),
       fight('13-E: first patrols', 'Use Attack on the two Wardens. Step onto the blue circle to vault the debris, then clear the Warden and Enforcer groups. Victories build Intel; neither entry needs its full checkmark yet.', 'intel-008', 'intel-001'),
       pickup('sph-ch01-01', 'Open it before following Sazh into the next scene.'),
       fight('12-E: first fight beyond the scene', 'Take down the Warden and two Pantherons. Focus one target to build its chain; use Blitz only when you can hit more than one enemy.', 'intel-053', 'intel-008'),
@@ -115,7 +117,9 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     title: 'Skybridge No. 103',
     party: 'Hope / Vanille',
     narrative: [
-      walk('When control passes to Hope, the rail routes are already closed. There are no more spheres or battles on this bridge. Equip a spare Iron Bangle on Hope if one is free, then walk to the hover vehicle and examine it to enter Chapter 2.'),
+      walk('When control passes to Hope, the rail routes are already closed. There are no more spheres or battles on this bridge. Equip a spare Iron Bangle on Hope if one is free.'),
+      gate('Before examining the hover vehicle', 'The hover vehicle begins Chapter 2. Missing rail pickups require an earlier save; there is no route back from this bridge.', []),
+      walk('Walk to the hover vehicle and examine it.'),
       milestone('ch01-cp-04'),
     ],
   },
@@ -128,7 +132,8 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     narrative: [
       fight('After the crash', 'Vanille leads. Win the lone Pantheron fight to open B&W Outfitters at Save Stations. There is still no Libra or Crystarium.', 'intel-053'),
       pickup('sph-ch02-01', 'Turn back to the crashed vehicle as soon as you can move. Check beside the wreck, then return uphill to save.'),
-      walk('B&W Outfitters unlocks with Iron Bangle (500 Gil)—skip buying it, since Chapter 1 and 2 spheres already supply free Iron Bangles. Climb past the station, take the left side of the raised area, and leave the stairs down for after this detour.'),
+      shopWave('The opening Pantheron gives the B&W Outfitters pass. New stock: Iron Bangle (500 Gil).', 'Skip it: Chapters 1 and 2 give you free Iron Bangles in spheres.'),
+      walk('Climb past the station, take the left side of the raised area, and leave the stairs down for after this detour.'),
       fight('Raised platform and lower wreck', 'Take the Scandroid packs from behind for a preemptive strike. Defeat the packs on both visits and confirm the white Intel tick before the Sacrarium return closes.', 'intel-056'),
       pickup('sph-ch02-02', 'On the raised platform after the left group.'),
       walk('Go down the stairs and defeat the Scandroids beside the second crash site.'),
@@ -216,6 +221,11 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
       walk('Backtrack for the Phoenix Down or Gladius now if either is missing. Ahead, take the short left dead end before following the main path uphill.'),
       fight('Left dead end', 'Clear both Ghouls for the sphere. Approach from the side when they look away.', 'intel-194'),
       pickup('sph-ch02-10', 'Equip it on Lightning for damage if her HP is comfortable. Otherwise keep the Bangle on the leader.'),
+      {
+        kind: 'callout', tone: 'tactics', title: 'Optional Shroud farm — single-Ghoul hallway', fold: true,
+        body: 'On the Lightning/Sazh Ambulatory return just after the Oblatorium scene, fight the lone Ghouls before boarding the Nave lift. Different groups can yield Fortisol or Deceptisol; each formation stays with its own Shroud type.',
+        bullets: ['Chapter 2 has a 12% base Shroud rate (Chapter 3: 8%; Chapter 4: 6%). Aim for 0★ by waiting out the rating: roughly 33 seconds with Gladius and Power Wristband on Lightning, then finish the Ghoul.', 'Step back into the previous area and return to respawn the groups. Finish farming before the lift; the later Shroud rates are much worse.'],
+      },
       fight('Upper Ambulatory and Nave', 'Clear the Ghouls, the larger Ghast uphill, and the two Ghasts at the far end of the Nave. Use a Potion during the fight if necessary; HP restores after battle. The flying Wight is not here yet.', 'intel-194', 'intel-195'),
       walk('Use the station on the approach to the Nave. After the last Ghast pair, stop before the end platform; stepping on it starts the lift automatically.'),
       gate('Before stepping onto the Nave lift', 'Backtrack for either first-pass sphere and the Power Wristband before boarding. This is the last chance to finish the Ambulatory Myrmidon fights. Wight will be available up ahead.', ['sph-ch02-05', 'sph-ch02-06', 'sph-ch02-10'], ['intel-036']),
@@ -244,6 +254,11 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
         preFightCheck: ['Before you finish the core, destroy both Manipulators at least once each. Victory on the core alone does not fill the two arm entries.'],
       },
       walk('After winning, keep the Doctor’s Code. Equip it on the leader if you plan to heal with Potions in the next chapter; use an HP Bangle instead if you are being knocked out by a single burst.'),
+      {
+        kind: 'callout', tone: 'tactics', title: 'Doctor’s Code★ → Elixir', fold: true,
+        body: 'This is the first of three Doctor’s Codes (the next two are a Chapter 6 sphere and Mission 41’s first-clear reward). Keep your first copy for doubled Potions and to register it for Treasure Hunter.',
+        bullets: ['200 EXP masters the accessory. Dismantling Doctor’s Code★ returns one Elixir, Fortisol, Aegisol and Ethersol, but destroys the Code.', 'Three Codes plus one missable Chapter 13 sphere make four Elixirs total. Elixir restores the party’s HP and TP but does not revive KO’d allies.'],
+      },
       milestone('ch02-cp-02', 'ch02-cp-03'),
     ],
   },
@@ -256,6 +271,7 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
     narrative: [
       fight('Opening Paradigm tutorial', 'The game starts the battle for you. Follow the tutorial shift to Relentless Assault and finish the Ghasts one at a time.', 'intel-195'),
       walk('Move a few steps forward for the Crystarium tutorial. You can spend CP and edit Paradigms after it.'),
+      shopWave('B&W Outfitters adds Power Wristband and Magician’s Mark at 1,000 Gil each.', 'Skip unless you need spares. Chapter 2 had a free Power Wristband and Amid Timebound Waves has a free Magician’s Mark.'),
       {
         kind: 'prep', title: 'Set up the first party before the fork',
         partyOrder: ['Lightning', 'Snow', 'Vanille'],
@@ -263,9 +279,6 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
           'Stage 1 — Lightning: prioritize COM → Powerchain (180 CP: Str 2 → HP 3 → Powerchain) for +10% chain bonus per hit, then RAV → Water (240 CP) to exploit the upcoming Warmech rematch’s weakness. Grab Lifesiphon (+120 CP COM branch) only after Powerchain.',
           'Vanille: starts with Aero (RAV) and Cure (MED); take RAV → Water (140 CP: Str 1 → Water) for the Warmech rematch and Behemoths, then MED HP/Magic nodes.',
           'Snow: already starts with Provoke, Steelguard, and Fringeward at 0 CP in Sentinel (no extra Stage 1 SEN ability nodes). Put his spare CP into COM (80 CP) and RAV (80 CP) stat nodes.',
-        ],
-        shop: [
-          'B&W Outfitters adds Power Wristband (1,000 Gil) and Magician’s Mark (1,000 Gil)—skip both (Power Wristband was free in Chapter 2 and Magician’s Mark is free in Amid Timebound Waves; only buy a second Magician’s Mark if swimming in Gil).',
         ],
         deck: [
           { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Open here; hit the same target to sustain and build chain.', isDefault: true },
@@ -456,7 +469,7 @@ export const SECTIONS_CH01_TO_03: WalkthroughAreaSection[] = [
         kind: 'boss', bossId: 'boss-ch03-garuda', intelIds: ['intel-072'],
         preFightCheck: ['The fight has two rounds with the same team. Use Libra to reveal Wind weakness for your allies if needed. The second victory completes the Enemy Intel entry; save your Librascopes.'],
       },
-      walk('The second victory awards the Silver Bangle and unlocks Up in Arms (stocks Blazefire Saber, Vega 42s, Wild Bear, Ninurta, and Binding Rod for 1,800–2,800 Gil—skip all five, as they are starting or free sphere weapons, including Ninurta early in Chapter 4). Stage 2 opens now, including Synergist for Sazh and Saboteur for Vanille; you will spend for those roles when they return to your control.'),
+      walk('The second victory awards the Silver Bangle and the Up in Arms pass. Check its starting stock at the first Chapter 4 station. Stage 2 opens now, including Synergist for Sazh and Saboteur for Vanille; you will spend for those roles when they return to your control.'),
     ],
   },
   {

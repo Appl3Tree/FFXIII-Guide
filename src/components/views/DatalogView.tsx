@@ -24,6 +24,7 @@ import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CombatProfileMatrix } from '../ui/CombatProfileMatrix';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { GameIcon, MenuCursor } from '../ui/GameIcons';
+import { RecoveryBadge } from '../ui/RecoveryBadge';
 import { SpoilerText } from '../ui/SpoilerText';
 
 export interface DatalogJumpRequest {
@@ -583,11 +584,7 @@ export function DatalogView({
                               ({safeVariant})
                             </span>
                           )}
-                          {entry.missable && (
-                            <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
-                              Missable
-                            </span>
-                          )}
+                          {entry.missable && <RecoveryBadge />}
                         </div>
 
                         <p className="text-xs tabular-nums text-slate-600 dark:text-slate-300">

@@ -44,9 +44,8 @@ import {
   getInlineGearInfo,
   applyMissionResultToChecked,
   isMissionCleared,
-  missionClearKey,
-  missionFiveStarKey,
 } from '../src/lib/routeContext';
+import { missionClearKey, missionFiveStarKey } from '../src/data/progressIds';
 import { indexRoute, routeBlockId, routeIntelAnchorId } from '../src/lib/walkthroughRoute';
 
 function point(id: string) {
@@ -83,11 +82,13 @@ describe('cutoff recovery links', () => {
     const beforeLift = opening.narrative.findIndex((block) => block.kind === 'gate-check');
     const beforeBike = snow.narrative.findIndex((block) => block.kind === 'gate-check');
     const lastRecon = snow.narrative.findIndex((block) => block.kind === 'encounters' && block.intelIds.includes('intel-016'));
-    const { targetsByGate } = indexRoute(chapter);
-    expect(targetsByGate.get(routeBlockId(opening.id, beforeLift))?.get('sph-ch01-04')).toBe('sph-ch01-04');
-    expect(targetsByGate.get(routeBlockId(opening.id, beforeLift))?.get('ch01-cp-01')).toBe('ch01-cp-01');
-    expect(targetsByGate.get(routeBlockId(opening.id, beforeLift))?.has('intel-016')).toBe(false);
-    expect(targetsByGate.get(routeBlockId(snow.id, beforeBike))?.get('intel-016')).toBe(routeIntelAnchorId(routeBlockId(snow.id, lastRecon), 'intel-016'));
+    const { gates } = indexRoute(chapter);
+    const liftReqs = new Map(gates.get(routeBlockId(opening.id, beforeLift))?.requirements.map((r) => [r.id, r.target]));
+    const bikeReqs = new Map(gates.get(routeBlockId(snow.id, beforeBike))?.requirements.map((r) => [r.id, r.target]));
+    expect(liftReqs.get('sph-ch01-04')).toBe('sph-ch01-04');
+    expect(liftReqs.get('ch01-cp-01')).toBe('ch01-cp-01');
+    expect(liftReqs.has('intel-016')).toBe(false);
+    expect(bikeReqs.get('intel-016')).toBe(routeIntelAnchorId(routeBlockId(snow.id, lastRecon), 'intel-016'));
   });
 });
 
@@ -201,7 +202,7 @@ describe('inline route player context and verified sequence guards', () => {
       achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
       checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
       bossesById: new Map(ch11.bosses.map((b) => [b.id, b])),
-      targetsByGate: indexRoute([section]).targetsByGate,
+      gates: indexRoute([section]).gates,
       isChecked: () => false,
       onTrackerChange: () => {},
       onTrackerBlur: () => {},
@@ -266,7 +267,7 @@ describe('inline route player context and verified sequence guards', () => {
         chapterNumber: 11,
         checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
         bossesById: new Map(ch11.bosses.map((b) => [b.id, b])),
-        targetsByGate: indexRoute([optSec]).targetsByGate,
+        gates: indexRoute([optSec]).gates,
       }),
     );
     const m30PlanPos = optHtml.indexOf('Before you accept — Mission 30');
@@ -287,7 +288,7 @@ describe('inline route player context and verified sequence guards', () => {
         chapterNumber: 14,
         checkpointsById: new Map((postgame?.checkpoints ?? []).map((cp) => [cp.id, cp])),
         bossesById: new Map((postgame?.bosses ?? []).map((b) => [b.id, b])),
-        targetsByGate: indexRoute([trialsSec]).targetsByGate,
+        gates: indexRoute([trialsSec]).gates,
       }),
     );
     const groupPos = trialsHtml.indexOf('Before you start — Missions 37, 40, 44, 50');
@@ -337,7 +338,7 @@ describe('inline route player context and verified sequence guards', () => {
           createElement(WalkthroughSectionCard, {
             ...commonProps,
             section: sec,
-            targetsByGate: indexRoute([sec]).targetsByGate,
+            gates: indexRoute([sec]).gates,
           }),
         ),
       )

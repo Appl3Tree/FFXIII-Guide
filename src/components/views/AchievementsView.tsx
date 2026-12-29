@@ -6,6 +6,7 @@ import type { GuidePlatform } from '../../types/guide';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
 import { GameIcon } from '../ui/GameIcons';
+import { RecoveryBadge } from '../ui/RecoveryBadge';
 import { SpoilerText } from '../ui/SpoilerText';
 
 export interface AchievementJumpRequest {
@@ -252,11 +253,7 @@ export function AchievementsView({
                           PS3 Platinum only
                         </span>
                       )}
-                      {ach.isMissable && (
-                        <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
-                          Missable
-                        </span>
-                      )}
+                      {ach.isMissable && <RecoveryBadge />}
                     </div>
 
                     <p className="text-xs text-slate-700 dark:text-slate-300">

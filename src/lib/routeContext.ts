@@ -3,8 +3,10 @@ import type {
   BhaktiPartEntry,
   CatalystInfo,
   EnemyIntelEntry,
+  RecoveryStatus,
   WeaponFamily,
 } from '../types/guide';
+import { missionClearKey, missionFiveStarKey } from '../data/progressIds';
 import { MAX_CHECKED_KEYS } from './storage';
 import { redactSpoilers } from './spoiler';
 
@@ -31,14 +33,6 @@ const TWO_ROUND_BOSS_HP: Readonly<Record<string, string>> = {
   'intel-192': 'HP 17,940 → 44,850 (2 rounds)',
   'intel-073': 'HP 108,000 → 122,400 (2 rounds)',
 };
-
-export function missionClearKey(missionNumber: number): string {
-  return `mission-clear-${String(missionNumber).padStart(2, '0')}`;
-}
-
-export function missionFiveStarKey(missionNumber: number): string {
-  return `mission-${String(missionNumber).padStart(2, '0')}`;
-}
 
 export function isMissionCleared(
   missionNumber: number,
@@ -122,6 +116,25 @@ const FINITE_UNIQUE_ACCESSORY_WARNINGS: Readonly<Record<string, string>> = {
 
 export function isSummonOnlyEnemy(intelId: string): boolean {
   return SUMMON_ONLY_INTEL_IDS.has(intelId);
+}
+
+const DISMANTLE_BACKUP_GEAR_IDS: Readonly<Record<string, true>> = {
+  'acc-ember-ring': true, 'acc-blaze-ring': true, 'acc-salamandrine-ring': true,
+  'acc-frost-ring': true, 'acc-icicle-ring': true, 'acc-boreal-ring': true,
+  'acc-spark-ring': true, 'acc-fulmen-ring': true, 'acc-raijin-ring': true,
+  'acc-aqua-ring': true, 'acc-riptide-ring': true, 'acc-nereid-ring': true,
+  'acc-zephyr-ring': true, 'acc-gale-ring': true, 'acc-sylphid-ring': true,
+  'acc-clay-ring': true, 'acc-siltstone-ring': true, 'acc-gaian-ring': true,
+  'acc-ribbon': true, 'acc-hermes-sandals': true, 'acc-sprint-shoes': true,
+};
+
+export function gearRecoveryStatus(gearId: string | undefined, accessory?: AccessoryLookup): RecoveryStatus | undefined {
+  if (!gearId) return undefined;
+  if (DISMANTLE_BACKUP_GEAR_IDS[gearId]) return 'dismantle-backup';
+  if (FINITE_UNIQUE_ACCESSORY_WARNINGS[gearId] || (accessory?.chain.id === 'chain-elemental-charms' && gearId !== 'acc-twenty-sided-die')) {
+    return 'permanent';
+  }
+  return undefined;
 }
 
 export function formatEnemyHp(enemy: EnemyIntelEntry): string {

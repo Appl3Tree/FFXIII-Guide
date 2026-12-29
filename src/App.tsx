@@ -22,6 +22,8 @@ import type { MissionJumpRequest } from './components/views/MissionsView';
 import type { TreasureJumpRequest } from './components/views/TreasureHunterView';
 import type { WalkthroughJumpRequest } from './components/views/WalkthroughView';
 import { getProgressSummary } from './data/progressIds';
+import { PLAYSTYLE_LABELS } from './components/ui/PlaystyleSelect';
+import { usePlaystyle } from './hooks/useCompanion';
 import { useGuideProgress } from './hooks/useGuideProgress';
 import type {
   ActiveView,
@@ -146,7 +148,8 @@ export function App() {
   const [backupOpen, setBackupOpen] = useState(false);
   const jumpNonceRef = useRef(0);
 
-  const summary = useMemo(() => getProgressSummary(state.checked), [state.checked]);
+  const playstyle = usePlaystyle();
+  const summary = useMemo(() => getProgressSummary(state.checked, playstyle), [state.checked, playstyle]);
   const spoilerSafe = state.preferences.spoilerSafe;
   const theme = state.preferences.theme;
   const overallPct =
@@ -366,7 +369,7 @@ export function App() {
                 </div>
                 <p className="text-[11px] font-medium tracking-wide text-[#4a627d] dark:text-sky-200/75">
                   <span className="font-display font-semibold uppercase tracking-[0.12em]">
-                    100% Completion Guide
+                    {PLAYSTYLE_LABELS[playstyle]}
                   </span>{' '}
                   ·{' '}
                   <span className="font-mono tabular-nums text-sky-800 dark:text-sky-300">
