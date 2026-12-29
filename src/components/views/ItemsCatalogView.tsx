@@ -1,16 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ChevronDown,
-  FlaskConical,
-  Gem,
-  KeyRound,
-  Search,
-  ShoppingBag,
-  Store,
-  Sword,
-  Wrench,
-  X,
-} from 'lucide-react';
+import { ChevronDown, Search, X } from 'lucide-react';
 import {
   FF13_ACCESSORIES_CATALOG,
   FF13_COMPONENTS_CATALOG,
@@ -24,6 +13,7 @@ import {
 } from '../../data/itemsCatalog';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
+import { GameIcon, MenuCursor, type GameIconName } from '../ui/GameIcons';
 
 export type ItemsCatalogTab =
   | 'components'
@@ -68,43 +58,43 @@ const CATEGORY_TABS: {
   id: ItemsCatalogTab;
   label: string;
   count: number;
-  icon: typeof Wrench;
+  icon: GameIconName;
 }[] = [
   {
     id: 'components',
     label: 'Components',
     count: FF13_COMPONENTS_CATALOG.length,
-    icon: Wrench,
+    icon: 'catalyst',
   },
   {
     id: 'consumables',
     label: 'Consumables & Shrouds',
     count: FF13_ITEMS_CATALOG.length,
-    icon: FlaskConical,
+    icon: 'shroud',
   },
   {
     id: 'weapons',
     label: 'Weapons',
     count: FF13_WEAPONS_CATALOG.length,
-    icon: Sword,
+    icon: 'treasure',
   },
   {
     id: 'accessories',
     label: 'Accessories',
     count: FF13_ACCESSORIES_CATALOG.length,
-    icon: Gem,
+    icon: 'accessory',
   },
   {
     id: 'key-items',
     label: 'Key Items',
     count: FF13_KEY_ITEMS_CATALOG.length,
-    icon: KeyRound,
+    icon: 'key',
   },
   {
     id: 'shops',
     label: 'Retail Shops',
     count: FF13_RETAIL_SHOPS.length,
-    icon: Store,
+    icon: 'shop',
   },
 ];
 
@@ -264,7 +254,7 @@ function ShopListingChips({
               onClick={() => onSelectShop(listing.shop)}
               className="inline-flex flex-wrap items-center gap-1.5 rounded-[2px] border border-emerald-300/80 bg-emerald-50/75 px-2 py-0.5 text-left text-xs font-medium text-emerald-900 transition hover:border-emerald-500/70 hover:bg-emerald-100/70 dark:border-emerald-500/35 dark:bg-emerald-500/12 dark:text-emerald-200 dark:hover:border-emerald-400/60 dark:hover:bg-emerald-500/20"
             >
-              <ShoppingBag className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <GameIcon name="shop" className="h-3 w-3" />
               <span>{shopName}</span>
               <span className="tabular-nums opacity-85">
                 · {listing.price} · Ch. {listing.chapter}
@@ -607,8 +597,9 @@ export function ItemsCatalogView({
               Encyclopedia · {totalCatalogEntries} Entries &amp; {FF13_RETAIL_SHOPS.length} Retail
               Terminals
             </span>
-            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-              Items, Gear, Components &amp; Shops
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+              <GameIcon name="items" className="ff13-section-icon" />
+              <span>Items, Gear, Components &amp; Shops</span>
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Complete upgrade values, weapon and accessory promotion stats, consumable effects,
@@ -617,14 +608,13 @@ export function ItemsCatalogView({
           </div>
         </div>
 
-        {/* 5 Category Tabs */}
+        {/* 6 Category Tabs */}
         <div
           role="group"
           aria-label="Encyclopedia categories"
-          className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
+          className="flex flex-wrap gap-1.5"
         >
           {CATEGORY_TABS.map((item) => {
-            const Icon = item.icon;
             const active = tab === item.id;
             return (
               <button
@@ -632,11 +622,10 @@ export function ItemsCatalogView({
                 type="button"
                 aria-pressed={active}
                 onClick={() => switchCategory(item.id)}
-                className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-[2px] border px-3 text-sm font-medium tabular-nums transition ${
-                  active ? FILTER_ACTIVE : FILTER_IDLE
-                }`}
+                className="ff13-menu-row ff13-menu-tab inline-flex h-9 items-center gap-1.5 px-2.5 text-xs tabular-nums"
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <MenuCursor />
+                <GameIcon name={item.icon} className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" />
                 <span>
                   {item.label} · {item.count}
                 </span>

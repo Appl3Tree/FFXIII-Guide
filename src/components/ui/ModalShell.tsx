@@ -110,7 +110,7 @@ export function ModalShell({
         tabIndex={-1}
         className={`crystal-panel-strong relative flex max-h-[90vh] w-full flex-col overflow-hidden ${maxWidthClass}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#b6cbe2] px-5 py-4 dark:border-sky-300/20">
+        <div className="ff13-modal-header flex items-start justify-between gap-4 px-5 py-4">
           <div>
             <h2
               id={titleId}

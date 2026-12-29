@@ -1,5 +1,5 @@
 import { useEffect, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { ChevronDown, Users } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import {
   canPlanRole, CHARACTER_BUILDS, PARTY_PLANNING_POINTS, ROLES, ROSTER,
   type PartyPlanningPoint,
@@ -9,6 +9,7 @@ import { paradigmName } from '../../data/paradigmNames';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import type { CharacterId, RoleCode } from '../../types/guide';
+import { GameIcon } from '../ui/GameIcons';
 import { RolePill } from '../ui/ParadigmDeck';
 import { SpoilerText } from '../ui/SpoilerText';
 
@@ -150,7 +151,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
       <section className="crystal-panel space-y-4 p-4 sm:p-5">
         <div className="space-y-1">
           <span className="ff13-eyebrow">Paradigm Planner</span>
-          <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50"><Users className="h-5 w-5 text-sky-600 dark:text-sky-400" aria-hidden="true" /> Party and roles</h2>
+          <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50"><GameIcon name="crystarium" className="ff13-section-icon" /> Party and roles</h2>
           <p className="max-w-[76ch] text-slate-600 dark:text-slate-400">Pick where you are in the story to see who is in your party, which roles they have unlocked, and what paradigm shifts they form.</p>
         </div>
         <label className="block max-w-xl text-sm font-medium text-slate-900 dark:text-slate-100">Chapter / Story point

@@ -1,5 +1,6 @@
 import { redactSpoilers } from '../../lib/spoiler';
 import type { ParadigmSetup, RoleCode } from '../../types/guide';
+import { RoleIcon } from './GameIcons';
 
 const ROLE_META: Record<RoleCode, { name: string; chipClass: string }> = {
   COM: { name: 'Commando', chipClass: 'role-chip-com' },
@@ -18,9 +19,10 @@ export function RolePill({ role, expanded = false }: { role: RoleCode; expanded?
       className={`inline-flex max-w-full items-center justify-center rounded-[2px] border font-display uppercase ${
         expanded
           ? 'gap-1.5 px-2 py-0.5 text-xs font-bold tracking-[0.08em]'
-          : 'min-w-[3rem] px-1.5 py-0.5 text-[11px] font-bold tracking-[0.1em]'
+          : 'min-w-[3.75rem] gap-1 px-1.5 py-0.5 text-[11px] font-bold tracking-[0.09em]'
       } ${chipClass}`}
     >
+      <RoleIcon role={role} />
       {expanded ? (
         <>
           <span className="text-[11px] font-bold tracking-[0.1em]">{role}</span>

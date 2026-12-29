@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Gem, Search, ShieldAlert, Wrench } from 'lucide-react';
+import { ChevronDown, Search } from 'lucide-react';
 import {
   ACCESSORY_CHAINS,
   ALL_TREASURE_IDS,
@@ -14,6 +14,7 @@ import type { CharacterId } from '../../types/guide';
 import { TreasureUpgradeTreeSvg } from '../svg/TreasureUpgradeTreeSvg';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
+import { GameIcon, MenuCursor, type GameIconName } from '../ui/GameIcons';
 import { TrapBadge } from '../ui/ScopeBadge';
 import { SpoilerText } from '../ui/SpoilerText';
 
@@ -127,13 +128,17 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
     });
   }, [trapFilter, query, spoilerSafe]);
 
-  const subTabs = [
-    { id: 'accessories' as const, label: `Accessories (${heldAccessories}/119)`, icon: ShieldAlert },
-    { id: 'weapons' as const, label: `Weapons (${heldWeapons}/102)`, icon: Gem },
+  const subTabs: {
+    id: 'accessories' | 'weapons' | 'catalysts';
+    label: string;
+    icon: GameIconName;
+  }[] = [
+    { id: 'accessories', label: `Accessories (${heldAccessories}/119)`, icon: 'accessory' },
+    { id: 'weapons', label: `Weapons (${heldWeapons}/102)`, icon: 'treasure' },
     {
-      id: 'catalysts' as const,
+      id: 'catalysts',
       label: spoilerSafe ? 'Catalysts & Progress Check' : 'Catalysts & Bhakti',
-      icon: Wrench,
+      icon: 'catalyst',
     },
   ];
 
@@ -151,8 +156,9 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
             <span className="ff13-eyebrow">221 Weapons &amp; Accessories</span>
-            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-              Treasure Hunter
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+              <GameIcon name="treasure" className="ff13-section-icon" />
+              <span>Treasure Hunter</span>
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Hold all 221 items at least once — you don&apos;t need them in your inventory at the
@@ -218,7 +224,6 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
           }}
         >
           {subTabs.map((tab) => {
-            const Icon = tab.icon;
             const active = subTab === tab.id;
             return (
               <button
@@ -230,11 +235,10 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 aria-selected={active}
                 aria-controls={`th-panel-${tab.id}`}
                 onClick={() => switchSubTab(tab.id)}
-                className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
-                  active ? FILTER_ACTIVE : FILTER_IDLE
-                }`}
+                className="ff13-menu-row ff13-menu-tab inline-flex h-10 items-center gap-1.5 px-3 text-xs tabular-nums"
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <MenuCursor />
+                <GameIcon name={tab.icon} className="h-4 w-4 text-sky-700 dark:text-sky-300" />
                 {tab.label}
               </button>
             );

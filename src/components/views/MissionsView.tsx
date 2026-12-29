@@ -12,6 +12,7 @@ import { GranPulseSchematicSvg } from '../svg/GranPulseSchematicSvg';
 import { TitansTrialsSvg } from '../svg/TitansTrialsSvg';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
+import { GameIcon } from '../ui/GameIcons';
 import { SpoilerText } from '../ui/SpoilerText';
 
 export interface MissionJumpRequest {
@@ -157,8 +158,9 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div className="space-y-1">
             <span className="ff13-eyebrow">Gran Pulse Hunts · L&apos;Cie Paragon</span>
-            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-              Cie&apos;th Stone Missions
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+              <GameIcon name="missions" className="ff13-section-icon" />
+              <span>Cie&apos;th Stone Missions</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Clearing unlocks travel and first-time rewards; 5★ ratings count toward L&apos;Cie

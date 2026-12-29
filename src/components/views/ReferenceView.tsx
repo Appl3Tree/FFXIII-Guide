@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { BookOpen, Cpu, ShoppingBag, Trophy } from 'lucide-react';
 import type { ReferenceTab } from '../../types/guide';
+import { GameIcon, MenuCursor, type GameIconName } from '../ui/GameIcons';
 import {
   AchievementsView,
   type AchievementJumpRequest,
@@ -31,12 +31,12 @@ type ReferenceSubTab = 'datalog' | 'items' | 'trophies' | 'farming';
 const SUB_TABS: {
   id: ReferenceSubTab;
   label: string;
-  icon: typeof BookOpen;
+  icon: GameIconName;
 }[] = [
-  { id: 'datalog', label: 'Bestiary & Analects', icon: BookOpen },
-  { id: 'items', label: 'Items, Gear & Shops', icon: ShoppingBag },
-  { id: 'trophies', label: 'Trophies & Achievements', icon: Trophy },
-  { id: 'farming', label: 'Versions & Farming', icon: Cpu },
+  { id: 'datalog', label: 'Bestiary & Analects', icon: 'bestiary' },
+  { id: 'items', label: 'Items, Gear & Shops', icon: 'items' },
+  { id: 'trophies', label: 'Trophies & Achievements', icon: 'trophies' },
+  { id: 'farming', label: 'Versions & Farming', icon: 'farming' },
 ];
 
 export function ReferenceView({
@@ -98,8 +98,9 @@ export function ReferenceView({
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
         <div>
           <span className="ff13-eyebrow">Datalog &amp; Encyclopedia</span>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-wide text-slate-900 dark:text-slate-50 sm:text-3xl">
-            Reference
+          <h1 className="mt-1 flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-900 dark:text-slate-50 sm:text-3xl">
+            <GameIcon name="reference" className="ff13-section-icon" />
+            <span>Reference</span>
           </h1>
         </div>
 
@@ -109,7 +110,6 @@ export function ReferenceView({
           className="flex flex-wrap items-center gap-1.5"
         >
           {SUB_TABS.map((item) => {
-            const Icon = item.icon;
             const active = tab === item.id;
             return (
               <button
@@ -118,13 +118,10 @@ export function ReferenceView({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-[2px] border px-3 font-display text-xs uppercase tracking-wider transition-colors ${
-                  active
-                    ? 'border-sky-700/70 bg-sky-600/12 font-bold text-sky-950 dark:border-sky-400/65 dark:bg-sky-400/18 dark:text-sky-100'
-                    : 'crystal-btn font-semibold'
-                }`}
+                className="ff13-menu-row ff13-menu-tab inline-flex h-9 items-center gap-1.5 px-2.5 text-xs"
               >
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <MenuCursor />
+                <GameIcon name={item.icon} className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" />
                 {item.label}
               </button>
             );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Award, ChevronDown, ShieldAlert } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import type {
   Ff13AccessoryCatalogEntry,
   Ff13WeaponCatalogEntry,
@@ -36,6 +36,7 @@ import type {
 } from '../../types/guide';
 import { CombatProfileMatrix } from './CombatProfileMatrix';
 import { CrystalCheckbox } from './CrystalCheckbox';
+import { GameIcon } from './GameIcons';
 import { RolePill } from './ParadigmDeck';
 import { SpoilerText } from './SpoilerText';
 
@@ -403,7 +404,7 @@ export function EnemyInlineDossier({
               </p>
               {enemy.missable ? (
                 <p className="flex items-start gap-1.5 font-medium text-amber-900 dark:text-amber-300">
-                  <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <GameIcon name="missables" className="mt-0.5 h-3.5 w-3.5" />
                   <span>{cutoffDisplay}</span>
                 </p>
               ) : (
@@ -1206,7 +1207,7 @@ export function AchievementInlineDossier({
           <>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="hud-badge-plain border-[#b6cbe2] bg-[#eef4fa] font-mono tabular-nums text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
-                <Award className="h-3 w-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                <GameIcon name="trophies" className="h-3 w-3 text-amber-700 dark:text-amber-400" />
                 {achievement.grade}
                 {achievement.xboxGamerscore ? ` · ${achievement.xboxGamerscore}G` : ''}
               </span>

@@ -10,7 +10,8 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
-import { LcieCrest } from './components/svg/LcieCrest';
+import { GameEmblem } from './components/ui/GameEmblem';
+import { GameIcon, MenuCursor, type GameIconName } from './components/ui/GameIcons';
 import { ProgressRing } from './components/ui/ProgressRing';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
 import type { CombatPlan, CrystariumJumpRequest } from './components/views/CrystariumView';
@@ -71,14 +72,15 @@ const ReferenceView = lazy(() =>
 const NAV_TABS: {
   id: ActiveView;
   label: string;
+  icon: GameIconName;
 }[] = [
-  { id: 'journey', label: 'Journey' },
-  { id: 'walkthrough', label: 'Walkthrough' },
-  { id: 'missables', label: 'Missables' },
-  { id: 'treasure-hunter', label: 'Treasure Hunter' },
-  { id: 'missions', label: 'Hunts' },
-  { id: 'crystarium', label: 'Paradigms' },
-  { id: 'reference', label: 'Reference' },
+  { id: 'journey', label: 'Journey', icon: 'journey' },
+  { id: 'walkthrough', label: 'Walkthrough', icon: 'walkthrough' },
+  { id: 'missables', label: 'Missables', icon: 'missables' },
+  { id: 'treasure-hunter', label: 'Treasure Hunter', icon: 'treasure' },
+  { id: 'missions', label: 'Hunts', icon: 'missions' },
+  { id: 'crystarium', label: 'Paradigms', icon: 'crystarium' },
+  { id: 'reference', label: 'Reference', icon: 'reference' },
 ];
 
 function isReferenceView(view: ActiveView): boolean {
@@ -122,27 +124,12 @@ export function App() {
   const [returnTarget, setReturnTarget] = useState<ReferenceOrigin | null>(null);
   const [combatPlan, updateCombatPlan] = useState<CombatPlan>({});
   const [routeMissablesOnly, setRouteMissablesOnly] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
   const scrollTopOnSwitchRef = useRef(false);
 
   useLayoutEffect(() => {
     if (!scrollTopOnSwitchRef.current) return;
     scrollTopOnSwitchRef.current = false;
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [activeView]);
-
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const activeBtn = nav.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!activeBtn) return;
-    const left = activeBtn.offsetLeft;
-    const right = left + activeBtn.offsetWidth;
-    if (left < nav.scrollLeft) {
-      nav.scrollLeft = Math.max(0, left - 12);
-    } else if (right > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = right - nav.clientWidth + 12;
-    }
   }, [activeView]);
 
   const clearAllJumps = useCallback(() => {
@@ -369,14 +356,17 @@ export function App() {
               }}
               className="flex min-w-0 items-center gap-2.5 rounded-[2px] py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 dark:focus-visible:ring-sky-300"
             >
-              <LcieCrest className="h-9 w-9 shrink-0 text-[#0f1c2e] dark:text-sky-100" />
+              <GameEmblem
+                variant="crest"
+                className="h-9 w-9 shrink-0 text-sky-800 dark:text-sky-200"
+              />
               <div className="min-w-0">
-                <div className="truncate font-display text-lg font-bold uppercase leading-tight tracking-[0.12em] text-[#0f1c2e] dark:text-sky-50 sm:text-xl">
+                <div className="truncate font-display text-lg font-bold uppercase leading-tight tracking-[0.16em] text-[#0f1c2e] dark:text-sky-50 sm:text-xl">
                   FINAL FANTASY XIII
                 </div>
                 <p className="text-[11px] font-medium tracking-wide text-[#4a627d] dark:text-sky-200/75">
                   <span className="font-display font-semibold uppercase tracking-[0.12em]">
-                    Cocoon Telemetry
+                    100% Completion Guide
                   </span>{' '}
                   ·{' '}
                   <span className="font-mono tabular-nums text-sky-800 dark:text-sky-300">
@@ -470,13 +460,12 @@ export function App() {
         </div>
       </header>
 
-      {/* Single Slim Sticky Navigation Bar */}
+      {/* Authentic FFXIII In-Game Main Menu Bar */}
       <div className="ff13-nav-bar sticky top-0 z-30">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-2 sm:px-6">
           <nav
-            ref={navRef}
             aria-label="Guide sections"
-            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] sm:gap-2 [&::-webkit-scrollbar]:hidden"
+            className="ff13-nav-grid min-w-0 flex-1"
           >
             {NAV_TABS.map((tab) => {
               const active =
@@ -501,32 +490,36 @@ export function App() {
                     clearAllJumps();
                     setActiveView(tab.id);
                   }}
-                  className={`-mb-px inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-2.5 font-display text-sm uppercase tracking-[0.09em] transition-colors sm:px-3.5 ${
-                    active
-                      ? 'border-sky-700 bg-sky-600/10 font-bold text-sky-900 dark:border-sky-400 dark:bg-sky-400/10 dark:text-sky-100'
-                      : 'border-transparent font-semibold text-[#283d57] hover:border-sky-600/40 hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:border-sky-400/40 dark:hover:text-sky-100'
-                  }`}
+                  className="ff13-menu-row ff13-nav-item"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 rotate-45 ${
-                      active
-                        ? 'bg-sky-700 shadow-[0_0_6px_rgba(2,132,199,0.65)] dark:bg-sky-300 dark:shadow-[0_0_8px_rgba(56,189,248,0.85)]'
-                        : 'border border-sky-700/35 bg-transparent dark:border-sky-400/35'
-                    }`}
-                  />
-                  {tab.label}
+                  <span className="ff13-nav-glyph">
+                    <MenuCursor />
+                    <GameIcon name={tab.icon} />
+                  </span>
+                  <span className="min-w-0">{tab.label}</span>
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search guide (Ctrl+K)"
+              className="ff13-menu-row ff13-nav-item sm:hidden"
+            >
+              <span className="ff13-nav-glyph">
+                <MenuCursor />
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span>Search</span>
+            </button>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
             {hasReturnBar && (
               <button
                 type="button"
                 onClick={returnToReferenceOrigin}
-                className="crystal-btn hidden h-8 items-center gap-1.5 px-2.5 text-xs uppercase text-sky-800 dark:text-sky-200 md:inline-flex"
+                className="crystal-btn hidden h-8 items-center gap-1.5 px-2.5 text-xs uppercase text-sky-800 dark:text-sky-200 xl:inline-flex"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to combat plan
@@ -546,7 +539,7 @@ export function App() {
         </div>
 
         {hasReturnBar && (
-          <div className="border-t border-sky-700/15 px-3 py-1.5 dark:border-sky-400/15 md:hidden">
+          <div className="flex h-[2.5625rem] items-center border-t border-sky-700/25 px-3 dark:border-sky-400/30 xl:hidden">
             <button
               type="button"
               onClick={returnToReferenceOrigin}

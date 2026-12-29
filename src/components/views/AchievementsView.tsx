@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, Gem, Trophy } from 'lucide-react';
 import { ACHIEVEMENTS } from '../../data/achievements';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import type { GuidePlatform } from '../../types/guide';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
+import { GameIcon } from '../ui/GameIcons';
 import { SpoilerText } from '../ui/SpoilerText';
 
 export interface AchievementJumpRequest {
@@ -121,9 +121,9 @@ export function AchievementsView({
             <span className="ff13-eyebrow">
               {meta.label} · {platformList.length} {meta.unit}
             </span>
-            <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-              <Trophy className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              Achievements &amp; Trophies
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+              <GameIcon name="trophies" className="ff13-section-icon text-amber-600 dark:text-amber-400" />
+              <span>Achievements &amp; Trophies</span>
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               36 Trophies on PS3 (including the <em>Ultimate Hero</em> Platinum) · 35 Achievements
@@ -242,7 +242,7 @@ export function AchievementsView({
                         {ach.name}
                       </h3>
                       <span className="hud-badge-plain border-[#b6cbe2] bg-[#eef4fa] font-mono tabular-nums text-[#0f1c2e] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-sky-100">
-                        <Award className="h-3 w-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+                        <GameIcon name="trophies" className="h-3 w-3 text-amber-700 dark:text-amber-400" />
                         {preferredPlatform === 'xbox' && ach.xboxGamerscore
                           ? `${ach.xboxGamerscore}G`
                           : ach.grade}
@@ -293,7 +293,7 @@ export function AchievementsView({
                         onClick={onJumpToTreasure}
                         className="inline-flex min-h-8 items-center gap-1.5 text-xs font-medium text-sky-700 underline decoration-sky-500/40 underline-offset-2 hover:text-sky-900 dark:text-sky-300 dark:hover:text-sky-200"
                       >
-                        <Gem className="h-3.5 w-3.5" aria-hidden="true" />
+                        <GameIcon name="treasure" className="h-3.5 w-3.5" />
                         Open Treasure Hunter checklist →
                       </button>
                     )}

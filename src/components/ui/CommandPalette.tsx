@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CornerDownLeft, Search } from 'lucide-react';
+import { CornerDownLeft, Search } from 'lucide-react';
 import { buildSearchIndex, runSearch } from '../../lib/search';
 import type { SearchResultItem } from '../../types/guide';
+import { GameIcon, MenuCursor } from './GameIcons';
 import { ModalShell } from './ModalShell';
 
 interface CommandPaletteProps {
@@ -143,37 +144,40 @@ export function CommandPalette({
                     onSelectResult(item);
                     onClose();
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[2px] border-l-2 px-3 py-2.5 text-left ${
+                  className={`ff13-menu-row flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[2px] px-2.5 py-2.5 text-left ${
                     selected
-                      ? 'border-l-sky-700 bg-sky-50/90 text-[#0f1c2e] dark:border-l-sky-400 dark:bg-sky-400/15 dark:text-sky-50'
-                      : 'border-l-transparent text-[#0f1c2e] hover:bg-[#eef4fa] dark:text-slate-200 dark:hover:bg-sky-950/50'
+                      ? 'text-[#082f49] dark:text-sky-50'
+                      : 'text-[#0f1c2e] dark:text-slate-200'
                   }`}
                 >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={
-                          item.kind === 'missable'
-                            ? 'hud-badge-plain border-rose-600/40 bg-rose-50 text-rose-800 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200'
-                            : 'hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/70 dark:text-slate-200'
-                        }
-                      >
-                        {item.kind === 'missable' && (
-                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                        )}
-                        {KIND_LABELS[item.kind]}
-                      </span>
-                      {item.isMissable && item.kind !== 'missable' && (
-                        <span className="hud-badge-plain border-rose-600/40 bg-rose-50 text-rose-800 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
-                          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                          Missable
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <MenuCursor />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={
+                            item.kind === 'missable'
+                              ? 'hud-badge-plain border-rose-600/40 bg-rose-50 text-rose-800 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200'
+                              : 'hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/70 dark:text-slate-200'
+                          }
+                        >
+                          {item.kind === 'missable' && (
+                            <GameIcon name="missables" className="h-3 w-3" />
+                          )}
+                          {KIND_LABELS[item.kind]}
                         </span>
-                      )}
-                      <span className="truncate text-sm font-medium">{item.title}</span>
+                        {item.isMissable && item.kind !== 'missable' && (
+                          <span className="hud-badge-plain border-rose-600/40 bg-rose-50 text-rose-800 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
+                            <GameIcon name="missables" className="h-3 w-3" />
+                            Missable
+                          </span>
+                        )}
+                        <span className="truncate text-sm font-medium">{item.title}</span>
+                      </div>
+                      <p className="mt-0.5 truncate text-xs text-slate-600 dark:text-slate-300">
+                        {item.subtitle}
+                      </p>
                     </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">
-                      {item.subtitle}
-                    </p>
                   </div>
                   {selected && (
                     <CornerDownLeft

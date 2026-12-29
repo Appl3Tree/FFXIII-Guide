@@ -1,4 +1,4 @@
-import { Bookmark, ChevronDown, ShieldAlert, Swords } from 'lucide-react';
+import { Bookmark, ChevronDown } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { ACHIEVEMENT_NAMES } from '../../data/achievementNames';
 import { ALL_MISSION_IDS } from '../../data/progressIds';
@@ -18,6 +18,7 @@ import type {
   WalkthroughCheckpoint, WeaponFamily,
 } from '../../types/guide';
 import { CrystalCheckbox } from './CrystalCheckbox';
+import { GameIcon, RoleIcon } from './GameIcons';
 import { ParadigmDeck } from './ParadigmDeck';
 import { SpoilerText } from './SpoilerText';
 import {
@@ -545,7 +546,7 @@ export function WalkthroughSectionCard({
           <section id={boss.id} className="route-anchor ff13-boss-plate space-y-4 p-4 sm:p-5">
             <div className="space-y-1">
               <span className="ff13-eyebrow">
-                <Swords size={12} aria-hidden="true" /> Boss Battle
+                <RoleIcon role="COM" /> Boss Battle
               </span>
               <h4 className="font-display text-lg font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-xl">
                 <SpoilerText safe={boss.name.safe} real={boss.name.real} isSpoiler={boss.name.isSpoiler} spoilerSafe={spoilerSafe} />
@@ -867,7 +868,7 @@ export function WalkthroughSectionCard({
         return (
           <section className={`${gateClass} space-y-2 text-sm text-slate-800 dark:text-slate-200`}>
             <div className="flex items-start gap-2">
-              <ShieldAlert className={`mt-0.5 shrink-0 ${gateTone}`} size={17} aria-hidden="true" />
+              <GameIcon name="missables" className={`mt-0.5 h-[17px] w-[17px] ${gateTone}`} />
               <div>
                 <span className={`text-xs font-medium ${gateTone}`}>{gateLabel}</span>
                 <h4 className="text-base font-semibold text-slate-900 dark:text-slate-100">{clean(block.title)}</h4>

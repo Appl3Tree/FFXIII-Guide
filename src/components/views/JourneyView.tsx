@@ -1,14 +1,5 @@
 import { useMemo } from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  Bookmark,
-  BookOpen,
-  CheckCircle2,
-  Compass,
-  ShieldAlert,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, Bookmark, CheckCircle2 } from 'lucide-react';
 import {
   ALL_ACHIEVEMENT_IDS,
   getProgressSummary,
@@ -25,6 +16,8 @@ import {
   type CrystariumTrailNode,
 } from '../svg/CrystariumChapterTrail';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
+import { GameEmblem } from '../ui/GameEmblem';
+import { GameIcon } from '../ui/GameIcons';
 
 interface JourneyViewProps {
   onOpenWalkthrough: (chapterId: string, sectionId?: string) => void;
@@ -168,33 +161,40 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
 
   return (
     <div className="space-y-6">
-      {/* Page Title */}
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <span className="ff13-eyebrow">Active Playthrough</span>
-          <h1 className="font-display text-3xl font-bold uppercase tracking-[0.08em] text-[#0f1c2e] dark:text-sky-50 sm:text-4xl">
-            Your Journey
-          </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-[#283d57] dark:text-slate-300">
-            Pick up right where you left off, keep an eye on your next one-way cutoff, and follow
-            Cocoon through Gran Pulse without missing a single treasure, enemy scan, or hunt.
-          </p>
-        </div>
-        <div className="crystal-tile flex min-w-[220px] flex-col gap-2 px-3.5 py-2.5">
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">
-              <Sparkles className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" aria-hidden="true" />
-              ATB Completion
-            </span>
-            <span className="font-mono text-xs tabular-nums text-[#0f1c2e] dark:text-sky-100">
-              {Math.floor(summary.overallPercent)}%
-            </span>
+      {/* Main-Menu Title-Screen Hero Lockup */}
+      <header className="crystal-panel ff13-title-hero px-4 py-5 sm:px-8 sm:py-6">
+        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <GameEmblem className="w-full max-w-[36rem] select-none" />
+          <div className="-mt-1 flex w-full flex-col items-center">
+            <h1 className="ff13-title-wordmark">FINAL FANTASY XIII</h1>
+            <div aria-hidden="true" className="ff13-title-rule my-3" />
+            <p className="font-display text-xs font-bold uppercase tracking-[0.28em] text-[#283d57] dark:text-sky-200/90 sm:text-sm">
+              100% Completion Guide
+            </p>
           </div>
-          <AtbProgressBar
-            percent={summary.overallPercent}
-            size="sm"
-            label="Overall playthrough completion"
-          />
+
+          <div className="mt-5 flex w-full flex-wrap items-center justify-between gap-4 border-t border-[#b2c8e0]/70 pt-4 text-left dark:border-sky-300/18">
+            <p className="max-w-xl text-sm leading-relaxed text-[#283d57] dark:text-slate-300">
+              Pick up right where you left off, keep an eye on your next one-way cutoff, and follow
+              Cocoon through Gran Pulse without missing a single treasure, enemy scan, or hunt.
+            </p>
+            <div className="crystal-tile flex w-full min-w-0 flex-col gap-2 px-3.5 py-2.5 sm:w-auto sm:min-w-[230px]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 font-display text-[11px] font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">
+                  <GameIcon name="crystarium" className="h-3.5 w-3.5 text-sky-700 dark:text-sky-400" />
+                  ATB Completion
+                </span>
+                <span className="font-mono text-xs tabular-nums text-[#0f1c2e] dark:text-sky-100">
+                  {Math.floor(summary.overallPercent)}%
+                </span>
+              </div>
+              <AtbProgressBar
+                percent={summary.overallPercent}
+                size="sm"
+                label="Overall playthrough completion"
+              />
+            </div>
+          </div>
         </div>
       </header>
 
@@ -215,8 +215,9 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 <span className="font-display text-[11px] font-bold uppercase tracking-[0.16em] text-[#4a627d] dark:text-sky-300/80">
                   Current Chapter
                 </span>
-                <h2 className="font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50 sm:text-2xl">
-                  {activeTitle}
+                <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50">
+                  <GameIcon name="walkthrough" className="ff13-section-icon" />
+                  <span>{activeTitle}</span>
                 </h2>
               </div>
               <button
@@ -224,7 +225,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 onClick={() => onOpenWalkthrough('start-here')}
                 className="crystal-btn inline-flex h-9 items-center gap-1.5 px-3 text-xs uppercase"
               >
-                <BookOpen className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
+                <GameIcon name="reference" className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" />
                 Before you start
               </button>
             </div>
@@ -295,7 +296,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 onClick={() => onOpenWalkthrough(normalizedChapterId, activeBookmarkId)}
                 className="crystal-btn-primary inline-flex h-11 items-center gap-2 px-5 text-sm"
               >
-                <Compass className="h-4 w-4" aria-hidden="true" />
+                <GameIcon name="walkthrough" className="h-4 w-4" />
                 {activeBookmarkId
                   ? `Resume Walkthrough: ${activeEyebrow === 'POSTGAME' ? 'Postgame' : `Ch. ${activeChapter?.chapterNumber ?? 1}`}`
                   : `Continue Walkthrough: ${activeEyebrow === 'POSTGAME' ? 'Postgame' : `Ch. ${activeChapter?.chapterNumber ?? 1}`}`}
@@ -314,13 +315,13 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#4a627d] dark:text-slate-300">
+            <label className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-xs text-[#4a627d] dark:text-slate-300">
               <span className="font-display font-bold uppercase tracking-wider">Jump chapter</span>
               <select
                 aria-label="Choose active chapter"
                 value={normalizedChapterId}
                 onChange={(e) => updatePreferences({ activeChapterId: e.target.value })}
-                className="h-9 rounded-[2px] border border-[#b6cbe2] bg-white px-2.5 text-xs font-medium text-[#0f1c2e] dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50"
+                className="h-9 min-w-0 max-w-full rounded-[2px] border border-[#b6cbe2] bg-white px-2.5 text-xs font-medium text-[#0f1c2e] dark:border-sky-300/25 dark:bg-[#060b14] dark:text-sky-50"
               >
                 {WALKTHROUGH_CHAPTERS.map((ch) => (
                   <option key={ch.id} value={ch.id} className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
@@ -342,7 +343,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-amber-800 dark:text-amber-300">
-                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <GameIcon name="missables" className="h-3.5 w-3.5" />
                     Next Cutoff Ahead · Ch. {nextCutoff.chapterNumber}
                   </span>
                   {reviewedSet.has(nextCutoff.id) && (
@@ -401,7 +402,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                   onClick={() => onNavigateView('missables')}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-600 dark:text-sky-300 dark:hover:text-sky-200"
                 >
-                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                  <GameIcon name="missables" className="h-3.5 w-3.5" />
                   Review all {unreviewedCutoffs.length} unreviewed cutoff warnings ({summary.missableSpheresRemaining} missable spheres left) →
                 </button>
               </div>
@@ -419,8 +420,9 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
         <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center">
           <div className="space-y-1 md:col-span-5">
             <span className="ff13-eyebrow">Your Version</span>
-            <h2 className="font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50">
-              Playthrough Settings
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase tracking-[0.06em] text-[#0f1c2e] dark:text-sky-50">
+              <GameIcon name="farming" className="ff13-section-icon" />
+              <span>Playthrough Settings</span>
             </h2>
             <p className="text-xs leading-relaxed text-[#4a627d] dark:text-slate-400">
               Tailor Trophy/Achievement totals, Easy Mode drop notes, spoiler protection, and

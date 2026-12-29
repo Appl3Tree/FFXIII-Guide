@@ -1,4 +1,3 @@
-import { Coins, Monitor } from 'lucide-react';
 import {
   EASY_MODE_RULES,
   FARMING_ROUTES,
@@ -8,6 +7,7 @@ import {
 import { useGuideProgress } from '../../hooks/useGuideProgress';
 import { redactSpoilers } from '../../lib/spoiler';
 import type { GuidePlatform } from '../../types/guide';
+import { GameIcon } from '../ui/GameIcons';
 import { SpoilerText } from '../ui/SpoilerText';
 
 function isSelectedEdition(editionId: string, platform: GuidePlatform): boolean {
@@ -28,9 +28,9 @@ export function PlatformsView() {
         <div className="space-y-4 p-4 sm:p-5">
           <div className="space-y-1">
             <span className="ff13-eyebrow">Editions &amp; Drop Mechanics</span>
-            <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-              <Monitor className="h-5 w-5 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              Game Versions &amp; Farming
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+              <GameIcon name="farming" className="ff13-section-icon" />
+              <span>Game Versions &amp; Farming</span>
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               Differences across PC, PlayStation 3, Xbox 360, and Xbox Backward Compatibility, plus
@@ -139,9 +139,9 @@ export function PlatformsView() {
       <section className="crystal-panel overflow-hidden">
         <div className="space-y-1 border-b border-slate-200/70 px-4 py-4 dark:border-slate-800/80 sm:px-5">
           <span className="ff13-eyebrow">Endgame Economy · Gil &amp; Catalysts</span>
-          <h2 className="flex items-center gap-2 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-            <Coins className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-            Postgame Farming Order
+          <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+            <GameIcon name="catalyst" className="ff13-section-icon text-amber-600 dark:text-amber-400" />
+            <span>Postgame Farming Order</span>
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Recommended order for Gil, Scarletite, Dark Matter, and Trapezohedra.

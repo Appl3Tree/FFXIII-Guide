@@ -13,10 +13,7 @@ interface CrystariumChapterTrailProps {
   onSelect: (chapterId: string) => void;
 }
 
-/**
- * Interactive horizontal Crystarium Chapter Node Trail (Ch. 01 -> 13 -> Postgame).
- * Renders connected crystal diamond nodes that light up with player progress.
- */
+/** Connected crystal nodes light up with chapter and postgame progress. */
 export function CrystariumChapterTrail({
   nodes,
   activeId,
@@ -35,27 +32,20 @@ export function CrystariumChapterTrail({
         </span>
       </div>
 
-      <div className="overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <ol className="relative flex min-w-[660px] items-center justify-between gap-1 px-2 py-2">
-          {/* Connecting constellation line */}
-          <li
-            aria-hidden="true"
-            className="pointer-events-none absolute left-5 right-5 top-[22px] h-px bg-gradient-to-r from-sky-500/30 via-violet-400/35 to-emerald-400/35 dark:from-sky-400/35 dark:via-violet-400/40 dark:to-emerald-400/40"
-          />
-
-          {nodes.map((node) => {
+      <ol className="grid grid-cols-7 gap-y-2 py-2 sm:grid-cols-[repeat(14,minmax(0,1fr))]">
+        {nodes.map((node) => {
             const isActive = node.id === activeId;
             const isComplete = node.total > 0 && node.done >= node.total;
             const isStarted = node.done > 0 && !isComplete;
 
             return (
-              <li key={node.id} className="relative z-10 flex flex-1 flex-col items-center">
+              <li key={node.id} className="ff13-trail-node relative flex min-w-0 justify-center">
                 <button
                   type="button"
                   onClick={() => onSelect(node.id)}
                   aria-current={isActive ? 'step' : undefined}
                   title={`${node.title} — ${node.percent}% (${node.done}/${node.total})`}
-                  className="group flex flex-col items-center gap-1.5 rounded-[2px] px-1.5 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="group relative z-10 flex flex-col items-center gap-1.5 rounded-[2px] px-1 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:focus-visible:ring-sky-300"
                 >
                   <span
                     className={`relative flex h-7 w-7 items-center justify-center transition-transform group-hover:scale-110 ${
@@ -98,9 +88,8 @@ export function CrystariumChapterTrail({
                 </button>
               </li>
             );
-          })}
-        </ol>
-      </div>
+        })}
+      </ol>
     </div>
   );
 }

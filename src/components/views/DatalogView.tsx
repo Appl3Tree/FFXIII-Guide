@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  BookMarked,
   ChevronDown,
-  Crosshair,
-  Database,
   Search,
-  ShieldAlert,
   X,
 } from 'lucide-react';
 import type { Ff13BestiaryProfile } from '../../data/bestiaryProfiles';
@@ -27,6 +23,7 @@ import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CombatProfileMatrix } from '../ui/CombatProfileMatrix';
 import { CrystalCheckbox } from '../ui/CrystalCheckbox';
+import { GameIcon, MenuCursor } from '../ui/GameIcons';
 import { SpoilerText } from '../ui/SpoilerText';
 
 export interface DatalogJumpRequest {
@@ -259,8 +256,9 @@ export function DatalogView({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-3xl space-y-1">
             <span className="ff13-eyebrow">Bestiary · 238 Enemies &amp; 13 Analects</span>
-            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
-              Enemy Bestiary &amp; Analects
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50">
+              <GameIcon name="bestiary" className="ff13-section-icon" />
+              <span>Enemy Bestiary &amp; Analects</span>
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               All 238 enemies in in-game Bestiary order plus all 13 Analects. Loremaster unlocks at
@@ -292,11 +290,10 @@ export function DatalogView({
             aria-controls="datalog-panel-intel"
             onKeyDown={(e) => handleSubTabKeyDown(e, 'intel')}
             onClick={() => switchSubTab('intel')}
-            className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
-              subTab === 'intel' ? FILTER_ACTIVE : FILTER_IDLE
-            }`}
+            className="ff13-menu-row ff13-menu-tab inline-flex h-10 items-center gap-1.5 px-3 text-xs tabular-nums"
           >
-            <Database className="h-4 w-4" aria-hidden="true" />
+            <MenuCursor />
+            <GameIcon name="bestiary" className="h-4 w-4 text-sky-700 dark:text-sky-300" />
             Enemy Bestiary ({intelCheckedCount}/238)
           </button>
           <button
@@ -308,11 +305,10 @@ export function DatalogView({
             aria-controls="datalog-panel-analects"
             onKeyDown={(e) => handleSubTabKeyDown(e, 'analects')}
             onClick={() => switchSubTab('analects')}
-            className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
-              subTab === 'analects' ? FILTER_ACTIVE : FILTER_IDLE
-            }`}
+            className="ff13-menu-row ff13-menu-tab inline-flex h-10 items-center gap-1.5 px-3 text-xs tabular-nums"
           >
-            <BookMarked className="h-4 w-4" aria-hidden="true" />
+            <MenuCursor />
+            <GameIcon name="reference" className="h-4 w-4 text-sky-700 dark:text-sky-300" />
             Analects ({analectsDone}/13)
           </button>
           <button
@@ -324,11 +320,10 @@ export function DatalogView({
             aria-controls="datalog-panel-extras"
             onKeyDown={(e) => handleSubTabKeyDown(e, 'extras')}
             onClick={() => switchSubTab('extras')}
-            className={`inline-flex h-10 items-center gap-2 rounded-[2px] border px-3.5 text-sm font-medium tabular-nums transition ${
-              subTab === 'extras' ? FILTER_ACTIVE : FILTER_IDLE
-            }`}
+            className="ff13-menu-row ff13-menu-tab inline-flex h-10 items-center gap-1.5 px-3 text-xs tabular-nums"
           >
-            <Crosshair className="h-4 w-4" aria-hidden="true" />
+            <MenuCursor />
+            <GameIcon name="missions" className="h-4 w-4 text-sky-700 dark:text-sky-300" />
             Additional Profiles ({extrasCount})
           </button>
         </div>
@@ -627,9 +622,9 @@ export function DatalogView({
 
                         {entry.missable ? (
                           <p className="flex items-start gap-1.5 text-xs font-medium text-rose-700 dark:text-rose-300">
-                            <ShieldAlert
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                              aria-hidden="true"
+                            <GameIcon
+                              name="missables"
+                              className="mt-0.5 h-3.5 w-3.5"
                             />
                             <span>{redactSpoilers(entry.cutoffNote, spoilerSafe)}</span>
                           </p>

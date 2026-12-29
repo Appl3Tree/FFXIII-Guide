@@ -18,26 +18,61 @@
   :root {
     color-scheme: light;
     --font-display: 'Rajdhani', system-ui, sans-serif;
+    --font-title: 'Baskerville', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'Share Tech Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Cocoon Porcelain — Light Mode */
-    --bg-canvas: #eef4fa;
-    --bg-surface: #ffffff;
-    --bg-surface-strong: #ffffff;
-    --bg-elevated: #f5f9fe;
-    --border-surface: #b6cbe2;
-    --border-crystal: #4a96d1;
-    --panel-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    --panel-shadow: 0 1px 2px rgba(15, 28, 46, 0.05), 0 10px 28px -18px rgba(15, 28, 46, 0.14);
-    --specular-sheen: linear-gradient(
+    /* Cocoon Alabaster Porcelain — Light Mode */
+    --bg-canvas: #f2f6fb;
+    --bg-surface: rgba(255, 255, 255, 0.92);
+    --bg-surface-strong: rgba(255, 255, 255, 0.97);
+    --bg-elevated: rgba(244, 249, 255, 0.94);
+    --border-surface: #b2c8e0;
+    --border-crystal: #2a78b8;
+    --menu-edge: #667f96;
+    --menu-bar: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(239, 247, 254, 0.95));
+    --menu-pane-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.7), rgba(202, 224, 242, 0.2));
+    --menu-hero-glow: radial-gradient(ellipse 60% 72% at 50% 34%, rgba(134, 204, 237, 0.3), rgba(141, 128, 214, 0.07) 53%, transparent 76%);
+    --menu-heading: linear-gradient(90deg, rgba(2, 132, 199, 0.11), transparent 76%);
+    --menu-rule-top: linear-gradient(
+      90deg,
+      rgba(42, 120, 184, 0.14) 0%,
+      rgba(15, 76, 129, 0.68) 18%,
+      rgba(2, 132, 199, 0.92) 50%,
+      rgba(15, 76, 129, 0.64) 82%,
+      rgba(42, 120, 184, 0.12) 100%
+    );
+    --menu-rule-bottom: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(2, 132, 199, 0.55) 18%,
-      rgba(56, 189, 248, 0.92) 50%,
-      rgba(2, 132, 199, 0.5) 82%,
+      rgba(42, 120, 184, 0.56) 24%,
+      rgba(126, 179, 224, 0.85) 50%,
+      rgba(42, 120, 184, 0.5) 76%,
       transparent 100%
     );
+    --menu-row-glow: linear-gradient(
+      90deg,
+      rgba(2, 132, 199, 0.2) 0%,
+      rgba(56, 189, 248, 0.1) 52%,
+      rgba(186, 230, 253, 0.02) 86%,
+      transparent 100%
+    );
+    --menu-row-hover: linear-gradient(
+      90deg,
+      rgba(2, 132, 199, 0.11) 0%,
+      rgba(56, 189, 248, 0.04) 68%,
+      transparent 100%
+    );
+    --menu-cursor-color: #075582;
+    --menu-cursor-facet: #95d3f4;
+    --menu-cursor-shadow: rgba(2, 132, 199, 0.28);
+    --emblem-pearl: #ffffff;
+    --emblem-azure: #0284c7;
+    --emblem-violet: #5b3fd6;
+    --emblem-line: #1e5f99;
+    --emblem-glint: #0369a1;
+    --panel-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(42, 120, 184, 0.2);
+    --panel-shadow: 0 1px 2px rgba(15, 28, 46, 0.05), 0 12px 30px -18px rgba(15, 36, 66, 0.16);
     --text-primary: #0f1c2e;
     --text-secondary: #283d57;
     --text-muted: #4a627d;
@@ -48,29 +83,66 @@
     --accent-amber: #b45309;
     --accent-crimson: #be123c;
     --accent-violet: #6d28d9;
-    --guide-header-h: 2.85rem;
+    --guide-nav-row: 2.75rem;
+    --guide-nav-padding: 0rem;
+    --guide-menu-h: calc(var(--guide-nav-row) + 2 * var(--guide-nav-padding) + 2px);
+    --guide-header-h: var(--guide-menu-h);
   }
 
   .dark {
     color-scheme: dark;
 
-    /* Cocoon Starfield / Pulse Crystal Indigo — Dark Mode */
+    /* Cocoon Night Obsidian & Silver-Ice Crystal — Dark Mode */
     --bg-canvas: #060b14;
-    --bg-surface: #0b1324;
-    --bg-surface-strong: #0f1a30;
-    --bg-elevated: #12203b;
-    --border-surface: rgba(125, 211, 252, 0.22);
-    --border-crystal: rgba(56, 189, 248, 0.54);
-    --panel-sheen: inset 0 1px 0 rgba(224, 242, 254, 0.08);
-    --panel-shadow: 0 2px 6px rgba(2, 6, 16, 0.5), 0 16px 38px -20px rgba(2, 6, 18, 0.82);
-    --specular-sheen: linear-gradient(
+    --bg-surface: rgba(11, 20, 38, 0.88);
+    --bg-surface-strong: rgba(13, 25, 47, 0.96);
+    --bg-elevated: rgba(17, 32, 59, 0.9);
+    --border-surface: rgba(148, 206, 245, 0.26);
+    --border-crystal: rgba(103, 211, 252, 0.62);
+    --menu-edge: #6186a1;
+    --menu-bar: linear-gradient(180deg, rgba(12, 23, 42, 0.98), rgba(6, 11, 20, 0.95));
+    --menu-pane-sheen: linear-gradient(160deg, rgba(148, 207, 244, 0.09), rgba(4, 10, 23, 0.42));
+    --menu-hero-glow: radial-gradient(ellipse 60% 68% at 50% 34%, rgba(56, 189, 248, 0.17), rgba(167, 139, 250, 0.07) 53%, transparent 77%);
+    --menu-heading: linear-gradient(90deg, rgba(56, 189, 248, 0.15), transparent 76%);
+    --menu-rule-top: linear-gradient(
+      90deg,
+      rgba(56, 189, 248, 0.12) 0%,
+      rgba(125, 211, 252, 0.72) 16%,
+      rgba(240, 249, 255, 0.96) 50%,
+      rgba(125, 211, 252, 0.72) 84%,
+      rgba(56, 189, 248, 0.12) 100%
+    );
+    --menu-rule-bottom: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(56, 189, 248, 0.65) 16%,
-      rgba(224, 242, 254, 0.92) 50%,
-      rgba(56, 189, 248, 0.65) 84%,
+      rgba(56, 189, 248, 0.5) 20%,
+      rgba(186, 230, 253, 0.72) 50%,
+      rgba(56, 189, 248, 0.45) 80%,
       transparent 100%
     );
+    --menu-row-glow: linear-gradient(
+      90deg,
+      rgba(56, 189, 248, 0.3) 0%,
+      rgba(186, 230, 253, 0.14) 48%,
+      rgba(56, 189, 248, 0.03) 86%,
+      transparent 100%
+    );
+    --menu-row-hover: linear-gradient(
+      90deg,
+      rgba(56, 189, 248, 0.16) 0%,
+      rgba(186, 230, 253, 0.06) 66%,
+      transparent 100%
+    );
+    --menu-cursor-color: #eff9ff;
+    --menu-cursor-facet: #4fc9f5;
+    --menu-cursor-shadow: rgba(56, 189, 248, 0.58);
+    --emblem-pearl: #f4faff;
+    --emblem-azure: #38bdf8;
+    --emblem-violet: #a78bfa;
+    --emblem-line: #bae6fd;
+    --emblem-glint: #f0f9ff;
+    --panel-sheen: inset 0 1px 0 rgba(224, 242, 254, 0.14), inset 0 -1px 0 rgba(125, 211, 252, 0.12);
+    --panel-shadow: 0 2px 6px rgba(2, 6, 16, 0.52), 0 18px 40px -20px rgba(2, 6, 18, 0.84);
     --text-primary: #edf5ff;
     --text-secondary: #c5d9ef;
     --text-muted: #8ea8c8;
@@ -83,9 +155,19 @@
     --accent-violet: #c084fc;
   }
 
-  @media (max-width: 767px) {
+  @media (max-width: 1279px) {
+    :root {
+      --guide-nav-padding: .25rem;
+    }
+
     [data-has-return-bar='true'] {
-      --guide-header-h: 5.25rem;
+      --guide-header-h: calc(var(--guide-menu-h) + 2.5625rem);
+    }
+  }
+
+  @media (max-width: 639px) {
+    :root {
+      --guide-menu-h: calc(2 * var(--guide-nav-row) + 2 * var(--guide-nav-padding) + 2px);
     }
   }
 
@@ -162,93 +244,270 @@
      FFXIII Header & Sticky Telemetry Chrome
      ========================================================================= */
   .ff13-header-bar {
-    position: relative;
-    border-bottom: 1px solid var(--border-surface);
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(244, 249, 254, 0.96) 100%);
-  }
-
-  .dark .ff13-header-bar {
-    background: linear-gradient(180deg, rgba(11, 20, 38, 0.98) 0%, rgba(6, 11, 20, 0.97) 100%);
-  }
-
-  .ff13-header-bar::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -1px 0;
-    height: 1px;
-    pointer-events: none;
-    background: var(--specular-sheen);
+    background: var(--menu-bar);
   }
 
   .ff13-nav-bar {
-    border-bottom: 1px solid var(--border-surface);
-    background-color: rgba(238, 244, 250, 0.94);
-    backdrop-filter: blur(8px);
+    border-block: 1px solid var(--menu-edge);
+    background:
+      var(--menu-rule-top) top / 100% 1px no-repeat,
+      var(--menu-rule-bottom) bottom / 100% 1px no-repeat,
+      var(--menu-bar);
+    backdrop-filter: blur(10px);
   }
 
-  .dark .ff13-nav-bar {
-    background-color: rgba(6, 11, 20, 0.93);
+  /* =========================================================================
+     FFXIII In-Game Menu Cursor, Luminous Selection Rows & Main Nav Shell
+     ========================================================================= */
+  .ff13-game-icon {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+
+  .ff13-menu-cursor {
+    width: 0.92rem;
+    height: 0.68rem;
+    flex-shrink: 0;
+    color: var(--menu-cursor-color);
+    opacity: 0;
+    transform: translateX(-3px);
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .ff13-cursor-facet {
+    fill: var(--menu-cursor-facet);
+  }
+
+  .ff13-menu-row {
+    border-left: 2px solid transparent;
+    outline-offset: -2px;
+    transition: border-color 150ms ease, color 150ms ease;
+  }
+
+  .ff13-menu-row:is(:hover, :focus-visible) {
+    background-image: var(--menu-row-hover);
+  }
+
+  .ff13-menu-row:is([aria-current], [aria-selected='true'], [aria-pressed='true']) {
+    border-left-color: var(--accent-cyan);
+    background-image: var(--menu-row-glow);
+    box-shadow: var(--panel-sheen);
+  }
+
+  .ff13-menu-row:is([aria-current], [aria-selected='true'], [aria-pressed='true'], :hover, :focus-visible) .ff13-menu-cursor {
+    opacity: 1;
+    transform: translateX(0);
+    filter: drop-shadow(0 0 3px var(--menu-cursor-shadow));
+  }
+
+  .ff13-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 0.2rem;
+    padding-block: var(--guide-nav-padding);
+  }
+
+  .ff13-nav-item {
+    display: inline-flex;
+    height: var(--guide-nav-row);
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.12rem;
+    padding-inline: 0.2rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--text-secondary);
+  }
+
+  .ff13-nav-item:is(:hover, :focus-visible) {
+    border-bottom-color: var(--menu-edge);
+    color: var(--text-primary);
+  }
+
+  .ff13-nav-item[aria-current='page'] {
+    border-bottom-color: var(--accent-cyan);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .ff13-nav-glyph {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--accent-cyan);
+  }
+
+  .ff13-nav-glyph .ff13-menu-cursor {
+    position: absolute;
+    inset-inline-end: calc(100% + 0.22rem);
+    width: 0.78rem;
+  }
+
+  .ff13-nav-glyph .ff13-game-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .ff13-nav-grid {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .ff13-nav-grid {
+      display: flex;
+    }
+
+    .ff13-nav-item {
+      flex-direction: row;
+      gap: 0.38rem;
+      padding-inline: 0.47rem 0.67rem;
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .ff13-nav-glyph .ff13-menu-cursor {
+      position: static;
+      width: 0.88rem;
+    }
+  }
+
+  .ff13-menu-tab {
+    border-radius: 2px;
+    border: 1px solid var(--menu-edge);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .ff13-menu-tab:is([aria-selected='true'], [aria-pressed='true'], :hover, :focus-visible) {
+    border-color: var(--accent-cyan);
+    color: var(--text-primary);
+  }
+
+  .ff13-section-icon {
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--accent-cyan);
+  }
+
+  /* =========================================================================
+     Main-Menu Title-Screen Hero Lockup (Cocoon & Crystal-Pillar Emblem)
+     ========================================================================= */
+  .ff13-title-hero {
+    --menu-panel-fill: var(--menu-hero-glow), var(--menu-pane-sheen);
+  }
+
+  .ff13-title-wordmark {
+    --title-tracking: 0.16em;
+    font-family: var(--font-title);
+    font-size: clamp(1.125rem, 5.4vw, 2.7rem);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: var(--title-tracking);
+    text-indent: var(--title-tracking);
+    text-wrap: balance;
+    color: var(--text-primary);
+    text-shadow: 0 0 1.25rem var(--menu-cursor-shadow);
+  }
+
+  @media (min-width: 640px) {
+    .ff13-title-wordmark {
+      --title-tracking: 0.24em;
+    }
+  }
+
+  .ff13-title-rule {
+    display: grid;
+    width: min(24rem, 78%);
+    height: 1px;
+    place-items: center;
+    background: var(--menu-rule-top);
+  }
+
+  .ff13-title-rule::after {
+    content: '';
+    width: 0.31rem;
+    height: 0.31rem;
+    background-color: var(--menu-cursor-color);
+    transform: translateY(calc(-50% + 0.5px)) rotate(45deg);
+  }
+
+  .ff13-modal-header {
+    background: var(--menu-heading);
+    border-bottom: 1px solid var(--menu-edge);
   }
 
   /* =========================================================================
      Chamfered 45-degree Crystal Panels (Primary Cards & Containers)
      ========================================================================= */
-  .crystal-panel {
+  .crystal-panel,
+  .crystal-panel-strong {
+    --panel-cut: 12px;
+    --bevel-edge: calc(0.7071 * var(--panel-cut) + 1px);
     position: relative;
-    border-radius: 0;
+    border: 1px solid var(--menu-edge);
     background-color: var(--bg-surface);
     background-image:
-      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 9.5px, transparent 9.75px),
-      linear-gradient(-45deg, var(--border-crystal) 0, var(--border-crystal) 9.5px, transparent 9.75px);
-    border: 1px solid var(--border-surface);
-    box-shadow: var(--panel-sheen), var(--panel-shadow);
+      linear-gradient(135deg, var(--menu-edge) var(--bevel-edge), transparent calc(var(--bevel-edge) + 0.4px)),
+      linear-gradient(-45deg, var(--menu-edge) var(--bevel-edge), transparent calc(var(--bevel-edge) + 0.4px)),
+      var(--menu-rule-top),
+      var(--menu-rule-bottom),
+      var(--menu-panel-fill, var(--menu-pane-sheen));
+    background-position: center, center, top, bottom, center;
+    background-size: auto, auto, 100% 1px, 100% 1px, auto;
+    background-repeat: no-repeat;
     clip-path: polygon(
-      12px 0,
+      var(--panel-cut) 0,
       100% 0,
-      100% calc(100% - 12px),
-      calc(100% - 12px) 100%,
+      100% calc(100% - var(--panel-cut)),
+      calc(100% - var(--panel-cut)) 100%,
       0 100%,
-      0 12px
+      0 var(--panel-cut)
     );
-  }
-
-  .crystal-panel::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 12px;
-    height: 1px;
-    pointer-events: none;
-    background: var(--specular-sheen);
-    z-index: 1;
   }
 
   .crystal-panel-strong {
-    position: relative;
-    border-radius: 0;
+    --panel-cut: 14px;
     background-color: var(--bg-surface-strong);
-    background-image:
-      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 11px, transparent 11.25px),
-      linear-gradient(-45deg, var(--border-crystal) 0, var(--border-crystal) 11px, transparent 11.25px);
-    border: 1px solid var(--border-crystal);
-    box-shadow: var(--panel-sheen), 0 22px 54px -18px rgba(2, 6, 18, 0.72);
-    clip-path: polygon(
-      14px 0,
-      100% 0,
-      100% calc(100% - 14px),
-      calc(100% - 14px) 100%,
-      0 100%,
-      0 14px
-    );
   }
 
-  .crystal-panel-strong::before {
+  .crystal-panel > summary:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .ff13-trail-node:not(:last-child)::after {
     content: '';
     position: absolute;
-    inset: 0 0 auto 14px;
+    inset-inline-start: 50%;
+    inset-block-start: 1.125rem;
+    width: 100%;
     height: 1px;
-    pointer-events: none;
-    background: var(--specular-sheen);
-    z-index: 1;
+    background-color: var(--border-crystal);
+    opacity: 0.5;
+  }
+
+  @media (max-width: 639px) {
+    .ff13-trail-node:nth-child(7)::after {
+      display: none;
+    }
   }
 
   /* Crisp 2px architectural bevel for interactive tiles, lists & sub-panels (never clips focus rings) */
@@ -302,22 +561,24 @@
 
   .crystal-btn-primary {
     border-radius: 2px;
-    border: 1px solid #0284c7;
+    border: 1px solid #075985;
     background-image:
       linear-gradient(135deg, rgba(224, 242, 254, 0.42) 0, rgba(224, 242, 254, 0.42) 6px, transparent 6.3px),
-      linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      linear-gradient(180deg, #0369a1 0%, #075985 100%);
     color: #ffffff;
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.45), 0 4px 14px -6px rgba(3, 105, 161, 0.55);
-    transition: filter 140ms ease, border-color 140ms ease;
+    box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.4), 0 4px 14px -6px rgba(7, 89, 133, 0.55);
+    transition: background-image 140ms ease, filter 140ms ease, border-color 140ms ease;
   }
 
   .crystal-btn-primary:hover {
-    filter: brightness(1.07);
-    border-color: #38bdf8;
+    border-color: #0c4a6e;
+    background-image:
+      linear-gradient(135deg, rgba(224, 242, 254, 0.5) 0, rgba(224, 242, 254, 0.5) 6px, transparent 6.3px),
+      linear-gradient(180deg, #075985 0%, #0c4a6e 100%);
   }
 
   .dark .crystal-btn-primary {
@@ -327,6 +588,13 @@
       linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
     color: #060b14;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 18px -6px rgba(56, 189, 248, 0.6);
+  }
+
+  .dark .crystal-btn-primary:hover {
+    border-color: #bae6fd;
+    background-image:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0, rgba(255, 255, 255, 0.68) 6px, transparent 6.3px),
+      linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%);
   }
 
   .crystal-hub-link {
@@ -648,24 +916,24 @@
     color: #d8b4fe;
   }
   .role-chip-syn {
-    border-color: rgba(15, 118, 110, 0.42);
-    background-color: rgba(13, 148, 136, 0.11);
-    color: #134e4a;
+    border-color: rgba(4, 120, 87, 0.44);
+    background-color: rgba(5, 150, 105, 0.11);
+    color: #065f46;
   }
   .dark .role-chip-syn {
-    border-color: rgba(45, 212, 191, 0.48);
-    background-color: rgba(20, 184, 166, 0.18);
-    color: #5eead4;
+    border-color: rgba(52, 211, 153, 0.5);
+    background-color: rgba(16, 185, 129, 0.18);
+    color: #86efac;
   }
   .role-chip-med {
-    border-color: rgba(4, 120, 87, 0.42);
-    background-color: rgba(5, 150, 105, 0.11);
-    color: #064e3b;
+    border-color: rgba(77, 124, 15, 0.44);
+    background-color: rgba(101, 163, 13, 0.12);
+    color: #365314;
   }
   .dark .role-chip-med {
-    border-color: rgba(52, 211, 153, 0.48);
-    background-color: rgba(16, 185, 129, 0.18);
-    color: #6ee7b7;
+    border-color: rgba(163, 230, 53, 0.48);
+    background-color: rgba(132, 204, 22, 0.18);
+    color: #d9f99d;
   }
 
   /* =========================================================================
@@ -744,23 +1012,23 @@
   }
 
   .route-anchor {
-    scroll-margin-top: calc(var(--guide-header-h, 2.85rem) + 1rem);
+    scroll-margin-top: calc(var(--guide-header-h) + 1rem);
   }
 
   .route-index {
-    top: var(--guide-header-h, 2.85rem);
+    top: var(--guide-header-h);
   }
 
   @media (max-width: 1023px) {
     .walkthrough-route .route-anchor {
-      scroll-margin-top: calc(var(--guide-header-h, 2.85rem) + 4rem);
+      scroll-margin-top: calc(var(--guide-header-h) + 4rem);
     }
   }
 
   @media (min-width: 1024px) {
     .route-index {
-      top: calc(var(--guide-header-h, 2.85rem) + 0.75rem);
-      max-height: calc(100dvh - var(--guide-header-h, 2.85rem) - 1.5rem);
+      top: calc(var(--guide-header-h) + 0.75rem);
+      max-height: calc(100dvh - var(--guide-header-h) - 1.5rem);
       overflow-y: auto;
     }
   }

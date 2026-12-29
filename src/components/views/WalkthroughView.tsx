@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDownRight, ArrowUpLeft, Bookmark, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Compass } from 'lucide-react';
+import { ArrowDownRight, ArrowUpLeft, Bookmark, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ALL_MISSION_IDS, SPHERE_IDS_BY_CHAPTER } from '../../data/progressIds';
 import { START_HERE_CARDS } from '../../data/startHere';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
@@ -25,6 +25,7 @@ import type {
 } from '../../types/guide';
 import { ChapterSceneBanner } from '../svg/ChapterSceneBanner';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
+import { GameIcon, MenuCursor } from '../ui/GameIcons';
 import { ScratchpadBox } from '../ui/ScratchpadBox';
 import { SpoilerText } from '../ui/SpoilerText';
 import { WalkthroughSectionCard } from '../ui/WalkthroughSectionCard';
@@ -267,7 +268,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
         setIndexOpen(false);
         chapterMenuRef.current?.focus();
       }}>
-        <div ref={mobileRailRef} className="flex h-12 items-center gap-2 border-b border-slate-200/80 bg-slate-50/95 backdrop-blur-sm dark:border-slate-800 dark:bg-cocoon-950/95 lg:hidden">
+        <div ref={mobileRailRef} className="ff13-nav-bar flex h-12 items-center gap-2 px-1.5 lg:hidden">
           <button ref={chapterMenuRef} type="button" className={`${ACTION_BUTTON} min-w-0 flex-1 justify-between text-left`} aria-expanded={indexOpen}
             aria-controls="route-navigation" onClick={() => setIndexOpen((open) => !open)}>
             <span className="min-w-0 truncate">{chapter ? `Ch. ${chapter.chapterNumber} · ` : ''}{readingArea ? areaTitle(readingArea, spoilerSafe) : title}</span>
@@ -275,7 +276,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
           </button>
           {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} shrink-0`} aria-label="Back to check" onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back</button>}
         </div>
-        <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1 shadow-lg' : 'hidden'} max-h-[58dvh] space-y-4 overflow-y-auto rounded-[2px] border border-[#b6cbe2] bg-white p-3 dark:border-sky-300/25 dark:bg-[#0b1324] lg:static lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none dark:lg:bg-transparent`}>
+        <div id="route-navigation" className={`${indexOpen ? 'absolute inset-x-0 top-full mt-1' : 'hidden'} crystal-panel max-h-[58dvh] space-y-4 overflow-y-auto p-3 lg:static lg:block lg:max-h-none lg:overflow-visible`}>
           {cutoffAnchor && <button type="button" className={`${ACTION_BUTTON} hidden w-full lg:inline-flex`} onClick={() => jumpHere(cutoffAnchor)}><ArrowUpLeft size={15} aria-hidden="true" /> Back to check</button>}
           <nav aria-label="Chapters" className="space-y-0.5">
             {NAV_IDS.map((id) => {
@@ -283,22 +284,26 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
               const selected = id === activeChapterId;
               return (
                 <button key={id} type="button" aria-current={selected ? 'page' : undefined} onClick={() => land(id)}
-                  className={`flex min-h-8 w-full items-center gap-2 rounded-[2px] border-l-2 px-2.5 py-1.5 text-left text-sm transition-colors ${selected ? 'border-l-sky-700 bg-sky-600/10 font-semibold text-sky-950 dark:border-l-sky-400 dark:bg-sky-400/15 dark:text-sky-100' : 'border-l-transparent text-[#283d57] hover:bg-sky-600/5 hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:bg-sky-400/10 dark:hover:text-sky-100'}`}>
-                  {meta ? <span className={`w-5 shrink-0 font-mono text-xs tabular-nums ${selected ? 'text-sky-700 dark:text-sky-300' : 'text-[#4a627d] dark:text-slate-500'}`}>{String(meta.chapterNumber).padStart(2, '0')}</span> : <BookOpen size={14} className="shrink-0 text-[#4a627d] dark:text-slate-500" aria-hidden="true" />}
+                  className={`ff13-menu-row flex min-h-8 w-full items-center gap-1.5 rounded-[2px] px-2 py-1.5 text-left text-sm ${selected ? 'font-semibold text-sky-950 dark:text-sky-50' : 'text-[#283d57] hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:text-sky-100'}`}>
+                  <MenuCursor />
+                  {meta ? <span className={`w-5 shrink-0 font-mono text-xs tabular-nums ${selected ? 'text-sky-700 dark:text-sky-300' : 'text-[#4a627d] dark:text-slate-400'}`}>{String(meta.chapterNumber).padStart(2, '0')}</span> : <GameIcon name="walkthrough" className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" />}
                   <span className="min-w-0 truncate">{meta ? chapterTitle(meta, spoilerSafe) : id === 'start-here' ? 'Before you start' : 'Postgame'}</span>
                 </button>
               );
             })}
           </nav>
           {sections && <nav aria-label="Areas in this chapter" className="border-t border-[#b6cbe2]/80 pt-3 dark:border-sky-300/15">
-            <h2 className="px-2.5 pb-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">Areas in this chapter</h2>
+            <h2 className="px-2 pb-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-[#4a627d] dark:text-sky-300/80">Areas in this chapter</h2>
             <ol className="space-y-0.5">
               {sections.map((section) => {
                 const ids = route?.sphereIdsBySection.get(section.id) ?? EMPTY_IDS;
                 const selected = readingArea?.id === section.id;
                 return <li key={section.id}><button type="button" onClick={() => jumpHere(section.id)} aria-current={selected ? 'location' : undefined}
-                  className={`flex min-h-8 w-full items-baseline justify-between gap-2 rounded-[2px] border-l-2 px-2.5 py-1.5 text-left text-xs transition-colors ${selected ? 'border-l-sky-700 bg-sky-600/10 font-semibold text-sky-950 dark:border-l-sky-400 dark:bg-sky-400/15 dark:text-sky-100' : 'border-l-transparent text-[#283d57] hover:bg-sky-600/5 hover:text-[#0f1c2e] dark:text-slate-400 dark:hover:bg-sky-400/10 dark:hover:text-sky-100'}`}>
-                  <span>{areaTitle(section, spoilerSafe)}{section.optional && <span className="ml-1 text-[#4a627d] dark:text-slate-500">· Optional</span>}</span>
+                  className={`ff13-menu-row flex min-h-8 w-full items-center justify-between gap-1.5 rounded-[2px] px-2 py-1.5 text-left text-xs ${selected ? 'font-semibold text-sky-950 dark:text-sky-50' : 'text-[#283d57] hover:text-[#0f1c2e] dark:text-slate-300 dark:hover:text-sky-100'}`}>
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <MenuCursor />
+                    <span className="min-w-0">{areaTitle(section, spoilerSafe)}{section.optional && <span className="ml-1 text-[#4a627d] dark:text-slate-400">· Optional</span>}</span>
+                  </span>
                   {ids.length > 0 && <span className="shrink-0 font-mono tabular-nums text-[#4a627d] dark:text-slate-400">{ids.filter(isChecked).length}/{ids.length}</span>}
                 </button></li>;
               })}
@@ -313,8 +318,9 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             <span className="ff13-eyebrow">
               {isPrimer ? 'Orientation' : chapter ? `Chapter ${String(chapter.chapterNumber).padStart(2, '0')} of 13` : 'Postgame · Stage 10'}
             </span>
-            <h2 className="font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-3xl">
-              {chapter ? <SpoilerText key={chapter.id} safe={chapter.safeTitle} real={chapter.realTitle} isSpoiler={chapter.isTitleSpoiler} spoilerSafe={spoilerSafe} /> : title}
+            <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-3xl">
+              <GameIcon name="walkthrough" className="ff13-section-icon" />
+              <span>{chapter ? <SpoilerText key={chapter.id} safe={chapter.safeTitle} real={chapter.realTitle} isSpoiler={chapter.isTitleSpoiler} spoilerSafe={spoilerSafe} /> : title}</span>
             </h2>
           </div>
           {isPrimer ? (
@@ -501,7 +507,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             <button type="button" className={ACTION_BUTTON} onClick={() => window.location.reload()}>Reload guide</button>
           </div>
         ) : (
-          <p role="status" className="flex items-center gap-2 py-4 text-sm text-slate-600 dark:text-slate-400"><Compass size={16} aria-hidden="true" /> Opening chapter…</p>
+          <p role="status" className="flex items-center gap-2 py-4 text-sm text-slate-600 dark:text-slate-400"><GameIcon name="walkthrough" className="h-4 w-4 text-sky-700 dark:text-sky-300" /> Opening chapter…</p>
         )}
 
         <nav aria-label="Previous and next chapter" className="flex max-w-4xl flex-wrap justify-between gap-2 border-t border-slate-200 pt-5 dark:border-slate-800">

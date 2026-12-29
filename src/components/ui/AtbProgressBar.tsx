@@ -9,6 +9,11 @@ interface AtbProgressBarProps {
   label?: string;
 }
 
+function floorPercent(value: number): number {
+  const clamped = Math.max(0, Math.min(100, value));
+  return clamped >= 100 ? 100 : Math.floor(clamped);
+}
+
 export function AtbProgressBar({
   percent,
   secondaryPercent,
@@ -18,11 +23,9 @@ export function AtbProgressBar({
   label,
 }: AtbProgressBarProps) {
   const uid = useId().replace(/:/g, '');
-  const primary = Math.max(0, Math.min(100, Math.round(percent)));
+  const primary = floorPercent(percent);
   const secondary =
-    secondaryPercent !== undefined
-      ? Math.max(0, Math.min(100, Math.round(secondaryPercent)))
-      : undefined;
+    secondaryPercent !== undefined ? floorPercent(secondaryPercent) : undefined;
 
   const primaryGradId = `atb-fill-${uid}`;
   const secondaryGradId = `atb-sec-${uid}`;

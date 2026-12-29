@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react';
 import {
-  AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
   Search,
-  ShieldAlert,
 } from 'lucide-react';
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
@@ -12,6 +10,7 @@ import { getProgressSummary } from '../../lib/labels';
 import { redactSpoilers } from '../../lib/spoiler';
 import type { ActiveView } from '../../types/guide';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
+import { GameIcon } from '../ui/GameIcons';
 
 interface MissablesViewProps {
   onOpenWalkthrough: (chapterId: string) => void;
@@ -151,8 +150,9 @@ export function MissablesView({
     <div className="space-y-6">
       <header className="space-y-2">
         <span className="ff13-eyebrow">Deadlines &amp; One-Way Cutoffs</span>
-        <h1 className="font-display text-3xl font-semibold tracking-wide text-slate-900 dark:text-slate-50">
-          Missables &amp; Cutoffs
+        <h1 className="flex items-center gap-2.5 font-display text-3xl font-semibold tracking-wide text-slate-900 dark:text-slate-50">
+          <GameIcon name="missables" className="ff13-section-icon" />
+          <span>Missables &amp; Cutoffs</span>
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
           Every permanent point of no return, finite equipment rule, and one-way Bestiary window in
@@ -163,7 +163,7 @@ export function MissablesView({
       {/* Summary bar */}
       <section className="crystal-panel flex flex-wrap items-center justify-between gap-4 px-5 py-4">
         <div className="flex items-center gap-3">
-          <ShieldAlert className="h-5 w-5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+          <GameIcon name="missables" className="h-5 w-5 text-amber-700 dark:text-amber-400" />
           <div>
             <p className="font-mono text-sm tabular-nums text-[#0f1c2e] dark:text-sky-50">
               {reviewedCount}/{items.length} CUTOFF WARNINGS REVIEWED
@@ -232,15 +232,15 @@ export function MissablesView({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <AlertTriangle
-                      className={`h-4 w-4 shrink-0 ${
+                    <GameIcon
+                      name="missables"
+                      className={`h-4 w-4 ${
                         item.severity === 'critical'
                           ? 'text-rose-600 dark:text-rose-400'
                           : item.severity === 'info'
                             ? 'text-sky-600 dark:text-sky-400'
                             : 'text-amber-600 dark:text-amber-400'
                       }`}
-                      aria-hidden="true"
                     />
                     <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                       {item.eyebrow}
