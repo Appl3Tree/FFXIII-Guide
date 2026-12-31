@@ -5359,7 +5359,8 @@ export const FF13_ACCESSORIES_CATALOG: Ff13AccessoryCatalogEntry[] = [
       {
         "enemyId": "intel-217",
         "enemyName": "Vercingetorix",
-        "slot": "Common"
+        "slot": "Common",
+        "rate": "5% base (one guide lists 25%)"
       }
     ]
   },
@@ -5459,7 +5460,8 @@ export const FF13_ACCESSORIES_CATALOG: Ff13AccessoryCatalogEntry[] = [
       {
         "enemyId": "intel-217",
         "enemyName": "Vercingetorix",
-        "slot": "Rare"
+        "slot": "Rare",
+        "rate": "1% base (5% at 5 stars)"
       }
     ]
   },

@@ -1726,6 +1726,7 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
     "strength": "218",
     "level": "51",
     "chainResistance": "90",
+    "note": "Destroy this turret to take 88,200 HP (20%) off Havoc Skytank.",
     "affinities": {
       "Fire": "Normal",
       "Ice": "Normal",
@@ -6421,7 +6422,7 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
   "intel-192": {
     "sourceSlug": "dreadnought/2",
     "strength": "120",
-    "magic": "74",
+    "magic": "73 (reported; some guides list 74)",
     "level": "62",
     "chainResistance": "80",
     "cp": "360",
@@ -7291,7 +7292,9 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
     "magic": "4,154",
     "level": "54",
     "chainResistance": "70",
-    "note": "For guaranteed copies without drop farming, clear Mission 48 for Twenty-Sided Die and complete 20 successful Chocobo digs for Ribbon.",
+    "commonDropRate": "5%",
+    "rareDropRate": "1%",
+    "note": "The reported base rates are 5% for Twenty-Sided Die (one guide lists 25%) and 1% for Ribbon. Five stars multiply only the rare drop rate by 5, raising Ribbon’s chance to 5%. The game only rolls for the Die if Ribbon doesn’t drop. For guaranteed copies, clear Mission 48 for the Die and complete 20 successful Chocobo digs for Ribbon.",
     "affinities": {
       "Fire": "Halved",
       "Ice": "Halved",

@@ -324,7 +324,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         when: 'Finishing Hope’s Pulse Armament sequence, leaving Scavenger’s Trail, and walking toward open sky after Scrap Processing',
         consequence: 'The 975-HP Chapter 4 Targeting Beacon is missable here — Chapter 12’s 15,840-HP Targeting Beacon is a separate Bestiary entry and won’t fill it in. Pulse Armament also cannot be replayed once completed.',
         checklistBeforeProceeding: [
-          'Scavenger’s Trail (Hope’s Pulse Armament): knock out all 43 enemies (trampling counts) to guarantee the Spark Ring, or get all 43 kills with Sweeping Blow if you want the optional 999 Gil. Open the left prize sphere to confirm you got the Spark Ring before saving over your backup file.',
+          'Scavenger’s Trail (Hope’s Pulse Armament): defeat all 43 enemies for a safe Spark Ring run. The reported range is 35–43 total kills, including trampling. For the optional 999 Gil, guides report 40–43 Sweeping Blow kills; all 43 is the safest target. Check the left sphere for the ring before saving over your backup file.',
           'Scavenger’s Trail (Combat): keep both a PSICOM Tracker and an Uhlan alive until the Tracker deploys the 975-HP Targeting Beacon, then scan it immediately.',
           'Collect the Ember Ring in Devastated Dreams and Scrap Processing, Ninurta, the upper Scavenger’s Trail Spark Ring, and 300 Gil in the Scrap Processing exit tunnel before walking toward open sky.',
         ],

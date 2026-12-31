@@ -381,7 +381,7 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         kind: 'callout',
         tone: 'tactics',
         title: 'Pulse Armament — how to win the Spark Ring',
-        body: 'The left sphere counts enemies you trample or defeat with Sweeping Blow. At 0–24 kills, you get 10 Sturdy Bones; the middle prize is 20 Thickened Hides. Aim for all 43 kills to guarantee the Spark Ring. The right sphere only counts Sweeping Blow kills: 0–24 gives 100 Gil, the middle prize is 300 Gil, and all 43 guarantees 999 Gil. Don’t reset just to get the extra Gil.',
+        body: 'The left sphere counts enemies you trample or defeat with Sweeping Blow: 0–24 earns 10 Sturdy Bones, 25–34 earns 20 Thickened Hides, and 35–43 is reported for the Spark Ring (some guides list 40–43 or 43/43 — aim for all 43/43 to stay safe). The right sphere only counts Sweeping Blow kills: 0–24 earns 100 Gil, 25–39 earns 300 Gil, and 40–43 is reported for 999 Gil (some guides list 43/43). Check the left prize sphere before saving over your backup file, and don’t reset just for the extra Gil.',
         bullets: [
           'Pack 1: stand still until the soldiers surround you completely, then clear them with one Sweeping Blow.',
           'Smash fences along the road to keep your Sweeping Blow charges full at 3.',

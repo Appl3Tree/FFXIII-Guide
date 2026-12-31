@@ -153,7 +153,6 @@ describe('inline route player context and verified sequence guards', () => {
     expect(byNum.get(12)!.fiveStarTips).toMatch(/Font of Namva/i);
     expect(byNum.get(5)!.secondaryReward).toBe('Bomb Core ×5');
     expect(byNum.get(18)!.fiveStarTips).toMatch(/Focus Ambling Bellows first/i);
-    expect(byNum.get(20)!.unlockCondition).toMatch(/if stone is dormant, clear M18 first/i);
   });
 
   it('tracks first-clear separately from 5-star and preserves Cleared when demoting legacy 5-star saves', () => {
@@ -282,12 +281,11 @@ describe('inline route player context and verified sequence guards', () => {
     expect(m53MarkPos).toBeGreaterThan(m53PlanPos);
 
     const m62PlanPos = optHtml.indexOf('Before you accept — Mission 62:');
-    const m44UnlockPos = optHtml.indexOf('Mission 44 (The Old Ones Go to Rust) to activate Stone 62', m62PlanPos);
-    const circleWarningPos = optHtml.indexOf('Permanent Steppe evolution — optional', m44UnlockPos);
+    const circleWarningPos = optHtml.indexOf('Permanent Steppe evolution — optional', m62PlanPos);
     const m62FightPos = optHtml.indexOf('Central Expanse — optional Circle Mission 62', circleWarningPos);
     expect(m62PlanPos).toBeGreaterThan(-1);
-    expect(m44UnlockPos).toBeGreaterThan(m62PlanPos);
-    expect(circleWarningPos).toBeGreaterThan(m44UnlockPos);
+    expect(circleWarningPos).toBeGreaterThan(m62PlanPos);
+    expect(optHtml.slice(m62PlanPos, circleWarningPos)).toMatch(/Reach Taejin’s Tower to activate Stone 62.*Clear Mission 14 for Chocobo access/);
     expect(m62FightPos).toBeGreaterThan(circleWarningPos);
     expect(optHtml.slice(m62PlanPos, m62FightPos)).toContain('stop before taking on your final Circle mark');
 

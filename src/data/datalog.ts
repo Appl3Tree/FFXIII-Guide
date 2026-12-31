@@ -4460,7 +4460,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
     "spoilerSafeName": "Mission 64 Superboss",
     "hp": "15,840,000",
     "staggerPoint": "300.0%",
-    "commonDrop": "Twenty-sided Die",
+    "commonDrop": "Twenty-Sided Die",
     "rareDrop": "Ribbon",
     "firstChapter": 11,
     "chapters": [
