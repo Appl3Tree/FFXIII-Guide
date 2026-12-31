@@ -285,9 +285,9 @@ describe('inline route player context and verified sequence guards', () => {
     const m62FightPos = optHtml.indexOf('Central Expanse — optional Circle Mission 62', circleWarningPos);
     expect(m62PlanPos).toBeGreaterThan(-1);
     expect(circleWarningPos).toBeGreaterThan(m62PlanPos);
-    expect(optHtml.slice(m62PlanPos, circleWarningPos)).toMatch(/Reach Taejin’s Tower to activate Stone 62.*Clear Mission 14 for Chocobo access/);
+    expect(optHtml.slice(m62PlanPos, circleWarningPos)).toMatch(/check Stone 62 in Eastern Tors before detouring to the Faultwarrens.*Clear Mission 14 for Chocobo access/);
     expect(m62FightPos).toBeGreaterThan(circleWarningPos);
-    expect(optHtml.slice(m62PlanPos, m62FightPos)).toContain('stop before taking on your final Circle mark');
+    expect(optHtml.slice(m62PlanPos, m62FightPos)).toContain('leave it unfinished if you still want the old field spawns');
 
     const trialsHtml = renderToStaticMarkup(
       createElement(WalkthroughSectionCard, {

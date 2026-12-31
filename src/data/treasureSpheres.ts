@@ -662,7 +662,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Vile Peaks",
     "map": "Scavenger's Trail",
     "item": "999 Gil (Conditional Walker Prize)",
-    "notes": "Open the right sphere after Hope’s walker run. Only Sweeping Blow kills count: 0–24 earns 100 Gil, 25–39 earns 300 Gil, and 40–43 earns 999 Gil (some guides list 43/43; aim for all 43 if you want the top Gil prize).",
+    "notes": "Open the right sphere after Hope’s walker run. Only Sweeping Blow kills count: 0–24 earns 100 Gil, 25–39 earns 300 Gil, and 40–43 earns 999 Gil. You don’t need a perfect run for the top prize.",
     "missable": true,
     "cutoffTrigger": "During Hope’s one-run Pulse Armament walker sequence"
   },
@@ -675,7 +675,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Vile Peaks",
     "map": "Scavenger's Trail",
     "item": "Spark Ring (Conditional Walker Prize)",
-    "notes": "Open the left sphere after Hope’s walker run. Both trampling and Sweeping Blow count: 0–24 total kills earns 10 Sturdy Bones, 25–34 earns 20 Thickened Hides, and 35–43 earns the Spark Ring (some guides list 40–43 or 43/43). Aim for all 43 kills to stay safe, and check the left sphere for the Spark Ring before saving over your earlier file.",
+    "notes": "Open the left sphere after Hope’s walker run. Both trampling and Sweeping Blow count: 0–24 total kills earns 10 Sturdy Bones, 25–34 earns 20 Thickened Hides, and 35–43 earns the Spark Ring. Check the left sphere for the ring before saving over your earlier file.",
     "missable": true,
     "cutoffTrigger": "During Hope’s one-run Pulse Armament walker sequence"
   },
