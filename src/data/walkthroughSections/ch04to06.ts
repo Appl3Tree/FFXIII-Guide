@@ -368,8 +368,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
       {
         kind: 'callout',
         tone: 'tactics',
-        title: 'Pulse Armament — verified reward tiers & clumping route',
-        body: 'Left prize sphere counts Total Kills (walk-over or Sweeping Blow): 0–24 = 10× Sturdy Bone, 25–34 = 20× Thickened Hide, 35–43 = Spark Ring (35+ is verified for the ring; aiming for 43 gives a clean cushion). Right prize tracks Sweeping Blow kills only: 0–24 = 100 Gil, 25–39 = 300 Gil, 40–43 = 999 Gil (not worth resetting over).',
+        title: 'Pulse Armament — reward tiers (threshold conflict) & clumping route',
+        body: 'Left prize sphere counts Total Kills (walk-over or Sweeping Blow): 0–24 = 10× Sturdy Bone; mid tier = 20× Thickened Hide; top tier = Spark Ring. Guides disagree on the exact Spark Ring cutoff (35+ vs. 40–43 vs. 43/43 total kills), so aim for all 43/43 and verify the sphere before overwriting your pre-drop save. Right prize tracks Sweeping Blow kills only: 0–24 = 100 Gil, mid tier = 300 Gil, top tier = 999 Gil (reported at 40–43 or 43/43 — not worth resetting over).',
         bullets: [
           'Pack 1: stay stationary until completely surrounded, then clear with 1 Sweeping Blow.',
           'Smash fences along the path to stay capped at 3 Sweeping Blow charges.',
@@ -388,8 +388,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         trigger: 'Jump down to the two PSICOM Trackers and win. The fight starts the walker sequence automatically, leaving the pre-drop stretch behind; reloading the separate save is how you try for a different prize.',
         requiredSphereIds: ['sph-ch04-08', 'sph-ch04-09'],
       },
-      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'As Lightning again, open the left reward sphere. Only check this prize off if you received the Spark Ring (verified at 35–43 total kills; 0–24 gives 10× Sturdy Bone and 25–34 gives 20× Thickened Hide). Reload the pre-drop save now if you got materials instead.' },
-      { kind: 'pickup', sphereIds: ['sph-ch04-10'], note: 'Open the right reward sphere for Gil. 0–24 Sweeping Blow kills gives 100 Gil, 25–39 gives 300 Gil, and 40+ gives 999 Gil.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'As Lightning again, open the left reward sphere. Only check this prize off if you received the Spark Ring (guides conflict across 35+, 40–43, and 43/43 total kills; lower tiers give 10× Sturdy Bone or 20× Thickened Hide). Reload the pre-drop save now if you got materials instead.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-10'], note: 'Open the right reward sphere for Gil (Sweeping Blow kills only: 0–24 gives 100 Gil; mid tier gives 300 Gil; top tier gives 999 Gil — cited as 40–43 or 43/43 across guides).' },
       { kind: 'pickup', sphereIds: ['sph-ch04-12'], note: 'Take the sphere in the tunnel on the main path, then save in a separate slot beyond it if keeping the pre-drop file.' },
       {
         kind: 'encounters',

@@ -326,7 +326,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         when: 'Finishing Hope’s Pulse Armament sequence, leaving Scavenger’s Trail, and walking toward open sky after Scrap Processing',
         consequence: 'The 975-HP Chapter 4 Targeting Beacon is missable here — Chapter 12’s 15,840-HP Targeting Beacon is a separate Bestiary entry and won’t fill it in. Pulse Armament also cannot be replayed once completed.',
         checklistBeforeProceeding: [
-          'Scavenger’s Trail (Hope’s Pulse Armament): clear all 43/43 enemies (trampling stragglers counts) to guarantee the Spark Ring prize sphere, with 40+ Sweeping Blow kills if you want the 999 Gil bonus.',
+          'Scavenger’s Trail (Hope’s Pulse Armament): aim for all 43 enemies for the Spark Ring (trampling counts), or 43 Sweeping Blow kills if you want the optional 999 Gil. Guides disagree on lower thresholds; open the left prize sphere before overwriting your pre-drop save.',
           'Scavenger’s Trail (Combat): keep both a PSICOM Tracker and an Uhlan alive until the Tracker deploys the 975-HP Targeting Beacon, then scan it immediately.',
           'Collect the Ember Ring in Devastated Dreams and Scrap Processing, Ninurta, the upper Scavenger’s Trail Spark Ring, and 300 Gil in the Scrap Processing exit tunnel before walking toward open sky.',
         ],
@@ -1219,7 +1219,7 @@ export const WALKTHROUGH_CHAPTERS: WalkthroughChapter[] = [
         paradigms: [],
         strategy: [
           'Fight 1: Below 75% HP (or at 3 minutes), Thanatosian Laughter (16 hits, 12% current HP each, ignores Mag res) is often followed immediately by Ultima (up to 4,200 AoE, ignores Mag res). Shift to Combat Clinic on Thanatosian Laughter and heal above 4,500+ HP before Ultima lands.',
-          'Fight 2: Pre-shift to Combat Clinic at battle start, every Consummate Light/Darkness switch (every 2m30s or on Stagger recovery), and 40% HP (Opposite Extremes) for Merciless Judgment. Keep Poison ticking (~21,700 HP/sec), avoid Deshell during Consummate Light (doubles its white orb heal from 2,735 to 5,169), put Cherub’s/Seraph’s Crown on the leader for Progenitorial Wrath’s Instant Death (targets the leader below 40% HP), and Combat Clinic + Esuna through Dies Irae (4,114–4,784 AoE + 99% Deprotect/Deshell).',
+          'Fight 2: Pre-shift to Combat Clinic at battle start, every Consummate Light/Darkness switch (every 2m30s or on Stagger recovery), and 40% HP (Opposite Extremes) for Merciless Judgment (99% current HP — cleanse Poison, Deprotect, and Imperil immediately so Judgment or its aftermath cannot become lethal). Keep Poison ticking (~21,700 HP/sec), avoid Deshell during Consummate Light (doubles its white orb heal from 2,735 to 5,169), put Cherub’s/Seraph’s Crown on the leader for Progenitorial Wrath (50% base Instant-KO; targets SEN/MED in Consummate Light and targets the leader regardless of role below 40% HP), and Combat Clinic + Esuna through Dies Irae (4,114–4,784 AoE + 99% Deprotect/Deshell).',
           'Fight 3: Rush 500% Stagger within 70s before Temporal Hollow resets chain, carry Painkillers/Mallets for Necrosis (Pain + Fog), guard Rebirth (AoE + self Bravery/Faith/Haste/Veil) after Stagger ends, or exploit its hidden Staggered Death vulnerability with Vanille.',
         ],
         dropsAndRewards: 'Save after the credits and reload that save to open Crystarium Stage 10.',

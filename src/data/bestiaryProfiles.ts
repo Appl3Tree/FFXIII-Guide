@@ -1,6 +1,8 @@
 // Complete FFXIII Bestiary Combat Profiles (238 Datalog Intel entries + 5 additional round/part profiles)
 // Cross-checked across Gamer Corner FFXIII keyed monster cards, Lost_Nemo10 & bover_87 GameFAQs tables, Jegged report screenshots, and Final Fantasy Wiki.
 
+import { MISSION_64_DROP_RATES } from './missions';
+
 export interface Ff13BestiaryProfile {
   sourceSlug: string;
   strength?: string;
@@ -7292,8 +7294,9 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
     "magic": "4,154",
     "level": "54",
     "chainResistance": "70",
-    "commonDropRate": "5%",
-    "rareDropRate": "1%",
+    "commonDropRate": MISSION_64_DROP_RATES.common,
+    "rareDropRate": MISSION_64_DROP_RATES.rare,
+    "note": "Reported base drop rates differ by source. For guaranteed copies, clear Mission 48 for the Die and complete 20 successful Chocobo digs for Ribbon.",
     "affinities": {
       "Fire": "Halved",
       "Ice": "Halved",

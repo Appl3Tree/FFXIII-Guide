@@ -5,7 +5,10 @@ import {
   ALL_TREASURE_IDS,
   BHAKTI_PARTS,
   CATALYSTS,
+  TRAPEZOHEDRON_3X_DISMANTLE_LINES,
+  TREASURE_HUNTER_CATALYST_BUDGET,
   ULTIMATE_WEAPON_KEYS,
+  UPGRADE_MULTIPLIER_GUIDE,
   WEAPON_FAMILIES,
 } from '../../data/treasureHunter';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
@@ -627,6 +630,76 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                   ))}
                 </tbody>
               </table>
+            </div>
+          </div>
+
+          <div className="crystal-panel space-y-4 p-4 sm:p-5">
+            <div>
+              <span className="ff13-eyebrow">3× Multiplier &amp; Minimum Totals</span>
+              <h3 className="mt-1 font-display text-lg font-semibold tracking-wide text-slate-900 dark:text-slate-100">
+                Upgrade Formula, Minimum Catalyst Budget &amp; 3× Trapezohedron Dismantles
+              </h3>
+            </div>
+
+            <div className="grid gap-2.5 md:grid-cols-3">
+              {UPGRADE_MULTIPLIER_GUIDE.map((step) => (
+                <div
+                  key={step.label}
+                  className="rounded-[2px] border border-slate-200/80 bg-slate-50/75 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/55"
+                >
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">{step.label}</p>
+                  <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-400">
+                    {redactSpoilers(step.detail, spoilerSafe)}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200/80 text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                    <th className="py-2 pr-3 font-medium">Catalyst</th>
+                    <th className="py-2 pr-3 font-medium">Min. Total</th>
+                    <th className="py-2 pr-3 font-medium">Split (Wpn / Acc)</th>
+                    <th className="py-2 font-medium">Budget Notes</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+                  {TREASURE_HUNTER_CATALYST_BUDGET.map((row) => (
+                    <tr key={row.catalyst}>
+                      <td className="py-2 pr-3 font-semibold text-slate-900 dark:text-slate-100">
+                        {row.catalyst}
+                      </td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-sky-800 dark:text-sky-300">
+                        {row.minimumTotal}
+                      </td>
+                      <td className="py-2 pr-3 font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                        {row.weapons} / {row.accessories}
+                      </td>
+                      <td className="py-2 text-slate-600 dark:text-slate-400">
+                        {redactSpoilers(row.notes, spoilerSafe)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="callout-warn space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+              <p className="font-semibold text-slate-900 dark:text-slate-100">
+                All 9 Tier-3★ (Lv. 100) Weapons That Dismantle Into 3× Trapezohedron
+              </p>
+              <p className="leading-relaxed">
+                <strong>Kain&apos;s Lance★ (5 Fang lines):</strong>{' '}
+                {TRAPEZOHEDRON_3X_DISMANTLE_LINES.kainsLance.join(', ')}.{' '}
+                <strong>Nirvana★ (4 Vanille lines):</strong>{' '}
+                {TRAPEZOHEDRON_3X_DISMANTLE_LINES.nirvana.join(', ')}.
+              </p>
+              <p className="leading-relaxed text-rose-800 dark:text-rose-300">
+                <strong>0-Trapezohedron Trap:</strong>{' '}
+                {TRAPEZOHEDRON_3X_DISMANTLE_LINES.zeroTrapWarnings.join('; ')}.
+              </p>
             </div>
           </div>
 

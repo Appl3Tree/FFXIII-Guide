@@ -153,7 +153,6 @@ describe('inline route player context and verified sequence guards', () => {
     expect(byNum.get(5)!.secondaryReward).toBe('Bomb Core ×5');
     expect(byNum.get(18)!.fiveStarTips).toMatch(/Focus Ambling Bellows first/i);
     expect(byNum.get(20)!.unlockCondition).toMatch(/if stone is dormant, clear M18 first/i);
-    expect(byNum.get(62)!.unlockCondition).toMatch(/Faultwarrens M44/i);
   });
 
   it('tracks first-clear separately from 5-star and preserves Cleared when demoting legacy 5-star saves', () => {
@@ -228,7 +227,7 @@ describe('inline route player context and verified sequence guards', () => {
     expect(filteredHtml).not.toContain('First clear — unlocks the mission reward');
   });
 
-  it('places Mission 53 hunt-plan after Mission 30 (not on the Tyrant stone guard) and renders grouped postgame hunt-plans cleanly', () => {
+  it('orders optional hunt plans, warns before the last Circle clear, and renders grouped trial plans', () => {
     const ch11 = WALKTHROUGH_CHAPTERS.find((c) => c.id === 'ch-11')!;
     const trialsSec = SECTIONS_POSTGAME.find((s) => s.id === 'sec-postgame-04-faultwarrens-titans-trials')!;
     const postgame = WALKTHROUGH_CHAPTERS.find((c) => c.id === trialsSec.chapterId);
@@ -280,6 +279,16 @@ describe('inline route player context and verified sequence guards', () => {
     expect(m30ResultPos).toBeGreaterThan(guardPos);
     expect(m53PlanPos).toBeGreaterThan(m30ResultPos);
     expect(m53MarkPos).toBeGreaterThan(m53PlanPos);
+
+    const m62PlanPos = optHtml.indexOf('Before you accept — Mission 62:');
+    const m44UnlockPos = optHtml.indexOf('Mission 44 (The Old Ones Go to Rust) to activate Stone 62', m62PlanPos);
+    const circleWarningPos = optHtml.indexOf('Permanent Steppe evolution — optional', m44UnlockPos);
+    const m62FightPos = optHtml.indexOf('Central Expanse — optional Circle Mission 62', circleWarningPos);
+    expect(m62PlanPos).toBeGreaterThan(-1);
+    expect(m44UnlockPos).toBeGreaterThan(m62PlanPos);
+    expect(circleWarningPos).toBeGreaterThan(m44UnlockPos);
+    expect(m62FightPos).toBeGreaterThan(circleWarningPos);
+    expect(optHtml.slice(m62PlanPos, m62FightPos)).toContain('stop before taking on your final Circle mark');
 
     const trialsHtml = renderToStaticMarkup(
       createElement(WalkthroughSectionCard, {

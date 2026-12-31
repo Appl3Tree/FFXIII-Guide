@@ -159,7 +159,7 @@ export const FARMING_ROUTES: FarmingStep[] = [
     baseDrops: 'Long Gui — Common: Platinum Ingot (25% base) | Rare: Trapezohedron (5% base → 25% at 5-Star)',
     recommendedCatalog: 'Connoisseur Catalog + 5-Star battle rating.',
     strategyNotes:
-      'Deterministic 1→3 Shortcut: Once you have JUST ONE Trapezohedron (or dismantle one ★ Genji Glove if desperate), upgrade Fang\'s Shamanic Spear → Heretic\'s Halberd → Kain\'s Lance (or Dragoon Lance/Punisher/Pandoran Spear/Gae Bolg paths, or Vanille\'s Mistilteinn → Erinye\'s Cane → Nirvana), level that Tier-3 weapon to Lv. ★ (100), and dismantle it to receive THREE Trapezohedra! Repeat once more to turn 1 into 5, then 6.',
+      'Deterministic 1→3 Shortcut: Once you have JUST ONE Trapezohedron (or dismantle one ★ Genji Glove if desperate), upgrade any of the 9 verified lines to Tier-3★ (Lv. 100) and dismantle it for THREE Trapezohedra + 36× Moonblossom Seed: Fang’s Kain’s Lance★ from Dragoon Lance, Gae Bolg, Pandoran Spear, Punisher, or Shamanic Spear; or Vanille’s Nirvana★ from Belladonna Wand, Healer’s Staff, Mistilteinn, or Tigerclaw. CRITICAL WARNING: Kain’s Lance★ from Taming Pole and Nirvana★ from Heavenly Axis yield ZERO Trapezohedra (5× Platinum Ingot instead)!',
   },
   {
     step: 5,

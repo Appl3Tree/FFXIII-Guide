@@ -1,4 +1,5 @@
 import type { WalkthroughAreaSection } from '../../types/guide';
+import { TRAPEZOHEDRON_DISMANTLE_CALLOUT } from '../treasureHunter';
 import { GILGAMESH_WAVE, shopWave } from './shopWave';
 
 export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
@@ -434,7 +435,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "prose", "text": "If Mission 03 is complete, take Mission 07 at the rear of the ruins. The mark is nearby. Equip Lightning resistance if Levinbolt is knocking out the leader."},
       {"kind": "encounters", "zoneLabel": "Paddraean Archaeopolis — Mission 07", "intelIds": ["intel-211"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-211": "Bring Shell and Esuna for the opening Miasma and Lightning damage. Fang’s Slow works; use magic and heal rather than missing with physical blows."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [7]},
-      shopWave('Mission 07’s first clear opens R&D Depot.', 'Green Needle (7,000 Gil), Particle Accelerator (10,000), Ultracompact Reactor (50,000), Adamantite (220,000), Dark Matter (840,000), Trapezohedron (2,000,000).', 'Buy Ultracompact Reactors for the large EXP bills of Tier 2/3 weapons, after raising the multiplier with 36 Sturdy Bones. For accessories and Tier 1 weapons, wait for cheaper Superconductors in the Earthworks. Do not buy a 2,000,000-Gil Trap unless your farming/dismantle options are exhausted.'),
+      shopWave('Mission 07’s first clear opens R&D Depot.', 'Green Needle (7,000 Gil), Particle Accelerator (10,000), Ultracompact Reactor (50,000), Adamantite (220,000), Dark Matter (840,000), Trapezohedron (2,000,000).', 'Buy Ultracompact Reactors for the large EXP bills of Tier 2/3 weapons, after raising the multiplier to 3× with 36 Sturdy Bones. For accessories and Tier 1 weapons, wait until reaching The Earthworks in Mah’habara expands Lenora’s Garage (Retail Network) with 840-Gil Superconductors. Do not buy a 2,000,000-Gil Trap unless your farming/dismantle options are exhausted.'),
       {"kind": "prose", "text": "Walk back through the Pass and Deepgap instead of teleporting out. Enter the open Ascendant Scarp area where Mission 04’s Adroa fought; use the destination marker if shown. This is the third scene.", "spoilerText": "Hope and Snow spot the flying fal’Cie. The scene adds an early story Datalog entry, not Enemy Intel or an Analect."},
       {"kind": "milestone", "checkpointIds": ["ch11-cp-01"]},
       {"kind": "prose", "text": "Walk back through Tsubaddran Highlands, Base Camp, and Southern Funnelway to the Steppe. The next loop is for optional Missions 08–17 and Chocobos."},
@@ -974,7 +975,19 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "prose", "text": "Start with the eastern Steppe return trip if you want to open Haerii. Finish Mission 14 and reach Sulyya Springs first. If taking the Growth Egg detour as well, take Mission 55 from the Oerba schoolhouse roof after Stage 9 unlocks, and clear it before taking another hunt."},
       {"kind": "prose", "text": "From Eastern Tors, ride a Chocobo up the marked cliff on the east side and follow Aggra’s Trough into Aggra’s Pasture. You can ride past the Ochu to reach the Oldroad later."},
       {"kind": "pickup", "sphereIds": ["sph-ch11-89"], "note": "Against the wall near the pasture Save Station and the flock."},
-      {"kind": "prose", "text": "Examine the large marked sheep if you want wool. The Ochu at the back guards a separate sphere; bypass it if you are here only for Mission 55 or the Oldroad."},
+      {"kind": "prose", "text": "Examine the large marked sheep in Aggra’s Pasture to start the Archylte Steppe wool sidequest (first cutscene grants Fluffy Wool). The Ochu at the back guards a separate sphere; bypass it if you are here only for Mission 55 or the Oldroad."},
+      {
+        "kind": "callout",
+        "tone": "tactics",
+        "title": "The Sheep of Archylte Steppe — repeatable wool chain (100% component collectors)",
+        "fold": true,
+        "body": "After examining the large sheep in Aggra’s Pasture for your first Fluffy Wool, a fully grown marked sheep can appear among Steppe flocks to yield four organic wool components based on current Steppe weather (optional — not required for Treasure Hunter).",
+        "bullets": [
+          "Weather-to-wool table: Windy/Foggy → Scraggly Wool (15 Gil); Sunny → Rough Wool (40 Gil); Thick Fog → Thick Wool (75 Gil); Rainy/Stormy → Fluffy Wool (110 Gil).",
+          "Flock check loop (by Chocobo from Central Expanse Waystone): raised mesa south of the west Steppe exit → southwest pond island/hill → Aggra’s Trough & Aggra’s Pasture → under a ruin in Haerii Archaeopolis (post-Mission 30).",
+          "Respawn rule: exit or teleport completely out of the Archylte Steppe and re-enter to respawn the large sheep and reroll weather/wool (saving and reloading on the Steppe keeps the same wool)."
+        ]
+      },
       {"kind": "encounters", "zoneLabel": "Aggra’s Pasture — optional Ochu and Microchus", "intelIds": ["intel-164", "intel-165"], "scanRule": "A Librascope fills every currently active target. If using Libra instead, target each species you still need.", "notes": {"intel-164": "The small Microchus at the far end bring out the Ochu. Guard before Screech and deal with the Ochu before it can revive its helpers."}},
       {"kind": "pickup", "sphereIds": ["sph-ch11-90"], "note": "In the far corner after defeating the Ochu and its Microchus."},
       {
@@ -1091,7 +1104,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "encounters", "zoneLabel": "Titan’s Throne (E2) — Mission 46", "intelIds": ["intel-122"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-122": "Zirnitra’s strong attacks can spread Pain and Fog. Keep a Sentinel and Esuna ready."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [46]},
       GILGAMESH_WAVE,
-      {"kind": "callout", "tone": "tactics", "title": "1 → 3 Trapezohedrons — plan ahead", "fold": true, "body": "If you have a Trapezohedron and enough upgrade Gil, take Shamanic Spear through Heretic’s Halberd★ to Kain’s Lance. Dismantling the Tier 3 at level 100 (★) yields three Trapezohedrons. The same works with Mistilteinn → Erinye’s Cane★ → Nirvana★; neither result comes from dismantling Tier 2."},
+      TRAPEZOHEDRON_DISMANTLE_CALLOUT,
       {"kind": "hunt-plan", "missionNumbers": [47]},
       {"kind": "encounters", "zoneLabel": "Titan’s Throne (E3) — Mission 47", "intelIds": ["intel-208"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-208": "Use Shell and build with magic; physical attacks are ineffective until it staggers."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [47]},
@@ -1128,7 +1141,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [51], "linkedAchievementIds": ["ach-natural-selector"]},
       {"kind": "hunt-plan", "missionNumbers": [64]},
       {"kind": "prose", "text": "The other optional marks are independent of the Trial route. Mission 64 only opens after Mission 27, Mission 51 and Stage 9. Its stone is on Oerba’s Rust-eaten Bridge; its mark is in Paddraean Archaeopolis."},
-      {"kind": "encounters", "zoneLabel": "Paddraean Archaeopolis — optional Mission 64", "intelIds": ["intel-217"], "scanRule": "Use Libra on this repeatable mark, or a Librascope for the full entry.", "notes": {"intel-217": "Bring an endgame deck with reliable Poison and heavy defense. The first clear at any rating awards Gold Watch; it is not a five-star reward."}},
+      {"kind": "encounters", "zoneLabel": "Paddraean Archaeopolis — optional Mission 64", "intelIds": ["intel-217"], "scanRule": "Use Libra on this repeatable mark, or a Librascope for the full entry.", "notes": {"intel-217": "15.84M HP, 30-min Doom timer. Grows wings at 90% (4 wings), 60% (6 wings — Chain ≥200% triggers immediate Impenetrable Aura cleanses, so stop RAV chaining and use raw Cerberus/defense + Poison!), and 30% HP (8 wings; optional Hecatoncheir Gestalt idle-Poison stall). Shift to Tortoise (SEN/SEN/SEN) on Wicked Whirl. First clear at any rating awards Gold Watch."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [64]},
       {"kind": "prose", "text": "Optional return to Northern Highplain: take the alcove treasures only if you can handle their guards. Before Steppe evolution, you can fight the ordinary roaming Oretoises; the listed pickups can still be reached afterward."},
       {"kind": "encounters", "zoneLabel": "Northern Highplain — eastern alcove", "intelIds": ["intel-133"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-133": "Take the ground-level alcove, not the mounted eastern cliff. Defeat the Adamanchelid or its evolved replacement to reach the sphere."}},
@@ -1146,7 +1159,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "prose", "text": "After the Eastern Tors plateau Cactuar scene, take Mission 54 in Northern Highplain and return to its mark in Eastern Tors."},
       {"kind": "encounters", "zoneLabel": "Eastern Tors — optional Mission 54", "intelIds": ["intel-172"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-172": "Protect against Pain and Fog and bring high damage or Random: Instant Chain. This hunt is optional even if already unlocked."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [54], "linkedAchievementIds": ["ach-floraphobe"]},
-      {"kind": "callout", "tone": "missable", "title": "Leave one Circle hunt unfinished until ready", "body": "The Eastern Tors stones offer 56–59 after the tower approach, 60–61 after reaching Oerba, and 62 after the tower approach (clear Mission 44 if Stone 62 is dormant, and Mission 14 for Chocobo access to its ledge). All seven clears, in any order, change the Steppe permanently; make the decision before whichever mark would be your seventh, not Mission 62 alone."},
+      {"kind": "callout", "tone": "missable", "title": "Leave one Circle hunt unfinished until ready", "body": "The Eastern Tors stones offer 56–59 after the tower approach, 60–61 after reaching Oerba, and 62 strictly after completing Faultwarrens Mission 44 (hard prerequisite, plus Mission 14 Chocobo access to reach its Central Expanse ledge). All seven clears, in any order, change the Steppe permanently; make the decision before whichever mark would be your seventh, not Mission 62 alone."},
       {"kind": "hunt-plan", "missionNumbers": [56]},
       {"kind": "prose", "text": "For the optional Circle loop, take each hunt from Eastern Tors in turn. Mission 56 goes to Ascendant Scarp in Yaschas."},
       {"kind": "encounters", "zoneLabel": "Ascendant Scarp — optional Circle Mission 56", "intelIds": ["intel-086", "intel-157"], "scanRule": "A Librascope fills every currently active target. If using Libra instead, target each species you still need.", "notes": {"intel-086": "Clear the little Munchkins, then use Ice or Wind on Ugallu."}},
@@ -1172,7 +1185,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "encounters", "zoneLabel": "Village Proper — optional Circle Mission 61", "intelIds": ["intel-193"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-193": "Reapply debuffs after Steam Clean; stagger to interrupt before it recovers."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [61]},
       {"kind": "hunt-plan", "missionNumbers": [62]},
-      {"kind": "prose", "text": "Mission 62’s mark is on a Chocobo ledge in Central Expanse (requires Mission 14 to reach; if Stone 62 is dormant, clear Mission 44 first). This route leaves 62 until last, though whichever of 56–62 is your seventh clear triggers the change; stop before taking on your final Circle mark if you still want the old field spawns."},
+      {"kind": "prose", "text": "Mission 62 requires completing Faultwarrens Mission 44 (hard prerequisite) plus Mission 14 Chocobo access to reach its Central Expanse ledge. This route leaves 62 until last, though whichever of 56–62 is your seventh clear triggers the change; stop before taking on your final Circle mark if you still want the old field spawns."},
       {
         "kind": "gate-check",
         "title": "Permanent Steppe evolution — optional",
@@ -1181,11 +1194,11 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       },
       {"kind": "encounters", "zoneLabel": "Central Expanse — optional Circle Mission 62", "intelIds": ["intel-208"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-208": "Two Raktavijas. Set up Shell and Slow and focus one at a time. Leave and return at higher strength if this is your story pass."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [62]},
-      {"kind": "encounters", "zoneLabel": "Steppe — optional evolved Oretoises after the seventh clear", "intelIds": ["intel-134", "intel-135", "intel-136", "intel-137"], "scanRule": "Do not approach without endgame defenses. For Long Gui Intel, use a Librascope while both forelegs and the body are still targetable; Shaolong Gui is a separate encounter.", "notes": {"intel-134": "The first Long Gui victory earns Adamant Will."}},
+      {"kind": "encounters", "zoneLabel": "Steppe — optional evolved Oretoises after the seventh clear", "intelIds": ["intel-134", "intel-135", "intel-136", "intel-137"], "scanRule": "Do not approach without endgame defenses. For Long Gui Intel, use a Librascope while both forelegs and the body are still targetable; Shaolong Gui is a separate encounter.", "notes": {"intel-137": "Shaolong Gui (Dark Matter 5% base on Normal): farm in NW Eastern Tors Oretoise Valley using the 3+1 loop (clear 3 valley spawns → save → jump the nearby ledge for #4 → all 3 respawn). See Postgame 6 for full decks.", "intel-134": "Long Gui (16.2M HP, 20-min Doom timer): opens with Ultima, and below 50% HP can chain Roar (up to 7-buff Dispel + Daze) → Ultima — guard in Tortoise (SEN/SEN/SEN). First victory earns Adamant Will; see Postgame 6 for full maxed and non-maxed decks."}},
       {"kind": "milestone", "checkpointIds": [], "linkedAchievementIds": ["ach-adamant-will"]},
       {"kind": "hunt-plan", "missionNumbers": [63]},
       {"kind": "prose", "text": "Mission 63 unlocks when you reach the Faultwarrens. Its stone is by the Subterranean Lake in Sulyya, and the Adamantortoise mark is in Eastern Tors. No Circle clear is required."},
-      {"kind": "encounters", "zoneLabel": "Eastern Tors — optional Mission 63", "intelIds": ["intel-130", "intel-131", "intel-132"], "scanRule": "A Librascope while both legs and body are active fills all three separate Adamantortoise entries."},
+      {"kind": "encounters", "zoneLabel": "Eastern Tors — optional Mission 63", "intelIds": ["intel-130", "intel-131", "intel-132"], "scanRule": "A Librascope while both legs and body are active fills all three separate Adamantortoise entries.", "notes": {"intel-130": "Standing body is immune to Deprotect/Deshell/Imperil/Slow until collapsed, and Legs resist Phys/Mag 90% with only 10% debuff susceptibility — break each Leg with Tri-disaster → Highwind (or Summon), then debuff the toppled body."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [63]},
     ],
   },

@@ -5,6 +5,7 @@ import type {
   CharacterId,
   WeaponFamily,
 } from '../types/guide';
+import { MISSION_64_DROP_RATES } from './missions';
 
 function slugify(value: string): string {
   return value
@@ -69,23 +70,172 @@ const RAW_WEAPONS: RawWeaponRow[] = [
 
   // Vanille -> Nirvana (8)
   ['vanille', 'Vanille', 'Nirvana', 'Binding Rod', 'Perovskite', 'Hunter’s Rod', 'Starting / Up in Arms', 'Balanced growth', 'Balanced'],
-  ['vanille', 'Vanille', 'Nirvana', 'Tigerclaw', 'Cobaltite', 'Wyrmfang', 'Gilgamesh, Inc. (Unlock via M46)', 'High stats; Leadenstrike', 'Independent'],
-  ['vanille', 'Vanille', 'Nirvana', 'Healer’s Staff', 'Adamantite', 'Physician’s Staff', 'Ch. 8 (Clock Tower) / Plautus’s Workshop', 'Improved Cure (Medic focus)', 'Healing'],
+  ['vanille', 'Vanille', 'Nirvana', 'Tigerclaw', 'Cobaltite', 'Wyrmfang', 'Gilgamesh, Inc. (Unlock via M46)', 'High stats; Leadenstrike (T3★ Nirvana dismantles → 3× Trapezohedron)', 'Independent'],
+  ['vanille', 'Vanille', 'Nirvana', 'Healer’s Staff', 'Adamantite', 'Physician’s Staff', 'Ch. 8 (Clock Tower) / Plautus’s Workshop', 'Improved Cure (T3★ Nirvana dismantles → 3× Trapezohedron)', 'Healing'],
   ['vanille', 'Vanille', 'Nirvana', 'Pearlwing Staff', 'Perovskite', 'Brightwing Staff', 'Ch. 3 Bresha / Up in Arms', 'High Magic Ravager output', 'Magic'],
   ['vanille', 'Vanille', 'Nirvana', 'Rod of Thorns', 'Perovskite', 'Orochi Rod', 'Ch. 11 Archylte Steppe / Up in Arms', 'High Magic; no weapon passive', 'Magic Defense'],
-  ['vanille', 'Vanille', 'Nirvana', 'Mistilteinn', 'Scarletite', 'Erinye’s Cane', 'Ch. 12 / Plautus’s Workshop', 'Ally KO: Power Surge (maxed Tier 3 yields 3 Trapezohedrons when dismantled)', 'Gestalt'],
-  ['vanille', 'Vanille', 'Nirvana', 'Belladonna Wand', 'Uraninite', 'Malboro Wand', 'Ch. 6 Sunleth / Plautus’s Workshop', 'Improved Debuffing (does not directly boost Death’s instant KO)', 'Negative'],
-  ['vanille', 'Vanille', 'Nirvana', 'Heavenly Axis', 'Uraninite', 'Abraxas', 'Ch. 11 Oerba (Village Proper) / Gilgamesh, Inc.', 'High stats; Stagger Lock', 'Independent'],
+  ['vanille', 'Vanille', 'Nirvana', 'Mistilteinn', 'Scarletite', 'Erinye’s Cane', 'Ch. 12 / Plautus’s Workshop', 'Ally KO: Power Surge (T3★ Nirvana dismantles → 3× Trapezohedron)', 'Gestalt'],
+  ['vanille', 'Vanille', 'Nirvana', 'Belladonna Wand', 'Uraninite', 'Malboro Wand', 'Ch. 6 Sunleth / Plautus’s Workshop', 'Improved Debuffing — does not directly boost Death KO (T3★ Nirvana dismantles → 3× Trapezohedron)', 'Negative'],
+  ['vanille', 'Vanille', 'Nirvana', 'Heavenly Axis', 'Uraninite', 'Abraxas', 'Ch. 11 Oerba (Village Proper) / Gilgamesh, Inc.', 'High stats; Stagger Lock (T3★ Nirvana dismantles → 0 Trapezohedrons!)', 'Independent'],
 
   // Fang -> Kain's Lance (8)
   ['fang', 'Fang', 'Kain’s Lance', 'Bladed Lance', 'Perovskite', 'Glaive', 'Starting / Up in Arms', 'Balanced Strength & Magic', 'Balanced'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Dragoon Lance', 'Uraninite', 'Dragonhorn', 'Gilgamesh, Inc. (unlock via Mission 46)', 'Highest raw Strength; Stifled Magic reduces magical damage', 'Independent'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Dragoon Lance', 'Uraninite', 'Dragonhorn', 'Gilgamesh, Inc. (unlock via Mission 46)', 'Highest raw Strength; Stifled Magic reduces magical damage (T3★ Kain’s Lance dismantles → 3× Trapezohedron)', 'Independent'],
   ['fang', 'Fang', 'Kain’s Lance', 'Partisan', 'Perovskite', 'Rhomphaia', 'Ch. 11 Vallis Media / Up in Arms', 'High Magic focus', 'Magic'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Shamanic Spear', 'Uraninite', 'Heretic’s Halberd', 'Ch. 13 Tesseracts / Gilgamesh, Inc.', 'High Magic; Dismantles T3★ → 3 Traps!', 'Magic'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Punisher', 'Scarletite', 'Banescissor Spear', 'Ch. 12 / Plautus’s Workshop', 'Stagger: TP Charge', 'Gestalt'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Pandoran Spear', 'Scarletite', 'Calamity Spear', 'Ch. 9 / Plautus’s Workshop', 'Improved Debilitation', 'Negative'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Taming Pole', 'Uraninite', 'Venus Gospel', 'Ch. 11 Oerba / Gilgamesh, Inc.', 'Huge Strength & Magic; Stagger Lock (top endgame spear)', 'Independent'],
-  ['fang', 'Fang', 'Kain’s Lance', 'Gae Bolg', 'Scarletite', 'Gungnir', 'Ch. 7 / Plautus’s Workshop', 'Improved Counter (Sentinel)', 'Defense'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Shamanic Spear', 'Uraninite', 'Heretic’s Halberd', 'Ch. 13 Tesseracts / Gilgamesh, Inc.', 'High Magic (T3★ Kain’s Lance dismantles → 3× Trapezohedron)', 'Magic'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Punisher', 'Scarletite', 'Banescissor Spear', 'Ch. 12 / Plautus’s Workshop', 'Stagger: TP Charge (T3★ Kain’s Lance dismantles → 3× Trapezohedron)', 'Gestalt'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Pandoran Spear', 'Scarletite', 'Calamity Spear', 'Ch. 9 / Plautus’s Workshop', 'Improved Debilitation (T3★ Kain’s Lance dismantles → 3× Trapezohedron)', 'Negative'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Taming Pole', 'Uraninite', 'Venus Gospel', 'Ch. 11 Oerba / Gilgamesh, Inc.', 'Huge Strength & Magic; Stagger Lock — top endgame spear (T3★ Kain’s Lance dismantles → 0 Trapezohedrons!)', 'Independent'],
+  ['fang', 'Fang', 'Kain’s Lance', 'Gae Bolg', 'Scarletite', 'Gungnir', 'Ch. 7 / Plautus’s Workshop', 'Improved Counter (T3★ Kain’s Lance dismantles → 3× Trapezohedron)', 'Defense'],
+];
+
+export const TRAPEZOHEDRON_3X_DISMANTLE_LINES = {
+  kainsLance: [
+    'Dragoon Lance',
+    'Gae Bolg',
+    'Pandoran Spear',
+    'Punisher',
+    'Shamanic Spear',
+  ],
+  nirvana: [
+    'Belladonna Wand',
+    'Healer’s Staff',
+    'Mistilteinn',
+    'Tigerclaw',
+  ],
+  zeroTrapWarnings: [
+    'Kain’s Lance (from Taming Pole → Venus Gospel) — yields 0 Trapezohedrons (5× Platinum Ingot + organic components instead)',
+    'Nirvana (from Heavenly Axis → Abraxas) — yields 0 Trapezohedrons (5× Platinum Ingot + organic components instead)',
+  ],
+} as const;
+
+const THREE_TRAP_LOOKUP: Readonly<Record<string, true>> = Object.fromEntries(
+  [
+    ...TRAPEZOHEDRON_3X_DISMANTLE_LINES.kainsLance,
+    ...TRAPEZOHEDRON_3X_DISMANTLE_LINES.nirvana,
+  ].map((name) => [name, true as const]),
+);
+const ZERO_TRAP_LOOKUP: Readonly<Record<string, true>> = {
+  'Taming Pole': true,
+  'Heavenly Axis': true,
+};
+
+export const TRAPEZOHEDRON_DISMANTLE_CALLOUT = {
+  kind: 'callout' as const,
+  tone: 'tactics' as const,
+  title: '1 → 3 Trapezohedrons — all 9 verified Tier-3★ dismantle lines (and 2 zero-Trap traps)',
+  fold: true,
+  body:
+    'Nine Tier-3★ (Lv. 100) ultimates dismantle into 3× Trapezohedron (+ 36× Moonblossom Seed worth 216,000 Gil): Kain’s Lance★ built from Dragoon Lance, Gae Bolg, Pandoran Spear, Punisher, or Shamanic Spear; and Nirvana★ built from Belladonna Wand, Healer’s Staff, Mistilteinn, or Tigerclaw.',
+  bullets: [
+    'CRITICAL 0-TRAP WARNING: Kain’s Lance★ built from Taming Pole (Venus Gospel) and Nirvana★ built from Heavenly Axis (Abraxas) yield ZERO Trapezohedrons (5× Platinum Ingot instead)!',
+    'Other Kain’s Lance / Nirvana lines (Bladed Lance, Partisan, Binding Rod, Pearlwing Staff, Rod of Thorns) yield only 2× Trapezohedron; dismantling any Tier-2 weapon yields 0.',
+    'Cheapest picks are Pandoran Spear, Punisher, Gae Bolg, or Mistilteinn (all use farmable Scarletite for Tier 1 → 2; ~1.2M–1.5M net Gil in upgrade materials after selling Moonblossom Seeds, vs. 2,000,000 Gil per Trap at R&D Depot).',
+  ],
+};
+
+export interface UpgradeMultiplierStep {
+  label: string;
+  detail: string;
+}
+
+export const UPGRADE_MULTIPLIER_GUIDE: readonly UpgradeMultiplierStep[] = [
+  {
+    label: 'Step 1 — Build 3× Multiplier (Organic)',
+    detail:
+      'Apply 36× Sturdy Bone, Barbed Tail, or Vibrant Ooze (80 Gil each at Creature Comforts = 2,880 Gil; +14 pts × 36 = 504 ≥ 501 threshold) in one batch to hit 3× EXP.',
+  },
+  {
+    label: 'Step 2 — Dump Mechanical EXP in One Batch',
+    detail:
+      'Multiplier stays 3× for the whole batch and only drops afterward. Use Superconductor (840 Gil at Lenora’s Garage after The Earthworks; 200–800 base EXP by item rank, 400 at Rank 6) for accessories & Tier-1 weapons, Particle Accelerator (10,000 Gil at R&D Depot; 2,400–8,800 base EXP, 4,800 at Rank 6) for mid-size gaps, and Ultracompact Reactor (50,000 Gil at R&D Depot; 20,000–60,000 base EXP, 40,000 at Rank 6) for Tier-2/3 weapons.',
+  },
+  {
+    label: 'Step 3 — Transform at ★ with a Catalyst',
+    detail:
+      'Catalysts grant 0 EXP and ignore multiplier — apply them directly once the item hits ★.',
+  },
+];
+
+export interface CatalystBudgetRow {
+  catalyst: string;
+  weapons: number;
+  accessories: number;
+  minimumTotal: string;
+  notes: string;
+}
+
+export const TREASURE_HUNTER_CATALYST_BUDGET: readonly CatalystBudgetRow[] = [
+  {
+    catalyst: 'Millerite',
+    weapons: 0,
+    accessories: 0,
+    minimumTotal: '0',
+    notes: 'Buy Silver Bangle (800 Gil) instead of upgrading Iron Bangle with a 3,000-Gil Millerite.',
+  },
+  {
+    catalyst: 'Rhodochrosite',
+    weapons: 0,
+    accessories: 1,
+    minimumTotal: '1',
+    notes: 'Whistlewind Scarf → Aurora Scarf (buy Nimbletoe Boots at Moogleworks for 6,000 Gil).',
+  },
+  {
+    catalyst: 'Cobaltite',
+    weapons: 3,
+    accessories: 1,
+    minimumTotal: '4',
+    notes: '3 weapons + Frost Ring → Icicle Ring (keep Ch. 12 Champion’s Badge instead of transforming Gold Watch).',
+  },
+  {
+    catalyst: 'Perovskite',
+    weapons: 15,
+    accessories: 22,
+    minimumTotal: '37 (or 34)',
+    notes: '15 weapons + 22 status/auto-buff/Sprint Shoes upgrades; drops to 34 if dismantling Tetradic Tiara★ for Shield, Soulfont & Shrouding Talismans + Sprint Shoes.',
+  },
+  {
+    catalyst: 'Uraninite',
+    weapons: 14,
+    accessories: 6,
+    minimumTotal: '20',
+    notes: '14 weapons + all 6 Elemental Rings T2→T3 (Ch. 11 Oerba boss drops Goddess’s Favor free).',
+  },
+  {
+    catalyst: 'Mnar Stone',
+    weapons: 0,
+    accessories: 1,
+    minimumTotal: '1',
+    notes: 'Collector Catalog → Connoisseur Catalog (get Twenty-Sided Die free from Mission 48; Energy Sash from M01/M59).',
+  },
+  {
+    catalyst: 'Scarletite',
+    weapons: 12,
+    accessories: 0,
+    minimumTotal: '12 (11 net)',
+    notes: '12 weapons (11 externally if dismantling Goddess’s Favor★ for 1 Scarletite + Ribbon). Farm Sacrifice packs on Normal Mode.',
+  },
+  {
+    catalyst: 'Adamantite',
+    weapons: 3,
+    accessories: 2,
+    minimumTotal: '5',
+    notes: '3 weapons + Champion’s Belt + Magus’s Bracelet (grab free Ch. 13 Adamant Bangle; 5 × 220,000 = 1.1M Gil at R&D Depot).',
+  },
+  {
+    catalyst: 'Dark Matter',
+    weapons: 1,
+    accessories: 4,
+    minimumTotal: '5',
+    notes: 'Procyons → Betelgeuse Customs + Wurtzite Bangle, Kaiser Knuckles, Magistral Crest & Super Ribbon (Ch. 13 Tiamat Eliminator drops Imperial Armlet free!). Farm Shaolong Gui on Normal Mode.',
+  },
+  {
+    catalyst: 'Trapezohedron',
+    weapons: 6,
+    accessories: 0,
+    minimumTotal: '6',
+    notes: '1 shared Tier-3 ultimate per character (farm Adamantoise/Long Gui on Normal Mode, or multiply 1 → 3 via any of the 9 verified Kain’s Lance★/Nirvana★ dismantle lines).',
+  },
 ];
 
 export const WEAPON_FAMILIES: WeaponFamily[] = RAW_WEAPONS.map((r) => {
@@ -106,6 +256,17 @@ export const WEAPON_FAMILIES: WeaponFamily[] = RAW_WEAPONS.map((r) => {
       ? 'Plautus’s Workshop'
       : 'Up in Arms';
 
+  const baseNote =
+    shopName === 'Gilgamesh, Inc.' && !sourceAndShop.includes('Ch.')
+      ? 'Purchasable at Gilgamesh, Inc. (unlocked via Mission 46); also an optional Faultwarrens battle spoil drop (M45 Tigerclaw, M46 Dragoon Lance, M47 Malphas, M48 Aldebarans, M49 Organyx, M50 Sacrificial Circle).'
+      : 'All 48 Tier-1 weapons are purchasable via Retail Network once shops unlock.';
+
+  const dismantleSuffix = THREE_TRAP_LOOKUP[tier1Name]
+    ? ` Verified 3× Trapezohedron dismantle line: max its Tier-3 ${tier3Name} to Lv. 100 (★) and dismantle for 3× Trapezohedron + 36× Moonblossom Seed.`
+    : ZERO_TRAP_LOOKUP[tier1Name]
+      ? ` WARNING: Maxing this line to Tier-3 ${tier3Name}★ and dismantling yields 0 Trapezohedrons (5× Platinum Ingot instead) — never use ${tier1Name} for Trap multiplication.`
+      : '';
+
   return {
     id: `${character}-${slugify(tier1Name)}`,
     character,
@@ -120,10 +281,7 @@ export const WEAPON_FAMILIES: WeaponFamily[] = RAW_WEAPONS.map((r) => {
     specialProperty,
     synthesisGroup,
     trapSeverity: 'buyable',
-    notes:
-      shopName === 'Gilgamesh, Inc.' && !sourceAndShop.includes('Ch.')
-        ? 'Purchasable at Gilgamesh, Inc. (unlocked via Mission 46); also an optional Faultwarrens battle spoil drop (M45 Tigerclaw, M46 Dragoon Lance, M47 Malphas, M48 Aldebarans, M49 Organyx, M50 Sacrificial Circle).'
-        : 'All 48 Tier-1 weapons are purchasable via Retail Network once shops unlock.',
+    notes: `${baseNote}${dismantleSuffix}`,
   };
 });
 
@@ -207,7 +365,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
       mkTier('Water Charm', 'Ch. 11 Font of Namva & Sulyya Springs', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Aqua Ring)'),
       mkTier('Wind Charm', 'Ch. 11 Archylte Steppe – Central Expanse', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Zephyr Ring)'),
       mkTier('Earth Charm', 'Ch. 11 Archylte Steppe – Eastern Tors', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Clay Ring)'),
-      mkTier('Twenty-Sided Die', 'Mission 48 first clear (best!) / M64 common-slot drop (5% base) / Any Charm★ + Mnar Stone'),
+      mkTier('Twenty-Sided Die', `Mission 48 first clear (guaranteed) / Mission 64 common drop (base rate: ${MISSION_64_DROP_RATES.common}) / Any Charm★ + Mnar Stone`),
     ],
   },
 
@@ -240,7 +398,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
 
       mkTier('Entite Ring', 'Guaranteed drop from the Chapter 9 Bridge boss / 15th Chocobo Dig / Sanctum Labs (120,000 gil)', 'Uraninite'),
       mkTier('Goddess’s Favor', 'Guaranteed drop from Ch. 11 Oerba Finale Boss (saves Uraninite!) / Upgrade Entite Ring★ (★ dismantles → Ribbon)'),
-      mkTier('Ribbon', '20th Chocobo Dig (guaranteed!) / M64 rare / Dismantle Goddess’s Favor★', 'Dark Matter'),
+      mkTier('Ribbon', `20th Chocobo Dig (guaranteed) / Mission 64 rare drop (base rate: ${MISSION_64_DROP_RATES.rare}) / Dismantle Goddess’s Favor★`, 'Dark Matter'),
       mkTier('Super Ribbon', 'Upgrade Ribbon★ with Dark Matter'),
     ],
   },
@@ -387,7 +545,7 @@ export const CATALYSTS: CatalystInfo[] = [
   { id: 'cat-scarletite', name: 'Scarletite', shopPrice: 'The Motherlode — 100,000 gil', bestFarmSource: 'Sacrifice rare drop (Late Ch. 12 / Ch. 13; 25% at 5★ Normal!)', usedFor: 'Tetradic Tiara, Platinum Bangle, Power Glove, Weirding Glyph, 12 Tier-1 weapons' },
   { id: 'cat-adamantite', name: 'Adamantite', shopPrice: 'R&D Depot — 220,000 gil', bestFarmSource: 'Buy from R&D Depot (unlocked via Mission 07)', usedFor: 'Champion’s Belt, Magus’s Bracelet, Diamond Bangle, Axis Blade, Umbra, Healer’s Staff' },
   { id: 'cat-dark-matter', name: 'Dark Matter', shopPrice: 'R&D Depot — 840,000 gil', bestFarmSource: 'Shaolong Gui 5% base rare drop (Normal Mode + Connoisseur Catalog after completing ALL SEVEN Cie’th Stone Circle Missions 56–62)', usedFor: 'Super Ribbon, Wurtzite Bangle, Kaiser Knuckles, Magistral Crest, Procyons (Imperial Armlet drops free from Ch. 13 Tiamat!)' },
-  { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Adamantoise/Adamantortoise 1% base or Long Gui 5% base rare drop (Normal Mode, post-M56–62) OR dismantle maxed T3★ Kain’s Lance (Shamanic) / Nirvana (Mistilteinn) → 3 Traps!', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
+  { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Adamantoise/Adamantortoise 1% base or Long Gui 5% base rare drop (Normal Mode, post-M56–62) OR dismantle any of the 9 maxed T3★ lines: Kain’s Lance★ (Dragoon/Gae Bolg/Pandoran/Punisher/Shamanic) or Nirvana★ (Belladonna/Healer’s/Mistilteinn/Tigerclaw) → 3 Traps! (NEVER Taming Pole or Heavenly Axis: 0 Traps!)', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
 ];
 
 export const BHAKTI_PARTS: BhaktiPartEntry[] = [
