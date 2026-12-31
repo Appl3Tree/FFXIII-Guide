@@ -1,7 +1,7 @@
 import type { WalkthroughBlock } from '../../types/guide';
 
 export function shopWave(body: string, ...bullets: string[]): WalkthroughBlock {
-  return { kind: 'callout', tone: 'shop', title: 'Retail Network Shop Wave Unlocks & Recommended Buys', body, bullets, fold: true };
+  return { kind: 'callout', tone: 'shop', title: 'What’s new in shops', body, bullets, fold: true };
 }
 
 export const GILGAMESH_WAVE = shopWave(

@@ -102,7 +102,7 @@ function PartySlots({ point, plan, updatePlan }: { point: PartyPlanningPoint; pl
           );
         })}
       </div>
-      {point.stage === 0 ? <p className="text-slate-600 dark:text-slate-400">Roles are not available in the opening chapters. Follow the walkthrough’s battle instructions until the Chapter 3 tutorial.</p> : (
+      {point.stage === 0 ? <p className="text-slate-600 dark:text-slate-400">Roles are locked in Chapters 1 and 2. Use Attack and Potions until battle roles open in Chapter 3.</p> : (
         <div className="space-y-1.5 border-t border-slate-200/70 pt-3 dark:border-slate-800/80">
           <p className="flex flex-wrap items-center gap-2">
             <strong className="font-display text-base font-semibold tracking-wide text-slate-950 dark:text-slate-50">{paradigmName(plannedRoles)}:</strong>
@@ -162,7 +162,7 @@ export function CrystariumView({ jumpRequest, onJumpHandled, onJumpToTreasure, p
           </SelectWrap>
         </label>
         <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
-          {point.stage === 0 ? 'No Crystarium yet.' : `Stage ${point.stage} · ${point.secondary ? 'Secondary roles open.' : 'Primary roles only.'}`}{' '}
+          {point.stage === 0 ? 'Opening party.' : `Stage ${point.stage} · ${point.secondary ? 'Secondary roles open.' : 'Primary roles only.'}`}{' '}
           {point.selection === 'members' && 'Lightning is still the leader.'}
         </p>
         <PartySlots point={point} plan={plan} updatePlan={updatePlan} />

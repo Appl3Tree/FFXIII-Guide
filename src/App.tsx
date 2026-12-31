@@ -80,7 +80,7 @@ const NAV_TABS: {
   { id: 'missables', label: 'Missables', icon: 'missables' },
   { id: 'treasure-hunter', label: 'Treasure Hunter', icon: 'treasure' },
   { id: 'missions', label: 'Hunts', icon: 'missions' },
-  { id: 'crystarium', label: 'Paradigms', icon: 'crystarium' },
+  { id: 'crystarium', label: 'Combat', icon: 'crystarium' },
   { id: 'reference', label: 'Reference', icon: 'reference' },
 ];
 
@@ -294,7 +294,7 @@ export function App() {
   );
 
   const syncLabel = !firebaseEnabled
-    ? 'Save & Sync'
+    ? 'Saved on this device'
     : !user
       ? 'Sign in'
       : syncStatus === 'saving'
@@ -305,7 +305,7 @@ export function App() {
             ? 'Resolve sync'
             : syncStatus === 'error'
               ? 'Sync paused'
-              : 'Synced';
+              : 'Saved to account';
 
   const syncBtnClass =
     syncStatus === 'error'
@@ -434,7 +434,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setBackupOpen(true)}
-              aria-label="Save or restore backup"
+              aria-label="Save or load a backup file"
               className="crystal-btn inline-flex h-9 items-center gap-1.5 px-2.5 text-xs uppercase sm:px-3"
             >
               <Download className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
@@ -444,7 +444,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setAuthOpen(true)}
-              aria-label={`Account & Sync (${syncLabel})`}
+              aria-label={`Saving and account (${syncLabel})`}
               className={`inline-flex h-9 items-center gap-1.5 px-2.5 text-xs uppercase sm:px-3 ${syncBtnClass}`}
             >
               <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -660,14 +660,14 @@ export function App() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2">
             <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-sky-700 dark:bg-sky-400" />
-            <span>Final Fantasy XIII 100% Guide · Progress saves automatically in this browser.</span>
+            <span>Final Fantasy XIII 100% Guide · Your progress saves automatically on this device.</span>
           </p>
           <button
             type="button"
             onClick={() => setBackupOpen(true)}
             className="font-display font-bold uppercase tracking-wider text-sky-800 hover:underline dark:text-sky-300"
           >
-            Backup &amp; Restore
+            Backup files
           </button>
         </div>
       </footer>

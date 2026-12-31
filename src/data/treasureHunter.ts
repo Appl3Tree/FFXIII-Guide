@@ -5,7 +5,6 @@ import type {
   CharacterId,
   WeaponFamily,
 } from '../types/guide';
-import { MISSION_64_DROP_RATES } from './missions';
 
 function slugify(value: string): string {
   return value
@@ -123,14 +122,14 @@ const ZERO_TRAP_LOOKUP: Readonly<Record<string, true>> = {
 export const TRAPEZOHEDRON_DISMANTLE_CALLOUT = {
   kind: 'callout' as const,
   tone: 'tactics' as const,
-  title: '1 → 3 Trapezohedrons — all 9 verified Tier-3★ dismantle lines (and 2 zero-Trap traps)',
+  title: '1 → 3 Trapezohedrons — all 9 Tier-3★ dismantle lines (and 2 zero-return warnings)',
   fold: true,
   body:
     'Nine Tier-3★ (Lv. 100) ultimates dismantle into 3× Trapezohedron (+ 36× Moonblossom Seed worth 216,000 Gil): Kain’s Lance★ built from Dragoon Lance, Gae Bolg, Pandoran Spear, Punisher, or Shamanic Spear; and Nirvana★ built from Belladonna Wand, Healer’s Staff, Mistilteinn, or Tigerclaw.',
   bullets: [
-    'CRITICAL 0-TRAP WARNING: Kain’s Lance★ built from Taming Pole (Venus Gospel) and Nirvana★ built from Heavenly Axis (Abraxas) yield ZERO Trapezohedrons (5× Platinum Ingot instead)!',
-    'Other Kain’s Lance / Nirvana lines (Bladed Lance, Partisan, Binding Rod, Pearlwing Staff, Rod of Thorns) yield only 2× Trapezohedron; dismantling any Tier-2 weapon yields 0.',
-    'Cheapest picks are Pandoran Spear, Punisher, Gae Bolg, or Mistilteinn (all use farmable Scarletite for Tier 1 → 2; ~1.2M–1.5M net Gil in upgrade materials after selling Moonblossom Seeds, vs. 2,000,000 Gil per Trap at R&D Depot).',
+    'WARNING: Kain’s Lance★ built from Taming Pole (Venus Gospel) and Nirvana★ built from Heavenly Axis (Abraxas) give ZERO Trapezohedrons (5× Platinum Ingot instead)!',
+    'Other Kain’s Lance / Nirvana lines (Bladed Lance, Partisan, Binding Rod, Pearlwing Staff, Rod of Thorns) give only 2× Trapezohedron, and dismantling any Tier-2 weapon gives 0.',
+    'Cheapest picks are Pandoran Spear, Punisher, Gae Bolg, or Mistilteinn (all use farmable Scarletite for Tier 1 → 2; ~1.2M–1.5M net Gil in upgrade materials after selling Moonblossom Seeds, vs. 2,000,000 Gil per Trapezohedron at R&D Depot).',
   ],
 };
 
@@ -234,7 +233,7 @@ export const TREASURE_HUNTER_CATALYST_BUDGET: readonly CatalystBudgetRow[] = [
     weapons: 6,
     accessories: 0,
     minimumTotal: '6',
-    notes: '1 shared Tier-3 ultimate per character (farm Adamantoise/Long Gui on Normal Mode, or multiply 1 → 3 via any of the 9 verified Kain’s Lance★/Nirvana★ dismantle lines).',
+    notes: '1 shared Tier-3 ultimate per character (farm Adamantoise/Long Gui on Normal Mode, or multiply 1 → 3 using any of the 9 Kain’s Lance★ or Nirvana★ dismantle lines).',
   },
 ];
 
@@ -262,9 +261,9 @@ export const WEAPON_FAMILIES: WeaponFamily[] = RAW_WEAPONS.map((r) => {
       : 'All 48 Tier-1 weapons are purchasable via Retail Network once shops unlock.';
 
   const dismantleSuffix = THREE_TRAP_LOOKUP[tier1Name]
-    ? ` Verified 3× Trapezohedron dismantle line: max its Tier-3 ${tier3Name} to Lv. 100 (★) and dismantle for 3× Trapezohedron + 36× Moonblossom Seed.`
+    ? ` 3× Trapezohedron dismantle line: max its Tier-3 ${tier3Name} to Lv. 100 (★) and dismantle for 3× Trapezohedron + 36× Moonblossom Seed.`
     : ZERO_TRAP_LOOKUP[tier1Name]
-      ? ` WARNING: Maxing this line to Tier-3 ${tier3Name}★ and dismantling yields 0 Trapezohedrons (5× Platinum Ingot instead) — never use ${tier1Name} for Trap multiplication.`
+      ? ` WARNING: Maxing this line to Tier-3 ${tier3Name}★ and dismantling gives 0 Trapezohedrons (5× Platinum Ingot instead) — never use ${tier1Name} to multiply Trapezohedrons.`
       : '';
 
   return {
@@ -365,7 +364,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
       mkTier('Water Charm', 'Ch. 11 Font of Namva & Sulyya Springs', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Aqua Ring)'),
       mkTier('Wind Charm', 'Ch. 11 Archylte Steppe – Central Expanse', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Zephyr Ring)'),
       mkTier('Earth Charm', 'Ch. 11 Archylte Steppe – Eastern Tors', 'Mnar Stone → 20-Sided Die (or ★ Dismantle → Clay Ring)'),
-      mkTier('Twenty-Sided Die', `Mission 48 first clear (guaranteed) / Mission 64 common drop (base rate: ${MISSION_64_DROP_RATES.common}) / Any Charm★ + Mnar Stone`),
+      mkTier('Twenty-Sided Die', 'Mission 48 first clear (guaranteed) / Mission 64 common drop / Any Charm★ + Mnar Stone'),
     ],
   },
 
@@ -398,7 +397,7 @@ export const ACCESSORY_CHAINS: AccessoryChain[] = [
 
       mkTier('Entite Ring', 'Guaranteed drop from the Chapter 9 Bridge boss / 15th Chocobo Dig / Sanctum Labs (120,000 gil)', 'Uraninite'),
       mkTier('Goddess’s Favor', 'Guaranteed drop from Ch. 11 Oerba Finale Boss (saves Uraninite!) / Upgrade Entite Ring★ (★ dismantles → Ribbon)'),
-      mkTier('Ribbon', `20th Chocobo Dig (guaranteed) / Mission 64 rare drop (base rate: ${MISSION_64_DROP_RATES.rare}) / Dismantle Goddess’s Favor★`, 'Dark Matter'),
+      mkTier('Ribbon', '20th Chocobo Dig (guaranteed) / Mission 64 rare drop / Dismantle Goddess’s Favor★', 'Dark Matter'),
       mkTier('Super Ribbon', 'Upgrade Ribbon★ with Dark Matter'),
     ],
   },
@@ -545,7 +544,7 @@ export const CATALYSTS: CatalystInfo[] = [
   { id: 'cat-scarletite', name: 'Scarletite', shopPrice: 'The Motherlode — 100,000 gil', bestFarmSource: 'Sacrifice rare drop (Late Ch. 12 / Ch. 13; 25% at 5★ Normal!)', usedFor: 'Tetradic Tiara, Platinum Bangle, Power Glove, Weirding Glyph, 12 Tier-1 weapons' },
   { id: 'cat-adamantite', name: 'Adamantite', shopPrice: 'R&D Depot — 220,000 gil', bestFarmSource: 'Buy from R&D Depot (unlocked via Mission 07)', usedFor: 'Champion’s Belt, Magus’s Bracelet, Diamond Bangle, Axis Blade, Umbra, Healer’s Staff' },
   { id: 'cat-dark-matter', name: 'Dark Matter', shopPrice: 'R&D Depot — 840,000 gil', bestFarmSource: 'Shaolong Gui 5% base rare drop (Normal Mode + Connoisseur Catalog after completing ALL SEVEN Cie’th Stone Circle Missions 56–62)', usedFor: 'Super Ribbon, Wurtzite Bangle, Kaiser Knuckles, Magistral Crest, Procyons (Imperial Armlet drops free from Ch. 13 Tiamat!)' },
-  { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Adamantoise/Adamantortoise 1% base or Long Gui 5% base rare drop (Normal Mode, post-M56–62) OR dismantle any of the 9 maxed T3★ lines: Kain’s Lance★ (Dragoon/Gae Bolg/Pandoran/Punisher/Shamanic) or Nirvana★ (Belladonna/Healer’s/Mistilteinn/Tigerclaw) → 3 Traps! (NEVER Taming Pole or Heavenly Axis: 0 Traps!)', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
+  { id: 'cat-trapezohedron', name: 'Trapezohedron', shopPrice: 'R&D Depot — 2,000,000 gil', bestFarmSource: 'Adamantoise/Adamantortoise 1% base or Long Gui 5% base rare drop (Normal Mode, post-M56–62) OR dismantle any of the 9 maxed Tier-3★ lines: Kain’s Lance★ (Dragoon/Gae Bolg/Pandoran/Punisher/Shamanic) or Nirvana★ (Belladonna/Healer’s/Mistilteinn/Tigerclaw) → 3× Trapezohedron! (Never Taming Pole or Heavenly Axis: 0 Trapezohedrons!)', usedFor: 'All Tier-2 → Tier-3 Ultimate Weapons (6 minimum needed)' },
 ];
 
 export const BHAKTI_PARTS: BhaktiPartEntry[] = [

@@ -26,7 +26,7 @@ import type {
   WalkthroughCheckpoint, WeaponFamily,
 } from '../../types/guide';
 import { CrystalCheckbox } from './CrystalCheckbox';
-import { GameIcon, RoleIcon } from './GameIcons';
+import { GameIcon } from './GameIcons';
 import { ParadigmDeck } from './ParadigmDeck';
 import { RecoveryBadge } from './RecoveryBadge';
 import { SpoilerText } from './SpoilerText';
@@ -230,8 +230,12 @@ export function WalkthroughSectionCard({
   const clean = (text: string) => redactSpoilers(text, spoilerSafe);
   const filtered = (id: string, missable: boolean) => (hideCompleted && isChecked(id)) || (missablesOnly && !missable);
   const visible = (id: string, missable: boolean, anchorId = id) => anchorId === revealedTracker || !filtered(id, missable);
+  const hasRoles = chapterNumber === undefined || chapterNumber >= 3;
+  // The heavy walker in area 3 awards the Omni-kit. All gear rows there precede that fight.
+  const canUpgrade = chapterNumber === undefined || chapterNumber > 4 || (chapterNumber === 4 && section.order > 3);
 
   function renderGearDossier(gearId: string, panelId: string, buttonLabel: string, contextName: string) {
+    if (!canUpgrade) return null;
     return (
       <GearInlineDossier
         gearId={gearId}
@@ -287,7 +291,7 @@ export function WalkthroughSectionCard({
       const actual = enemyLabel(enemy, false);
       return (
         <TrackRow key={id} anchorId={rowAnchor} inputId={`chk-${rowAnchor}`} label={label}
-          ariaLabel={`Mark ${label} scanned${enemy.missable ? ' (missable)' : ''}`}
+          ariaLabel={`Mark ${label} complete in the Bestiary${enemy.missable ? ' (missable)' : ''}`}
           shownLabel={label === actual ? undefined : <SpoilerText safe={label} real={actual} spoilerSafe={spoilerSafe} />}
           checked={isChecked(id)} filtered={filtered(id, enemy.missable)} missable={enemy.missable}
           description={note && clean(note)} onChange={() => onTrackerChange(id, rowAnchor)} onLeave={() => onTrackerBlur(rowAnchor)}>
@@ -314,11 +318,11 @@ export function WalkthroughSectionCard({
             const item = spheresById.get(id)!;
             const gear = item.gearReference;
             const gearKey = sphereGearKey(item);
-            const gearRecovery = gearRecoveryStatus(gear, gear ? accessoriesById.get(gear) : undefined);
+            const gearRecovery = canUpgrade ? gearRecoveryStatus(gear, gear ? accessoriesById.get(gear) : undefined) : undefined;
             const name = clean(item.item);
             const mapLabel = clean(item.map);
             const direction = clean(block.note && block.sphereIds.length === 1 ? block.note : item.notes);
-            const gearInfo = getInlineGearInfo(gear, weaponsById, accessoriesById, spoilerSafe);
+            const gearInfo = getInlineGearInfo(gear, weaponsById, accessoriesById, spoilerSafe, canUpgrade);
             const hiddenByComplete = hideCompleted && isChecked(id) && id !== revealedTracker;
             if (!visible(id, item.missable)) {
               if (hiddenByComplete) return null;
@@ -417,7 +421,7 @@ export function WalkthroughSectionCard({
                   )}
                   {gearKey && (
                     <p className="pt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                      Also checks off in Treasure Hunter.
+                      Also checks off in the Treasure Hunter checklist.
                     </p>
                   )}
                   {gear && renderGearDossier(gear, `dossier-${id}-${gear}`, 'Upgrade path', name)}
@@ -441,28 +445,32 @@ export function WalkthroughSectionCard({
           </div>
         );
       }
-      case 'prep':
+      case 'prep': {
+        const deck = hasRoles ? block.deck : undefined;
         return (
           <section className="crystal-panel space-y-3.5 px-4 py-4 sm:px-5">
             <div>
               <span className="ff13-eyebrow">Party setup</span>
               <h4 className="mt-1 font-display text-base font-semibold tracking-wide text-slate-950 dark:text-slate-50">{clean(block.title)}</h4>
             </div>
-            {!block.deck?.length && <p className="text-sm text-slate-700 dark:text-slate-300">{block.partyOrder.map((name, slot) => `${slot + 1}. ${clean(name)}`).join(' · ')}</p>}
-            {block.crystarium?.length ? <div className="space-y-1"><strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">Spend CP</strong><TextList items={block.crystarium} clean={clean} /></div> : null}
-            {block.equipment?.length ? <div className="space-y-1"><strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">Equip</strong><TextList items={block.equipment} clean={clean} /></div> : null}
+            {!deck?.length && <p className="text-sm text-slate-700 dark:text-slate-300">{block.partyOrder.map((name, slot) => `${slot + 1}. ${clean(name)}`).join(' · ')}</p>}
+            {hasRoles && block.crystarium?.length ? <div className="space-y-1"><strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">Spend CP</strong><TextList items={block.crystarium} clean={clean} /></div> : null}
+            {block.equipment?.length ? <div className="space-y-1"><strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">Equipment</strong><TextList items={block.equipment} clean={clean} /></div> : null}
             {block.shop?.length ? <div className="space-y-1"><strong className="text-xs font-semibold text-slate-900 dark:text-slate-100">At the station</strong><TextList items={block.shop} clean={clean} /></div> : null}
-            {block.deck?.length ? <ParadigmDeck deck={block.deck} partyOrder={block.partyOrder} spoilerSafe={spoilerSafe} /> : null}
-            <PrepBuildInlineDossier
-              partyOrder={block.partyOrder}
-              deck={block.deck}
-              chapterNumber={chapterNumber}
-              panelId={`dossier-${anchor}-prep`}
-              title={block.title}
-              spoilerSafe={spoilerSafe}
-            />
+            {deck?.length ? <ParadigmDeck deck={deck} partyOrder={block.partyOrder} spoilerSafe={spoilerSafe} /> : null}
+            {hasRoles && (
+              <PrepBuildInlineDossier
+                partyOrder={block.partyOrder}
+                deck={deck}
+                chapterNumber={chapterNumber}
+                panelId={`dossier-${anchor}-prep`}
+                title={block.title}
+                spoilerSafe={spoilerSafe}
+              />
+            )}
           </section>
         );
+      }
       case 'hunt-plan': {
         const hunts = block.missionNumbers
           .map((num) => missionsByNumber.get(num))
@@ -559,7 +567,7 @@ export function WalkthroughSectionCard({
         const intel = enemies.some(Boolean) ? (
           <div className="space-y-1.5 border-t border-slate-200/80 pt-3 dark:border-slate-800/80">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-              Bestiary scan
+              Bestiary entries
             </p>
             <ul
               className="divide-y divide-slate-200/70 rounded-[2px] border border-slate-200/75 bg-white/75 dark:divide-slate-800/80 dark:border-slate-800/80 dark:bg-[#0b1120]/60"
@@ -574,7 +582,7 @@ export function WalkthroughSectionCard({
           <section id={boss.id} className="route-anchor crystal-panel space-y-4 p-4 sm:p-5">
             <div className="space-y-1">
               <span className="ff13-eyebrow">
-                <RoleIcon role="COM" /> Boss Battle
+                Boss Battle
               </span>
               <h4 className="font-display text-lg font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-xl">
                 <SpoilerText safe={boss.name.safe} real={boss.name.real} isSpoiler={boss.name.isSpoiler} spoilerSafe={spoilerSafe} />
@@ -628,7 +636,7 @@ export function WalkthroughSectionCard({
 
             {severalTargets && intel}
 
-            {boss.paradigms.length > 0 && (
+            {hasRoles && boss.paradigms.length > 0 && (
               <div className="crystal-tile space-y-2 p-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
                   Paradigm deck
@@ -640,7 +648,7 @@ export function WalkthroughSectionCard({
             {boss.strategy.length > 0 && (
               <div className="space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                  Strategy &amp; shift cues
+                  How to win
                 </p>
                 <ol className="max-w-prose space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {boss.strategy.map((step, i) => (
@@ -835,8 +843,8 @@ export function WalkthroughSectionCard({
         for (const { id, name } of block.treasureRewards ?? []) {
           gear.delete(id);
           const cleanName = clean(name);
-          const rewardGear = getInlineGearInfo(id, weaponsById, accessoriesById, spoilerSafe);
-          const recovery = gearRecoveryStatus(id, accessoriesById.get(id));
+          const rewardGear = getInlineGearInfo(id, weaponsById, accessoriesById, spoilerSafe, canUpgrade);
+          const recovery = canUpgrade ? gearRecoveryStatus(id, accessoriesById.get(id)) : undefined;
           const rewardBody = rewardGear ? (
             <div className="space-y-1 text-xs">
               <p className="text-slate-600 dark:text-slate-400">{rewardGear.summary}{rewardGear.upgradeLine ? ` · ${rewardGear.upgradeLine}` : ''}</p>
@@ -866,10 +874,11 @@ export function WalkthroughSectionCard({
           );
         }
         const hasRows = milestones.some(Boolean);
-        if (!hasRows && gear.size === 0) return null;
+        const hasGearDetails = canUpgrade && gear.size > 0;
+        if (!hasRows && !hasGearDetails) return null;
         return <div className="space-y-2">
           {hasRows && <ul className={ROW_LIST} aria-label="Goals and rewards">{milestones}</ul>}
-          {gear.size > 0 && <div className="space-y-1.5">
+          {hasGearDetails && <div className="space-y-1.5">
             {[...gear].map((id) => {
               const gearName = clean(
                 resolveGearDisplayName(id, weaponsById, accessoriesById, bhaktiPartsById, catalystsById),

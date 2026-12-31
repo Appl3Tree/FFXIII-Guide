@@ -19,6 +19,7 @@ import {
   loadBestiaryData,
   type LoadedBestiaryData,
 } from '../../lib/bestiaryData';
+import { formatEnemyHp } from '../../lib/routeContext';
 import { redactSpoilers, scrollElementIntoView } from '../../lib/spoiler';
 import { AtbProgressBar } from '../ui/AtbProgressBar';
 import { CombatProfileMatrix } from '../ui/CombatProfileMatrix';
@@ -55,7 +56,7 @@ function CombatProfileDetails({
       className="group mt-1.5 rounded-[2px] border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5 dark:border-slate-800 dark:bg-slate-900/50"
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-sky-800 hover:text-sky-950 dark:text-sky-300 dark:hover:text-sky-200 [&::-webkit-details-marker]:hidden">
-        <span>Stats, Affinities &amp; Status Matrix</span>
+        <span>Stats, Damage &amp; Status Effects</span>
         <ChevronDown
           className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180"
           aria-hidden="true"
@@ -530,8 +531,8 @@ export function DatalogView({
                   const rareFormatted = formatDrop(entry.rareDrop, profile?.rareDropRate);
                   const statParts = [
                     entry.category,
-                    `HP ${entry.hp}`,
-                    `Stagger ${entry.staggerPoint}`,
+                    formatEnemyHp(entry),
+                    entry.staggerPoint !== '—' ? `Stagger ${entry.staggerPoint}` : null,
                     profile?.level ? `Lv. ${profile.level}` : null,
                     profile?.strength ? `STR ${profile.strength}` : null,
                     profile?.magic ? `MAG ${profile.magic}` : null,

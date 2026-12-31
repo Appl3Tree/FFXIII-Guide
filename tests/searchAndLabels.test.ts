@@ -32,6 +32,11 @@ describe('FFXIII dataset integrity, search ranking, and spoiler-safe labels', ()
     expect(safeCh13?.title).not.toContain('Orphan');
     expect(fullCh13?.title).toContain('Orphan');
 
+    for (const id of ['ch-ch-01', 'ch-ch-02']) {
+      const openingChapter = safeIdx.find((item) => item.id === id)!;
+      expect(openingChapter.subtitle).not.toMatch(/Crystarium|Paradigm|undefined/i);
+    }
+
     // Critical missable items remain searchable in Spoiler-Safe Mode
     const ringRes = runSearch('Ember Ring', safeIdx, 5);
     expect(ringRes.some((r) => /Ember Ring/i.test(r.title))).toBe(true);

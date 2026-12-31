@@ -16,6 +16,7 @@ import { ANALECTS, ENEMY_INTEL } from '../src/data/datalog';
 import { CRYSTARIUM_STAGES, ROLE_BONUSES } from '../src/data/crystarium';
 import { TREASURE_SPHERES } from '../src/data/treasureSpheres';
 import { WALKTHROUGH_CHAPTERS } from '../src/data/walkthrough';
+import { SECTIONS_CH04_TO_06 } from '../src/data/walkthroughSections/ch04to06';
 import { SECTIONS_CH10_TO_11 } from '../src/data/walkthroughSections/ch10to11';
 import { SECTIONS_POSTGAME } from '../src/data/walkthroughSections/ch12to13';
 import { getProgressItemLabel } from '../src/lib/labels';
@@ -399,8 +400,8 @@ describe('inline route player context and verified sequence guards', () => {
         preloadedBestiary,
       }),
     );
-    expect(garudaHtml).toContain('Damage Affinities');
-    expect(garudaHtml).toContain('Status Susceptibility');
+    expect(garudaHtml).toContain('Damage by Type');
+    expect(garudaHtml).toContain('Chance to Land Status Effects');
     expect(garudaHtml).toContain('First Round');
     expect(garudaHtml).toContain('HP 8,000');
     expect(garudaHtml).not.toContain('Garuda Interceptor');
@@ -525,5 +526,98 @@ describe('inline route player context and verified sequence guards', () => {
     expect(prepHtml).toContain('Stage 3');
     expect(prepHtml).toContain('Role Bonuses in This Deck');
     expect(prepHtml).not.toContain('Dreadnought');
+  });
+
+  it('keeps locked mechanics off early route cards without hiding the Doctor’s Code reward', () => {
+    const baseProps = {
+      spoilerSafe: true,
+      hideCompleted: false,
+      missablesOnly: false,
+      bookmarked: false,
+      onBookmark: () => {},
+      spheresById: new Map(TREASURE_SPHERES.map((s) => [s.id, s])),
+      intelById,
+      analectsById: new Map(ANALECTS.map((a) => [a.id, a])),
+      analectsByMission: new Map(ANALECTS.flatMap((a) => (a.linkedMissionNumber ? [[a.linkedMissionNumber, a.id] as const] : []))),
+      weaponsById,
+      accessoriesById,
+      catalystsById,
+      catalystsByName,
+      bhaktiPartsById,
+      allBhaktiParts: BHAKTI_PARTS,
+      missionsByNumber: new Map(CIETH_MISSIONS.map((m) => [m.number, m])),
+      achievementsById: new Map(ACHIEVEMENTS.map((a) => [a.id, a])),
+      isChecked: () => false,
+      onTrackerChange: () => {},
+      onTrackerBlur: () => {},
+      onToggleGear: () => {},
+      onMissionClearChange: () => {},
+      onMissionFiveStarChange: () => {},
+      onJump: () => {},
+    };
+
+    const renderChapter = (chapterNumber: number) => {
+      const chapter = WALKTHROUGH_CHAPTERS[chapterNumber - 1]!;
+      const sections = SECTIONS_CH01_TO_03.filter((section) => section.chapterId === chapter.id);
+      const props = {
+        ...baseProps,
+        chapterNumber,
+        checkpointsById: new Map(chapter.checkpoints.map((cp) => [cp.id, cp])),
+        bossesById: new Map(chapter.bosses.map((boss) => [boss.id, boss])),
+        gates: indexRoute(sections).gates,
+      };
+      return sections.map((section) => renderToStaticMarkup(createElement(WalkthroughSectionCard, { ...props, section }))).join('\n');
+    };
+
+    const ch2Html = renderChapter(2);
+    for (const html of [renderChapter(1), ch2Html]) {
+      const visibleText = html.replace(/<[^>]+>/g, ' ');
+      expect(visibleText).not.toMatch(/\b(?:Crystarium|Paradigms?|Libra|Librascope|Catalysts?|Cie['’]th\s+Stones?)\b/i);
+      expect(visibleText).not.toMatch(/\b(?:COM|RAV|SEN|SYN|SAB|MED)\b|Upgrade path/);
+      expect(html).not.toMatch(/aria-label="[^"]*(?:Crystarium|Paradigm|Upgrade path)/i);
+    }
+    expect(ch2Html).toContain('aria-label="Mark Doctor’s Code collected"');
+
+    const ch3Html = renderChapter(3);
+    const firstSetup = ch3Html.indexOf('Spend CP');
+    expect(firstSetup).toBeGreaterThan(0);
+    for (const role of ['Commando (COM)', 'Ravager (RAV)', 'Sentinel (SEN)', 'Synergist (SYN)', 'Saboteur (SAB)', 'Medic (MED)']) {
+      expect(ch3Html.slice(0, firstSetup)).toContain(role);
+    }
+    expect(ch3Html.slice(0, firstSetup)).toContain('Crystogen Points (CP)');
+    expect(ch3Html).not.toContain('Upgrade path');
+
+    // Chapter 4 introduces Weapon & Accessory Upgrading when the Omni-kit unlocks
+    const ch4 = WALKTHROUGH_CHAPTERS[3]!;
+    const ch4Sections = SECTIONS_CH04_TO_06.filter((s) => s.chapterId === 'ch-04');
+    const ch4Props = {
+      ...baseProps,
+      chapterNumber: 4,
+      checkpointsById: new Map(ch4.checkpoints.map((cp) => [cp.id, cp])),
+      bossesById: new Map(ch4.bosses.map((b) => [b.id, b])),
+      gates: indexRoute(ch4Sections).gates,
+    };
+    const ch4Html = ch4Sections.map((section) => renderToStaticMarkup(createElement(WalkthroughSectionCard, { ...ch4Props, section }))).join('\n');
+    const upgradeGuide = ch4Html.indexOf('Upgrading weapons and accessories');
+    const battle = ch4Html.indexOf('id="boss-ch04-dreadnought"');
+    expect(battle).toBeGreaterThan(0);
+    expect(upgradeGuide).toBeGreaterThan(battle);
+    expect(ch4Html.slice(0, upgradeGuide)).not.toContain('Upgrade path');
+    expect(ch4Html.slice(upgradeGuide)).toContain('Show upgrade path for Spark Ring');
+
+    // Chapter 11 introduces Cie'th Stone Missions plainly on arriving at the Steppe
+    const ch11 = WALKTHROUGH_CHAPTERS[10]!;
+    const ch11Steppe = SECTIONS_CH10_TO_11.find((s) => s.id === 'sec-ch11-02-archylte-steppe')!;
+    const ch11Html = renderToStaticMarkup(
+      createElement(WalkthroughSectionCard, {
+        ...baseProps,
+        section: ch11Steppe,
+        chapterNumber: 11,
+        checkpointsById: new Map(ch11.checkpoints.map((cp) => [cp.id, cp])),
+        bossesById: new Map(ch11.bosses.map((b) => [b.id, b])),
+        gates: indexRoute([ch11Steppe]).gates,
+      }),
+    );
+    expect(ch11Html).toMatch(/Examine a glowing Cie’th Stone[\s\S]*?pink star on your map[\s\S]*?Before you accept — Mission 1: Pond Scum/);
   });
 });

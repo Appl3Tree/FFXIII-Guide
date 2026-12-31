@@ -257,7 +257,7 @@ export interface WalkthroughChapter {
   regionSummary: string;
   revisitable: 'never' | 'partial' | 'always-post-ch11';
   revisitNote: string;
-  crystariumCap: string;
+  crystariumCap?: string;
   leadPartySafe: string;
   leadPartyReal?: string;
   overview: string;

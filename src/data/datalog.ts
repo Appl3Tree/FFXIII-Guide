@@ -21,7 +21,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in early Chapter 3 (Lake Bresha) — defeat packs until the white Bestiary checkmark appears before advancing."
   },
   {
     "id": "intel-002",
@@ -167,7 +167,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in early Chapter 3 (Lake Bresha) — defeat packs until the white Bestiary checkmark appears before advancing."
   },
   {
     "id": "intel-009",
@@ -1145,7 +1145,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 2: The Pulse Vestige"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 2 (Pulse Vestige). Pre-Libra chapter — confirm tick before Anima."
+    "cutoffNote": "Last chance in Chapter 2 (Pulse Vestige) — defeat Scandroid packs until the white Bestiary checkmark appears before entering the inner sanctum."
   },
   {
     "id": "intel-057",
@@ -1803,7 +1803,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in early Chapter 3 (Lake Bresha) — defeat packs until the white Bestiary checkmark appears before advancing."
   },
   {
     "id": "intel-089",
@@ -2669,7 +2669,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 11: Sulyya Springs"
     ],
     "missable": false,
-    "cutoffNote": "Even after M56–62 Steppe Gui evolution, repeatable Mission 63 provides a permanent fallback."
+    "cutoffNote": "Even after Missions 56–62 evolve the Steppe, you can still fight Adamantortoise anytime in repeatable Mission 63."
   },
   {
     "id": "intel-131",
@@ -2733,7 +2733,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 12: Eden"
     ],
     "missable": false,
-    "cutoffNote": "Even after M56–62 Steppe Gui evolution, repeatable Mission 33 provides a permanent fallback."
+    "cutoffNote": "Even after Missions 56–62 evolve the Steppe, you can still fight Adamanchelid anytime in repeatable Mission 33."
   },
   {
     "id": "intel-134",
@@ -3991,7 +3991,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in early Chapter 3 (Lake Bresha) — defeat packs until the white Bestiary checkmark appears before advancing."
   },
   {
     "id": "intel-195",
@@ -4013,7 +4013,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in early Chapter 3 (Lake Bresha) — defeat packs until the white Bestiary checkmark appears before advancing."
   },
   {
     "id": "intel-196",
@@ -4120,7 +4120,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in early Chapter 3 (Lake Bresha) — defeat packs until the white Bestiary checkmark appears before advancing."
   },
   {
     "id": "intel-201",
@@ -4492,7 +4492,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 2: The Pulse Vestige"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 2 cutoff (pre-Libra chapter — fight until Datalog fills; confirm tick before exiting)."
+    "cutoffNote": "Chapter 2 boss cutoff — destroy both Manipulators before finishing the core so all three Bestiary entries fill in."
   },
   {
     "id": "intel-219",
@@ -4513,7 +4513,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 2: The Pulse Vestige"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 2 cutoff (pre-Libra chapter — fight until Datalog fills; confirm tick before exiting)."
+    "cutoffNote": "Chapter 2 boss cutoff — destroy both Manipulators before finishing the core so all three Bestiary entries fill in."
   },
   {
     "id": "intel-220",
@@ -4534,7 +4534,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 2: The Pulse Vestige"
     ],
     "missable": true,
-    "cutoffNote": "Chapter 2 cutoff (pre-Libra chapter — fight until Datalog fills; confirm tick before exiting)."
+    "cutoffNote": "Chapter 2 boss cutoff — destroy both Manipulators before finishing the core so all three Bestiary entries fill in."
   },
   {
     "id": "intel-221",
@@ -4812,7 +4812,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in Chapter 3 (Lake Bresha). Winning Snow’s trial fills in this Bestiary entry automatically."
   },
   {
     "id": "intel-234",
@@ -4833,7 +4833,7 @@ export const ENEMY_INTEL: EnemyIntelEntry[] = [
       "Ch. 3: Lake Bresha"
     ],
     "missable": true,
-    "cutoffNote": "Last opportunity in Chapter 3 (Lake Bresha). Scan with Libra before advancing."
+    "cutoffNote": "Last chance in Chapter 3 (Lake Bresha). Winning Snow’s trial fills in this Bestiary entry automatically."
   },
   {
     "id": "intel-235",

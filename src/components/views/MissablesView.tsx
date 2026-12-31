@@ -60,11 +60,11 @@ export function MissablesView({
         recovery: 'dismantle-backup',
         eyebrow: 'TREASURE HUNTER · ONLY MISSABLE TROPHY',
         title: 'Never sell your last Elemental Ring or Elemental Charm',
-        whenToAct: 'Chapters 4–13 and Postgame — from the first Ember Ring in Ch. 4 onward.',
+        whenToAct: 'Start with the Spark Ring in Chapter 3 and keep checking through the end of the game.',
         laterAvailability:
           'No Elemental Rings or Charms are sold in shops. Selling your last copy for an element before finishing all 3 Ring tiers locks out Treasure Hunter forever on that save.',
         howToStaySafe: [
-          'Keep every Elemental Ring until you have upgraded through Tier 1 → Tier 2 (Cobaltite) → Tier 3 (Uraninite).',
+          'Keep every Elemental Ring until you’ve owned all three forms. Once you can upgrade gear, use Cobaltite to reach Tier 2 and Uraninite to reach Tier 3.',
           'Keep every Elemental Charm in Chapter 11 as a backup — dismantling a ★ Charm or a ★ Tier-3 Ring recovers its Tier-1 Ring.',
           'Earn Twenty-Sided Die from Mission 48 instead of sacrificing your last backup Charm.',
         ],

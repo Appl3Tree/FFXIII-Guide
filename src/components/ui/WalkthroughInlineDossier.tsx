@@ -243,7 +243,7 @@ export function EnemyInlineDossier({
     profile?.level ? `Lv. ${profile.level}` : null,
     profile?.strength ? `STR ${profile.strength}` : null,
     profile?.magic ? `MAG ${profile.magic}` : null,
-    profile?.cp ? `CP ${profile.cp}` : null,
+    profile?.cp && (chapterNumber === undefined || chapterNumber >= 3) ? `CP ${profile.cp}` : null,
   ].filter(Boolean);
 
   const commonDropText = formatDrop(enemy.commonDrop, profile?.commonDropRate);
@@ -340,7 +340,7 @@ export function EnemyInlineDossier({
                     extra.level ? `Lv. ${extra.level}` : null,
                     extra.strength ? `STR ${extra.strength}` : null,
                     extra.magic ? `MAG ${extra.magic}` : null,
-                    extra.cp ? `CP ${extra.cp}` : null,
+                    extra.cp && (chapterNumber === undefined || chapterNumber >= 3) ? `CP ${extra.cp}` : null,
                   ].filter(Boolean);
                   const extraDrops =
                     extra.commonDrop || extra.rareDrop
@@ -571,7 +571,7 @@ export function GearInlineDossier({
                   {weapon.characterName}
                 </span>
                 <span className="hud-badge border-[#b6cbe2] bg-[#eef4fa] text-[#283d57] dark:border-sky-300/25 dark:bg-sky-950/60 dark:text-slate-200">
-                  Synth: {weapon.synthesisGroup}
+                  Synthesis group: {weapon.synthesisGroup}
                 </span>
                 <TrapPill severity={weapon.trapSeverity} />
               </div>
@@ -709,7 +709,7 @@ export function GearInlineDossier({
                     <strong>{clean(stats.ability)}</strong>
                     {stats.bonus && stats.bonus !== '—' ? ` (${stats.bonus})` : ''}
                     {stats.synthesisGroup && stats.synthesisGroup !== '—'
-                      ? ` · Synth: ${stats.synthesisGroup}`
+                      ? ` · Synthesis group: ${stats.synthesisGroup}`
                       : ''}
                   </p>
                   <p className="tabular-nums text-slate-600 dark:text-slate-400">
@@ -882,7 +882,7 @@ export function GearInlineDossier({
             )}
             <p>
               <strong className="font-semibold text-slate-900 dark:text-slate-100">
-                Best farm source:
+                Where to get it:
               </strong>{' '}
               {clean(catalystEntry.bestFarmSource)}
             </p>
@@ -1349,14 +1349,9 @@ export function PrepBuildInlineDossier({
               {/* Chapter Crystarium Stage Info */}
               <div className="space-y-1.5">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Crystarium Cap
+                  Crystarium stages
                 </p>
-                {maxStage === 0 ? (
-                  <p>
-                    The Crystarium is locked during Chapters 1–2. Focus on Attacks, Potions, and
-                    equipping new bangles until Stage 1 opens in Chapter 3.
-                  </p>
-                ) : (() => {
+                {(() => {
                   const relevantStages =
                     chapterNumber !== undefined
                       ? guide.stages.filter((s) => s.chapterNumber === chapterNumber)
@@ -1407,10 +1402,10 @@ export function PrepBuildInlineDossier({
                       const member = guide.buildsByName.get(rawName.trim().toLowerCase());
                       if (!member) return null;
                       const primaryRoles = Object.entries(member.primary)
-                        .filter(([, unlockStage]) => unlockStage !== undefined)
+                        .filter(([, unlockStage]) => unlockStage !== undefined && unlockStage <= maxStage)
                         .sort(([, a], [, b]) => (a ?? 0) - (b ?? 0));
                       const stageAbilities = member.abilities.filter(
-                        (ab) => ab.stage <= Math.max(1, maxStage),
+                        (ab) => ab.stage <= maxStage,
                       );
                       return (
                         <div

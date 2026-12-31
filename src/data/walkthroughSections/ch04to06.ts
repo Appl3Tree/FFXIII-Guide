@@ -42,8 +42,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'Wrack and Ruin — Lightning leads again (Stage 2)',
         partyOrder: ['Lightning', 'Hope'],
         crystarium: [
-          'Lightning (Stage 2): RAV → Sparkstrike (180 CP: Mag 3 → Sparkstrike) and Aquastrike (+270 CP) shred Thexterons, Watchdrones, Soldiers, and Uhlans. In COM, take Faultsiphon (270 CP into Stage 2) for free ATB when hitting weaknesses or debuffed targets. Launch and Lightning’s Medic are not open yet.',
-          'Hope (Stage 2): SYN → Shell (540 CP total from Stage 1 start: 360 CP Stage 1 + 180 CP Stage 2) alongside his starting Protect before the upcoming trial, then RAV → Aero (90 CP into Stage 2).',
+          'For Lightning, spend 180 CP in Ravager to reach Sparkstrike through the Magic +3 node. Spend another 270 CP on Aquastrike. Both help against Thexterons, Watchdrones, Soldiers, and Uhlans. In Commando, spend 270 CP in Stage 2 to reach Faultsiphon, which restores ATB when you hit a weakness or an enemy with a debuff. Lightning doesn’t have Launch or Medic yet.',
+          'For Hope, learn Shell in Synergist to go with his starting Protect before the trial. Shell costs 540 CP from the start of Stage 1 (360 CP in Stage 1 and 180 CP in Stage 2). Then spend 90 CP in Stage 2 Ravager to reach Aero.',
         ],
         deck: [
           { name: 'Slash & Burn', roles: ['COM', 'RAV'], isDefault: true, usage: 'Start with Lightning’s attacks to hold the chain in place.' },
@@ -110,8 +110,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         title: 'Another Man’s Treasure — win chains without a Commando',
         partyOrder: ['Sazh', 'Vanille'],
         crystarium: [
-          'Vanille (Stage 2): Saboteur unlocks with Deshell at 0 CP—spend 75 CP immediately on Deprotect (first SAB node, mandatory for the heavy walker’s Steam Clean loop). Put spare CP into RAV → Fire (225 CP into Stage 2) or MED HP.',
-          'Sazh (Stage 2): Synergist unlocks with Faith at 0 CP—spend 90 CP immediately on Bravery (first SYN node) before Lightning rejoins, and grab Vigilance (+360 CP) if spare CP allows. Neither party member can use Commando yet.',
+          'Vanille starts with Deshell in Saboteur for free. Spend 75 CP on Deprotect, the first ability to buy in that role, so you can keep the heavy walker busy with Steam Clean. If you have spare CP, spend 225 CP in Stage 2 Ravager to reach Fire, or buy HP in Medic.',
+          'Sazh starts with Faith in Synergist for free. Spend 90 CP on Bravery before Lightning rejoins, and get Vigilance for another 360 CP if you can. Neither party member can use Commando yet.',
         ],
         deck: [
           { name: 'Tide Turner', roles: ['SYN', 'SAB'], isDefault: true, usage: 'In three-way fights, cast Faith while the two enemy sides are busy with each other.' },
@@ -288,15 +288,27 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
       },
       { kind: 'milestone', checkpointIds: ['ch04-cp-02'] },
       {
-        kind: 'prep',
-        title: 'After round two — Stage 3 and equipment upgrades',
-        partyOrder: ['Sazh', 'Lightning', 'Vanille'],
-        crystarium: [
-          'Lightning unlocks Medic with Cure at 0 CP (sufficient for the upcoming trial). Defer COM → Launch (440 CP into Stage 3) and MED → Accessory slot (1,100 CP) until Chapter 5 if CP is tight.',
-          'Sazh unlocks Commando with Attack and Ruin at 0 CP. Bank CP for COM → Blitz (1,140 CP: HP 1 → Str 1 → Blitz) in Scrap Processing—point-blank Blitz deletes Bombs and Gremlins. Neither new role was available during the walker battle.',
+        kind: 'callout',
+        tone: 'shop',
+        title: 'Upgrading weapons and accessories',
+        body: 'Winning this fight gives you the Omni-kit, which adds Upgrade to Save Stations. Use parts from battles and treasure spheres to level up your weapons and accessories.',
+        bullets: [
+          'Use organic parts first to build an EXP bonus of up to 3×. Then add mechanical parts in one batch to get the bonus on all of them. When an item reaches its highest level (★), you can use a special material called a catalyst to turn it into a stronger item.',
+          'The gear you find is enough for the early chapters. Save your Gil and parts until you need a boost.',
+          'Dismantle breaks gear down for parts, so keep at least one Doctor’s Code for stronger Potions. You can spend 200 EXP to bring a spare Code to ★, then dismantle it for an Elixir, Fortisol, Aegisol, and Ethersol.',
+          'There are only four Elixirs: one from each of the three Doctor’s Codes and one from a Chapter 13 sphere. An Elixir restores the party’s HP and TP but doesn’t revive anyone.',
         ],
       },
-      shopWave('Winning both rounds against the heavy walker earns the Omni-kit (Upgrade at Save Stations) and opens Lenora’s Garage.', 'Polymer Emulsion (200 Gil), Insulated Cabling (280), Paraffin Oil (320), Ferroelectric Film (460). Skip all four; wait for Chapter 9 Crankshafts for better EXP per Gil.'),
+      {
+        kind: 'prep',
+        title: 'After round two — Crystarium Stage 3',
+        partyOrder: ['Sazh', 'Lightning', 'Vanille'],
+        crystarium: [
+          'Lightning unlocks Medic with Cure at 0 CP (enough for the upcoming trial). Save COM → Launch (440 CP into Stage 3) and MED → Accessory slot (1,100 CP) until Chapter 5 if CP is tight.',
+          'Sazh unlocks Commando with Attack and Ruin at 0 CP. Bank CP for COM → Blitz (1,140 CP: HP 1 → Str 1 → Blitz) in Scrap Processing — point-blank Blitz wipes out Bombs and Gremlins quickly.',
+        ],
+      },
+      shopWave('Winning both rounds against the heavy walker earns the Omni-kit (Upgrade at Save Stations) and opens Lenora’s Garage.', 'Polymer Emulsion (200 Gil), Insulated Cabling (280), Paraffin Oil (320), Ferroelectric Film (460). Skip all four — wait for Chapter 9 Crankshafts, which give much more EXP per Gil.'),
       { kind: 'prose', text: 'Leave by the uphill metal tunnel and stop at the Mounds of Naught Save Station before walking farther.' },
     ],
   },
@@ -368,12 +380,12 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
       {
         kind: 'callout',
         tone: 'tactics',
-        title: 'Pulse Armament — reward tiers (threshold conflict) & clumping route',
-        body: 'Left prize sphere counts Total Kills (walk-over or Sweeping Blow): 0–24 = 10× Sturdy Bone; mid tier = 20× Thickened Hide; top tier = Spark Ring. Guides disagree on the exact Spark Ring cutoff (35+ vs. 40–43 vs. 43/43 total kills), so aim for all 43/43 and verify the sphere before overwriting your pre-drop save. Right prize tracks Sweeping Blow kills only: 0–24 = 100 Gil, mid tier = 300 Gil, top tier = 999 Gil (reported at 40–43 or 43/43 — not worth resetting over).',
+        title: 'Pulse Armament — how to win the Spark Ring',
+        body: 'The left sphere counts enemies you trample or defeat with Sweeping Blow. At 0–24 kills, you get 10 Sturdy Bones; the middle prize is 20 Thickened Hides. Aim for all 43 kills to guarantee the Spark Ring. The right sphere only counts Sweeping Blow kills: 0–24 gives 100 Gil, the middle prize is 300 Gil, and all 43 guarantees 999 Gil. Don’t reset just to get the extra Gil.',
         bullets: [
-          'Pack 1: stay stationary until completely surrounded, then clear with 1 Sweeping Blow.',
-          'Smash fences along the path to stay capped at 3 Sweeping Blow charges.',
-          'Pack 3 (after the drop): circle to clump soldiers without trampling more than three, spend at most 2 Sweeping Blows, and hold 1 charge for the bridge pack. Walk over stragglers for total kills, and check the left sphere before overwriting your pre-drop save.',
+          'Pack 1: stand still until the soldiers surround you completely, then clear them with one Sweeping Blow.',
+          'Smash fences along the road to keep your Sweeping Blow charges full at 3.',
+          'Pack 3 (after the drop): circle around to bunch the soldiers together without trampling more than three, spend at most two Sweeping Blows, and save one charge for the bridge pack. Trample any stragglers, then open the left prize sphere to confirm the Spark Ring before saving over your backup file.',
         ],
       },
       {
@@ -388,8 +400,8 @@ export const SECTIONS_CH04_TO_06: WalkthroughAreaSection[] = [
         trigger: 'Jump down to the two PSICOM Trackers and win. The fight starts the walker sequence automatically, leaving the pre-drop stretch behind; reloading the separate save is how you try for a different prize.',
         requiredSphereIds: ['sph-ch04-08', 'sph-ch04-09'],
       },
-      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'As Lightning again, open the left reward sphere. Only check this prize off if you received the Spark Ring (guides conflict across 35+, 40–43, and 43/43 total kills; lower tiers give 10× Sturdy Bone or 20× Thickened Hide). Reload the pre-drop save now if you got materials instead.' },
-      { kind: 'pickup', sphereIds: ['sph-ch04-10'], note: 'Open the right reward sphere for Gil (Sweeping Blow kills only: 0–24 gives 100 Gil; mid tier gives 300 Gil; top tier gives 999 Gil — cited as 40–43 or 43/43 across guides).' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-11'], note: 'Once you’re back in control of Lightning, open the left sphere. Only check this off if you get the Spark Ring. If you get materials instead, reload the save you made before jumping down to the two Trackers.' },
+      { kind: 'pickup', sphereIds: ['sph-ch04-10'], note: 'Open the right sphere for your Gil prize. Only kills with Sweeping Blow count for this one.' },
       { kind: 'pickup', sphereIds: ['sph-ch04-12'], note: 'Take the sphere in the tunnel on the main path, then save in a separate slot beyond it if keeping the pre-drop file.' },
       {
         kind: 'encounters',

@@ -65,8 +65,8 @@ export function SyncConflictModal() {
         conflict.reason === 'concurrent-write'
           ? 'Your progress was also updated on another tab or device. Saving paused automatically so nothing is lost.'
           : isEmptyCloudMigration
-            ? 'This browser has progress, but your account has no progress saved for this guide. Choose what you want to keep.'
-            : 'This device and your account have different progress saved. Pick which version to keep, or combine them.'
+            ? 'This device has progress, but your cloud account has none saved for this guide yet. Choose what you want to keep.'
+            : 'This device and your cloud account have different progress saved. Pick which version to keep, or combine them.'
       }
       maxWidthClass="max-w-2xl"
     >
@@ -117,7 +117,7 @@ export function SyncConflictModal() {
           <div className="crystal-tile p-3.5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
               <Cloud className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-              Cloud Save
+              Cloud Account
             </h3>
             <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
               {Object.keys(conflict.cloud.checked).length} checked ·{' '}
@@ -126,7 +126,7 @@ export function SyncConflictModal() {
                 ` · ${cloudReviewedCount} warnings reviewed`}
             </p>
             <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-              Only in cloud save ({conflict.cloudOnlyKeys.length}):
+              Only in cloud account ({conflict.cloudOnlyKeys.length}):
             </p>
             <ul className="mt-1.5 max-h-36 space-y-1 overflow-y-auto text-xs text-slate-700 dark:text-slate-300">
               {conflict.cloudOnlyKeys.length === 0 ? (
@@ -161,7 +161,7 @@ export function SyncConflictModal() {
           <p className="text-xs tabular-nums text-slate-600 dark:text-slate-400">
             Reviewed cutoff warnings differ:{' '}
             <span className="font-medium text-slate-800 dark:text-slate-200">
-              {localOnlyReviewedCount} only on this device, {cloudOnlyReviewedCount} only in cloud save
+              {localOnlyReviewedCount} only on this device, {cloudOnlyReviewedCount} only in cloud account
             </span>
             .
           </p>
@@ -184,7 +184,7 @@ export function SyncConflictModal() {
             className="crystal-btn flex h-11 flex-1 items-center justify-center gap-2 px-4 text-sm uppercase disabled:opacity-50"
           >
             <Cloud className="h-4 w-4" aria-hidden="true" />
-            Use Cloud Save
+            Use Cloud Account
           </button>
           <button
             type="button"

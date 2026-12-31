@@ -119,8 +119,8 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Metrostile Entry — Crystarium Stage 5',
         partyOrder: ['Lightning', 'Hope'],
         crystarium: [
-          'Lightning (Stage 5): prioritize RAV → Thundara and Blizzard alongside her existing Commando; MED Role Lv. 2 helps when she heals later in Palumpolum.',
-          'Hope (Stage 5): build RAV (Thundara, Watera) and MED (Cura, Esuna). In SYN, confirm Stage 1–3 Protect, Shell, and Barfire (130 CP branch, key for Rivera Towers’ boss), then grab Stage 5 Barwater (480 CP) and Barthunder (480 CP branch, vital in Chapter 9) as CP allows.',
+          'Teach Lightning Thundara and Blizzard in Ravager and keep using her Commando attacks. Bring Medic to Role Level 2 if you want stronger healing later in Palumpolum.',
+          'Teach Hope Thundara and Watera in Ravager, then Cura and Esuna in Medic. Make sure his Synergist has Protect, Shell, and Barfire from Stages 1–3. Barfire costs 130 CP on a side branch and helps against the Rivera Towers boss. If you have spare CP, learn Stage 5 Barwater (480 CP) and Barthunder (480 CP on a side branch). The latter helps in Chapter 9.',
         ],
         equipment: [
           'Put an HP bangle on Hope for the early bursts. Keep Gladius on Lightning as Commando, and keep Chapter 5’s free Hawkeye on Hope—it is his best Magic/Medic story weapon (18 → 193 Magic at ★, synthesizes Magic Wall with Magician’s/Shaman’s Mark, and upgrades via Perovskite to Eagletalon).',
@@ -319,8 +319,8 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         title: 'Back Alleys — Fang Joins as Fixed Leader',
         partyOrder: ['Fang', 'Lightning'],
         crystarium: [
-          'Fang joins with 2,800 CP and Stages 1–4 pre-filled—she already knows Slow (SAB) plus Provoke, Mediguard, Deathward, Fringeward, and Evade (SEN). Spend CP on COM (Launch, Smite, Adrenaline) first, then Stage 5 SAB → second Accessory slot (450 CP branch) and Slowga (450 CP branch), plus optional SEN → Quake (450 CP branch).',
-          'Transition Lightning toward primary Ravager (Thundara, Blizzard) and Medic Role Level 2, as she will be Fang’s sole healer later in Palumpolum.',
+          'Fang joins with 2,800 CP and Stages 1–4 already filled in. She knows Slow in Saboteur and Provoke, Mediguard, Deathward, Fringeward, and Evade in Sentinel. Spend CP on Launch, Smite, and Adrenaline in Commando first. Next, use the Stage 5 Saboteur branches for a second accessory slot and Slowga (450 CP each). Quake is optional on a Sentinel side branch for 450 CP.',
+          'Teach Lightning Thundara and Blizzard in Ravager and bring her Medic to Role Level 2. She’ll be Fang’s only healer later in Palumpolum.',
         ],
         equipment: [
           'Keep Fang’s starting Bladed Lance (55 → 130 Strength, 35 → 85 Magic; cheap 24,600 EXP to ★)—it stays her best story Commando spear through Chapters 7–10 over Gae Bolg or Pandoran Spear until you loot Taming Pole at Rust-eaten Bridge in Chapter 11 (or buy it for 27,000 Gil after Mission 46). Switch Lightning to Edged Carbine for Magic or keep Gladius for balanced Strength.',
@@ -1202,7 +1202,7 @@ export const SECTIONS_CH07_TO_09: WalkthroughAreaSection[] = [
         intelIds: ['intel-222', 'intel-223', 'intel-224', 'intel-225', 'intel-226'],
         preFightCheck: [
           'Go through the door. In Items, use one Librascope immediately; it covers the body and both Pauldrons and both Ailettes together. Don’t kill a part before scanning it.',
-          'For manual elemental commands, use the target names, not screen position: Right Pauldron → Ice; Right Ailette → Water; Left Pauldron → Lightning; Left Ailette → Fire.',
+          'Use the target names, not their positions on screen. Cast Ice on the Right Pauldron, Water on the Right Ailette, Lightning on the Left Pauldron, and Fire on the Left Ailette.',
         ],
       },
       walk('Victory gives an Entite Ring and opens Crystarium Stage 7. Let the scenes take you into the next chapter for Instrument of Truth.'),

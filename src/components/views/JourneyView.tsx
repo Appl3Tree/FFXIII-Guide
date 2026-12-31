@@ -111,7 +111,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
         : undefined;
   const activeTitle =
     normalizedChapterId === 'postgame'
-      ? 'Postgame — Stage 10, Hunts & Treasure Hunter'
+      ? 'Postgame — Hunts & Treasure Hunter'
       : activeChapter
         ? spoilerSafe && activeChapter.isTitleSpoiler
           ? activeChapter.safeTitle
@@ -154,6 +154,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
   }, [spoilerSafe]);
 
   const currentChapterNum = activeChapter?.chapterNumber ?? (normalizedChapterId === 'postgame' ? 14 : 1);
+  const showHunts = currentChapterNum >= 11;
   const unreviewedCutoffs = allCutoffs.filter((c) => !reviewedSet.has(c.id));
   const nextCutoff =
     unreviewedCutoffs.find((c) => c.chapterNumber >= currentChapterNum) ??
@@ -183,8 +184,8 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
 
           <div className="mt-5 flex w-full flex-wrap items-center justify-between gap-4 border-t border-[#b2c8e0]/70 pt-4 text-left dark:border-sky-300/18">
             <p className="max-w-xl text-sm leading-relaxed text-[#283d57] dark:text-slate-300">
-              Pick up right where you left off, keep an eye on your next one-way cutoff, and follow
-              Cocoon through Gran Pulse without missing a single treasure, enemy scan, or hunt.
+              Pick up where you left off. The walkthrough shows you what to collect, which
+              enemies to fight, and when to check for anything you might miss.
             </p>
             <div className="crystal-tile flex w-full min-w-0 flex-col gap-2 px-3.5 py-2.5 sm:w-auto sm:min-w-[230px]">
               <div className="flex items-center justify-between gap-3">
@@ -202,7 +203,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 label="Overall playthrough completion"
               />
               <span className="font-mono text-[11px] tabular-nums text-[#4a627d] dark:text-sky-200/75">
-                {summary.overallDone}/{summary.overallTotal} tracked
+                {summary.overallDone}/{summary.overallTotal} items checked
               </span>
             </div>
           </div>
@@ -248,7 +249,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
             />
 
             {/* Progress summary tiles */}
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className={`grid grid-cols-2 gap-2.5 ${playstyle === 'story' || showHunts ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
               {(playstyle === 'story'
                 ? [
                     { label: 'Key Spheres', value: `${summary.spheresDone}/${summary.spheresTotal}`, onClick: () => onOpenWalkthrough(normalizedChapterId) },
@@ -261,21 +262,21 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                       ? { label: 'Loremaster', value: `${summary.intelDone}/${summary.intelTotal}`, onClick: () => onNavigateView('datalog') }
                       : { label: 'Treasure Spheres', value: `${summary.spheresDone}/${summary.spheresTotal}`, onClick: () => onOpenWalkthrough(normalizedChapterId) },
                     { label: 'Treasure Hunter', value: `${summary.treasureDone}/${summary.treasureTotal}`, onClick: () => onNavigateView('treasure-hunter') },
-                    { label: 'Hunts (5★)', value: `${summary.missionsDone}/${summary.missionsTotal}`, onClick: () => onNavigateView('missions') },
+                    showHunts ? { label: 'Hunts (5★)', value: `${summary.missionsDone}/${summary.missionsTotal}`, onClick: () => onNavigateView('missions') } : null,
                     { label: platform === 'ps3' ? 'Trophies' : 'Achievements', value: `${achievementProgress.done}/${achievementProgress.total}`, onClick: () => onNavigateView('achievements') },
                   ]
-              ).map(({ label, value, onClick }) => (
+              ).map((tile) => tile && (
                 <button
-                  key={label}
+                  key={tile.label}
                   type="button"
-                  onClick={onClick}
+                  onClick={tile.onClick}
                   className="crystal-tile p-3 text-left transition-colors hover:border-sky-700/70 dark:hover:border-sky-300/70"
                 >
                   <div className="font-display text-[11px] font-bold uppercase tracking-[0.1em] text-[#4a627d] dark:text-sky-200/75">
-                    {label}
+                    {tile.label}
                   </div>
                   <div className="mt-1 font-mono text-base tabular-nums text-[#0f1c2e] dark:text-sky-50">
-                    {value}
+                    {tile.value}
                   </div>
                 </button>
               ))}
@@ -322,7 +323,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                   </option>
                 ))}
                 <option value="postgame" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
-                  Postgame — Hunts &amp; Stage 10
+                  Postgame
                 </option>
               </select>
             </label>
@@ -337,7 +338,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-amber-800 dark:text-amber-300">
                     <GameIcon name="missables" className="h-3.5 w-3.5" />
-                    Next Cutoff Ahead · Ch. {nextCutoff.chapterNumber}
+                    Next Cutoff · Ch. {nextCutoff.chapterNumber}
                   </span>
                   {reviewedSet.has(nextCutoff.id) && (
                     <span className="hud-badge-plain border-emerald-600/40 bg-emerald-50 text-emerald-900 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-200">
@@ -419,8 +420,8 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
               <span>Playthrough Settings</span>
             </h2>
             <p className="text-xs leading-relaxed text-[#4a627d] dark:text-slate-400">
-              Tailor Trophy/Achievement totals, Easy Mode drop notes, spoiler protection, and
-              theme to the version you are playing.
+              Pick your game version to see the right trophy or achievement totals and item drop tips.
+              You can also choose how much to reveal and how the guide looks.
             </p>
           </div>
 
@@ -428,7 +429,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
             <div className="space-y-1">
               <PlaystyleSelect playstyle={playstyle} />
               <span className="block text-[11px] text-[#4a627d] dark:text-slate-400">
-                Saved in this browser; missables always stay visible.
+                Saved on this device. You’ll still see warnings about things you can miss.
               </span>
             </div>
             <label className="space-y-1 text-xs">
@@ -463,7 +464,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 onClick={() => updatePreferences({ spoilerSafe: !spoilerSafe })}
                 className="crystal-btn flex h-10 w-full items-center justify-between px-3 font-sans text-xs font-medium tracking-normal"
               >
-                <span>{spoilerSafe ? 'Hidden (blind-safe)' : 'Shown (full names)'}</span>
+                <span>{spoilerSafe ? 'Hidden' : 'Shown'}</span>
                 <span className="font-display font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Switch</span>
               </button>
               <span className="block text-[11px] text-[#4a627d] dark:text-slate-400">
@@ -472,7 +473,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
             </div>
 
             <div className="space-y-1 text-xs">
-              <span className="font-display font-bold uppercase tracking-wider text-[#4a627d] dark:text-sky-200/80">Atmosphere</span>
+              <span className="font-display font-bold uppercase tracking-wider text-[#4a627d] dark:text-sky-200/80">Color theme</span>
               <button
                 type="button"
                 onClick={() =>
@@ -480,12 +481,9 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 }
                 className="crystal-btn flex h-10 w-full items-center justify-between px-3 font-sans text-xs font-medium tracking-normal"
               >
-                <span>{theme === 'dark' ? 'Crystarium Dark' : 'Cocoon Porcelain'}</span>
+                <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
                 <span className="font-display font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Switch</span>
               </button>
-              <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                Deep Pulse-indigo or bright Cocoon alabaster style.
-              </span>
             </div>
           </div>
         </div>

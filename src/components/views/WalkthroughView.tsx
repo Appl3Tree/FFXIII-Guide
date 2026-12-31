@@ -148,6 +148,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
   const isPrimer = activeChapterId === 'start-here';
   const { supported: wakeSupported, status: wakeStatus } = useWakeLock(keepAwake && !isPrimer);
   const chapter = CHAPTER_BY_ID.get(activeChapterId);
+  const crystariumCap = chapter ? chapter.crystariumCap : 'Stage 10 — all six roles are available';
   const title = isPrimer ? 'Before you start' : chapter ? chapterTitle(chapter, spoilerSafe) : 'Postgame';
   const navIndex = NAV_IDS.indexOf(activeChapterId);
   const current = loaded?.chapterId === activeChapterId ? loaded : null;
@@ -361,10 +362,10 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
 
   const returnText = chapter
     ? chapter.revisitable === 'never'
-      ? 'One-way — grab missables before leaving.'
+      ? 'You can’t come back after leaving. Check for anything you missed before moving on.'
       : chapter.revisitable === 'always-post-ch11'
-        ? 'Can revisit later — stays open through the rest of Chapter 11 and Postgame.'
-        : `Can partially revisit — ${redactSpoilers(chapter.revisitNote, spoilerSafe)}`
+        ? 'You can return throughout Chapter 11 and after the credits.'
+        : `You can return to some areas. ${redactSpoilers(chapter.revisitNote, spoilerSafe)}`
     : 'Can revisit later — Gran Pulse, all 64 missions, and the finale stay open.';
 
   return (
@@ -425,7 +426,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
         <section ref={headerRef} className="route-anchor max-w-4xl space-y-4 focus:outline-none">
           <div className="space-y-1.5">
             <span className="ff13-eyebrow">
-              {isPrimer ? 'Orientation' : chapter ? `Chapter ${String(chapter.chapterNumber).padStart(2, '0')} of 13` : 'Postgame · Stage 10'}
+              {isPrimer ? 'Getting started' : chapter ? `Chapter ${String(chapter.chapterNumber).padStart(2, '0')} of 13` : 'Postgame · Stage 10'}
             </span>
             <h2 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-950 dark:text-slate-50 sm:text-3xl">
               <GameIcon name="walkthrough" className="ff13-section-icon" />
@@ -459,7 +460,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                 }
                 aria-live="polite"
               >
-                {!wakeSupported ? 'Screen Wake Lock is unavailable in this browser.' : wakeStatus === 'active' ? 'Screen stays awake while this tab is visible.' : wakeStatus === 'unavailable' ? 'Could not keep the screen awake. Toggle to try again.' : wakeStatus === 'pending' ? 'Requesting Screen Wake Lock…' : 'Saved in this browser.'}
+                {!wakeSupported ? 'This browser cannot keep the screen awake.' : wakeStatus === 'active' ? 'The screen stays awake while this tab is visible.' : wakeStatus === 'unavailable' ? 'Could not keep the screen awake. Turn this off and on to try again.' : wakeStatus === 'pending' ? 'Keeping the screen awake…' : 'Your screen can sleep as usual.'}
               </p>
             </div>
           )}
@@ -478,7 +479,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             <div className="crystal-panel space-y-4 p-4 sm:p-5">
               <ChapterSceneBanner
                 chapterId="start-here"
-                eyebrow="ORIENTATION · COCOON & GRAN PULSE"
+                eyebrow="GETTING STARTED"
                 caption="Before You Start"
                 compact
               />
@@ -517,12 +518,12 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Crystarium</dt>
-                    <dd className="mt-0.5 text-slate-800 dark:text-slate-200">
-                      {chapter ? redactSpoilers(chapter.crystariumCap, spoilerSafe) : 'Stage 10 — all 6 roles open'}
-                    </dd>
-                  </div>
+                  {crystariumCap && (
+                    <div>
+                      <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Crystarium stages</dt>
+                      <dd className="mt-0.5 text-slate-800 dark:text-slate-200">{redactSpoilers(crystariumCap, spoilerSafe)}</dd>
+                    </div>
+                  )}
                   <div className="sm:col-span-2">
                     <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Return</dt>
                     <dd className="mt-0.5 max-w-prose text-slate-800 dark:text-slate-200">{returnText}</dd>

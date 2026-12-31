@@ -13,7 +13,7 @@ interface AuthSyncModalProps {
 function getFriendlySyncStatus(status: SyncStatus): string {
   switch (status) {
     case 'saved':
-      return 'Synced';
+      return 'Saved to your cloud account';
     case 'saving':
       return 'Saving…';
     case 'loading-cloud':
@@ -21,24 +21,12 @@ function getFriendlySyncStatus(status: SyncStatus): string {
     case 'conflict':
       return 'Choose which save to keep';
     case 'error':
-      return "Couldn't sync — saved on this device";
+      return "Couldn't sync your progress";
     case 'local-only':
     case 'signed-out':
     default:
       return 'Saved on this device';
   }
-}
-
-function toFriendlyAuthError(err: unknown, fallback: string): string {
-  const raw = err instanceof Error ? err.message : '';
-  if (!raw) return fallback;
-  if (/network/i.test(raw)) {
-    return "Couldn't connect right now. Check your internet connection and try again.";
-  }
-  if (/^Authentication error/i.test(raw)) {
-    return fallback;
-  }
-  return raw;
 }
 
 export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProps) {
@@ -107,7 +95,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
         setFeedback('If an account exists for that email, a reset link has been sent.');
       }
     } catch (err) {
-      setLocalError(toFriendlyAuthError(err, "Couldn't sign in. Please check your details and try again."));
+      setLocalError(err instanceof Error && err.message ? err.message : "Couldn't sign in. Please check your details and try again.");
     } finally {
       setBusy(false);
     }
@@ -122,7 +110,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
       await signInGoogle();
       onClose();
     } catch (err) {
-      setLocalError(toFriendlyAuthError(err, "Couldn't sign in with Google. Please try again."));
+      setLocalError(err instanceof Error && err.message ? err.message : "Couldn't sign in with Google. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -136,8 +124,8 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
       setEmail('');
       setPassword('');
       onClose();
-    } catch (err) {
-      setLocalError(toFriendlyAuthError(err, "Couldn't sign out right now. Please try again."));
+    } catch {
+      setLocalError("Couldn't sign out right now. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -145,17 +133,17 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
 
   const activeError =
     localError ??
-    (syncError ? "Couldn't sync right now — your progress is still saved on this device." : null);
+    (syncError ? "Couldn't sync your progress right now. Try again or save a backup file." : null);
 
   return (
     <ModalShell
       open={open}
       onClose={onClose}
       titleId="auth-sync-modal-title"
-      title={firebaseEnabled ? 'Account & Sync' : 'Save & Sync'}
+      title={firebaseEnabled ? 'Cloud Account' : 'Saved on This Device'}
       subtitle={
         firebaseEnabled
-          ? 'Sign in to keep your checklist synced across your devices.'
+          ? 'Sign in to keep your progress saved to your cloud account across devices.'
           : 'Your checklist and personal notes save automatically on this device.'
       }
     >
@@ -163,11 +151,11 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
         <div className="space-y-4">
           <div className="callout-info space-y-1.5 text-sm">
             <p className="font-semibold text-slate-900 dark:text-slate-100">
-              Your progress saves automatically in this browser
+              Saved on this device
             </p>
             <p className="text-slate-700 dark:text-slate-300">
-              Cloud sign-in isn&apos;t turned on for this site yet. To keep a copy or move your
-              checklist to another device, download a backup file anytime.
+              Cloud accounts aren&apos;t turned on for this site yet. To keep a copy or move your
+              progress to another device, save a backup file anytime.
             </p>
           </div>
           {onOpenBackup && (
@@ -177,7 +165,7 @@ export function AuthSyncModal({ open, onClose, onOpenBackup }: AuthSyncModalProp
               className="crystal-btn-primary flex h-11 w-full items-center justify-center gap-2 px-4 text-sm"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              Open Backup &amp; Restore
+              Save or Load Backup File
             </button>
           )}
         </div>

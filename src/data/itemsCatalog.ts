@@ -1,7 +1,4 @@
-// Complete FFXIII Weapons, Accessories, Upgrade Components, Consumables/Shrouds, Key Items & Retail Network Shops Encyclopedia
-// Verified against Gamer Corner FFXIII tables (weapons, accessories, components, items, key-items, shops), GameFAQs (#78046, #80345, #59246), Jegged.com, Piggyback Official Guide, and Final Fantasy Wiki.
-
-import { MISSION_64_DROP_RATES } from './missions';
+// Items, components, equipment, key items, and Retail Network shops.
 
 export interface Ff13ShopListing {
   shop: string;
@@ -5362,8 +5359,7 @@ export const FF13_ACCESSORIES_CATALOG: Ff13AccessoryCatalogEntry[] = [
       {
         "enemyId": "intel-217",
         "enemyName": "Vercingetorix",
-        "slot": "Common",
-        "rate": MISSION_64_DROP_RATES.common
+        "slot": "Common"
       }
     ]
   },
@@ -5463,8 +5459,7 @@ export const FF13_ACCESSORIES_CATALOG: Ff13AccessoryCatalogEntry[] = [
       {
         "enemyId": "intel-217",
         "enemyName": "Vercingetorix",
-        "slot": "Rare",
-        "rate": MISSION_64_DROP_RATES.rare
+        "slot": "Rare"
       }
     ]
   },

@@ -94,7 +94,7 @@ export const PLATFORM_MATRIX: PlatformEditionEntry[] = [
     achievementSet: '35 Xbox for Windows Achievements (1,000G separate Windows list).',
     resolutionAndMedia: 'Arbitrary gameplay resolutions and 60 FPS support; 720p FMVs.',
     technicalNotes:
-      'Uses an updated 2021 launcher/executable that mitigates several original Steam stutters natively, though UWP/packaged restrictions prevent Steam-only DLL mods like FF13NovaFix.',
+      'Uses an updated 2021 launcher that fixes several original Steam stutters out of the box, though Windows Store packaging prevents Steam-only mods like FF13NovaFix.',
     tags: ['base', 'platform-specific'],
   },
 ];
@@ -130,7 +130,7 @@ export const FARMING_ROUTES: FarmingStep[] = [
     baseDrops: 'Unlocks Genji Glove #2 (Mission 62) and spawns Shaolong Gui + Long Gui on the Steppe.',
     recommendedCatalog: 'Equip Witch\'s Bracelets / Royal Armlets / Imperial Armlets for Mission 62.',
     strategyNotes:
-      'Note: PSNProfiles\' older guide mistakenly cites Mission 53 as the Steppe replacement trigger — the true irreversible trigger is completing all seven Circle missions (56–62).',
+      'Completing all seven Circle missions (56–62 in any order) is the exact trigger that permanently upgrades the Steppe turtles — Mission 53 does not trigger it.',
   },
   {
     step: 3,
@@ -159,7 +159,7 @@ export const FARMING_ROUTES: FarmingStep[] = [
     baseDrops: 'Long Gui — Common: Platinum Ingot (25% base) | Rare: Trapezohedron (5% base → 25% at 5-Star)',
     recommendedCatalog: 'Connoisseur Catalog + 5-Star battle rating.',
     strategyNotes:
-      'Deterministic 1→3 Shortcut: Once you have JUST ONE Trapezohedron (or dismantle one ★ Genji Glove if desperate), upgrade any of the 9 verified lines to Tier-3★ (Lv. 100) and dismantle it for THREE Trapezohedra + 36× Moonblossom Seed: Fang’s Kain’s Lance★ from Dragoon Lance, Gae Bolg, Pandoran Spear, Punisher, or Shamanic Spear; or Vanille’s Nirvana★ from Belladonna Wand, Healer’s Staff, Mistilteinn, or Tigerclaw. CRITICAL WARNING: Kain’s Lance★ from Taming Pole and Nirvana★ from Heavenly Axis yield ZERO Trapezohedra (5× Platinum Ingot instead)!',
+      'Guaranteed 1→3 Shortcut: Once you have just ONE Trapezohedron (or dismantle one ★ Genji Glove if desperate), upgrade any of these 9 weapon lines to Tier-3★ (Lv. 100) and dismantle it for THREE Trapezohedra + 36× Moonblossom Seed: Fang’s Kain’s Lance★ built from Dragoon Lance, Gae Bolg, Pandoran Spear, Punisher, or Shamanic Spear; or Vanille’s Nirvana★ built from Belladonna Wand, Healer’s Staff, Mistilteinn, or Tigerclaw. WARNING: Kain’s Lance★ from Taming Pole and Nirvana★ from Heavenly Axis give ZERO Trapezohedra (5× Platinum Ingot instead)!',
   },
   {
     step: 5,

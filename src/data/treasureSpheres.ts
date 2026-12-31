@@ -1,7 +1,6 @@
 import type { TreasureSphereEntry } from '../types/guide';
 
-// 315 verified physical field Treasure Spheres across Chapters 1–13.
-// Reconciled across Gamer Corner full treasure CSV × Lost_Nemo10 GameFAQs #80345 × Jegged walkthroughs.
+// 315 physical field Treasure Spheres across Chapters 1–13.
 export const TREASURE_SPHERES: TreasureSphereEntry[] = [
   {
     "id": "sph-ch01-01",
@@ -663,7 +662,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Vile Peaks",
     "map": "Scavenger's Trail",
     "item": "999 Gil (Conditional Walker Prize)",
-    "notes": "Hope’s Pulse Armament prize sphere #1: Sweeping Blow kills only — aim for 43/43 (sources split between 40–43 and 43/43 for 999 Gil; 25–39/42 → 300 Gil; ≤24 → 100 Gil).",
+    "notes": "Open the right sphere after Hope’s walker run. Only Sweeping Blow kills count: 0–24 gives 100 Gil, the middle prize is 300 Gil, and all 43 guarantees 999 Gil.",
     "missable": true,
     "cutoffTrigger": "During Hope’s one-run Pulse Armament walker sequence"
   },
@@ -676,7 +675,7 @@ export const TREASURE_SPHERES: TreasureSphereEntry[] = [
     "location": "The Vile Peaks",
     "map": "Scavenger's Trail",
     "item": "Spark Ring (Conditional Walker Prize)",
-    "notes": "Hope’s Pulse Armament prize sphere #2: Defeat all 43/43 enemies (trampling stragglers counts!) to guarantee Spark Ring — sources conflict across 35+, 40–43, and 43/43 total kills (lower tiers yield 10× Sturdy Bone or 20× Thickened Hide).",
+    "notes": "Open the left sphere after Hope’s walker run. Both trampling and Sweeping Blow count. Aim for all 43 enemies to guarantee the Spark Ring. A total of 0–24 gives 10 Sturdy Bones, and the middle prize is 20 Thickened Hides. Check what you got before saving over your earlier file.",
     "missable": true,
     "cutoffTrigger": "During Hope’s one-run Pulse Armament walker sequence"
   },

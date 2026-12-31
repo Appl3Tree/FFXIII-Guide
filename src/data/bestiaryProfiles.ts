@@ -1,7 +1,4 @@
-// Complete FFXIII Bestiary Combat Profiles (238 Datalog Intel entries + 5 additional round/part profiles)
-// Cross-checked across Gamer Corner FFXIII keyed monster cards, Lost_Nemo10 & bover_87 GameFAQs tables, Jegged report screenshots, and Final Fantasy Wiki.
-
-import { MISSION_64_DROP_RATES } from './missions';
+// Combat profiles for all 238 Enemy Intel entries and five extra battle forms.
 
 export interface Ff13BestiaryProfile {
   sourceSlug: string;
@@ -2422,7 +2419,7 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
       "Death (70%)",
       "Provoke (100%)"
     ],
-    "note": "Round 2 profile under Barrier (Physical & Magic reduced to 10%, Chain Res 80, Stagger 200%; pre-Barrier is Chain Res 50, Stagger 300%)."
+    "note": "Round 2 profile under Barrier (Physical and Magic damage reduced to 10%, Chain Resistance 80, Stagger 200%; before Barrier is Chain Resistance 50, Stagger 300%)."
   },
   "intel-073": {
     "sourceSlug": "kalavinka-striker/2",
@@ -2626,7 +2623,7 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
     "statusVulnerable": [
       "Provoke (70%)"
     ],
-    "note": "Airborne phase shown (status-immune). Grounded phase has Chain Res 80 and 30% susceptibility to Deprotect, Deshell, Slow, Poison, Imperil, and Daze."
+    "note": "Airborne phase shown (status-immune). Grounded phase has Chain Resistance 80 and 30% susceptibility to Deprotect, Deshell, Slow, Poison, Imperil, and Daze."
   },
   "intel-079": {
     "sourceSlug": "the-proudclad/1",
@@ -6454,7 +6451,7 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
       "Death (70%)",
       "Provoke (70%)"
     ],
-    "note": "Round 2 profile (Physical & Magic halved in both rounds; MAG 74 in Gamer Corner/Lost_Nemo10 vs. 73 on FF Wiki; drops Omni-kit & Lenora’s Garage)."
+    "note": "Round 2 profile (Physical and Magic damage halved in both rounds; drops Omni-kit and unlocks Lenora’s Garage)."
   },
   "intel-193": {
     "sourceSlug": "juggernaut",
@@ -7294,9 +7291,7 @@ export const FF13_BESTIARY_PROFILES: Record<string, Ff13BestiaryProfile> = {
     "magic": "4,154",
     "level": "54",
     "chainResistance": "70",
-    "commonDropRate": MISSION_64_DROP_RATES.common,
-    "rareDropRate": MISSION_64_DROP_RATES.rare,
-    "note": "Reported base drop rates differ by source. For guaranteed copies, clear Mission 48 for the Die and complete 20 successful Chocobo digs for Ribbon.",
+    "note": "For guaranteed copies without drop farming, clear Mission 48 for Twenty-Sided Die and complete 20 successful Chocobo digs for Ribbon.",
     "affinities": {
       "Fire": "Halved",
       "Ice": "Halved",

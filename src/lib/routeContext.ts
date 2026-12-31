@@ -137,15 +137,14 @@ export function gearRecoveryStatus(gearId: string | undefined, accessory?: Acces
   return undefined;
 }
 
-export function formatEnemyHp(enemy: EnemyIntelEntry): string {
-  return TWO_ROUND_BOSS_HP[enemy.id] ?? `HP ${enemy.hp}`;
+export function formatEnemyHp(enemy: EnemyIntelEntry): string | null {
+  return TWO_ROUND_BOSS_HP[enemy.id] ?? (enemy.hp === '—' ? null : `HP ${enemy.hp}`);
 }
 
 export function formatEnemyTelemetry(enemy: EnemyIntelEntry): string {
-  const parts: string[] = [
-    `#${String(enemy.slot).padStart(3, '0')}`,
-    formatEnemyHp(enemy),
-  ];
+  const parts = [`#${String(enemy.slot).padStart(3, '0')}`];
+  const hp = formatEnemyHp(enemy);
+  if (hp) parts.push(hp);
   if (enemy.staggerPoint && enemy.staggerPoint !== '—' && enemy.staggerPoint !== 'None') {
     parts.push(`Stagger ${enemy.staggerPoint}`);
   }
@@ -176,9 +175,7 @@ export function enemyAvailabilityCue(
     return `Missable — last chance in Ch. ${lastChapter}.`;
   }
   if (currentChapterNumber === lastChapter) {
-    return lastChapter <= 2
-      ? `Last chance in Ch. ${lastChapter} — finish the entry before leaving.`
-      : `Last chance in Ch. ${lastChapter} — scan before leaving.`;
+    return `Last chance in Ch. ${lastChapter} — finish the entry before leaving.`;
   }
   if (currentChapterNumber > lastChapter) {
     return undefined;
@@ -258,12 +255,14 @@ export function getInlineGearInfo(
   weaponsById: ReadonlyMap<string, WeaponFamily>,
   accessoriesById: ReadonlyMap<string, AccessoryLookup>,
   spoilerSafe: boolean,
+  canUpgrade = true,
 ): InlineGearInfo | undefined {
   if (!gearId) return undefined;
   const clean = (value: string) => redactSpoilers(value, spoilerSafe);
 
   const weapon = weaponsById.get(gearId);
   if (weapon) {
+    if (!canUpgrade) return { summary: `Weapon for ${weapon.characterName}` };
     return {
       summary: `${weapon.characterName} weapon · ${clean(weapon.specialProperty)} · ${weapon.synthesisGroup}`,
       upgradeLine: `Upgrade: ${weapon.tier1Name} → (${weapon.tier1Catalyst}) ${weapon.tier2Name} → (${weapon.tier2Catalyst}) ${weapon.tier3Name}`,
@@ -281,7 +280,7 @@ export function getInlineGearInfo(
     summaryParts.push('Not sold in shops');
   }
 
-  const upgradeLine = tier.catalystToNext
+  const upgradeLine = canUpgrade && tier.catalystToNext
     ? nextTierName
       ? `Upgrade: ${tier.catalystToNext} → ${nextTierName}`
       : `Upgrade: ${tier.catalystToNext}`
@@ -289,8 +288,9 @@ export function getInlineGearInfo(
 
   let keepWarning: string | undefined;
   if (chain.id === 'chain-elemental-rings') {
-    keepWarning =
-      'Keep — Elemental Rings aren’t sold in shops. Upgrade through all tiers before selling your last copy.';
+    keepWarning = canUpgrade
+      ? 'Keep — Elemental Rings aren’t sold in shops. Upgrade through all tiers before selling your last copy.'
+      : 'Keep this ring. Shops don’t sell Elemental Rings.';
   } else if (chain.id === 'chain-elemental-charms' && tier.id !== 'acc-twenty-sided-die') {
     keepWarning =
       'Keep — finite Charm; save to upgrade or dismantle at ★ to recover a missed Elemental Ring.';

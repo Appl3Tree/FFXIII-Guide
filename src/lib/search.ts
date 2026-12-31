@@ -29,6 +29,7 @@ import {
   SECTIONS_POSTGAME,
 } from '../data/walkthroughSections/ch12to13';
 import type { SearchResultItem } from '../types/guide';
+import { formatEnemyHp } from './routeContext';
 import { redactSpoilers } from './spoiler';
 import { routeBlockId } from './walkthroughRoute';
 
@@ -62,15 +63,17 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
 
   for (const ch of WALKTHROUGH_CHAPTERS) {
     const title = spoilerSafe && ch.isTitleSpoiler ? ch.safeTitle : ch.realTitle;
+    const cap = ch.crystariumCap ? clean(ch.crystariumCap) : '';
+    const revisit = clean(ch.revisitNote);
     items.push(
       makeItem({
         id: `ch-${ch.id}`,
         kind: 'chapter',
         title: `Chapter ${ch.chapterNumber}: ${title}`,
-        subtitle: `${ch.crystariumCap} · ${clean(ch.revisitNote)}`,
+        subtitle: cap ? `${cap} · ${revisit}` : revisit,
         targetView: 'walkthrough',
         targetChapterId: ch.id,
-        keywords: `chapter ${ch.chapterNumber} ${title} ${clean(ch.regionSummary)} ${clean(ch.crystariumCap)}`.toLowerCase(),
+        keywords: `chapter ${ch.chapterNumber} ${title} ${clean(ch.regionSummary)} ${cap}`.toLowerCase(),
       }),
     );
 
@@ -262,7 +265,11 @@ export function buildSearchIndex(spoilerSafe: boolean): SearchResultItem[] {
         id: `datalog-${e.id}`,
         kind: 'intel',
         title: `${displayName}${variant} — Intel #${String(e.slot).padStart(3, '0')}`,
-        subtitle: `${e.category} / ${e.subcategory} · HP ${e.hp} · ${locs}`,
+        subtitle: [
+          `${e.category} / ${e.subcategory}`,
+          formatEnemyHp(e),
+          locs,
+        ].filter(Boolean).join(' · '),
         isMissable: e.missable,
         targetView: 'datalog',
         targetAnchorId: e.id,

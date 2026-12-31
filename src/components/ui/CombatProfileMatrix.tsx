@@ -13,7 +13,7 @@ export function CombatProfileMatrix({
     <div className="space-y-3 pt-2.5">
       <div>
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Damage Affinities
+          Damage by Type
         </p>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
           {AFFINITY_ELEMENTS.map((el) => {
@@ -64,7 +64,7 @@ export function CombatProfileMatrix({
 
         <div className="space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Status Susceptibility (%)
+            Chance to Land Status Effects
           </p>
           {profile.statusVulnerable.length === 0 ? (
             <p className="text-xs text-slate-500 dark:text-slate-400">

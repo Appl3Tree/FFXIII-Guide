@@ -26,9 +26,9 @@ export function CrystariumChapterTrail({
       className="crystal-panel px-4 py-4 sm:px-5"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="ff13-eyebrow">Crystarium Story Path</span>
+        <span className="ff13-eyebrow">Chapter Progress</span>
         <span className="text-xs text-slate-500 dark:text-slate-400">
-          Select any crystal node to open that chapter
+          Select a chapter to open its walkthrough.
         </span>
       </div>
 

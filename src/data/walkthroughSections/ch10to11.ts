@@ -40,8 +40,8 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
         "partyOrder": ["Fang", "Lightning", "Hope"],
         "crystarium": [
           "Menu → Paradigms → Battle Team: place Fang first if you want to control the Commando. All six roles are open, but keep CP in active primary roles first (secondary nodes give minimal stats and no ATB or Accessory slots). Fang does not need secondary RAV for this deck.",
-          "Cheap high-ROI secondary unlocks if you want extra options: Hope COM Ruin (6,000 CP, Stage 1 first node — opens magic Commando / dual- or triple-COM decks), Fang RAV Fire (15,000 CP total) and Thunder (24,000 CP total — unlocks Tri-disaster RAV/RAV/RAV; stopping Fang’s RAV at Stage 3 Aero keeps her AI casting fast spells instead of slower strikes), and Fang MED Cure (6,000 CP — cheap Salvation MED/MED/MED backup).",
-          "Defer expensive secondaries until late Ch. 11 or Postgame: Lightning SEN Provoke (21,000 CP) / Elude (Stage 3, 111,000 CP total — elite evade-tank), Lightning SAB Poison (Stage 5), and Vanille COM Ruin (57,000 CP, Stage 2). Skip AI traps: Fang SEN Vendetta and Entrench (her AI picks half-strength counter stances over full-mitigation Guard stances), Counter, and Techniques Stopga / Dispelga unless specifically needed."
+          "Cheap, high-value secondary unlocks if you want extra options: Hope COM Ruin (6,000 CP, Stage 1 first node — opens magic Commando and dual- or triple-COM decks), Fang RAV Fire (15,000 CP total) and Thunder (24,000 CP total — unlocks Tri-disaster RAV/RAV/RAV; stopping Fang’s RAV at Stage 3 Aero keeps her AI casting fast spells instead of slower strikes), and Fang MED Cure (6,000 CP — cheap Salvation MED/MED/MED backup).",
+          "Save expensive secondaries until late Ch. 11 or Postgame: Lightning SEN Provoke (21,000 CP) and Elude (Stage 3, 111,000 CP total — strong dodge-tank), Lightning SAB Poison (Stage 5), and Vanille COM Ruin (57,000 CP, Stage 2). Skip AI traps: Fang SEN Vendetta and Entrench (her AI picks half-strength counter stances over full-defense Guard stances), Counter, and Techniques Stopga or Dispelga unless you specifically need them."
         ],
         "deck": [
           {"name": "Relentless Assault", "roles": ["COM", "RAV", "RAV"], "usage": "Open on ordinary packs or a preemptive strike; focus one target to Stagger."},
@@ -144,7 +144,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
           "Below 60% HP: shift to Combat Clinic as soon as Metamorphose appears so you guard Seraphic Ray (ignores Magic resistance, AoE 696–860 damage, dispels all party buffs and boss debuffs). Afterward his shifts are unannounced and he adds self-buffs, AoE ailments (Poisonga/Deprotega/Deshellga/Dazega), and a 5-hit + 4-hit double combo — cleanse Deshell/Daze before Ruinga (1,300+ damage) and guard right after his double combo."
         ],
       },
-      {"kind": "prose", "text": "Keep the Tetradic Crown from the victory screen. The fight unlocks Crystarium Stage 8 and the Moogleworks e-pass (buy Whistlewind Scarf for 1,000 Gil as a cheap Sprint Shoes precursor; skip the 100,000-Gil Collector Catalog); it does not lock the party."},
+      {"kind": "prose", "text": "Keep the Tetradic Crown from the victory screen. The fight unlocks Crystarium Stage 8 and the Moogleworks shop pass (buy Whistlewind Scarf for 1,000 Gil as a cheap base for Sprint Shoes; skip the 100,000-Gil Collector Catalog). Your party stays open to customize."},
       {"kind": "milestone", "checkpointIds": ["ch10-cp-01"]},
     ],
   },
@@ -165,7 +165,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
           "Key Stage 8 abilities to prioritize before Gran Pulse: Curasa (Hope/Vanille MED — Cure falls off sharply in Ch. 11), Ruinga (COM), Deprotect/Deshell/Daze (Fang SAB), Bravery/Faith (Hope SYN), and Vigor (RAV)."
         ],
       },
-      shopWave('The Mezzanine boss victory opens Moogleworks. Whistlewind Scarf costs 1,000 Gil; Collector Catalog costs 100,000.', 'Buy a Whistlewind Scarf if you need a cheap Sprint Shoes precursor. Get a free Collector Catalog from Mission 08 or Taejin’s Tower Seventh Tier instead of paying 100,000 Gil.'),
+      shopWave('The Mezzanine boss victory opens Moogleworks. Whistlewind Scarf costs 1,000 Gil; Collector Catalog costs 100,000.', 'Buy a Whistlewind Scarf if you need a cheap base for Sprint Shoes. Skip the 100,000-Gil Collector Catalog — you can earn two free copies in Chapter 11.'),
       {"kind": "encounters", "zoneLabel": "Mezzanine exit lift — Circuitron ambush", "intelIds": ["intel-190"], "scanRule": "Use Libra early on each incomplete species. Wins add Intel; use a Librascope if you need a guaranteed full entry in this fight.", "notes": {"intel-190": "Set an attack paradigm as default before taking the lift. Three Circuitrons drop onto it on the way down."}},
       {"kind": "prose", "text": "At Central Conflux, follow the marked drop ledges. The enemies in the three-way packs start damaged, but all turn on you once battle starts."},
       {"kind": "encounters", "zoneLabel": "Central Conflux — Oozes fighting Knights", "intelIds": ["intel-146", "intel-147", "intel-175"], "scanRule": "Leave two Phosphoric Oozes alive, lower one below half HP without killing it, then stop attacking in Combat Clinic and wait for Merge. Use a Librascope after Alchemic Ooze appears, or cast Libra on it twice and then defeat it.", "notes": {"intel-147": "This is the final stretch with Phosphoric Oozes. The two at the top already start at low HP: do not hit both with area attacks if you need Merge."}},
@@ -264,7 +264,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
         'The Motherlode: Scarletite (100,000 Gil). B&W Outfitters: Mythril Bangle (15,000), Giant’s Glove, Pearl Necklace, Warding Talisman and Rainbow Anklet (3,000 each).',
         'Moogleworks: Nimbletoe Boots (6,000) and Speed Sash (10,000). Magical Moments: Zealot’s Amulet (5,000), Flamebane, Frostbane, Sparkbane and Aquabane Brooches (3,000 each). Unicorn Mart: Wax (100) for Imperil.',
         'Creature Comforts adds Medicinal Oil, Diabolic Tail, Gargantuan Claw, Transparent Ooze and Armored Shell (150 Gil each). The 80-Gil Sturdy Bones are still the cheaper multiplier.',
-        'Buy a Rainbow Anklet if Daze is shutting down your leader. For repeatable Ethersol, master a Speed Sash, use a 60,000-Gil Mnar Stone to transform it, then master and dismantle Energy Sash★ (or use a free Energy Sash from Mission 01 or 59).',
+        'Buy a Rainbow Anklet if Daze is shutting down your leader. For repeatable Ethersol, master a Speed Sash, upgrade it with a 60,000-Gil Mnar Stone into an Energy Sash, then master and dismantle Energy Sash★ (you’ll also earn free Energy Sashes on Gran Pulse).',
       ),
       {
         "kind": "prep",
@@ -317,7 +317,14 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
     "party": "Full party",
     "cutoffWarning": "If you want the optional Yaschas scenes, follow the Vallis Media detour now. Everything else in this field loop can wait.",
     "narrative": [
-      {"kind": "prose", "text": "You arrive in the southeast from Southern Funnelway. Save by the first Cie’th Stone. The main story goes northwest through Northern Highplain and the Northern Antrepass. No Steppe mission or Chocobo is required."},
+      {
+        "kind": "callout",
+        "tone": "tactics",
+        "title": "Cie’th Stone Missions",
+        "body": "Examine a glowing Cie’th Stone to accept a hunt, then follow the pink star on your map to its target. You can take one hunt at a time, and some wins let you fast-travel between Waystones, ride Chocobos, or get past blocked paths.",
+        "bullets": ["There are 64 missions. You can replay them for a five-star rating, so don’t worry about your time on the first clear."]
+      },
+      {"kind": "prose", "text": "You arrive in the southeast from Southern Funnelway. Save by the first Cie’th Stone. The main story goes northwest through Northern Highplain and the Northern Antrepass, and no Steppe mission or Chocobo is required to continue."},
       {
         "kind": "prep",
         "title": "Build a three-person field team at the Steppe entrance",
@@ -435,7 +442,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "prose", "text": "If Mission 03 is complete, take Mission 07 at the rear of the ruins. The mark is nearby. Equip Lightning resistance if Levinbolt is knocking out the leader."},
       {"kind": "encounters", "zoneLabel": "Paddraean Archaeopolis — Mission 07", "intelIds": ["intel-211"], "scanRule": "For any new entry, use Libra early for affinities. Check the Datalog after the win; repeat encounters fill in missing details.", "notes": {"intel-211": "Bring Shell and Esuna for the opening Miasma and Lightning damage. Fang’s Slow works; use magic and heal rather than missing with physical blows."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [7]},
-      shopWave('Mission 07’s first clear opens R&D Depot.', 'Green Needle (7,000 Gil), Particle Accelerator (10,000), Ultracompact Reactor (50,000), Adamantite (220,000), Dark Matter (840,000), Trapezohedron (2,000,000).', 'Buy Ultracompact Reactors for the large EXP bills of Tier 2/3 weapons, after raising the multiplier to 3× with 36 Sturdy Bones. For accessories and Tier 1 weapons, wait until reaching The Earthworks in Mah’habara expands Lenora’s Garage (Retail Network) with 840-Gil Superconductors. Do not buy a 2,000,000-Gil Trap unless your farming/dismantle options are exhausted.'),
+      shopWave('Mission 07’s first clear opens R&D Depot.', 'Green Needle (7,000 Gil), Particle Accelerator (10,000), Ultracompact Reactor (50,000), Adamantite (220,000), Dark Matter (840,000), Trapezohedron (2,000,000).', 'Buy Ultracompact Reactors for the large EXP bills of Tier 2 and Tier 3 weapons, after raising the multiplier to 3× with 36 Sturdy Bones. For accessories and Tier 1 weapons, wait until reaching The Earthworks in Mah’habara expands Lenora’s Garage with 840-Gil Superconductors. Avoid buying a 2,000,000-Gil Trapezohedron unless you have no farming or dismantle options left.'),
       {"kind": "prose", "text": "Walk back through the Pass and Deepgap instead of teleporting out. Enter the open Ascendant Scarp area where Mission 04’s Adroa fought; use the destination marker if shown. This is the third scene.", "spoilerText": "Hope and Snow spot the flying fal’Cie. The scene adds an early story Datalog entry, not Enemy Intel or an Analect."},
       {"kind": "milestone", "checkpointIds": ["ch11-cp-01"]},
       {"kind": "prose", "text": "Walk back through Tsubaddran Highlands, Base Camp, and Southern Funnelway to the Steppe. The next loop is for optional Missions 08–17 and Chocobos."},
@@ -1198,7 +1205,7 @@ export const SECTIONS_CH10_TO_11: WalkthroughAreaSection[] = [
       {"kind": "milestone", "checkpointIds": [], "linkedAchievementIds": ["ach-adamant-will"]},
       {"kind": "hunt-plan", "missionNumbers": [63]},
       {"kind": "prose", "text": "Mission 63 unlocks when you reach the Faultwarrens. Its stone is by the Subterranean Lake in Sulyya, and the Adamantortoise mark is in Eastern Tors. No Circle clear is required."},
-      {"kind": "encounters", "zoneLabel": "Eastern Tors — optional Mission 63", "intelIds": ["intel-130", "intel-131", "intel-132"], "scanRule": "A Librascope while both legs and body are active fills all three separate Adamantortoise entries.", "notes": {"intel-130": "Standing body is immune to Deprotect/Deshell/Imperil/Slow until collapsed, and Legs resist Phys/Mag 90% with only 10% debuff susceptibility — break each Leg with Tri-disaster → Highwind (or Summon), then debuff the toppled body."}},
+      {"kind": "encounters", "zoneLabel": "Eastern Tors — optional Mission 63", "intelIds": ["intel-130", "intel-131", "intel-132"], "scanRule": "A Librascope while both legs and body are active fills all three separate Adamantortoise entries.", "notes": {"intel-130": "Its standing body is immune to Deprotect, Deshell, Imperil, and Slow until it collapses, and its legs cut Physical and Magic damage by 90% with only a 10% chance to take debuffs — break each leg with Tri-disaster into Highwind (or use a Summon), then debuff the toppled body."}},
       {"kind": "milestone", "checkpointIds": [], "linkedMissionNumbers": [63]},
     ],
   },

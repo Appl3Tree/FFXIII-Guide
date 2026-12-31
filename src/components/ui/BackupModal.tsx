@@ -17,7 +17,7 @@ function toFriendlyImportError(err: unknown): string {
   if (/exceeds|size|1 MB/i.test(msg)) {
     return 'That file is too large to be a guide backup.';
   }
-  if (/different guide|guideSlug|slug/i.test(msg)) {
+  if (/different guide|belongs to guide|guideSlug|slug/i.test(msg)) {
     return 'That backup file is for a different guide.';
   }
   if (/JSON|format|schema|object|version/i.test(msg)) {
@@ -99,8 +99,8 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
       open={open}
       onClose={onClose}
       titleId="backup-modal-title"
-      title="Save & Restore Progress"
-      subtitle="Download a copy of your checklist and notes, or restore from a saved file."
+      title="Backup Files"
+      subtitle="Save a backup file of your checklist and notes, or load a backup file you saved earlier."
     >
       <div className="space-y-4">
         <div className="crystal-tile p-3.5 text-sm text-[#283d57] dark:text-slate-300">
@@ -122,7 +122,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
             className="crystal-btn-primary flex h-11 items-center justify-center gap-2 px-4 text-sm"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            Download Backup
+            Save backup file
           </button>
 
           <button
@@ -131,7 +131,7 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
             className="crystal-btn flex h-11 items-center justify-center gap-2 px-4 text-sm uppercase"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
-            Restore from File
+            Load backup file
           </button>
           <input
             ref={fileInputRef}
@@ -174,8 +174,8 @@ export function BackupModal({ open, onClose }: BackupModalProps) {
           ) : (
             <div className="callout-danger flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs font-medium text-rose-900 dark:text-rose-200">
-                Clear your checklist, reviewed warnings, and notes{user ? ' on this device and in your synced save' : ''}?
-                Your bookmark and settings will stay. Download a backup if you might want to restore your progress.
+                Clear your checklist, reviewed warnings, and notes{user ? ' on this device and in your cloud account' : ''}?
+                Your bookmark and settings will stay. Save a backup file first if you might want your progress back.
               </p>
               <div className="flex gap-2">
                 <button

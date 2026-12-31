@@ -97,7 +97,7 @@ export function ReferenceView({
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
         <div>
-          <span className="ff13-eyebrow">Datalog &amp; Encyclopedia</span>
+          <span className="ff13-eyebrow">Enemies, gear, and trophies</span>
           <h1 className="mt-1 flex items-center gap-2.5 font-display text-2xl font-semibold tracking-wide text-slate-900 dark:text-slate-50 sm:text-3xl">
             <GameIcon name="reference" className="ff13-section-icon" />
             <span>Reference</span>

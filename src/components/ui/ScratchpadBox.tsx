@@ -14,7 +14,7 @@ export function ScratchpadBox({
   title,
   value,
   onChange,
-  placeholder = 'Jot down farming targets, upgrade plans, or reminders for this section…',
+  placeholder = 'Write down anything you want to remember here…',
 }: ScratchpadBoxProps) {
   const [draft, setDraft] = useState(value);
   const inputId = `scratchpad-${noteKey}`;

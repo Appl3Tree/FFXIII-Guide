@@ -41,14 +41,14 @@ export const CRYSTARIUM_STAGES: CrystariumStageEntry[] = [
     stage: 1,
     id: 'crystarium-stage-01',
     chapterNumber: 3,
-    safeUnlockPoint: 'Start of Chapter 3 (initial Crystarium awakening)',
+    safeUnlockPoint: 'Start of Chapter 3',
     trigger: {
       safe: 'Automatic story event at the opening of Chapter 3',
       real: 'Automatic story awakening at Lake Bresha after the l\'Cie branding',
       isSpoiler: true,
     },
     notes:
-      'Unlocks the Paradigm system, initial primary roles, and Libra. Chapters 1 and 2 have no Crystarium progression.',
+      'After the first Chapter 3 fight, spend CP to learn abilities in your starting roles. You learn to scan enemies with Libra later in the chapter.',
   },
   {
     stage: 2,
@@ -61,7 +61,7 @@ export const CRYSTARIUM_STAGES: CrystariumStageEntry[] = [
       isSpoiler: true,
     },
     notes:
-      'Unlocks immediately after the Chapter 3 boss victory (not after Chapter 4). Expands initial primary role trees.',
+      'The main boss fight opens new abilities for your starting roles. Sazh can now use Synergist and Vanille can use Saboteur.',
   },
   {
     stage: 3,
@@ -74,7 +74,7 @@ export const CRYSTARIUM_STAGES: CrystariumStageEntry[] = [
       isSpoiler: true,
     },
     notes:
-      'Opens critical Synergist buffs and Saboteur debuffs during the split-party segments.',
+      'Sazh can now use Commando and Lightning can use Medic. Synergist and Saboteur also get more spells.',
   },
   {
     stage: 4,
@@ -173,10 +173,10 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
   {
     role: 'COM',
     name: 'Commando',
-    identity: 'Physical and non-elemental magical DPS; stabilizes the Chain Gauge timer.',
-    coreBonusLabel: 'Damage Dealt Multiplier',
+    identity: 'Deals physical and non-elemental magic damage and keeps the Chain Gauge from draining too quickly.',
+    coreBonusLabel: 'Damage dealt',
     stackingRule:
-      'Active self bonus applies to the Commando; party bonuses from multiple Commandos stack additively for allies.',
+      'Each Commando gets their own larger bonus. Add the party bonuses together when more than one Commando is active.',
     primaryCharactersSafe: '4 primary specialists (others unlock in Chapter 10)',
     primaryCharactersReal: 'Lightning, Sazh, Snow, Fang',
     levels: [
@@ -190,10 +190,10 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
   {
     role: 'RAV',
     name: 'Ravager',
-    identity: 'Elemental and multi-hit chain building; drives enemies rapidly to Stagger.',
-    coreBonusLabel: 'Flat Chain Bonus Increase',
+    identity: 'Uses elemental attacks and spells to fill the Chain Gauge quickly.',
+    coreBonusLabel: 'Extra chain per hit',
     stackingRule:
-      'Adds directly to base chain-bonus gain per hit; multiple Ravager party bonuses stack additively.',
+      'Each bonus adds directly to the chain gained per hit. Add the party bonuses together when more than one Ravager is active.',
     primaryCharactersSafe: 'Primary elemental chain builders (all unlock in Chapter 10)',
     primaryCharactersReal: 'Lightning, Sazh, Snow, Hope, Vanille',
     levels: [
@@ -207,10 +207,10 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
   {
     role: 'SEN',
     name: 'Sentinel',
-    identity: 'Provokes targets, mitigates heavy AoE/single-target hits, and preserves chain duration.',
-    coreBonusLabel: 'Damage Taken Multiplier',
+    identity: 'Provokes enemies, reduces heavy AoE and single-target damage, and keeps the Chain Gauge from draining.',
+    coreBonusLabel: 'Damage taken',
     stackingRule:
-      'Damage reduction combines multiplicatively across multiple Sentinels (e.g., Tortoise SEN/SEN/SEN drastically cuts lethal AoE damage).',
+      'Multiply the damage factors together when more than one Sentinel is active. That’s why Tortoise, with three Sentinels, is so good for surviving a hit that targets the whole party.',
     primaryCharactersSafe: 'Primary tanks (all unlock in Chapter 10)',
     primaryCharactersReal: 'Snow, Fang',
     levels: [
@@ -224,10 +224,10 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
   {
     role: 'SAB',
     name: 'Saboteur',
-    identity: 'Inflicts debuffs and status ailments while adding moderate chain duration.',
-    coreBonusLabel: 'Status Affliction Success Multiplier',
+    identity: 'Weakens enemies with negative effects and keeps the Chain Gauge up a little longer.',
+    coreBonusLabel: 'Chance to land negative effects',
     stackingRule:
-      'Multiplies base status/debuff infliction rate; party bonuses from multiple Saboteurs stack additively (crucial for Poison, Daze, Slow, and Death).',
+      'Multiply the base chance to land a spell by the bonus. Add the party bonuses together when more than one Saboteur is active, which helps spells like Poison, Daze, Slow, and Death.',
     primaryCharactersSafe: 'Primary debuffers (all unlock in Chapter 10)',
     primaryCharactersReal: 'Vanille, Fang',
     levels: [
@@ -241,10 +241,10 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
   {
     role: 'SYN',
     name: 'Synergist',
-    identity: 'Applies Haste, Protect/Shell, Bravery/Faith, Veil, and En-elemental weapon buffs.',
-    coreBonusLabel: 'Beneficial Buff Duration Multiplier',
+    identity: 'Strengthens allies with spells such as Haste, Protect, Shell, Bravery, Faith, and Veil. En-spells add an element to weapon attacks.',
+    coreBonusLabel: 'Time that buffs last',
     stackingRule:
-      'Extends duration of positive statuses cast; party bonuses from multiple Synergists stack additively.',
+      'These bonuses make helpful effects last longer. Add the party bonuses together when more than one Synergist is active.',
     primaryCharactersSafe: 'Primary buffers (all unlock in Chapter 10)',
     primaryCharactersReal: 'Sazh, Hope',
     levels: [
@@ -258,10 +258,10 @@ export const ROLE_BONUSES: RoleBonusEntry[] = [
   {
     role: 'MED',
     name: 'Medic',
-    identity: 'Restores party HP, cleanses ailments with Esuna, and revives fallen allies with Raise.',
-    coreBonusLabel: 'HP Recovery Multiplier',
+    identity: 'Heals the party, removes ailments with Esuna, and revives fallen allies with Raise.',
+    coreBonusLabel: 'HP restored',
     stackingRule:
-      'Increases healing spell potency; party bonuses from multiple Medics stack additively.',
+      'These bonuses make healing spells stronger. Add the party bonuses together when more than one Medic is active.',
     primaryCharactersSafe: 'Primary healers (all unlock in Chapter 10)',
     primaryCharactersReal: 'Lightning, Hope, Vanille',
     levels: [

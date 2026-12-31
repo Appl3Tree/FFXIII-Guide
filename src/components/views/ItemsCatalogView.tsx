@@ -239,7 +239,7 @@ function ShopListingChips({
   return (
     <div className="space-y-1">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-        Retail Network
+        Where to Buy
       </p>
       <div className="flex flex-wrap gap-1.5">
         {shops.map((listing, idx) => {

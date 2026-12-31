@@ -347,14 +347,14 @@ describe('Phase 5 shop wave timing, inline GameFAQs mechanics & Boss Quick-Cards
     const ch5 = renderToStaticMarkup(createElement(WalkthroughSectionCard, cardProps('sec-ch05-02-field-trial-range', 'ch-05', {})));
     const ch6 = renderToStaticMarkup(createElement(WalkthroughSectionCard, cardProps('sec-ch06-01-sun-dappled-trail', 'ch-06', {})));
     expect(ch5).not.toContain('Creature Comforts Wave 1');
-    expect(ch6).toMatch(/<summary[^>]*>[\s\S]*?Retail Network Shop Wave Unlocks &amp; Recommended Buys<\/summary>[\s\S]*?Creature Comforts Wave 1/);
+    expect(ch6).toMatch(/<summary[^>]*>[\s\S]*?What’s new in shops<\/summary>[\s\S]*?Creature Comforts Wave 1/);
   });
 
   it('shows phase-specific tactics ahead of long strategy text without exposing the final bosses in spoiler-safe mode', () => {
     const props = cardProps('sec-ch13-06-tesseracts-section-6-narthex-finale', 'ch-13', {});
     const html = renderToStaticMarkup(createElement(WalkthroughSectionCard, props));
     const finalBoss = html.slice(html.indexOf('aria-label="Show spoiler for Final Story Gauntlet'));
-    expect(finalBoss).toMatch(/Boss Quick-Card[\s\S]*Fight 2: Poison[\s\S]*500%[\s\S]*Merciless Judgment[\s\S]*Strategy &amp; shift cues/);
+    expect(finalBoss).toMatch(/Boss Quick-Card[\s\S]*Fight 2: Poison[\s\S]*500%[\s\S]*Merciless Judgment[\s\S]*How to win/);
     expect(html).toContain('Permanent — Gone Forever');
     expect(html).toContain('Recoverable via Portal / Postgame');
     expect(html).not.toMatch(/Barthandelus|Orphan|\sstyle\s*=/i);

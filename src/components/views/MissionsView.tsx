@@ -163,8 +163,8 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
               <span>Cie&apos;th Stone Missions</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Clearing unlocks travel and first-time rewards; 5★ ratings count toward L&apos;Cie
-              Paragon.
+              Finish hunts for first-time rewards and new places to travel. Earn five stars on all
+              64 hunts for L&apos;Cie Paragon.
             </p>
           </div>
           <div className="flex items-center gap-3 font-mono text-sm tabular-nums">
@@ -187,12 +187,11 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
             Heads up: finishing all 7 Circle hunts changes the Steppe
           </p>
           <p className="leading-relaxed">
-            Completing all 7 Cie&apos;th Stone Circle hunts (<strong>Missions 56–62</strong> in any
-            order) permanently upgrades most wandering oretoises on the Archylte Steppe into
-            stronger endgame variants. Farm your initial Platinum Ingot Gil on standard turtles{' '}
-            <strong>before</strong> clearing your 7th Circle hunt. One standard Steppe Adamantoise
-            and Eden&apos;s Leviathan Plaza Adamantoise remain, and Missions 33 and 63 stay
-            repeatable.
+            Finish all seven Circle hunts (<strong>Missions 56–62</strong> in any order) and most
+            of the giant turtles on the Archylte Steppe are replaced by tougher ones. If you want
+            to collect Platinum Ingots from the easier turtles, do it <strong>before</strong> your
+            seventh clear. One ordinary Adamantoise still roams the Steppe, another stays in
+            Eden&apos;s Leviathan Plaza, and you can still replay Missions 33 and 63.
           </p>
         </div>
       </section>
@@ -311,7 +310,7 @@ export function MissionsView({ jumpRequest, onJumpHandled }: MissionsViewProps) 
       {/* Mission Checklist */}
       <section className="crystal-panel overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
-          <span className="ff13-eyebrow">Mission Registry</span>
+          <span className="ff13-eyebrow">Mission Checklist</span>
           <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
             Showing {filteredMissions.length} of 64 missions
           </span>

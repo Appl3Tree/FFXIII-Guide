@@ -134,12 +134,10 @@ function formatAuthError(err: unknown): string {
       case 'auth/too-many-requests':
         return 'Too many attempts. Please wait a moment before trying again.';
       case 'auth/network-request-failed':
-        return 'Network error while contacting Firebase. Check your connection and try again.';
-      default:
-        return `Authentication error (${code}).`;
+        return "Couldn't connect right now. Check your internet connection and try again.";
     }
   }
-  return err instanceof Error ? err.message : 'Unexpected authentication error.';
+  return "Couldn't complete that request right now. Please try again.";
 }
 
 async function loadFirebaseServices(): Promise<FirebaseServices | null> {
@@ -237,7 +235,7 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
         const ok = engineRef.current?.setLocalState(next, true) ?? true;
         if (!ok) {
           setSyncError(
-            'Browser storage is full or unavailable — download a backup to keep your progress safe.',
+            'This browser could not save your progress. Save a backup file to keep a copy.',
           );
         }
         return next;
@@ -503,11 +501,11 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   );
 
   const signInEmail = useCallback(async (email: string, password: string) => {
-    const svc = servicesRef.current ?? (await loadFirebaseServices());
-    if (!svc) throw new Error('Firebase Auth is not configured.');
-    servicesRef.current = svc;
     setSyncError(null);
     try {
+      const svc = servicesRef.current ?? (await loadFirebaseServices());
+      if (!svc) throw new Error('Cloud sign-in is not turned on for this site.');
+      servicesRef.current = svc;
       await svc.signInWithEmailAndPassword(svc.auth, email.trim(), password);
     } catch (err) {
       const msg = formatAuthError(err);
@@ -517,11 +515,11 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUpEmail = useCallback(async (email: string, password: string) => {
-    const svc = servicesRef.current ?? (await loadFirebaseServices());
-    if (!svc) throw new Error('Firebase Auth is not configured.');
-    servicesRef.current = svc;
     setSyncError(null);
     try {
+      const svc = servicesRef.current ?? (await loadFirebaseServices());
+      if (!svc) throw new Error('Cloud sign-in is not turned on for this site.');
+      servicesRef.current = svc;
       await svc.createUserWithEmailAndPassword(svc.auth, email.trim(), password);
     } catch (err) {
       const msg = formatAuthError(err);
@@ -531,11 +529,11 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
-    const svc = servicesRef.current ?? (await loadFirebaseServices());
-    if (!svc) throw new Error('Firebase Auth is not configured.');
-    servicesRef.current = svc;
     setSyncError(null);
     try {
+      const svc = servicesRef.current ?? (await loadFirebaseServices());
+      if (!svc) throw new Error('Cloud sign-in is not turned on for this site.');
+      servicesRef.current = svc;
       await svc.sendPasswordResetEmail(svc.auth, email.trim());
     } catch (err) {
       const msg = formatAuthError(err);
@@ -545,11 +543,11 @@ export function GuideProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInGoogle = useCallback(async () => {
-    const svc = servicesRef.current ?? (await loadFirebaseServices());
-    if (!svc) throw new Error('Firebase Google Sign-In is not configured.');
-    servicesRef.current = svc;
     setSyncError(null);
     try {
+      const svc = servicesRef.current ?? (await loadFirebaseServices());
+      if (!svc) throw new Error('Google sign-in is not turned on for this site.');
+      servicesRef.current = svc;
       await svc.signInWithPopup(svc.auth, svc.googleProvider);
     } catch (err) {
       const msg = formatAuthError(err);

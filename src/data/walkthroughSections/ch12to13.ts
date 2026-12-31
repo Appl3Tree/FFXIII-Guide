@@ -563,7 +563,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
         preFightCheck: [
           'Examine the far statue after the sweep (734,500 HP, Stagger 999%). Scan Wladislaus in the fight, not before the transfer; two field encounters follow on the final ramps if incomplete.',
           'Takes 200% damage from all six elements and 100% from Physical (halves Magic), so En-spell + Physical Commandos shred him. Cycles 3 sword swings into Mounting Contempt on the same target (only 1 swing below 30% HP).',
-          'Mounting Contempt’s charge escalates: 7s (1st use), 5s + 1 Wind AoE (2nd–3rd), 3s + 2 Wind AoEs (4th+), with each Wind AoE able to inflict Deprotect, Deshell, and Dispel before the 4,430–5,470 Phys+Mag hit. Shift to Combat Clinic (or Protection) the instant Mounting Contempt appears, then restore dispelled Protect/En-spell. Optional skip: Random: Instant Chain (Army of One / Cold Blood) can trigger a 999% Stagger and reset Mounting Contempt’s escalation.',
+          'Mounting Contempt speeds up each time: 7 seconds (1st use), 5 seconds + 1 Wind AoE (2nd–3rd), and 3 seconds + 2 Wind AoEs (4th+), with each Wind AoE able to inflict Deprotect, Deshell, and Dispel right before the 4,430–5,470 physical-and-magic hit. Shift to Combat Clinic (or Protection) the moment Mounting Contempt appears, then restore Protect and your En-spell. Optional skip: Random: Instant Chain (with Army of One or Cold Blood) can trigger a 999% Stagger and reset Mounting Contempt’s escalation.',
         ],
       },
     ],
@@ -650,7 +650,7 @@ export const SECTIONS_CH12_TO_13: WalkthroughAreaSection[] = [
       {
         kind: 'encounters', zoneLabel: 'Finale, fight 2 — opening Merciless Judgment', intelIds: ['intel-229'],
         scanRule: 'Heal first, then use one Librascope. If using Libra instead, use it twice and verify details during battle. Winning alone does not complete this Bestiary entry.',
-        notes: { 'intel-229': '6,780,000 HP (Stagger 400%, 30-min Doom timer). Merciless Judgment cuts everyone by 99% of current HP (ignores Phys res, resets chain, locks Paradigm Shifts during animation) at battle start, on every Consummate Light/Darkness switch (every 2m30s or immediately on Stagger recovery), and at 40% HP (Opposite Extremes) — pre-shift to Combat Clinic before Stagger ends or on the Consummate telegraph. WARNING: party Deprotect/Imperil or active Poison can make Merciless Judgment (or the immediate follow-up tick) lethal instead of leaving you at 1% HP — cleanse Deprotect, Imperil, and Poison with Esuna/items immediately! Poison trick: despite 99% Poison resistance (helped by Belladonna/Malboro Wand + Chain + SAB role), Vanille’s Poison drains ~0.32% max HP/sec (~21,700 HP/sec), defeating it in ~5 minutes even defensively. Avoid casting Deshell during Consummate Light unless pushing hard — its white healing orb checks Magic resistance, so Deshell doubles its self-heal (2,735 → 5,169). Below 80% HP, Progenitorial Wrath has a 50% base Instant-KO chance (prioritizes SEN/MED in Consummate Light, then targets the leader regardless of role below 40% HP → equip maxed Cherub’s/Seraph’s Crown on the leader to prevent instant Game Over). Below 40% HP, shift to Combat Clinic and Esuna immediately for Dies Irae (4,114–4,784 Phys+Mag AoE + 99% Deprotect & Deshell).' },
+        notes: { 'intel-229': '6,780,000 HP (Stagger 400%, 30-minute Doom timer). Merciless Judgment cuts everyone’s current HP by 99% (ignoring Physical resistance, resetting the Chain Gauge, and locking Paradigm Shifts during its animation) at battle start, on every Consummate Light/Darkness switch (every 2m30s or right after Stagger ends), and at 40% HP (Opposite Extremes) — pre-shift to Combat Clinic before Stagger ends or on the Consummate warning. Watch out: active Deprotect, Imperil, or Poison on your party can make Merciless Judgment (or the immediate follow-up tick) knock you out instead of leaving you at 1% HP, so cleanse Deprotect, Imperil, and Poison with Esuna or items right away! Poison tip: even with 99% Poison resistance (helped by Belladonna/Malboro Wand + Chain + Saboteur), Vanille’s Poison drains ~0.32% of max HP per second (~21,700 HP/sec), defeating it in ~5 minutes even defensively. Avoid casting Deshell during Consummate Light unless pushing hard — its white healing orb checks Magic resistance, so Deshell doubles its self-heal (2,735 → 5,169). Below 80% HP, Progenitorial Wrath has a 50% base Instant-KO chance (prioritizes SEN/MED in Consummate Light, then targets the leader regardless of role below 40% HP — equip a maxed Cherub’s or Seraph’s Crown on the leader to prevent an instant Game Over). Below 40% HP, shift to Combat Clinic and cast Esuna immediately for Dies Irae (4,114–4,784 physical-and-magic AoE + 99% Deprotect & Deshell).' },
       },
       { kind: 'prose', text: 'Keep Poison on the boss and save your strongest offensive push for low HP, when its attacks become less predictable. If you lose, choose Retry rather than quitting to your manual save; change gear or the deck if the menu is available.' },
       {
@@ -821,7 +821,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
       { kind: 'prose', text: 'Decide what you need next. For normal turtle farming, leave any one of Missions 56–62 uncleared until you are done with the normal Steppe population. For a Genji Glove or Gold Watch, you can do Missions 63 and 64 independently of the Circle.' },
       { kind: 'hunt-plan', missionNumbers: [63] },
       { kind: 'prose', text: 'If you just reached the Faultwarrens and want a Genji Glove before harder hunts, go to the far side of the Subterranean Lake in Sulyya Springs for Mission 63. Then return to Eastern Tors for the mark. The turtle farming deck in the next section works here: protect against Earth, disable each leg, then debuff and attack the toppled body. You can repeat this hunt even after the Circle conversion.' },
-      { kind: 'encounters', zoneLabel: 'Eastern Tors — Mission 63', intelIds: ['intel-130', 'intel-131', 'intel-132'], scanRule: 'Use a Librascope before destroying the legs if you need all three entries.', notes: { 'intel-130': 'Standing body is IMMUNE to Deprotect/Deshell/Imperil/Slow until collapsed (only Curse 30%/Provoke 30%/Death), and Legs resist Phys/Mag 90% and elements 50% with only 10% Deprotect/Deshell/Imperil susceptibility — skip standing SAB turns and break each Leg with Tri-disaster → Highwind (or Summon), then debuff the toppled body (60s window). Heal or shield through Quake and Roar.' } },
+      { kind: 'encounters', zoneLabel: 'Eastern Tors — Mission 63', intelIds: ['intel-130', 'intel-131', 'intel-132'], scanRule: 'Use a Librascope before destroying the legs if you need all three entries.', notes: { 'intel-130': 'Its standing body is immune to Deprotect, Deshell, Imperil, and Slow until it collapses (only Curse 30%, Provoke 30%, and Death can land), and its legs cut Physical and Magic damage by 90% and elements by 50% with only a 10% chance to land Deprotect, Deshell, or Imperil. Skip Saboteur turns while it stands, break each leg with Tri-disaster into Highwind (or a Summon), then debuff the toppled body during its 60-second window. Heal or guard through Quake and Roar.' } },
       { kind: 'milestone', checkpointIds: [], linkedMissionNumbers: [63], treasureRewards: [{ id: 'acc-genji-glove', name: "Genji Glove" }] },
       { kind: 'hunt-plan', missionNumbers: [52, 53] },
       { kind: 'prose', text: 'If working through the remaining non-Circle hunts, take Mission 52 in Western Benchland for Zirnitra in Eastern Tors and a Gale Ring. Then use Atomos to reach An Asylum from Light for Mission 53; its mark is in the Pass of Paddra, where clearing the Alraunes first makes room to fight Zirnitra. That first clear gives a Blaze Ring.' },
@@ -852,7 +852,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
       { kind: 'hunt-plan', missionNumbers: [64] },
       {
         kind: 'prep', title: 'Mission 64 — phase thresholds & first clear for Gold Watch', partyOrder: ['Vanille', 'Fang', 'Hope'],
-        crystarium: ['Buy Vanille’s primary Saboteur Poison. Unlock secondary Sentinel on Vanille and Hope for Tortoise (its damage reduction is essential — Wicked Whirl ignores Phys/Mag resistance accessories!). Unlock secondary Commando on Vanille and Hope if you want raw Cerberus damage past 60% HP without pushing Chain to 200%.'],
+        crystarium: ['Buy Vanille’s primary Saboteur Poison. Unlock secondary Sentinel on Vanille and Hope for Tortoise (its damage reduction is essential because Wicked Whirl ignores Physical and Magic resistance accessories). Unlock secondary Commando on Vanille and Hope if you want raw Cerberus damage below 60% HP without pushing Chain to 200%.'],
         equipment: ['Belladonna-line wand on Vanille; put Royal/Imperial Armlets or Witch’s Bracelets + General’s Belts on the team. For an easier 5★ Poison replay later, swap to Lv. 1 Tier-1 weapons + Gold Watch to inflate Target Time. Pop Fortisol and Aegisol before engaging.'],
         deck: [
           { name: 'Espionage', roles: ['SAB', 'SAB', 'SYN'], isDefault: true, usage: 'Lead with manual Poison, let Fang add Slow and Dispel self-buffs, and let Hope buff.' },
@@ -917,7 +917,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
         equipment: ['Give Fang Strength and a Genji Glove if available, and use Earth resistance or armlets if stomps and Quake are the bottleneck. Keep only the farming accessories you have room for.'],
         deck: [
           { name: 'Protection', roles: ['SEN', 'MED', 'SYN'], isDefault: true, usage: 'Put up Haste and Protect. For the stronger variants, use dedicated Tortoise instead as described below.' },
-          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'On Adamantoise legs (30% vuln) you can debuff a leg; on Adamantortoise skip leg-SAB (only 10% leg vuln; standing body is immune to Deprotect/Deshell/Imperil/Slow) and debuff the body the instant it collapses.' },
+          { name: 'Evened Odds', roles: ['SAB', 'MED', 'SYN'], usage: 'On Adamantoise legs (30% chance to land) you can debuff a leg; on Adamantortoise skip debuffing the legs (only 10% chance, and the standing body is immune to Deprotect, Deshell, Imperil, and Slow) and debuff the body the moment it collapses.' },
           { name: 'Relentless Assault', roles: ['COM', 'RAV', 'RAV'], usage: 'Focus the leg you debuffed; do not split the chain between legs.' },
           { name: 'Aggression', roles: ['COM', 'COM', 'RAV'], usage: 'Use Highwind to finish a leg or late in the body’s Stagger; it spends the chain bonus, so don’t open a Stagger with it.' },
           { name: 'Combat Clinic', roles: ['SEN', 'MED', 'MED'], usage: 'Shift for Quake and Roar, recover, then resume before the buffs run out.' },
@@ -942,7 +942,7 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
         kind: 'encounters', zoneLabel: 'NW Eastern Tors (Oretoise Valley) — Shaolong Gui 3+1 Farm', intelIds: ['intel-137'],
         scanRule: 'Preemptive Strikes are impossible. Use Libra on your first clear if needed.',
         quickCard: {
-          weakness: 'Slow, Imperil, Deprotect, Deshell, and Daze pauses (500% Stagger, 40 Chain Res).',
+          weakness: 'Slow, Imperil, Deprotect, Deshell, and Daze pauses (500% Stagger, Chain Resistance 40).',
           immunity: 'Immune to Poison, Pain, Fog, Death; resists Magic 90% and Physical 50%.',
           reward: 'Common: Gold Nugget (25%, 60k Gil) · Rare: Dark Matter (5% base → 25% at 5★ Normal).',
           stagger: 'No targetable legs — keeps attacking during Stagger unless Dazed.',
@@ -976,17 +976,17 @@ export const SECTIONS_POSTGAME: WalkthroughAreaSection[] = [
         kind: 'encounters', zoneLabel: 'Evolved Steppe — Long Gui (Adamant Will)', intelIds: ['intel-134', 'intel-135', 'intel-136'],
         scanRule: 'Use a Librascope at the start while the body and both forelegs are targetable so all three Intel entries fill at once.',
         quickCard: {
-          weakness: 'Collapsed body: Poison, Imperil, Deprotect, Deshell, Slow (700% Stagger, 100→10 Chain Res).',
-          immunity: 'Standing body resists Phys/Mag 90% and is immune to Deprotect/Deshell/Imperil/Poison; immune to Death KO.',
+          weakness: 'Collapsed body: Poison, Imperil, Deprotect, Deshell, Slow (700% Stagger, Chain Resistance 100 → 10).',
+          immunity: 'Standing body cuts Physical and Magic damage by 90% and is immune to Deprotect, Deshell, Imperil, Poison, and Death KO.',
           reward: 'Common: Platinum Ingot (25%) · Rare: Trapezohedron (5% base → 25% at 5★ Normal) + Adamant Will.',
-          stagger: 'Legs: 1,080,000 HP, 450% Stagger (70% Deprotect/Deshell/Imperil vuln). Summon instantly drops both legs.',
+          stagger: 'Legs: 1,080,000 HP, 450% Stagger (70% chance to land Deprotect, Deshell, and Imperil). Summoning instantly drops both legs.',
           warning: 'Opens with Ultima; <50% HP chains Roar (up to 7-buff Dispel + Daze) → Ultima; 20-minute Doom timer!',
         },
         notes: { 'intel-134': '16.2M HP, 20-minute Doom timer. Opens immediately with Ultima. Below 50% HP it stomps twice instead of five times and can chain Roar (up to 7-buff Dispel + 70% Daze) directly into Ultima — stay in Tortoise after Roar if you see Ultima queued, use Foul Liquid if Dazed, and save Hecatoncheir for the second half if using the non-maxed leg-break strategy.' },
       },
       { kind: 'prose', text: 'Defeat one Long Gui for Adamant Will. Shaolong Gui’s Dark Matter can take repeated wins; use the 3+1 Oretoise Valley loop until you have the 5 Dark Matters required for Treasure Hunter.' },
       { kind: 'milestone', checkpointIds: [], linkedAchievementIds: ['ach-adamant-will'] },
-      { kind: 'prose', text: 'For Treasure Hunter, compare the Vault against what has entered your inventory on this save: 48 base weapons, their 48 second forms, six distinct ultimate weapon names, and 119 accessories. You do not have to hold them simultaneously or level every ultimate weapon to ★. Buy missing base weapons only after picking up free ones and unlocking Gilgamesh, Inc. with Mission 46.' },
+      { kind: 'prose', text: 'For Treasure Hunter, compare the Treasure Hunter checklist against every item that has entered your inventory on this save: 48 base weapons, their 48 second forms, six distinct ultimate weapon names, and 119 accessories. You do not have to hold them all at once or max every ultimate weapon to ★. Buy any missing base weapons only after collecting free spheres and unlocking Gilgamesh, Inc. via Mission 46.' },
       { kind: 'prose', text: 'For upgrades, use organic parts to build the EXP multiplier and apply the mechanical parts in a batch. When a gear piece reaches ★, use its listed catalyst to register the next form. Save before changing or dismantling finite gear, especially any elemental Ring or Charm that is still your last way into an unlogged family.' },
       {
         kind: 'gate-check', title: 'Before dismantling for Trapezohedrons',
