@@ -981,7 +981,7 @@ export function MissionInlineDossier({
 
             <dl className="grid gap-2 sm:grid-cols-2">
               <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Cie’th Stone
                 </dt>
                 <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
@@ -989,7 +989,7 @@ export function MissionInlineDossier({
                 </dd>
               </div>
               <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Target Mark &amp; Area
                 </dt>
                 <dd className="mt-0.5 font-medium text-slate-900 dark:text-slate-100">
@@ -1005,7 +1005,7 @@ export function MissionInlineDossier({
                 </dd>
               </div>
               <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Unlock Requirement
                 </dt>
                 <dd className="mt-0.5 text-slate-800 dark:text-slate-200">
@@ -1013,7 +1013,7 @@ export function MissionInlineDossier({
                 </dd>
               </div>
               <div className="rounded-[2px] border border-slate-200/80 bg-white/80 px-2.5 py-2 dark:border-slate-800 dark:bg-[#0e1526]">
-                <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Rewards
                 </dt>
                 <dd className="mt-0.5 text-slate-800 dark:text-slate-200">

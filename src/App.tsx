@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { GameEmblem } from './components/ui/GameEmblem';
 import { GameIcon, MenuCursor, type GameIconName } from './components/ui/GameIcons';
-import { ProgressRing } from './components/ui/ProgressRing';
 import type { AchievementJumpRequest } from './components/views/AchievementsView';
 import type { CombatPlan, CrystariumJumpRequest } from './components/views/CrystariumView';
 import type { DatalogJumpRequest } from './components/views/DatalogView';
@@ -328,7 +327,7 @@ export function App() {
         Skip to main content
       </a>
 
-      {/* Non-sticky Cocoon Crystal Telemetry Top Bar */}
+      {/* Non-sticky Cocoon Header Bar */}
       <header className="ff13-header-bar">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:gap-3 sm:px-6">
           <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:gap-3.5">
@@ -373,17 +372,9 @@ export function App() {
                   </span>{' '}
                   ·{' '}
                   <span className="font-mono tabular-nums text-sky-800 dark:text-sky-300">
-                    {overallPct}% SYNC
+                    {overallPct}% complete
                   </span>
                 </p>
-              </div>
-              <div className="ml-1 hidden md:block">
-                <ProgressRing
-                  percent={summary.overallPercent}
-                  size={36}
-                  strokeWidth={3.2}
-                  label="Overall Final Fantasy XIII completion"
-                />
               </div>
             </button>
           </div>
@@ -398,7 +389,7 @@ export function App() {
             >
               <Search className="h-3.5 w-3.5 text-sky-700 dark:text-sky-300" aria-hidden="true" />
               <span className="hidden sm:inline">Search</span>
-              <kbd className="hidden rounded-[2px] border border-sky-700/25 bg-[#eef4fa] px-1.5 py-0.5 font-mono text-[10px] font-normal text-[#283d57] dark:border-sky-400/30 dark:bg-[#060b14] dark:text-sky-200 md:inline">
+              <kbd className="hidden rounded-[2px] border border-sky-700/25 bg-[#eef4fa] px-1.5 py-0.5 font-mono text-[11px] font-normal text-[#283d57] dark:border-sky-400/30 dark:bg-[#060b14] dark:text-sky-200 md:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -517,28 +508,18 @@ export function App() {
             </button>
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-            {hasReturnBar && (
+          {hasReturnBar && (
+            <div className="hidden shrink-0 items-center gap-1.5 xl:flex">
               <button
                 type="button"
                 onClick={returnToReferenceOrigin}
-                className="crystal-btn hidden h-8 items-center gap-1.5 px-2.5 text-xs uppercase text-sky-800 dark:text-sky-200 xl:inline-flex"
+                className="crystal-btn inline-flex h-8 items-center gap-1.5 px-2.5 text-xs uppercase text-sky-800 dark:text-sky-200"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Back to combat plan
               </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search guide (Ctrl+K)"
-              title="Search guide (Ctrl+K)"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] text-[#283d57] hover:bg-sky-600/10 hover:text-sky-900 dark:text-sky-200/80 dark:hover:bg-sky-400/15 dark:hover:text-sky-100"
-            >
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+            </div>
+          )}
         </div>
 
         {hasReturnBar && (
@@ -585,7 +566,7 @@ export function App() {
         <Suspense
           fallback={
             <div className="crystal-panel p-8 text-center font-display text-sm font-semibold uppercase tracking-widest text-[#4a627d] dark:text-sky-300/80">
-              Loading telemetry…
+              Loading guide…
             </div>
           }
         >

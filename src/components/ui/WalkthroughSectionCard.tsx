@@ -558,7 +558,7 @@ export function WalkthroughSectionCard({
         const enemies = renderIntel(block, anchor);
         const intel = enemies.some(Boolean) ? (
           <div className="space-y-1.5 border-t border-slate-200/80 pt-3 dark:border-slate-800/80">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
               Bestiary scan
             </p>
             <ul
@@ -571,7 +571,7 @@ export function WalkthroughSectionCard({
         ) : null;
         const severalTargets = enemies.length > 1;
         return (
-          <section id={boss.id} className="route-anchor ff13-boss-plate space-y-4 p-4 sm:p-5">
+          <section id={boss.id} className="route-anchor crystal-panel space-y-4 p-4 sm:p-5">
             <div className="space-y-1">
               <span className="ff13-eyebrow">
                 <RoleIcon role="COM" /> Boss Battle
@@ -583,32 +583,32 @@ export function WalkthroughSectionCard({
             <QuickCard card={boss.quickCard} spoilerSafe={spoilerSafe} />
 
             <dl className="grid gap-2 sm:grid-cols-2">
-              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              <div className="rounded-[2px] border border-[var(--border-subtle)] bg-[#f5f9fe] px-3 py-2 text-xs dark:bg-[#060b14]/75">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   Location
                 </dt>
                 <dd className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
                   {clean(boss.location)}
                 </dd>
               </div>
-              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+              <div className="rounded-[2px] border border-[var(--border-subtle)] bg-[#f5f9fe] px-3 py-2 text-xs dark:bg-[#060b14]/75">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                   Party
                 </dt>
                 <dd className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
                   {clean(boss.recommendedParty)}
                 </dd>
               </div>
-              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-700 dark:text-violet-300">
+              <div className="rounded-[2px] border border-[var(--border-subtle)] bg-[#f5f9fe] px-3 py-2 text-xs dark:bg-[#060b14]/75">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-violet-700 dark:text-violet-300">
                   Weaknesses
                 </dt>
                 <dd className="mt-0.5 leading-relaxed text-slate-700 dark:text-slate-300">
                   {clean(boss.weaknesses)}
                 </dd>
               </div>
-              <div className="rounded-[2px] border border-[#b6cbe2]/80 bg-[#f5f9fe] px-3 py-2 text-xs dark:border-sky-300/20 dark:bg-[#060b14]/75">
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
+              <div className="rounded-[2px] border border-[var(--border-subtle)] bg-[#f5f9fe] px-3 py-2 text-xs dark:bg-[#060b14]/75">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
                   Stagger
                 </dt>
                 <dd className="mt-0.5 leading-relaxed text-slate-700 dark:text-slate-300">
@@ -619,7 +619,7 @@ export function WalkthroughSectionCard({
 
             {block.preFightCheck?.length ? (
               <div className="space-y-1.5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700 dark:text-amber-300">
                   Before engaging
                 </p>
                 <TextList items={block.preFightCheck} clean={clean} />
@@ -630,7 +630,7 @@ export function WalkthroughSectionCard({
 
             {boss.paradigms.length > 0 && (
               <div className="crystal-tile space-y-2 p-3.5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-700 dark:text-sky-300">
                   Paradigm deck
                 </p>
                 <ParadigmDeck deck={boss.paradigms} partyOrder={boss.partyOrder} spoilerSafe={spoilerSafe} />
@@ -639,13 +639,13 @@ export function WalkthroughSectionCard({
 
             {boss.strategy.length > 0 && (
               <div className="space-y-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                   Strategy &amp; shift cues
                 </p>
                 <ol className="max-w-prose space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                   {boss.strategy.map((step, i) => (
                     <li key={step} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border border-violet-600/35 bg-violet-50 font-mono text-[10px] tabular-nums text-violet-900 dark:border-violet-400/40 dark:bg-violet-500/15 dark:text-violet-200">
+                      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border border-[var(--border-subtle)] bg-violet-50/70 font-mono text-[11px] tabular-nums text-violet-900 dark:bg-violet-500/12 dark:text-violet-200">
                         {i + 1}
                       </span>
                       <span>{clean(step)}</span>
@@ -907,7 +907,7 @@ export function WalkthroughSectionCard({
         const gateTone = safe ? 'text-emerald-800 dark:text-emerald-200' : 'text-amber-800 dark:text-amber-300';
         const gateLabel = block.access === 'temporary' ? 'Temporary lockout' : block.access === 'changed' ? 'World change ahead' : 'Point of no return';
         return (
-          <section className={`${gateClass} space-y-2 text-sm text-slate-800 dark:text-slate-200`}>
+          <section className={`${gateClass} ${safe ? '' : 'ff13-active-cutoff'} space-y-2 text-sm text-slate-800 dark:text-slate-200`}>
             <div className="flex items-start gap-2">
               {safe ? <CheckCircle2 className={`mt-0.5 h-[17px] w-[17px] shrink-0 ${gateTone}`} aria-hidden="true" /> : <GameIcon name="missables" className={`mt-0.5 h-[17px] w-[17px] ${gateTone}`} />}
               <div className="space-y-1">

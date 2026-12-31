@@ -283,19 +283,19 @@ export function MissablesView({
 
               <div className="mt-4 grid grid-cols-1 gap-4 border-t border-slate-200/80 pt-4 text-xs leading-relaxed dark:border-slate-800 md:grid-cols-3">
                 <div className="space-y-1">
-                  <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     When to act
                   </h3>
                   <p className="text-slate-700 dark:text-slate-200">{item.whenToAct}</p>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     Later availability
                   </h3>
                   <p className="text-slate-700 dark:text-slate-200">{item.laterAvailability}</p>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
                     How to stay safe
                   </h3>
                   <ul className="space-y-1 text-slate-700 dark:text-slate-200">

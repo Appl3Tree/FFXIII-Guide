@@ -433,7 +433,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             </h2>
           </div>
           {!isPrimer && (
-            <div className="crystal-panel flex flex-wrap items-end gap-2.5 p-3.5" aria-label="Companion controls">
+            <div className="flex flex-wrap items-end gap-2.5 border-b border-[var(--border-subtle)] pb-3.5" aria-label="Reading controls">
               <PlaystyleSelect playstyle={playstyle} />
               <button type="button" className={COMPANION_BUTTON} aria-pressed={focusMode} onClick={() => {
                 if (!focusMode && readingArea && readingAreaId) {
@@ -450,8 +450,16 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
               <button type="button" className={COMPANION_BUTTON} aria-pressed={keepAwake} aria-describedby="wake-lock-status" disabled={!wakeSupported} onClick={() => setKeepAwake((on) => !on)}>
                 <Sun size={16} aria-hidden="true" /> Keep Screen Awake
               </button>
-              <p id="wake-lock-status" className="w-full text-xs text-slate-600 dark:text-slate-300" aria-live="polite">
-                {!wakeSupported ? 'Screen Wake Lock is unavailable in this browser.' : wakeStatus === 'active' ? 'Screen stays awake while this tab is visible.' : wakeStatus === 'unavailable' ? 'Could not keep the screen awake. Toggle to try again.' : wakeStatus === 'pending' ? 'Requesting Screen Wake Lock…' : 'Companion settings apply only in this browser.'}
+              <p
+                id="wake-lock-status"
+                className={
+                  !wakeSupported || keepAwake
+                    ? 'w-full text-xs text-slate-600 dark:text-slate-300'
+                    : 'sr-only'
+                }
+                aria-live="polite"
+              >
+                {!wakeSupported ? 'Screen Wake Lock is unavailable in this browser.' : wakeStatus === 'active' ? 'Screen stays awake while this tab is visible.' : wakeStatus === 'unavailable' ? 'Could not keep the screen awake. Toggle to try again.' : wakeStatus === 'pending' ? 'Requesting Screen Wake Lock…' : 'Saved in this browser.'}
               </p>
             </div>
           )}
@@ -555,12 +563,12 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
                                 : 'border-[#b6cbe2] bg-[#f5f9fe] text-[#283d57] hover:border-sky-600/60 hover:bg-sky-50 hover:text-[#0f1c2e] dark:border-sky-300/20 dark:bg-[#060b14]/70 dark:text-slate-300 dark:hover:border-sky-400/45 dark:hover:bg-sky-950/70 dark:hover:text-sky-100'
                             }`}
                           >
-                            <span className="shrink-0 font-mono text-[10px] tabular-nums text-sky-800 dark:text-sky-300">
+                            <span className="shrink-0 font-mono text-[11px] tabular-nums text-sky-800 dark:text-sky-300">
                               {String(section.order).padStart(2, '0')}
                             </span>
                             <span className="truncate">{label}</span>
                             {section.optional && (
-                              <span className="shrink-0 text-[10px] text-[#4a627d] dark:text-slate-400">
+                              <span className="shrink-0 text-[11px] text-[#4a627d] dark:text-slate-400">
                                 · Opt
                               </span>
                             )}
@@ -680,7 +688,7 @@ export function WalkthroughView({ jumpRequest, onJumpHandled, missablesOnly, set
             {focusStep && (focusStep.block.kind === 'pickup' || focusStep.block.kind === 'milestone') && (
               <p className="w-full text-xs text-slate-600 dark:text-slate-300">
                 {pendingStepIds.length > 0
-                  ? 'Use Skip / Next to leave unchecked items open for the Pre-Cutoff Gate, or Complete Step & Advance to mark this step collected.'
+                  ? 'Use Skip / Next to leave items open for the cutoff check, or Complete Step & Advance to check them off.'
                   : 'Log scans, optional rewards and mission ratings using their own checkboxes.'}
               </p>
             )}

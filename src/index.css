@@ -27,6 +27,7 @@
     --bg-surface: rgba(255, 255, 255, 0.92);
     --bg-surface-strong: rgba(255, 255, 255, 0.97);
     --bg-elevated: rgba(244, 249, 255, 0.94);
+    --border-subtle: #c5d6e8;
     --border-surface: #b2c8e0;
     --border-crystal: #2a78b8;
     --menu-edge: #667f96;
@@ -97,6 +98,7 @@
     --bg-surface: rgba(11, 20, 38, 0.88);
     --bg-surface-strong: rgba(13, 25, 47, 0.96);
     --bg-elevated: rgba(17, 32, 59, 0.9);
+    --border-subtle: rgba(148, 206, 245, 0.18);
     --border-surface: rgba(148, 206, 245, 0.26);
     --border-crystal: rgba(103, 211, 252, 0.62);
     --menu-edge: #6186a1;
@@ -183,50 +185,23 @@
     overflow-x: hidden;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    /* Pristine Cocoon Porcelain geometric crystal grid */
-    background-image:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 244, 250, 0) 280px),
-      radial-gradient(circle at 15% 10%, rgba(3, 105, 161, 0.065) 0%, transparent 42%),
-      radial-gradient(circle at 86% 6%, rgba(109, 40, 217, 0.05) 0%, transparent 38%),
-      linear-gradient(rgba(3, 105, 161, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(3, 105, 161, 0.055) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      48px 48px,
-      48px 48px;
+    /* Calm Cocoon Alabaster canvas with a single subtle top wash */
+    background-image: radial-gradient(
+      ellipse 75% 32% at 50% 0%,
+      rgba(3, 105, 161, 0.055) 0%,
+      transparent 72%
+    );
+    background-repeat: no-repeat;
   }
 
   .dark body {
-    /* Cocoon Starfield & Pulse Crystal telemetry grid */
-    background-image:
-      radial-gradient(1.2px 1.2px at 14% 18%, rgba(224, 242, 254, 0.42), transparent),
-      radial-gradient(1px 1px at 31% 9%, rgba(125, 211, 252, 0.38), transparent),
-      radial-gradient(1.4px 1.4px at 56% 15%, rgba(224, 242, 254, 0.32), transparent),
-      radial-gradient(1.2px 1.2px at 78% 11%, rgba(192, 132, 252, 0.38), transparent),
-      radial-gradient(1px 1px at 91% 24%, rgba(224, 242, 254, 0.32), transparent),
-      radial-gradient(1.1px 1.1px at 22% 44%, rgba(125, 211, 252, 0.25), transparent),
-      radial-gradient(1.3px 1.3px at 67% 38%, rgba(224, 242, 254, 0.26), transparent),
-      radial-gradient(1px 1px at 86% 52%, rgba(192, 132, 252, 0.26), transparent),
-      radial-gradient(ellipse 70% 34% at 50% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 72%),
-      linear-gradient(rgba(56, 189, 248, 0.048) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 189, 248, 0.048) 1px, transparent 1px),
-      linear-gradient(180deg, #091224 0%, #060b14 480px);
-    background-size:
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      100% 100%,
-      48px 48px,
-      48px 48px,
-      100% 100%;
-    background-attachment: fixed;
+    /* Calm Pulse-indigo canvas with a single subtle crystalline top wash */
+    background-image: radial-gradient(
+      ellipse 75% 32% at 50% 0%,
+      rgba(56, 189, 248, 0.07) 0%,
+      transparent 72%
+    );
+    background-repeat: no-repeat;
   }
 
   .modal-scroll-lock {
@@ -241,7 +216,7 @@
 
 @layer components {
   /* =========================================================================
-     FFXIII Header & Sticky Telemetry Chrome
+     FFXIII Header & Navigation Chrome
      ========================================================================= */
   .ff13-header-bar {
     background: var(--menu-bar);
@@ -456,13 +431,26 @@
   }
 
   /* =========================================================================
-     Chamfered 45-degree Crystal Panels (Primary Cards & Containers)
+     Reading Cards (Surface 2) & Moment Panels (Surface 3)
      ========================================================================= */
   .crystal-panel,
   .crystal-panel-strong {
+    position: relative;
+    border-radius: 3px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+  }
+
+  .crystal-panel-strong {
+    background-color: var(--bg-surface-strong);
+  }
+
+  /* Signature chamfered edges for the title-screen hero. */
+  .crystal-panel.ff13-title-hero {
     --panel-cut: 12px;
     --bevel-edge: calc(0.7071 * var(--panel-cut) + 1px);
     position: relative;
+    border-radius: 0;
     border: 1px solid var(--menu-edge);
     background-color: var(--bg-surface);
     background-image:
@@ -484,9 +472,14 @@
     );
   }
 
-  .crystal-panel-strong {
-    --panel-cut: 14px;
-    background-color: var(--bg-surface-strong);
+  .ff13-active-cutoff {
+    border-color: var(--border-crystal);
+    box-shadow: 0 0 0 1px rgba(42, 120, 184, 0.12), var(--panel-shadow);
+  }
+
+  .dark .ff13-active-cutoff {
+    border-color: rgba(103, 211, 252, 0.48);
+    box-shadow: 0 0 18px -8px rgba(56, 189, 248, 0.35);
   }
 
   .crystal-panel > summary:focus-visible {
@@ -501,7 +494,7 @@
     width: 100%;
     height: 1px;
     background-color: var(--border-crystal);
-    opacity: 0.5;
+    opacity: 0.4;
   }
 
   @media (max-width: 639px) {
@@ -510,22 +503,12 @@
     }
   }
 
-  /* Crisp 2px architectural bevel for interactive tiles, lists & sub-panels (never clips focus rings) */
+  /* Calm single-border sub-panels & interactive tiles */
   .crystal-tile {
     position: relative;
-    border-radius: 2px;
-    border: 1px solid var(--border-surface);
+    border-radius: 3px;
+    border: 1px solid var(--border-subtle);
     background-color: var(--bg-elevated);
-    background-image:
-      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 4.5px, transparent 4.8px),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, transparent 18px);
-    box-shadow: var(--panel-sheen);
-  }
-
-  .dark .crystal-tile {
-    background-image:
-      linear-gradient(135deg, var(--border-crystal) 0, var(--border-crystal) 4.5px, transparent 4.8px),
-      linear-gradient(180deg, rgba(56, 189, 248, 0.06) 0%, transparent 22px);
   }
 
   /* Sharp HUD Buttons */
@@ -562,39 +545,29 @@
   .crystal-btn-primary {
     border-radius: 2px;
     border: 1px solid #075985;
-    background-image:
-      linear-gradient(135deg, rgba(224, 242, 254, 0.42) 0, rgba(224, 242, 254, 0.42) 6px, transparent 6.3px),
-      linear-gradient(180deg, #0369a1 0%, #075985 100%);
+    background-color: #0369a1;
     color: #ffffff;
     font-family: var(--font-display);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.4), 0 4px 14px -6px rgba(7, 89, 133, 0.55);
-    transition: background-image 140ms ease, filter 140ms ease, border-color 140ms ease;
+    transition: background-color 140ms ease, border-color 140ms ease;
   }
 
   .crystal-btn-primary:hover {
     border-color: #0c4a6e;
-    background-image:
-      linear-gradient(135deg, rgba(224, 242, 254, 0.5) 0, rgba(224, 242, 254, 0.5) 6px, transparent 6.3px),
-      linear-gradient(180deg, #075985 0%, #0c4a6e 100%);
+    background-color: #075985;
   }
 
   .dark .crystal-btn-primary {
     border-color: #7dd3fc;
-    background-image:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0, rgba(255, 255, 255, 0.55) 6px, transparent 6.3px),
-      linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+    background-color: #38bdf8;
     color: #060b14;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 18px -6px rgba(56, 189, 248, 0.6);
   }
 
   .dark .crystal-btn-primary:hover {
     border-color: #bae6fd;
-    background-image:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0, rgba(255, 255, 255, 0.68) 6px, transparent 6.3px),
-      linear-gradient(180deg, #bae6fd 0%, #7dd3fc 100%);
+    background-color: #7dd3fc;
   }
 
   .crystal-hub-link {
@@ -687,7 +660,7 @@
         rgba(15, 28, 46, 0.32) 80%,
         transparent 80%
       ),
-      /* Fine diagonal ATB telemetry ticks */
+      /* Fine diagonal ATB ticks */
       repeating-linear-gradient(
         -55deg,
         transparent 0 7px,
@@ -786,12 +759,11 @@
   .ff13-eyebrow::before {
     content: '';
     display: inline-block;
-    width: 0.4rem;
-    height: 0.4rem;
+    width: 0.375rem;
+    height: 0.375rem;
     flex-shrink: 0;
     transform: rotate(45deg);
     background: currentColor;
-    box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
   }
 
   .ff13-telemetry {
@@ -799,47 +771,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* =========================================================================
-     Chamfered Boss War-Plate & Crystarium Spine
-     ========================================================================= */
-  .ff13-boss-plate {
-    position: relative;
-    overflow: hidden;
-    border-radius: 0;
-    border: 1px solid rgba(109, 40, 217, 0.32);
-    background-color: var(--bg-surface);
-    background-image:
-      linear-gradient(135deg, rgba(109, 40, 217, 0.55) 0, rgba(109, 40, 217, 0.55) 11px, transparent 11.25px),
-      linear-gradient(-45deg, rgba(190, 18, 60, 0.45) 0, rgba(190, 18, 60, 0.45) 11px, transparent 11.25px),
-      linear-gradient(180deg, rgba(109, 40, 217, 0.055) 0%, var(--bg-surface) 120px);
-    box-shadow: var(--panel-sheen), var(--panel-shadow);
-    clip-path: polygon(
-      14px 0,
-      100% 0,
-      100% calc(100% - 14px),
-      calc(100% - 14px) 100%,
-      0 100%,
-      0 14px
-    );
-  }
-
-  .dark .ff13-boss-plate {
-    border-color: rgba(192, 132, 252, 0.36);
-    background-image:
-      linear-gradient(135deg, rgba(56, 189, 248, 0.72) 0, rgba(56, 189, 248, 0.72) 11px, transparent 11.25px),
-      linear-gradient(-45deg, rgba(251, 113, 133, 0.58) 0, rgba(251, 113, 133, 0.58) 11px, transparent 11.25px),
-      linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, rgba(124, 58, 237, 0.09) 42%, var(--bg-surface) 100%);
-  }
-
-  .ff13-boss-plate::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 14px;
-    height: 2px;
-    background: linear-gradient(90deg, #38bdf8 0%, #c084fc 55%, #fb7185 100%);
-    opacity: 0.92;
-  }
-
+  /* Crystarium Spine */
   .crystarium-spine {
     position: relative;
   }
@@ -869,142 +801,129 @@
 
   .crystal-diamond-filled {
     background-color: var(--accent-cyan);
-    box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
   }
 
   /* =========================================================================
-     Authentic FFXIII 6-Role Crystal Jewel Chips
+     Calm Soft-Tinted FFXIII 6-Role Chips
      ========================================================================= */
   .role-chip-com {
-    border-color: rgba(190, 18, 60, 0.42);
-    background-color: rgba(225, 29, 72, 0.11);
+    border-color: var(--border-subtle);
+    background-color: rgba(225, 29, 72, 0.07);
     color: #9f1239;
   }
   .dark .role-chip-com {
-    border-color: rgba(251, 113, 133, 0.48);
-    background-color: rgba(244, 63, 94, 0.18);
+    border-color: var(--border-subtle);
+    background-color: rgba(244, 63, 94, 0.12);
     color: #fda4af;
   }
   .role-chip-rav {
-    border-color: rgba(29, 78, 216, 0.42);
-    background-color: rgba(37, 99, 235, 0.11);
+    border-color: var(--border-subtle);
+    background-color: rgba(37, 99, 235, 0.07);
     color: #1e3a8a;
   }
   .dark .role-chip-rav {
-    border-color: rgba(96, 165, 250, 0.5);
-    background-color: rgba(59, 130, 246, 0.2);
+    border-color: var(--border-subtle);
+    background-color: rgba(59, 130, 246, 0.12);
     color: #93c5fd;
   }
   .role-chip-sen {
-    border-color: rgba(180, 83, 9, 0.45);
-    background-color: rgba(217, 119, 6, 0.12);
+    border-color: var(--border-subtle);
+    background-color: rgba(217, 119, 6, 0.08);
     color: #78350f;
   }
   .dark .role-chip-sen {
-    border-color: rgba(251, 191, 36, 0.48);
-    background-color: rgba(245, 158, 11, 0.18);
+    border-color: var(--border-subtle);
+    background-color: rgba(245, 158, 11, 0.12);
     color: #fde68a;
   }
   .role-chip-sab {
-    border-color: rgba(109, 40, 217, 0.42);
-    background-color: rgba(124, 58, 237, 0.11);
+    border-color: var(--border-subtle);
+    background-color: rgba(124, 58, 237, 0.07);
     color: #4c1d95;
   }
   .dark .role-chip-sab {
-    border-color: rgba(192, 132, 252, 0.48);
-    background-color: rgba(139, 92, 246, 0.2);
+    border-color: var(--border-subtle);
+    background-color: rgba(139, 92, 246, 0.12);
     color: #d8b4fe;
   }
   .role-chip-syn {
-    border-color: rgba(4, 120, 87, 0.44);
-    background-color: rgba(5, 150, 105, 0.11);
+    border-color: var(--border-subtle);
+    background-color: rgba(5, 150, 105, 0.07);
     color: #065f46;
   }
   .dark .role-chip-syn {
-    border-color: rgba(52, 211, 153, 0.5);
-    background-color: rgba(16, 185, 129, 0.18);
+    border-color: var(--border-subtle);
+    background-color: rgba(16, 185, 129, 0.12);
     color: #86efac;
   }
   .role-chip-med {
-    border-color: rgba(77, 124, 15, 0.44);
-    background-color: rgba(101, 163, 13, 0.12);
+    border-color: var(--border-subtle);
+    background-color: rgba(101, 163, 13, 0.08);
     color: #365314;
   }
   .dark .role-chip-med {
-    border-color: rgba(163, 230, 53, 0.48);
-    background-color: rgba(132, 204, 22, 0.18);
+    border-color: var(--border-subtle);
+    background-color: rgba(132, 204, 22, 0.12);
     color: #d9f99d;
   }
 
   /* =========================================================================
-     Chamfered Crystal Callouts (Top-Right 45-degree Cut)
+     Clean Semantic Callouts
      ========================================================================= */
   .callout-info {
-    border: 1px solid rgba(3, 105, 161, 0.28);
+    border: 1px solid var(--border-subtle);
     border-left: 3px solid #0369a1;
-    border-radius: 0;
-    background-color: rgba(2, 132, 199, 0.065);
-    background-image: linear-gradient(225deg, rgba(3, 105, 161, 0.45) 0, rgba(3, 105, 161, 0.45) 8px, transparent 8.3px);
+    border-radius: 3px;
+    background-color: rgba(2, 132, 199, 0.055);
     padding: 0.75rem 1rem;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-info {
-    border-color: rgba(56, 189, 248, 0.26);
+    border-color: var(--border-subtle);
     border-left-color: #38bdf8;
-    background-color: rgba(56, 189, 248, 0.09);
-    background-image: linear-gradient(225deg, rgba(56, 189, 248, 0.55) 0, rgba(56, 189, 248, 0.55) 8px, transparent 8.3px);
+    background-color: rgba(56, 189, 248, 0.075);
   }
 
   .callout-warn {
-    border: 1px solid rgba(180, 83, 9, 0.3);
+    border: 1px solid var(--border-subtle);
     border-left: 3px solid #b45309;
-    border-radius: 0;
-    background-color: rgba(217, 119, 6, 0.075);
-    background-image: linear-gradient(225deg, rgba(180, 83, 9, 0.45) 0, rgba(180, 83, 9, 0.45) 8px, transparent 8.3px);
+    border-radius: 3px;
+    background-color: rgba(217, 119, 6, 0.065);
     padding: 0.75rem 1rem;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-warn {
-    border-color: rgba(251, 191, 36, 0.3);
+    border-color: var(--border-subtle);
     border-left-color: #fbbf24;
-    background-color: rgba(245, 158, 11, 0.11);
-    background-image: linear-gradient(225deg, rgba(251, 191, 36, 0.52) 0, rgba(251, 191, 36, 0.52) 8px, transparent 8.3px);
+    background-color: rgba(245, 158, 11, 0.09);
   }
 
   .callout-danger {
-    border: 1px solid rgba(190, 18, 60, 0.3);
+    border: 1px solid var(--border-subtle);
     border-left: 3px solid #be123c;
-    border-radius: 0;
-    background-color: rgba(225, 29, 72, 0.065);
-    background-image: linear-gradient(225deg, rgba(190, 18, 60, 0.45) 0, rgba(190, 18, 60, 0.45) 8px, transparent 8.3px);
+    border-radius: 3px;
+    background-color: rgba(225, 29, 72, 0.055);
     padding: 0.75rem 1rem;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-danger {
-    border-color: rgba(251, 113, 133, 0.32);
+    border-color: var(--border-subtle);
     border-left-color: #fb7185;
-    background-color: rgba(244, 63, 94, 0.11);
-    background-image: linear-gradient(225deg, rgba(251, 113, 133, 0.55) 0, rgba(251, 113, 133, 0.55) 8px, transparent 8.3px);
+    background-color: rgba(244, 63, 94, 0.09);
   }
 
   .callout-success {
-    border: 1px solid rgba(5, 150, 105, 0.32);
+    border: 1px solid var(--border-subtle);
     border-left: 3px solid #059669;
-    border-radius: 0;
-    background-color: rgba(16, 185, 129, 0.08);
-    background-image: linear-gradient(225deg, rgba(5, 150, 105, 0.45) 0, rgba(5, 150, 105, 0.45) 8px, transparent 8.3px);
+    border-radius: 3px;
+    background-color: rgba(16, 185, 129, 0.065);
     padding: 0.75rem 1rem;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
   }
 
   .dark .callout-success {
-    border-color: rgba(52, 211, 153, 0.34);
+    border-color: var(--border-subtle);
     border-left-color: #34d399;
-    background-color: rgba(16, 185, 129, 0.12);
-    background-image: linear-gradient(225deg, rgba(52, 211, 153, 0.55) 0, rgba(52, 211, 153, 0.55) 8px, transparent 8.3px);
+    background-color: rgba(16, 185, 129, 0.095);
   }
 
   .skip-link {

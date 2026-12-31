@@ -247,7 +247,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
               caption={activeTitle}
             />
 
-            {/* Progress telemetry tiles */}
+            {/* Progress summary tiles */}
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {(playstyle === 'story'
                 ? [
@@ -330,7 +330,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
         </section>
 
         {/* Next Cutoff Ahead Spotlight */}
-        <aside className="crystal-panel flex flex-col justify-between gap-4 p-5 lg:col-span-5">
+        <aside className={`crystal-panel flex flex-col justify-between gap-4 p-5 lg:col-span-5 ${nextCutoff && !reviewedSet.has(nextCutoff.id) ? 'ff13-active-cutoff' : ''}`}>
           {nextCutoff ? (
             <>
               <div className="space-y-3">
@@ -428,7 +428,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
             <div className="space-y-1">
               <PlaystyleSelect playstyle={playstyle} />
               <span className="block text-[11px] text-[#4a627d] dark:text-slate-400">
-                Local to this browser; never hides missables.
+                Saved in this browser; missables always stay visible.
               </span>
             </div>
             <label className="space-y-1 text-xs">
@@ -484,7 +484,7 @@ export function JourneyView({ onOpenWalkthrough, onNavigateView }: JourneyViewPr
                 <span className="font-display font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">Switch</span>
               </button>
               <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                Starfield indigo or bright Cocoon menu style.
+                Deep Pulse-indigo or bright Cocoon alabaster style.
               </span>
             </div>
           </div>
