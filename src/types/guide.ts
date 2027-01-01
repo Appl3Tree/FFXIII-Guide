@@ -283,13 +283,54 @@ export interface WeaponFamily {
   tier1Source: string;
   shopName: string;
   tier1Catalyst: string;
+  tier1CatalystGil: number;
+  tier1Rank: number;
+  tier1PreStarLevel: number;
+  tier1MaxLevel: number;
+  tier1ExpToStar: number;
+  tier1ComponentGil: number;
+  tier1Recipe: string;
   tier2Name: string;
   tier2Catalyst: string;
+  tier2Rank: number;
+  tier2StartLevel: string;
+  tier2PreStarLevel: number;
+  tier2MaxLevel: number;
+  tier2ExpFromPromote: number;
+  tier2ComponentGil: number;
+  tier2Recipe: string;
   tier3Name: string;
+  tier3PreStarLevel: number;
+  tier3MaxLevel: number;
+  tier3ExpFromPromote: number;
+  tier3ComponentGil: number;
+  dismantleTrapYield: 0 | 1 | 2 | 3;
   specialProperty: string;
   synthesisGroup: string;
   trapSeverity: TrapSeverity;
   notes: string;
+}
+
+export interface AccessoryTierEntry {
+  id: string;
+  name: string;
+  catalystToNext?: string;
+  catalystGil?: number;
+  source: string;
+  buyableShop?: string;
+  rank: number;
+  preStarLevel: number;
+  maxLevel: number;
+  canAcquireAtLv1: boolean;
+  hasDismantleUse?: boolean;
+  promotesToStar?: boolean;
+  expFromLv1: number;
+  componentGilFromLv1: number;
+  recipeFromLv1: string;
+  promotedFromName?: string;
+  expFromPromote?: number;
+  componentGilFromPromote?: number;
+  recipeFromPromote?: string;
 }
 
 export interface AccessoryChain {
@@ -303,13 +344,7 @@ export interface AccessoryChain {
     | 'ATB & Battle Utility'
     | 'Catalogs & Growth'
     | 'Special & Synthesis';
-  tiers: {
-    id: string;
-    name: string;
-    catalystToNext?: string;
-    source: string;
-    buyableShop?: string;
-  }[];
+  tiers: AccessoryTierEntry[];
   trapSeverity: TrapSeverity;
   trapWarning?: string;
   dismantleNote?: string;
@@ -348,6 +383,14 @@ export interface CiethMission {
   titansTier?: string;
   tags: ScopeTag[];
   fiveStarTips: string;
+}
+
+export interface MissionRoutePhase {
+  id: string;
+  phaseNumber: number;
+  title: string;
+  summary: string;
+  missionNumbers: readonly number[];
 }
 
 export interface AchievementEntry {

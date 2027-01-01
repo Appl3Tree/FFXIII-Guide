@@ -44,7 +44,7 @@ const TOGGLE_BTN =
   'crystal-btn inline-flex min-h-11 items-center gap-1.5 px-3 py-2 text-left text-xs uppercase text-sky-900 dark:text-sky-200';
 
 const DOSSIER_PANEL =
-  'crystal-tile mt-2 space-y-3 p-3.5 text-xs leading-relaxed text-[#283d57] dark:text-slate-300';
+  'crystal-tile mt-2 space-y-3 p-2.5 text-xs leading-relaxed text-[#283d57] dark:text-slate-300 sm:p-3.5';
 
 const PALING_MISSION_SET = new Set([12, 30, 34]);
 const CIRCLE_MISSION_SET = new Set([56, 57, 58, 59, 60, 61, 62]);
@@ -71,6 +71,7 @@ function canonicalItemKey(name: string): string {
 
 export interface LoadedGearStatsCatalog {
   weaponsByName: ReadonlyMap<string, Ff13WeaponCatalogEntry>;
+  ultimateByTier1: ReadonlyMap<string, Ff13WeaponCatalogEntry>;
   accessoriesByName: ReadonlyMap<string, Ff13AccessoryCatalogEntry>;
 }
 
@@ -82,10 +83,23 @@ function loadGearStatsCatalog(): Promise<LoadedGearStatsCatalog> {
   if (!gearStatsPromise) {
     gearStatsPromise = import('../../data/itemsCatalog')
       .then((m) => {
+        const weaponsByName = new Map<string, Ff13WeaponCatalogEntry>();
+        const ultimateByTier1 = new Map<string, Ff13WeaponCatalogEntry>();
+        for (let i = 0; i < m.FF13_WEAPONS_CATALOG.length; i += 1) {
+          const w = m.FF13_WEAPONS_CATALOG[i]!;
+          if (i % 3 === 2 && i >= 2) {
+            const t1 = m.FF13_WEAPONS_CATALOG[i - 2]!;
+            ultimateByTier1.set(
+              `${t1.character.toLowerCase()}|${canonicalItemKey(t1.name)}`,
+              w,
+            );
+          } else {
+            weaponsByName.set(canonicalItemKey(w.name), w);
+          }
+        }
         cachedGearStats = {
-          weaponsByName: new Map(
-            m.FF13_WEAPONS_CATALOG.map((w) => [canonicalItemKey(w.name), w]),
-          ),
+          weaponsByName,
+          ultimateByTier1,
           accessoriesByName: new Map(
             m.FF13_ACCESSORIES_CATALOG.map((a) => [canonicalItemKey(a.name), a]),
           ),
@@ -507,7 +521,11 @@ export function GearInlineDossier({
         className={TOGGLE_BTN}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={`${open ? 'Hide' : 'Show'} ${buttonLabel.toLowerCase()} for ${contextName}`}
+        aria-label={
+          buttonLabel.toLowerCase().includes(contextName.toLowerCase())
+            ? `${open ? 'Hide' : 'Show'} ${buttonLabel}`
+            : `${open ? 'Hide' : 'Show'} ${buttonLabel.toLowerCase()} for ${contextName}`
+        }
         onClick={() => setOpen((prev) => !prev)}
       >
         <ChevronDown
@@ -533,7 +551,9 @@ export function GearInlineDossier({
           const cat2 = findCatalystInfo(weapon.tier2Catalyst);
           const statsT1 = catalog?.weaponsByName.get(canonicalItemKey(weapon.tier1Name));
           const statsT2 = catalog?.weaponsByName.get(canonicalItemKey(weapon.tier2Name));
-          const statsT3 = catalog?.weaponsByName.get(canonicalItemKey(weapon.tier3Name));
+          const statsT3 = catalog?.ultimateByTier1.get(
+            `${weapon.character}|${canonicalItemKey(weapon.tier1Name)}`,
+          );
 
           const tierRows = [
             {
@@ -541,6 +561,8 @@ export function GearInlineDossier({
               id: t1Id,
               name: weapon.tier1Name,
               stats: statsT1,
+              levelLabel: `Lv. ${weapon.tier1PreStarLevel} → ★`,
+              expSummary: `${weapon.tier1ExpToStar.toLocaleString()} EXP (est. ${weapon.tier1ComponentGil.toLocaleString()} Gil: ${weapon.tier1Recipe})`,
               nextCatalyst: weapon.tier1Catalyst,
               catInfo: cat1,
             },
@@ -549,6 +571,8 @@ export function GearInlineDossier({
               id: t2Id,
               name: weapon.tier2Name,
               stats: statsT2,
+              levelLabel: `${weapon.tier2StartLevel} → Lv. ${weapon.tier2PreStarLevel} → ★`,
+              expSummary: `+${weapon.tier2ExpFromPromote.toLocaleString()} EXP from ★ (est. ${weapon.tier2ComponentGil.toLocaleString()} Gil: ${weapon.tier2Recipe})`,
               nextCatalyst: weapon.tier2Catalyst,
               catInfo: cat2,
             },
@@ -557,7 +581,15 @@ export function GearInlineDossier({
               id: t3Id,
               name: weapon.tier3Name,
               stats: statsT3,
-              sharedNote: `Shared across all 8 ${weapon.characterName} weapons — only one Trapezohedron is needed per character for Treasure Hunter.`,
+              levelLabel: `Lv. ${weapon.tier3PreStarLevel} → ★`,
+              expSummary: `+${weapon.tier3ExpFromPromote.toLocaleString()} EXP to Lv. 99 → ★ (not needed for Treasure Hunter)`,
+              sharedNote: `Shared across all 8 ${weapon.characterName} weapons — only one Trapezohedron is needed per character for Treasure Hunter.${
+                weapon.dismantleTrapYield === 3
+                  ? ' Dismantling this Lv. 99 → ★ ultimate returns 3× Trapezohedron.'
+                  : weapon.dismantleTrapYield === 0
+                    ? ' Warning: dismantling this Lv. 99 → ★ ultimate returns 0 Trapezohedrons.'
+                    : ''
+              }`,
             },
           ];
 
@@ -600,13 +632,8 @@ export function GearInlineDossier({
                   {tierRows.map((row) => {
                     const held = isChecked(row.id);
                     const statLine = row.stats
-                      ? [
-                          `STR ${row.stats.strength}`,
-                          `MAG ${row.stats.magic}`,
-                          `Max Lv. ${row.stats.maxLevel}`,
-                          `Master EXP ${row.stats.masterExp}`,
-                        ].join(' · ')
-                      : null;
+                      ? [`STR ${row.stats.strength}`, `MAG ${row.stats.magic}`, row.levelLabel].join(' · ')
+                      : row.levelLabel;
                     return (
                       <li key={row.id} className="flex items-start gap-2 px-2.5 py-2">
                         <CrystalCheckbox
@@ -636,11 +663,9 @@ export function GearInlineDossier({
                               </span>
                             )}
                           </div>
-                          {statLine && (
-                            <p className="tabular-nums text-slate-600 dark:text-slate-400">
-                              {statLine}
-                            </p>
-                          )}
+                          <p className="tabular-nums text-slate-600 dark:text-slate-400">
+                            {statLine} · {row.expSummary}
+                          </p>
                           {row.nextCatalyst && (
                             <p className="text-sky-800 dark:text-sky-300">
                               Upgrade with <strong>{row.nextCatalyst}</strong>
@@ -713,8 +738,11 @@ export function GearInlineDossier({
                       : ''}
                   </p>
                   <p className="tabular-nums text-slate-600 dark:text-slate-400">
-                    Max Lv. {stats.maxLevel} · Master EXP {stats.masterExp} · Buy:{' '}
-                    {stats.price} · Sell: {stats.sellValue}
+                    Lv. {accLookup.tier.preStarLevel} → ★ ·{' '}
+                    {!accLookup.tier.canAcquireAtLv1 && accLookup.tier.expFromPromote !== undefined
+                      ? `+${accLookup.tier.expFromPromote.toLocaleString()} EXP from ${accLookup.tier.promotedFromName}★ (est. ${accLookup.tier.componentGilFromPromote?.toLocaleString()} Gil: ${accLookup.tier.recipeFromPromote})`
+                      : `${accLookup.tier.expFromLv1.toLocaleString()} EXP to ★ (est. ${accLookup.tier.componentGilFromLv1.toLocaleString()} Gil: ${accLookup.tier.recipeFromLv1})`}
+                    {' · '}Buy: {stats.price} · Sell: {stats.sellValue}
                   </p>
                   {stats.shops && stats.shops.length > 0 && (
                     <p className="text-slate-600 dark:text-slate-400">

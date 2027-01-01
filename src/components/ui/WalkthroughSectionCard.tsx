@@ -856,12 +856,15 @@ export function WalkthroughSectionCard({
               )}
             </div>
           ) : undefined;
+          const accEntry = accessoriesById.get(id);
           const btnLabel =
             id === 'bhakti-inspect'
               ? 'Inspection details'
               : id.startsWith('bhakti-')
                 ? 'Salvage details'
-                : 'Upgrade path';
+                : accEntry && !accEntry.tier.catalystToNext
+                  ? 'Item details'
+                  : 'Upgrade path';
           milestones.push(
             award(
               id,

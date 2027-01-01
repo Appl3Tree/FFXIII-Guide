@@ -35,6 +35,8 @@ const sec1213 = await loadModule(path.join(root, 'src/data/walkthroughSections/c
 const spheres = await loadModule(path.join(root, 'src/data/treasureSpheres.ts'));
 const datalog = await loadModule(path.join(root, 'src/data/datalog.ts'));
 const treasure = await loadModule(path.join(root, 'src/data/treasureHunter.ts'));
+const upgradeNumbers = await loadModule(path.join(root, 'src/data/equipmentUpgradeNumbers.ts'));
+const itemsCatalog = await loadModule(path.join(root, 'src/data/itemsCatalog.ts'));
 const missions = await loadModule(path.join(root, 'src/data/missions.ts'));
 const achievements = await loadModule(path.join(root, 'src/data/achievements.ts'));
 const labels = await loadModule(path.join(root, 'src/lib/labels.ts'));
@@ -444,6 +446,101 @@ if (!dragoon || !/Stifled Magic/i.test(dragoon.specialProperty) || /Stagger Lock
 const metalPlate = treasure.BHAKTI_PARTS.find((p) => p.name === 'Metal Plate');
 if (!metalPlate || !/Rust-eaten Bridge/i.test(metalPlate.location) || !/red-marked/i.test(metalPlate.location)) {
   errors.push('Bhakti Metal Plate must point to the red-marked wall/old sign at start of Rust-eaten Bridge');
+}
+
+// 3e. Verified weapon/accessory EXP-to-star, max levels, dismantle yield, tuple parity & catalyst Gil budget
+const normItem = (s) => s.toLowerCase().replace(/[’']/g, "'").trim();
+const parseIntStr = (s) => Number(String(s).replace(/,/g, '').trim()) || 0;
+for (let i = 0; i < itemsCatalog.FF13_WEAPONS_CATALOG.length; i += 3) {
+  const w1 = itemsCatalog.FF13_WEAPONS_CATALOG[i];
+  const w2 = itemsCatalog.FF13_WEAPONS_CATALOG[i + 1];
+  const w3 = itemsCatalog.FF13_WEAPONS_CATALOG[i + 2];
+  const key = `${w1.character.toLowerCase()}|${normItem(w1.name)}`;
+  const t = upgradeNumbers.WEAPON_UPGRADE_NUMBERS[key];
+  if (
+    !t ||
+    t[0] !== Number(w1.rank) ||
+    t[1] !== Number(w1.maxLevel) ||
+    t[2] !== parseIntStr(w1.masterExp) ||
+    t[3] !== Number(w2.rank) ||
+    t[4] !== Number(w2.maxLevel) ||
+    t[5] !== parseIntStr(w2.masterExp) ||
+    t[7] !== parseIntStr(w3.masterExp)
+  ) {
+    errors.push(`equipmentUpgradeNumbers.ts weapon tuple mismatch for ${key}`);
+  }
+}
+for (const a of itemsCatalog.FF13_ACCESSORIES_CATALOG) {
+  const key = normItem(a.name);
+  const t = upgradeNumbers.ACCESSORY_UPGRADE_NUMBERS[key];
+  if (!t || t[0] !== Number(a.rank) || t[1] !== Number(a.maxLevel) || t[2] !== parseIntStr(a.masterExp)) {
+    errors.push(`equipmentUpgradeNumbers.ts accessory tuple mismatch for ${key}`);
+  }
+}
+
+for (const w of treasure.WEAPON_FAMILIES) {
+  if (w.tier1MaxLevel < 21 || w.tier1ExpToStar <= 0 || w.tier1ComponentGil <= 0 || !w.tier1Recipe) {
+    errors.push(`Weapon ${w.tier1Name} missing verified Tier-1 EXP/max-level/Gil upgrade data`);
+  }
+  if (w.tier2MaxLevel < 41 || w.tier2ExpFromPromote <= 0 || w.tier2ComponentGil <= 0 || !w.tier2Recipe) {
+    errors.push(`Weapon ${w.tier2Name} missing verified Tier-2 EXP/max-level/Gil upgrade data`);
+  }
+  if (w.tier3MaxLevel !== 100 || w.tier3ExpFromPromote <= 0) {
+    errors.push(`Weapon ${w.tier1Name} → ${w.tier3Name} missing verified Tier-3 Lv.99→★ EXP data`);
+  }
+}
+const axisBlade = treasure.WEAPON_FAMILIES.find((w) => w.tier1Name === 'Axis Blade');
+if (!axisBlade || axisBlade.tier1ComponentGil !== 41600) {
+  errors.push(`Axis Blade optimal bone-enumerated plan should cost 41,600 Gil (37× SB → 46× SC), got ${axisBlade?.tier1ComponentGil}`);
+}
+const expectedZeroTrap = [
+  'Aldebarans',
+  'Alicanto',
+  'Hauteclaire',
+  'Heavenly Axis',
+  'Malphas',
+  'Organyx',
+  'Pleiades Hi-Powers',
+  'Rigels',
+  'Sacrificial Circle',
+  'Taming Pole',
+  'Unsetting Sun',
+];
+const zeroTrapWeapons = treasure.WEAPON_FAMILIES.filter((w) => w.dismantleTrapYield === 0).map((w) => w.tier1Name).sort();
+if (JSON.stringify(zeroTrapWeapons) !== JSON.stringify(expectedZeroTrap)) {
+  errors.push(`Expected all 11 zero-Trapezohedron dismantle lines, got ${JSON.stringify(zeroTrapWeapons)}`);
+}
+const threeTrapWeapons = treasure.WEAPON_FAMILIES.filter((w) => w.dismantleTrapYield === 3);
+const twoTrapWeapons = treasure.WEAPON_FAMILIES.filter((w) => w.dismantleTrapYield === 2);
+const oneTrapWeapons = treasure.WEAPON_FAMILIES.filter((w) => w.dismantleTrapYield === 1);
+if (threeTrapWeapons.length !== 9 || twoTrapWeapons.length !== 19 || oneTrapWeapons.length !== 9) {
+  errors.push(
+    `Expected Trapezohedron dismantle split 9(3×)/19(2×)/9(1×)/11(0×), got ${threeTrapWeapons.length}/${twoTrapWeapons.length}/${oneTrapWeapons.length}/${zeroTrapWeapons.length}`,
+  );
+}
+for (const chain of treasure.ACCESSORY_CHAINS) {
+  for (const tier of chain.tiers) {
+    if (tier.maxLevel < 2 || tier.expFromLv1 <= 0 || tier.componentGilFromLv1 <= 0 || !tier.recipeFromLv1) {
+      errors.push(`Accessory ${tier.name} missing verified EXP-to-star/max-level/Gil upgrade data`);
+    }
+  }
+}
+const budgetWeaponTotal = treasure.TREASURE_HUNTER_CATALYST_BUDGET.filter((r) => r.catalyst !== 'Trapezohedron').reduce((s, r) => s + r.weapons, 0);
+if (budgetWeaponTotal !== 48) {
+  errors.push(`Catalyst budget weapon count should sum to 48 Tier-1→2 promotions, got ${budgetWeaponTotal}`);
+}
+if (treasure.TREASURE_HUNTER_GIL_SUMMARY.minimumCatalystShopGil !== 2675000) {
+  errors.push(`Expected minimumCatalystShopGil 2,675,000, got ${treasure.TREASURE_HUNTER_GIL_SUMMARY.minimumCatalystShopGil}`);
+}
+
+// 3f. Recommended 64-mission non-numerical route permutation & playable order check
+const recOrder = missions.RECOMMENDED_MISSION_ORDER;
+const sortedRec = [...recOrder].sort((a, b) => a - b);
+if (recOrder.length !== 64 || new Set(recOrder).size !== 64 || sortedRec[0] !== 1 || sortedRec[63] !== 64) {
+  errors.push(`RECOMMENDED_MISSION_ORDER must be an exact permutation of 1..64 (got ${recOrder.length} entries)`);
+}
+if (recOrder.indexOf(37) > recOrder.indexOf(36) || recOrder.indexOf(54) > recOrder.indexOf(56) || recOrder.indexOf(60) + 1 !== recOrder.indexOf(27)) {
+  errors.push('RECOMMENDED_MISSION_ORDER must follow playable Faultwarrens A1→E runs, place M54 before Circle M56–62, and pair M60 → M27 at Cloven Spire');
 }
 
 // 4. Achievements (36 total: 35 shared + 1 PS3 Platinum, ONLY Treasure Hunter missable)

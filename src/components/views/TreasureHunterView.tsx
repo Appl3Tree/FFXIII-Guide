@@ -5,8 +5,10 @@ import {
   ALL_TREASURE_IDS,
   BHAKTI_PARTS,
   CATALYSTS,
+  COMPONENT_RANK_EXP_TABLE,
   TRAPEZOHEDRON_3X_DISMANTLE_LINES,
   TREASURE_HUNTER_CATALYST_BUDGET,
+  TREASURE_HUNTER_GIL_SUMMARY,
   ULTIMATE_WEAPON_KEYS,
   UPGRADE_MULTIPLIER_GUIDE,
   WEAPON_FAMILIES,
@@ -56,9 +58,18 @@ const ACCESSORY_IDS = ALL_TREASURE_IDS.filter((id) => id.startsWith('acc-'));
 const WEAPON_HAYSTACK = new Map(
   WEAPON_FAMILIES.map((w) => [
     w.id,
-    `${w.characterName} ${w.tier1Name} ${w.tier2Name} ${w.tier3Name} ${w.tier1Catalyst} ${w.shopName} ${w.synthesisGroup}`.toLowerCase(),
+    `${w.characterName} ${w.tier1Name} ${w.tier2Name} ${w.tier3Name} ${w.tier1Catalyst} ${w.shopName} ${w.synthesisGroup} ${w.specialProperty}`.toLowerCase(),
   ]),
 );
+
+const CHAIN_DISPLAY_TITLE: Readonly<Record<string, string>> = {
+  'chain-hp-bangles': 'Stat Boosters — HP Bangles',
+  'chain-str-mag': 'Stat Boosters — Strength & Magic',
+};
+
+function formatStarCap(preStarLevel: number): string {
+  return `Lv. ${preStarLevel} → ★`;
+}
 
 const CHAIN_HAYSTACK = new Map(
   ACCESSORY_CHAINS.map((chain) => {
@@ -132,6 +143,47 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
     });
   }, [trapFilter, query, spoilerSafe]);
 
+  const filteredUltimates = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ULTIMATE_WEAPON_KEYS.filter((u) => {
+      if (charFilter !== 'all' && u.character !== charFilter) return false;
+      if (q && !`${u.name} ${u.characterName} ${u.catalyst}`.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [charFilter, query]);
+
+  const filteredCatalysts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return CATALYSTS;
+    return CATALYSTS.filter((c) =>
+      redactSpoilers(`${c.name} ${c.shopPrice ?? ''} ${c.bestFarmSource} ${c.usedFor}`, spoilerSafe)
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [query, spoilerSafe]);
+
+  const filteredBudgetRows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return TREASURE_HUNTER_CATALYST_BUDGET;
+    return TREASURE_HUNTER_CATALYST_BUDGET.filter((r) =>
+      redactSpoilers(`${r.catalyst} ${r.freePickups} ${r.notes}`, spoilerSafe)
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [query, spoilerSafe]);
+
+  const filteredBhaktiParts = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return BHAKTI_PARTS;
+    return BHAKTI_PARTS.filter((p) =>
+      redactSpoilers(`${p.name} ${p.location} ${p.note}`, spoilerSafe)
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [query, spoilerSafe]);
+
   const subTabs: {
     id: 'accessories' | 'weapons' | 'catalysts';
     label: string;
@@ -171,7 +223,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             </p>
           </div>
 
-          <div className="text-right font-mono tabular-nums">
+          <div className="text-left font-mono tabular-nums sm:text-right">
             <p className="text-2xl text-[#0f1c2e] dark:text-sky-50">
               {heldTotal}/{ALL_TREASURE_IDS.length}
             </p>
@@ -239,7 +291,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 aria-selected={active}
                 aria-controls={`th-panel-${tab.id}`}
                 onClick={() => switchSubTab(tab.id)}
-                className="ff13-menu-row ff13-menu-tab inline-flex h-10 items-center gap-1.5 px-3 text-xs tabular-nums"
+                className="ff13-menu-row ff13-menu-tab inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 text-xs tabular-nums"
               >
                 <MenuCursor />
                 <GameIcon name={tab.icon} className="h-4 w-4 text-sky-700 dark:text-sky-300" />
@@ -306,6 +358,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
               </p>
             )}
             {filteredChains.map((chain) => {
+              const chainLabel = CHAIN_DISPLAY_TITLE[chain.id] ?? chain.category;
               const tierIds = chain.tiers.map((t) => t.id);
               const doneCount = tierIds.filter((id) => isChecked(id)).length;
               const allDone = doneCount === tierIds.length;
@@ -314,7 +367,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 px-4 py-3 dark:border-slate-800/80">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-display text-base font-semibold tracking-wide text-slate-900 dark:text-slate-100">
-                        {chain.category}
+                        {chainLabel}
                       </h3>
                       <TrapBadge severity={chain.trapSeverity} />
                       <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
@@ -323,6 +376,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                     </div>
                     <button
                       type="button"
+                      aria-label={`${allDone ? 'Clear group' : 'Mark all held'}: ${chainLabel}`}
                       onClick={() => setCheckedMany(tierIds, !allDone)}
                       className="inline-flex min-h-8 items-center rounded-[2px] border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
@@ -378,15 +432,102 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                               >
                                 {tier.name}
                               </span>
+                              <span className="font-mono text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                                {formatStarCap(tier.preStarLevel)} · Rank {tier.rank}
+                              </span>
                               {tier.catalystToNext && (
                                 <span className="text-xs font-medium text-sky-700 dark:text-sky-300">
                                   → {tier.catalystToNext}
+                                  {tier.catalystGil
+                                    ? ` (${tier.catalystGil.toLocaleString()} Gil)`
+                                    : ''}
                                 </span>
                               )}
                             </div>
                             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                               {redactSpoilers(tier.source, spoilerSafe)}
                             </p>
+                            {(() => {
+                              const needsStar = Boolean(tier.catalystToNext || tier.hasDismantleUse);
+                              const promoteExp = tier.expFromPromote;
+                              const promoteGil = tier.componentGilFromPromote;
+                              const promoteRecipe = tier.recipeFromPromote;
+
+                              if (!needsStar) {
+                                const optExp =
+                                  !tier.canAcquireAtLv1 && promoteExp !== undefined
+                                    ? promoteExp
+                                    : tier.expFromLv1;
+                                const optGil =
+                                  !tier.canAcquireAtLv1 && promoteGil !== undefined
+                                    ? promoteGil
+                                    : tier.componentGilFromLv1;
+                                return (
+                                  <p className="mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                                    No upgrade needed for Treasure Hunter (optional max:{' '}
+                                    {optExp.toLocaleString()} EXP, est. {optGil.toLocaleString()}{' '}
+                                    Gil
+                                    {tier.promotesToStar && tier.promotedFromName
+                                      ? `; already ★ if promoted from ${tier.promotedFromName}★`
+                                      : ''}
+                                    ).
+                                  </p>
+                                );
+                              }
+
+                              if (
+                                !tier.canAcquireAtLv1 &&
+                                promoteExp !== undefined &&
+                                promoteGil !== undefined &&
+                                promoteRecipe &&
+                                tier.promotedFromName
+                              ) {
+                                return (
+                                  <p className="mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                                    <strong className="font-medium text-slate-700 dark:text-slate-300">
+                                      From {tier.promotedFromName}★ to ★:
+                                    </strong>{' '}
+                                    +{promoteExp.toLocaleString()} EXP (est.{' '}
+                                    {promoteGil.toLocaleString()} Gil: {promoteRecipe})
+                                  </p>
+                                );
+                              }
+
+                              return (
+                                <p className="mt-1 text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
+                                  <strong className="font-medium text-slate-700 dark:text-slate-300">
+                                    To ★:
+                                  </strong>{' '}
+                                  {tier.expFromLv1.toLocaleString()} EXP (est.{' '}
+                                  {tier.componentGilFromLv1.toLocaleString()} Gil:{' '}
+                                  {tier.recipeFromLv1})
+                                  {tier.promotesToStar && tier.promotedFromName && (
+                                    <>
+                                      {' '}
+                                      ·{' '}
+                                      <span className="text-sky-800 dark:text-sky-300">
+                                        Already ★ if upgraded from {tier.promotedFromName}★
+                                      </span>
+                                    </>
+                                  )}
+                                  {!tier.promotesToStar &&
+                                    promoteExp !== undefined &&
+                                    promoteGil !== undefined &&
+                                    promoteRecipe &&
+                                    tier.promotedFromName && (
+                                      <>
+                                        {' '}
+                                        ·{' '}
+                                        <span className="text-sky-800 dark:text-sky-300">
+                                          If upgraded from {tier.promotedFromName}★: +
+                                          {promoteExp.toLocaleString()} EXP (est.{' '}
+                                          {promoteGil.toLocaleString()} Gil: {promoteRecipe})
+                                        </span>
+                                      </>
+                                    )}
+                                </p>
+                              );
+                            })()}
                           </div>
                         </li>
                       );
@@ -428,7 +569,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
               </p>
             </div>
             <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
-              {ULTIMATE_WEAPON_KEYS.map((u) => {
+              {filteredUltimates.map((u) => {
                 const done = isChecked(u.id);
                 return (
                   <li
@@ -502,20 +643,32 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                       id={w.id}
                       className="route-anchor space-y-2 px-3 py-3 sm:px-4"
                     >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
-                        <span className="text-xs font-semibold text-sky-700 dark:text-sky-300">
-                          {w.characterName} → {w.tier3Name}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-semibold text-sky-700 dark:text-sky-300">
+                            {w.characterName} → {w.tier3Name}
+                          </span>
+                          {w.dismantleTrapYield === 3 && (
+                            <span className="hud-badge border-emerald-600/35 bg-emerald-50 text-emerald-900 dark:border-emerald-400/40 dark:bg-emerald-500/15 dark:text-emerald-200">
+                              3× Trap Dismantle (Lv. 99 → ★)
+                            </span>
+                          )}
+                          {w.dismantleTrapYield === 0 && (
+                            <span className="hud-badge border-rose-600/40 bg-rose-50 text-rose-900 dark:border-rose-400/45 dark:bg-rose-500/15 dark:text-rose-200">
+                              0-Trap Warning — Do Not Dismantle
+                            </span>
+                          )}
+                        </div>
                         <span className="text-xs text-slate-500 dark:text-slate-400">
                           {w.shopName} · Synth: {w.synthesisGroup}
                         </span>
                       </div>
 
-                      <div className="grid gap-1.5 sm:grid-cols-2">
+                      <div className="grid gap-2 sm:grid-cols-2">
                         <div
                           id={t1Id}
-                          className={`route-anchor flex items-center gap-1.5 rounded-[2px] px-1 py-1 ${
-                            t1Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : ''
+                          className={`route-anchor flex items-start gap-1.5 rounded-[2px] border border-slate-200/70 px-2 py-2 dark:border-slate-800/80 ${
+                            t1Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : 'bg-slate-50/40 dark:bg-slate-900/35'
                           }`}
                         >
                           <CrystalCheckbox
@@ -524,12 +677,12 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                             onChange={() => toggleChecked(t1Id)}
                             ariaLabel={`Mark Tier-1 weapon held: ${w.tier1Name}`}
                           />
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                              Tier 1
+                          <div className="min-w-0 flex-1 py-0.5">
+                            <p className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                              Tier 1 · {formatStarCap(w.tier1PreStarLevel)} · Rank {w.tier1Rank}
                             </p>
                             <p
-                              className={`truncate text-sm font-semibold ${
+                              className={`text-sm font-semibold ${
                                 t1Done
                                   ? 'text-slate-500 line-through dark:text-slate-400'
                                   : 'text-slate-900 dark:text-slate-100'
@@ -537,13 +690,18 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                             >
                               {w.tier1Name}
                             </p>
+                            <p className="mt-1 text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
+                              {w.tier1ExpToStar.toLocaleString()} EXP (est.{' '}
+                              {w.tier1ComponentGil.toLocaleString()} Gil: {w.tier1Recipe}) +{' '}
+                              {w.tier1Catalyst} ({w.tier1CatalystGil.toLocaleString()} Gil)
+                            </p>
                           </div>
                         </div>
 
                         <div
                           id={t2Id}
-                          className={`route-anchor flex items-center gap-1.5 rounded-[2px] px-1 py-1 ${
-                            t2Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : ''
+                          className={`route-anchor flex items-start gap-1.5 rounded-[2px] border border-slate-200/70 px-2 py-2 dark:border-slate-800/80 ${
+                            t2Done ? 'bg-emerald-50/45 dark:bg-emerald-500/[0.06]' : 'bg-slate-50/40 dark:bg-slate-900/35'
                           }`}
                         >
                           <CrystalCheckbox
@@ -552,18 +710,27 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                             onChange={() => toggleChecked(t2Id)}
                             ariaLabel={`Mark Tier-2 weapon held: ${w.tier2Name}`}
                           />
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-medium text-sky-700 dark:text-sky-300">
-                              Tier 2 · {w.tier1Catalyst}
+                          <div className="min-w-0 flex-1 py-0.5">
+                            <p className="text-[11px] font-medium tabular-nums text-sky-700 dark:text-sky-300">
+                              Tier 2 · {w.tier2StartLevel} → {formatStarCap(w.tier2PreStarLevel)} ·
+                              Rank {w.tier2Rank}
                             </p>
                             <p
-                              className={`truncate text-sm font-semibold ${
+                              className={`text-sm font-semibold ${
                                 t2Done
                                   ? 'text-slate-500 line-through dark:text-slate-400'
                                   : 'text-slate-900 dark:text-slate-100'
                               }`}
                             >
                               {w.tier2Name}
+                            </p>
+                            <p className="mt-1 text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
+                              Optional for {w.tier3Name}: +{w.tier2ExpFromPromote.toLocaleString()}{' '}
+                              EXP (est. {w.tier2ComponentGil.toLocaleString()} Gil:{' '}
+                              {w.tier2Recipe}) + Trapezohedron.
+                              {w.dismantleTrapYield === 3
+                                ? ` Leveling ${w.tier3Name} to Lv. 99 → ★ for 3× Trap dismantle adds +${w.tier3ExpFromPromote.toLocaleString()} EXP (est. ${w.tier3ComponentGil.toLocaleString()} Gil).`
+                                : ` Maxing ${w.tier3Name} to Lv. 99 → ★ (+${w.tier3ExpFromPromote.toLocaleString()} EXP) is not needed for Treasure Hunter.`}
                             </p>
                           </div>
                         </div>
@@ -601,8 +768,13 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
             <h3 className="mt-1 font-display text-lg font-semibold tracking-wide text-slate-900 dark:text-slate-100">
               Transformation Catalysts &amp; Shop Prices
             </h3>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Transformation catalysts and shop prices"
+              className="mt-3 overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              <table className="w-full min-w-[560px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200/80 text-slate-500 dark:border-slate-800 dark:text-slate-400">
                     <th className="py-2 pr-3 font-medium">Catalyst</th>
@@ -612,7 +784,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
-                  {CATALYSTS.map((cat) => (
+                  {filteredCatalysts.map((cat) => (
                     <tr key={cat.id} id={cat.id} className="route-anchor">
                       <td className="py-2.5 pr-3 font-semibold text-slate-900 dark:text-slate-100">
                         {cat.name}
@@ -655,27 +827,107 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
               ))}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            {/* Consolidated Treasure Hunter Shopping & Upgrade Estimate */}
+            <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-[2px] border border-sky-600/25 bg-sky-50/60 p-3 text-xs dark:border-sky-400/25 dark:bg-sky-500/10">
+                <p className="font-medium text-slate-600 dark:text-slate-300">
+                  Min. Catalyst Shop Cost
+                </p>
+                <p className="mt-1 font-mono text-base font-bold tabular-nums text-sky-900 dark:text-sky-200">
+                  {TREASURE_HUNTER_GIL_SUMMARY.minimumCatalystShopGil.toLocaleString()} Gil
+                </p>
+                <p className="mt-0.5 text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
+                  Drops to{' '}
+                  {TREASURE_HUNTER_GIL_SUMMARY.minimumCatalystShopGilWithTiaraDismantle.toLocaleString()}{' '}
+                  Gil if dismantling a free Tetradic Tiara★
+                </p>
+              </div>
+              <div className="rounded-[2px] border border-slate-200/80 bg-slate-50/75 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/55">
+                <p className="font-medium text-slate-600 dark:text-slate-300">
+                  48 Tier-1 Weapons (Est. Parts)
+                </p>
+                <p className="mt-1 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  ~{TREASURE_HUNTER_GIL_SUMMARY.allTier1WeaponComponentGil.toLocaleString()} Gil
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                  3× Sturdy Bone + Superconductor / Reactor plan
+                </p>
+              </div>
+              <div className="rounded-[2px] border border-slate-200/80 bg-slate-50/75 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/55">
+                <p className="font-medium text-slate-600 dark:text-slate-300">
+                  6 Cheapest Tier-2 + {TREASURE_HUNTER_GIL_SUMMARY.mandatoryAccessoryCount} Accessories
+                </p>
+                <p className="mt-1 font-mono text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                  ~
+                  {(
+                    TREASURE_HUNTER_GIL_SUMMARY.sixCheapestTier2ComponentGil +
+                    TREASURE_HUNTER_GIL_SUMMARY.mandatoryAccessoryComponentGil
+                  ).toLocaleString()}{' '}
+                  Gil
+                </p>
+                <p className="mt-0.5 text-[11px] tabular-nums text-slate-600 dark:text-slate-400">
+                  {TREASURE_HUNTER_GIL_SUMMARY.sixCheapestTier2ComponentGil.toLocaleString()} T2 +{' '}
+                  {TREASURE_HUNTER_GIL_SUMMARY.mandatoryAccessoryComponentGil.toLocaleString()} accs
+                </p>
+              </div>
+              <div className="rounded-[2px] border border-emerald-600/30 bg-emerald-50/60 p-3 text-xs dark:border-emerald-400/25 dark:bg-emerald-500/10">
+                <p className="font-medium text-slate-600 dark:text-slate-300">
+                  Est. Total Upgrade Cost
+                </p>
+                <p className="mt-1 font-mono text-base font-bold tabular-nums text-emerald-900 dark:text-emerald-200">
+                  ~{TREASURE_HUNTER_GIL_SUMMARY.combinedMinimumGil.toLocaleString()} Gil
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                  Farming Scarletite, Dark Matter &amp; Traps
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              {redactSpoilers(TREASURE_HUNTER_GIL_SUMMARY.notes, spoilerSafe)}
+            </p>
+
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label="Minimum catalyst shopping budget"
+              className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+            >
+              <table className="w-full min-w-[720px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200/80 text-slate-500 dark:border-slate-800 dark:text-slate-400">
                     <th className="py-2 pr-3 font-medium">Catalyst</th>
-                    <th className="py-2 pr-3 font-medium">Min. Total</th>
-                    <th className="py-2 pr-3 font-medium">Split (Wpn / Acc)</th>
-                    <th className="py-2 font-medium">Budget Notes</th>
+                    <th className="py-2 pr-3 font-medium">Shop Price</th>
+                    <th className="py-2 pr-3 font-medium">Needed (Wpn/Acc)</th>
+                    <th className="py-2 pr-3 font-medium">Free Pickups</th>
+                    <th className="py-2 pr-3 font-medium">Buy Count</th>
+                    <th className="py-2 pr-3 font-medium">Min. Shop Gil</th>
+                    <th className="min-w-[14rem] py-2 font-medium">Budget Notes</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
-                  {TREASURE_HUNTER_CATALYST_BUDGET.map((row) => (
+                  {filteredBudgetRows.map((row) => (
                     <tr key={row.catalyst}>
                       <td className="py-2 pr-3 font-semibold text-slate-900 dark:text-slate-100">
                         {row.catalyst}
                       </td>
-                      <td className="py-2 pr-3 font-mono tabular-nums text-sky-800 dark:text-sky-300">
-                        {row.minimumTotal}
+                      <td className="whitespace-nowrap py-2 pr-3 font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                        {row.unitPriceGil.toLocaleString()}
                       </td>
-                      <td className="py-2 pr-3 font-mono tabular-nums text-slate-600 dark:text-slate-400">
-                        {row.weapons} / {row.accessories}
+                      <td className="whitespace-nowrap py-2 pr-3 font-mono tabular-nums text-sky-800 dark:text-sky-300">
+                        {row.minimumTotal}{' '}
+                        <span className="text-slate-500 dark:text-slate-400">
+                          ({row.weapons}/{row.accessories})
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3 text-slate-600 dark:text-slate-400">
+                        {redactSpoilers(row.freePickups, spoilerSafe)}
+                      </td>
+                      <td className="whitespace-nowrap py-2 pr-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                        {row.minToBuy}
+                      </td>
+                      <td className="whitespace-nowrap py-2 pr-3 font-mono font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {row.minShopGil > 0 ? `${row.minShopGil.toLocaleString()} Gil` : '0 Gil'}
                       </td>
                       <td className="py-2 text-slate-600 dark:text-slate-400">
                         {redactSpoilers(row.notes, spoilerSafe)}
@@ -683,12 +935,26 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr className="border-t-2 border-slate-300/80 font-semibold dark:border-slate-700">
+                    <td className="py-2.5 pr-3 text-slate-900 dark:text-slate-100" colSpan={5}>
+                      Minimum Catalyst Shopping Total (assuming farmed Scarletite, Dark Matter &amp; Trapezohedron)
+                    </td>
+                    <td className="whitespace-nowrap py-2.5 pr-3 font-mono tabular-nums text-sky-900 dark:text-sky-200">
+                      {TREASURE_HUNTER_GIL_SUMMARY.minimumCatalystShopGil.toLocaleString()} Gil
+                    </td>
+                    <td className="py-2.5 text-slate-600 dark:text-slate-400">
+                      {TREASURE_HUNTER_GIL_SUMMARY.minimumCatalystShopGilWithTiaraDismantle.toLocaleString()}{' '}
+                      Gil if dismantling a free Tetradic Tiara★
+                    </td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
 
             <div className="callout-warn space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
               <p className="font-semibold text-slate-900 dark:text-slate-100">
-                All 9 Tier-3★ (Lv. 100) Weapons That Dismantle Into 3× Trapezohedron
+                All 9 Tier-3★ (Lv. 99 → ★) Weapons That Dismantle Into 3× Trapezohedron
               </p>
               <p className="leading-relaxed">
                 <strong>Kain&apos;s Lance★ (5 Fang lines):</strong>{' '}
@@ -697,10 +963,72 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
                 {TRAPEZOHEDRON_3X_DISMANTLE_LINES.nirvana.join(', ')}.
               </p>
               <p className="leading-relaxed text-rose-800 dark:text-rose-300">
-                <strong>0-Trapezohedron Trap:</strong>{' '}
+                <strong>All 11 Zero-Trapezohedron Lines (Do Not Dismantle):</strong>{' '}
                 {TRAPEZOHEDRON_3X_DISMANTLE_LINES.zeroTrapWarnings.join('; ')}.
               </p>
             </div>
+
+            <details className="group rounded-[2px] border border-slate-200/80 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/40">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-slate-900 hover:bg-sky-600/5 dark:text-slate-100 dark:hover:bg-sky-400/10 [&::-webkit-details-marker]:hidden">
+                <span>How Item Rank Changes Component EXP (Ranks 1–11 Reference Table)</span>
+                <ChevronDown
+                  className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="space-y-2 border-t border-slate-200/70 p-3.5 text-xs dark:border-slate-800/80">
+                <p className="text-slate-600 dark:text-slate-400">
+                  Every weapon and accessory has a hidden Rank from 1 to 11. Higher-rank gear gets
+                  less base EXP per part. Ultracompact Reactors have the best EXP-per-Gil ratio at
+                  every rank, so use Superconductors on smaller EXP caps (most accessories and
+                  Tier-1 weapons) to avoid wasting a 50,000-Gil Reactor, and use Ultracompact
+                  Reactors on large Tier-2 and Tier-3 weapon upgrades of any rank. Multiply any
+                  base value below by 3 after applying 36× Sturdy Bones.
+                </p>
+                <div
+                  role="region"
+                  tabIndex={0}
+                  aria-label="Component EXP by item rank table"
+                  className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                >
+                  <table className="w-full min-w-[540px] text-left font-mono text-xs tabular-nums">
+                    <thead>
+                      <tr className="border-b border-slate-200/80 font-sans text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                        <th className="py-1.5 pr-3 font-medium">Item Rank</th>
+                        <th className="py-1.5 pr-3 font-medium">Sturdy Bone (80 Gil)</th>
+                        <th className="py-1.5 pr-3 font-medium">Superconductor (840 Gil)</th>
+                        <th className="py-1.5 pr-3 font-medium">Particle Accel. (10k Gil)</th>
+                        <th className="py-1.5 font-medium">Ultracompact Reactor (50k Gil)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
+                      {COMPONENT_RANK_EXP_TABLE.map((row) => (
+                        <tr key={row.rank}>
+                          <td className="py-1.5 pr-3 font-semibold text-slate-900 dark:text-slate-100">
+                            Rank {row.rank}
+                          </td>
+                          <td className="py-1.5 pr-3 text-slate-600 dark:text-slate-400">
+                            {row.sturdyBoneExp.toLocaleString()}
+                          </td>
+                          <td className="py-1.5 pr-3 text-slate-700 dark:text-slate-300">
+                            {row.superconductorExp.toLocaleString()} (3× ={' '}
+                            {(row.superconductorExp * 3).toLocaleString()})
+                          </td>
+                          <td className="py-1.5 pr-3 text-slate-700 dark:text-slate-300">
+                            {row.particleAcceleratorExp.toLocaleString()} (3× ={' '}
+                            {(row.particleAcceleratorExp * 3).toLocaleString()})
+                          </td>
+                          <td className="py-1.5 text-sky-800 dark:text-sky-300">
+                            {row.ultracompactReactorExp.toLocaleString()} (3× ={' '}
+                            {(row.ultracompactReactorExp * 3).toLocaleString()})
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div className="crystal-panel overflow-hidden">
@@ -720,7 +1048,7 @@ export function TreasureHunterView({ jumpRequest, onJumpHandled }: TreasureHunte
               </p>
             </div>
             <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/80">
-              {BHAKTI_PARTS.map((part) => {
+              {filteredBhaktiParts.map((part) => {
                 const done = isChecked(part.id);
                 return (
                   <li

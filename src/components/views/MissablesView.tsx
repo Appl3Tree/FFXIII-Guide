@@ -7,7 +7,7 @@ import {
 import { WALKTHROUGH_CHAPTERS } from '../../data/walkthrough';
 import { usePlaystyle } from '../../hooks/useCompanion';
 import { useGuideProgress } from '../../hooks/useGuideProgress';
-import { getProgressSummary } from '../../lib/labels';
+import { getProgressSummary } from '../../data/progressIds';
 import { redactSpoilers } from '../../lib/spoiler';
 import type { ActiveView, RecoveryStatus } from '../../types/guide';
 import { AtbProgressBar } from '../ui/AtbProgressBar';

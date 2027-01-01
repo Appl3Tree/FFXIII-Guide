@@ -12,6 +12,7 @@ const SPOILER_REPLACEMENTS: Readonly<Record<string, string>> = {
   'garuda interceptor': 'Ch. 3 Winged Mech', 'march of the dreadnought': 'Pulse Armament sequence', dreadnought: 'Ch. 4 Heavy Walker',
   'aster protoflorian': 'Ch. 5 Bio-Specimen', enki: 'the water twin', enlil: 'the lightning twin',
   'ushumgal subjugator': 'Pursuit Armature', 'havoc skytank': 'Ch. 7 Assault Airship',
+  'kalavinka striker': 'Ch. 9 Weather Deck Striker', kalavinka: 'Ch. 9 Weather Deck Striker',
   'anavatapta warmech': 'Chapter 12 opening Warmech', jabberwocky: 'the larger Woodwraith', bandersnatch: 'the smaller Woodwraith',
   edenhall: 'the capital hall',
 };

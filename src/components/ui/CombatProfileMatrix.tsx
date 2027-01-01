@@ -15,7 +15,7 @@ export function CombatProfileMatrix({
         <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Damage by Type
         </p>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-1.5 min-[420px]:grid-cols-2 sm:grid-cols-4">
           {AFFINITY_ELEMENTS.map((el) => {
             const raw = profile.affinities[el] ?? 'Normal';
             const meta = getAffinityMeta(raw);

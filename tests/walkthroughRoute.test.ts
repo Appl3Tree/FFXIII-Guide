@@ -143,11 +143,16 @@ describe('inline route player context and verified sequence guards', () => {
     expect(earlyLibraCalls).toEqual([]);
   });
 
-  it('keeps verified Mission 23, 25, 26, and 60 strategies free of inverted status/element advice', () => {
+  it('keeps verified Mission 17, 23, 25, 26, 27, 45, 51, 55, and 60 strategies free of inverted status/element advice', () => {
     const byNum = new Map(CIETH_MISSIONS.map((m) => [m.number, m]));
-    expect(byNum.get(23)!.fiveStarTips).toMatch(/immune to Deprotect/i);
+    expect(byNum.get(17)!.fiveStarTips).toMatch(/immune to all 6 elements/i);
+    expect(byNum.get(23)!.fiveStarTips).toMatch(/while shelled.*Stagger breaks its carapace/i);
     expect(byNum.get(25)!.fiveStarTips).toMatch(/Immune to Deshell/i);
     expect(byNum.get(26)!.fiveStarTips).toMatch(/immune to ALL status ailments/i);
+    expect(byNum.get(27)!.fiveStarTips).toMatch(/Immune to ALL debuffs/i);
+    expect(byNum.get(45)!.fiveStarTips).toMatch(/halves Fire/i);
+    expect(byNum.get(51)!.fiveStarTips).toMatch(/Concentrate.*Meditate/i);
+    expect(byNum.get(55)!.fiveStarTips).toMatch(/halves Fire/i);
     expect(byNum.get(60)!.fiveStarTips).toMatch(/Weak to Lightning/i);
     expect(byNum.get(60)!.fiveStarTips).not.toMatch(/spam Firaga\/Blizzaga/i);
     expect(byNum.get(12)!.fiveStarTips).toMatch(/Font of Namva/i);
